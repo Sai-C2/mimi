@@ -20,6 +20,9 @@ const TYPES: Record<string, string> = {
   svg: "image/svg+xml", png: "image/png", ico: "image/x-icon", mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav", txt: "text/plain; charset=utf-8", md: "text/plain; charset=utf-8", woff2: "font/woff2",
 };
 
+/** Written into a cache once its version is complete: the caches that were there before it, so all of them are older. */
+const OLDER = new URL("?older", scope).href;
+
 class FillError extends Error { constructor(readonly problem: Problem, path: string) { super(`${problem}: ${path}`); } }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function matches(bytes: ArrayBuffer, sha256: string) {
@@ -57,6 +60,7 @@ async function tell(force = false) {
 }
 
 /* ───────── Filling the cache ───────── */
+const transfers = new Set<AbortController>();
 async function download([path, sha256]: SiteFile, tries = TRIES): Promise<ArrayBuffer> {
   let why: Problem = "network";
   for (let n = 0; n < tries; n++) {
@@ -66,13 +70,14 @@ async function download([path, sha256]: SiteFile, tries = TRIES): Promise<ArrayB
     if (n) url.searchParams.set("v", sha256.slice(0, 12));
     try {
       const stop = new AbortController(), t = setTimeout(() => stop.abort(), FETCH_MS);
+      transfers.add(stop);
       try {
         const r = await fetch(url, { cache: n ? "reload" : "no-cache", credentials: "same-origin", signal: stop.signal });
         if (!r.ok) { why = "network"; continue; }
         const bytes = await r.arrayBuffer();
         if (await matches(bytes, sha256)) return bytes;
         why = "corrupt";
-      } finally { clearTimeout(t); }
+      } finally { clearTimeout(t); transfers.delete(stop); }
     } catch { why = "network"; }
   }
   throw new FillError(why, path);
@@ -85,7 +90,7 @@ async function run(as: NonNullable<SwStatus["task"]>) {
   task = as; problem = null; done = bytesDone = 0;
   try {
     const cache = await caches.open(CACHE);
-    const others = await Promise.all((await caches.keys()).filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.open(k)));
+    const before = (await caches.keys()).filter((k) => k.startsWith(PREFIX) && k !== CACHE), others = await Promise.all(before.map((k) => caches.open(k)));
     const queue = [...files];
     let stop = false, failure: FillError | null = null;
     const saved = async (from: Cache, f: SiteFile) => {
@@ -116,6 +121,8 @@ async function run(as: NonNullable<SwStatus["task"]>) {
     const have = await present();
     const lost = files.find((f) => !have.has(keyOf(f[0])));
     if (lost) throw new FillError("space", lost[0]);
+    // During a repair another cache may belong to a newer version, so only an install writes this.
+    if (as !== "repair") await cache.put(OLDER, Response.json(before)).catch(() => {});
   } catch (e) {
     problem = e instanceof FillError ? e.problem : "space";
     await tell(true);
@@ -124,24 +131,39 @@ async function run(as: NonNullable<SwStatus["task"]>) {
 }
 
 /* ───────── Life cycle ───────── */
+/**
+ * Removes older versions once this one runs and is complete. Runs on activation and after every status question,
+ * because WebKit can start a waiting worker as the active one without an activate event.
+ */
+async function sweep() {
+  const { installing, waiting } = self.registration;
+  if (installing || waiting || !(await caches.has(CACHE))) return;
+  const have = await present();
+  if (!files.every((f) => have.has(keyOf(f[0])))) return;
+  const cache = await caches.open(CACHE), older = (await (await cache.match(OLDER))?.json().catch(() => null)) as string[] | null | undefined;
+  if (!older?.length) return;
+  for (const k of older) if (k !== CACHE) await caches.delete(k);
+  // An old version can be released again. Its new cache must not be on this list.
+  await cache.put(OLDER, Response.json([]));
+}
 self.addEventListener("install", (e) => { e.waitUntil(fill(self.registration.active ? "update" : "install")); });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
     // Matters on the first install only. After an update every page already belongs to this version.
     await self.clients.claim();
-    const have = await present();
-    // Older versions go only once this one is known to be complete.
-    if (files.every((f) => have.has(keyOf(f[0])))) for (const k of await caches.keys()) if (k.startsWith(PREFIX) && k !== CACHE) await caches.delete(k);
+    await sweep();
   })());
 });
 
 self.addEventListener("message", (e) => {
   const ask = e.data as SwRequest | null, port = e.ports[0];
+  if (ask?.mimi === "retry") { for (const t of transfers) t.abort(); return; }
   if (!port || (ask?.mimi !== "status" && ask?.mimi !== "repair")) return;
   e.waitUntil((async () => {
     if (ask.mimi === "repair") await fill("repair").catch(() => {});
     port.postMessage(await checked());
+    await sweep();
   })());
 });
 

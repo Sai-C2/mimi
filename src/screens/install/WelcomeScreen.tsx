@@ -1,5 +1,5 @@
-import { useState } from "preact/hooks";
-import type { App } from "../../app/contract.ts";
+import { useEffect, useState } from "preact/hooks";
+import type { App, OfflineState } from "../../app/contract.ts";
 import { requestPersist } from "../../platform/env.ts";
 import { Icon, Mark } from "../../ui/icons.tsx";
 import { Button, Meter, Screen, useOnce } from "../../ui/ui.tsx";
@@ -20,23 +20,38 @@ export function WelcomeScreen({ app, start }: { app: App; /** dev gallery only *
 }
 type Head = ReturnType<typeof WelcomeScreen>;
 
+const STALL_MS = 30_000;
+/** True once no file has arrived for 30 seconds, although nothing has failed yet. */
+function useStall(o: OfflineState) {
+  const waiting = o.status === "downloading" || o.status === "starting";
+  const [stalled, set] = useState(false), [tries, setTries] = useState(0);
+  useEffect(() => {
+    set(false);
+    if (!waiting) return;
+    const t = setTimeout(() => set(true), STALL_MS);
+    return () => clearTimeout(t);
+  }, [waiting, o.done, tries]);
+  return { stalled, restart: () => setTries((n) => n + 1) };
+}
+
 function Download({ app, head, next }: { app: App; head: Head; next(): void }) {
   const o = app.offline;
-  const ready = o.status === "ready";
+  const ready = o.status === "ready", { stalled, restart } = useStall(o), stuck = o.status === "error" || stalled;
   const part = o.bytesTotal ? o.bytesDone / o.bytesTotal : o.total ? o.done / o.total : 0;
   return (
     <Screen footer={<>
-      {o.status === "error" && <Button icon="replay" onClick={app.actions.retryOffline}>Try the download again</Button>}
-      <Button variant={o.status === "error" ? "secondary" : "primary"} block disabled={!ready} onClick={next}>{ready ? "Continue to the sound check" : "Continue when it's ready"}</Button>
+      {stuck && <Button icon="replay" onClick={() => { restart(); app.actions.retryOffline(); }}>Try the download again</Button>}
+      <Button variant={stuck ? "secondary" : "primary"} block disabled={!ready} onClick={next}>{ready ? "Continue to the sound check" : "Continue when it's ready"}</Button>
     </>}>
       {head}
       <div class="page-title"><h1 class="h1">Hear Japanese before you read it</h1><p class="muted measure">Mimi trains your ear first. Kanji stays hidden until you have listened, so it can't do the work for you.</p></div>
       <section class="sect" aria-labelledby="dl">
-        <h2 class="h3" id="dl">{ready ? "Ready for offline use" : o.status === "error" ? "The download stopped" : o.status === "unsupported" ? "Offline use isn't available" : "Getting ready for offline use"}</h2>
+        <h2 class="h3" id="dl">{ready ? "Ready for offline use" : o.status === "error" ? "The download stopped" : o.status === "unsupported" ? "Offline use isn't available" : stalled ? "The download is waiting" : "Getting ready for offline use"}</h2>
         {o.status === "error" ? <div class="note warn" role="alert"><p>{o.error ?? "The connection was lost."}</p><p class="small muted">What has already arrived is kept. The download carries on from there.</p></div>
           : o.status === "unsupported" ? <div class="note warn" role="alert"><p>This browser can't store the course. Open Mimi from the Home Screen icon and check that iPhone isn't in Lockdown Mode.</p></div>
           : <div><span class="big-num">{Math.floor(part * 100)}<small>%</small></span></div>}
         {o.status !== "unsupported" && <Meter value={ready ? 1 : part} label="Offline download" />}
+        {!ready && o.status !== "error" && o.status !== "unsupported" && (stalled || o.error) && <div class="note" role="status">{o.error && <p class="small">{o.error}</p>}{stalled && <p class="small">Nothing has arrived for 30 seconds. Check your connection, then try again. What has already arrived is kept.</p>}</div>}
         {o.status !== "unsupported" && <p class="small muted num" aria-live="off">{o.total ? `${o.done} of ${o.total} files` : "Counting files"}{o.bytesTotal ? ` · ${mb(o.bytesDone)} of ${mb(o.bytesTotal)} MB` : ""}</p>}
       </section>
       <p class="small muted measure">All the audio is stored on this iPhone. After this you can study without a connection. Keep Mimi open and use Wi-Fi if you can.</p>

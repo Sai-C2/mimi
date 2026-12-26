@@ -238,6 +238,9 @@ try {
     await page.reload();
     assert.equal(await release(page), "v1");
     assert.equal((await worker(page)).active.version, v1.version);
+    // Both workers have just been asked for their status. Neither may remove the other's files.
+    await page.waitForTimeout(400);
+    assert.deepEqual([await cached(page, v1) >= v1.files.length, await cached(page, v2) >= v2.files.length], [true, true]);
   });
 
   await step("the next launch, offline, runs v2 with progress intact and removes v1", async () => {
@@ -248,6 +251,28 @@ try {
     assert.deepEqual(await allFiles(page, v2), []);
     assert.deepEqual(await dump(page), before);
     assert.deepEqual(await until("old cache removed", async () => { const n = await cacheNames(page); return n.length === 1 && n; }), [`mimi-${v2.version}`]);
+  });
+
+  await step("an old version is also removed when the phone starts a waiting worker without telling it, and a newer one never is", async () => {
+    // WebKit can load a waiting worker as the active one without an activate event. The caches and the note then look like this.
+    const own = `mimi-${v2.version}`, old = `mimi-${v1.version}`, newer = "mimi-newer-partial";
+    const plantCaches = () => page.evaluate(async ([own, old, newer]) => {
+      for (const n of [old, newer]) await (await caches.open(n)).put(new URL("index.html", location.href).href, new Response("x"));
+      await (await caches.open(own)).put(new URL("?older", (await navigator.serviceWorker.getRegistration()).scope).href, Response.json([old]));
+    }, [own, old, newer]);
+    await plantCaches();
+    // Incomplete: nothing may be deleted, because the old files are still worth copying.
+    const gone = await page.evaluate(async (own) => { const c = await caches.open(own), k = (await c.keys()).find((r) => r.url.includes("/a/")); const r = await c.match(k); globalThis.__put = () => c.put(k, r); await c.delete(k); return k.url; }, own);
+    await worker(page); await page.waitForTimeout(400);
+    assert.deepEqual((await cacheNames(page)).sort(), [own, old, newer].sort(), `kept while ${gone} is missing`);
+    await page.evaluate(() => globalThis.__put());
+    await worker(page);
+    assert.deepEqual(await until("old cache removed after a status question", async () => { const n = await cacheNames(page); return !n.includes(old) && n.sort(); }), [own, newer].sort());
+    // Asked again with the list used up: an old version that is released again keeps its download.
+    await page.evaluate(async (old) => { await caches.open(old); }, old); await worker(page); await page.waitForTimeout(400);
+    assert.ok((await cacheNames(page)).includes(old));
+    await page.evaluate(async (names) => { for (const n of names) await caches.delete(n); }, [old, newer]);
+    assert.equal((await worker(page)).active.done, v2.files.length);
   });
 
   await step("files removed by the phone are noticed at launch and downloaded again", async () => {
@@ -262,13 +287,19 @@ try {
     assert.deepEqual(await dump(page), before);
   });
 
-  if (!dist) await step("losing every offline file is told apart from a first launch", async () => {
+  if (!dist) await step("losing every offline file is told apart from a first launch, and a retry frees requests that hang", async () => {
     await page.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); await (await navigator.serviceWorker.getRegistration()).unregister(); });
     await up(v2, { cutAfter: 8, hang: true });
     page = await launch();
     const s = await until("message", async () => { const x = await reported(page); return x.done > 0 && x; });
     assert.equal(s.status, "downloading"); assert.match(s.error, /removed some offline files/);
     assert.deepEqual(await dump(page), before);
+    // The requests hang without an answer. "Try again" gives them up at once instead of after a minute.
+    await page.waitForTimeout(1500);
+    assert.ok((await reported(page)).done < v2.files.length);
+    Object.assign(server, { cutAfter: Infinity, hang: false });
+    await page.evaluate(() => globalThis.fixture.offline.retry());
+    const t = Date.now(); await complete(page, v2); assert.ok(Date.now() - t < 20_000, `took ${Date.now() - t} ms`);
     await up(v2);
     page = await launch();
     await complete(page, v2);

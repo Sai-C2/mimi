@@ -131,5 +131,12 @@ export function startOffline(cb: (s: OfflineState) => void): { retry(): void } {
   document.addEventListener("visibilitychange", again);
 
   void run();
-  return { retry() { fails = 0; void run(); } };
+  return {
+    retry() {
+      fails = 0;
+      // A download that is still running, but hangs, belongs to the worker that is installing or repairing.
+      for (const w of [reg?.installing, reg?.active]) w?.postMessage({ mimi: "retry" } satisfies SwRequest);
+      void run();
+    },
+  };
 }

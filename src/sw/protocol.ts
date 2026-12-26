@@ -9,4 +9,5 @@ export type SwStatus = {
   /** install = first download, update = a newer version beside a working one, repair = files went missing. */
   task: "install" | "update" | "repair" | null; problem: Problem | null;
 };
-export type SwRequest = { mimi: "status" } | { mimi: "repair" };
+/** `retry` needs no answer: it breaks off transfers that hang, so they start again at once. */
+export type SwRequest = { mimi: "status" } | { mimi: "repair" } | { mimi: "retry" };
