@@ -1,6 +1,6 @@
 import { useMemo } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
-import { evidence, type Measure, type Ratio, type SkillEvidence } from "../../lib/measures.ts";
+import { evidence, typedLines, typedWords, type Measure, type Ratio, type SkillEvidence } from "../../lib/measures.ts";
 import type { Slip } from "../../lib/answer.ts";
 import type { Assessment, AssessmentId, Contrast } from "../../types.ts";
 import { Icon } from "../../ui/icons.tsx";
@@ -92,7 +92,9 @@ function Tests({ app, contrasts }: { app: App; contrasts: ContrastRow[] }) {
   const rows: { label: string; sub?: boolean; ja?: string; a: Ratio | null; b: Ratio | null; once?: boolean }[] = [
     { label: "All 100 words", a: scored(get("base-audio")), b: null, once: true },
     { label: "Words from sessions 1–7", a: words ? scored(get("base-audio"), words) : null, b: scored(get("final-audio")) },
+    { label: "Those words, typed right", a: words ? typedWords(get("base-audio"), app.course, words) : typedWords(get("base-audio"), app.course), b: typedWords(get("final-audio"), app.course) },
     { label: "New dialogue", a: scored(get("base-dialogue")), b: scored(get("final-dialogue")) },
+    { label: "Sounds typed in its lines", a: typedLines(get("base-dialogue"), app.course.tests.a), b: typedLines(get("final-dialogue"), app.course.tests.b) },
     { label: "Sound pairs, new voice", a: scored(get("base-pairs")), b: scored(get("final-pairs")) },
     ...contrasts.map((c) => ({ label: CONTRAST[c.contrast].name, sub: true, a: c.before, b: c.after })),
   ];

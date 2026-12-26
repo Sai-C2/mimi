@@ -32,21 +32,28 @@ export default async function baseline() {
     equal([...words].sort(), course.entries.map((e) => e.id).sort(), "Every word is checked once");
     const meaning = (id: string) => course.entries.find((e) => e.id === id)!.meaning;
     const reveal = p.getByRole("button", { name: "Reveal", disabled: false });
-    await reveal.waitFor(); await noAnswer(p, "word check", [meaning(words[0])]); await accessible(p, "word check"); await r.shot("word-hidden");
+    const cant = p.getByRole("button", { name: "I can’t tell", disabled: false }), field = p.getByRole("textbox"), sound = (id: string) => course.entries.find((e) => e.id === id)!.readings[0];
+    await cant.waitFor(); await noAnswer(p, "word check", [meaning(words[0])]); await accessible(p, "word check"); await r.shot("word-type");
+    await field.pressSequentially("ka"); equal(await field.inputValue(), "か", "Romaji becomes kana in the test"); await p.getByRole("button", { name: "Continue" }).click();
+    await reveal.waitFor(); await noKanji(p, "word check after typing"); ok(!(await p.locator("body").innerText()).includes(meaning(words[0])), "Typing gives nothing away"); await accessible(p, "word check recall"); await r.shot("word-hidden");
     await p.getByRole("button", { name: "I don't know it" }).click();
     await p.getByText(`2 of ${words.length}`).waitFor(); await noAnswer(p, "word check after a miss", [meaning(words[0]), meaning(words[1])]);
+    await cant.waitFor(); await field.fill(`${sound(words[1])}ん`); await p.keyboard.press("Enter");
     await reveal.dblclick(); await p.getByText(meaning(words[1]), { exact: true }).first().waitFor(); await p.waitForTimeout(500); await r.shot("word-revealed");
     equal(Object.keys((await row(r, "base-audio")).results).length, 1, "A double tap on Reveal grades nothing");
     await p.getByRole("button", { name: "Got it" }).click();
     await p.getByText(`3 of ${words.length}`).waitFor();
+    // The half-finished test of an older version has no typed answers. It goes on where it was.
     await skipAhead(r, "base-audio", 1, { choice: 0 });
     p = await r.reopen();
     await p.getByRole("button", { name: /^Resume/ }).first().click();
     await p.getByRole("button", { name: `Resume at word ${words.length}` }).click();
+    await p.getByRole("button", { name: "I can’t tell", disabled: false }).click();
     await p.getByRole("button", { name: "Reveal", disabled: false }).click(); await p.waitForTimeout(500); await p.getByRole("button", { name: "Missed" }).click();
     await p.getByRole("heading", { name: "Finished and saved" }).waitFor(); await r.shot("word-finished");
     const audio = await row(r, "base-audio");
     equal([Object.keys(audio.results).length, audio.results[words[0]], audio.results[words[1]]], [words.length, false, true], "Word results are saved");
+    equal(audio.typed, { [words[0]]: "か", [words[1]]: `${sound(words[1])}ん`, [words.at(-1)!]: "" }, "What was typed is kept, apart from the result");
 
     /* Sound pairs: 160 trials in the held-out voice, no feedback. */
     await p.getByRole("button", { name: /^Next:/ }).click(); await p.getByRole("button", { name: "Start" }).click();
@@ -80,11 +87,19 @@ export default async function baseline() {
     for (const [i, q] of course.tests.a.questions.entries()) {
       await p.getByRole("heading", { name: q.q }).waitFor(); if (!i) { await noKanji(p, "unseen questions"); await accessible(p, "unseen questions"); await r.shot("dialogue-question"); }
       await p.locator(".choice").nth(i < 7 ? q.answer : (q.answer + 1) % q.options.length).click();
-      await p.getByRole("button", { name: i === 9 ? "Finish" : "Next question" }).click();
+      await p.getByRole("button", { name: i === 9 ? "Go on to the lines" : "Next question" }).click();
+    }
+    const lines = course.tests.a.lines;
+    for (const [i, l] of lines.entries()) {
+      await p.getByText(`${i + 1} of ${lines.length}`).waitFor(); const cannot = p.getByRole("button", { name: "I can’t tell", disabled: false }); await cannot.waitFor({ timeout: 30_000 });
+      await noAnswer(p, `line ${i + 1}`, lines.map((x) => x.en)); if (!i) { await accessible(p, "type the lines"); await r.shot("dialogue-type"); }
+      if (i === 3) { p = await r.reopen(); await p.getByRole("button", { name: /^Resume/ }).first().click(); await p.getByRole("button", { name: `Resume at line ${i + 1}` }).click(); await p.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor({ timeout: 30_000 }); }
+      if (i === 4) await p.getByRole("button", { name: "I can’t tell" }).click(); else { await p.getByRole("textbox").fill(l.kana); await p.getByRole("button", { name: "Continue" }).click(); }
     }
     await p.getByRole("heading", { name: "The tests in the app are finished" }).waitFor(); await r.shot("finished");
     const ta = await row(r, "base-dialogue");
-    equal([Object.values(ta.results).filter(Boolean).length, !!ta.finishedAt], [7, true], "The dialogue score is saved");
+    equal([Object.values(ta.results).filter(Boolean).length, !!ta.finishedAt], [7, true], "The dialogue score is saved, and typing does not change it");
+    equal([Object.keys(ta.typed!).length, ta.typed!.line4], [lines.length, ""], "Every line is kept");
     await p.getByRole("button", { name: "Back to Today" }).click();
     await p.getByRole("button", { name: "Start session" }).waitFor(); await accessible(p, "today ready"); await r.shot("today-ready");
     equal(r.errors, [], "Page errors and accessibility findings");

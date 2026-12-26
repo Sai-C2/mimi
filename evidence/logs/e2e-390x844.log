@@ -1,14 +1,15 @@
+$ npx tsx tests/e2e/run.ts baseline final
+✓ final (127.8 s)
+✓ baseline (137.2 s)
 
-> mimi@1.0.0 e2e
-> tsx tests/e2e/run.ts
+All passed in 137.2 s
 
-✓ backup (13.9 s)
-✓ baseline (98.6 s)
-✓ gate (1.0 s)
-✓ final (89.6 s)
-✓ say (23.0 s)
-✓ session-b (69.3 s)
-✓ typed (12.8 s)
-✓ session-a (101.8 s)
+$ npx tsx tests/e2e/run.ts gate backup say session-b session-a typed
+✓ gate (1.7 s)
+✓ backup (7.7 s)
+✓ say (22.7 s)
+✓ session-b (68.4 s)
+✓ session-a (96.7 s)
+✓ typed (12.7 s)
 
-All passed in 205.2 s
+All passed in 105.5 s

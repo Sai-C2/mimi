@@ -125,6 +125,7 @@ export type Assessment = {
   id: AssessmentId; startedAt: string; finishedAt: string | null; day: Day;
   /** Fixed at the start so an interrupted test resumes in the same order. */ order: string[];
   /** Per item: true correct, false wrong. For dialogues `choices` holds the raw answers. */ results: Record<string, boolean>; choices?: Record<string, number>;
+  /** What was typed by ear: per word id, or "line0", "line1" and so on in the dialogue tests. "" means "I can't tell". It is measured apart and never decides `results`. */ typed?: Record<string, string>;
   note?: string;
 };
 export type Issue = { id: string; at: string; ref: string; label: string; note: string; cardId?: string; resolved: boolean };

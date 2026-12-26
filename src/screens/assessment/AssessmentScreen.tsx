@@ -45,8 +45,8 @@ export function TestFrame({ title, count, done, total, leave, footer, children, 
 }
 
 /** Shown each time a test opens. The tap on Start also unlocks the audio. */
-export function Intro({ a, title, rules, resume, unit, onStart, leave }: { a: Assessment; title: string; rules: ComponentChildren[]; /** items already finished */ resume: number; unit: string; onStart(): void; leave(): void }) {
-  const total = a.order.length, minutes = TESTS[a.id].minutes;
+export function Intro({ a, title, rules, resume, unit, total = a.order.length, onStart, leave }: { a: Assessment; title: string; rules: ComponentChildren[]; /** items already finished */ resume: number; unit: string; total?: number; onStart(): void; leave(): void }) {
+  const minutes = TESTS[a.id].minutes;
   return (
     <Screen left={<IconButton icon="close" label="Back to Today" onClick={leave} />} footer={<Button onClick={() => { void audio.unlock(); onStart(); }}>{resume ? `Resume at ${unit} ${Math.min(resume + 1, total)}` : "Start"}</Button>}>
       <div class="page-title"><p class="small muted">{a.id.startsWith("final") ? "Second set of tests" : "Baseline"}</p><h1 class="h1">{title}</h1><p class="muted num">{resume ? `${resume} of ${total} finished.` : `${plural(total, unit)}, about ${plural(minutes, "minute")}.`}</p></div>

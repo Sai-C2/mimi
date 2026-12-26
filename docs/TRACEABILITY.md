@@ -104,6 +104,7 @@ Updated after the final test run. The numbers are kept, because the tables refer
 |---|---|---|---|
 | Day 0: paper test, 100 words, 160 trials, dialogue A | `screens/assessment`, `lib/today` | `baseline.e2e`, `evidence` (Today) | automated |
 | The paper test itself | the owner, on paper | | needs owner |
+| Word checks and unseen dialogues typed as heard, stored apart from the result (owner's change) | `screens/assessment`, `lib/measures` | `baseline.e2e`, `final.e2e`, `heard`, `upgrade-test` | automated |
 | Words heard on day 0 left out | `lib/scheduler` | `scheduler` | automated |
 | Day 15: same trials, dialogue B, words of sessions 1 to 7 | `lib/today`, `lib/measures`, `screens/assessment` | `evidence`, `store`, `other/390/today-final`, `final.e2e` | automated |
 | 100 words from the N5 list, covering the dialogues | `content/source/words` | `check`. 4 words outside the list, see DECISIONS | automated |

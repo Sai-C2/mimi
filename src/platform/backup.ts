@@ -54,7 +54,7 @@ const ROWS: Record<(typeof DATA_STORES)[number], Check> = {
   }),
   assessments: shape({
     id: of("base-paper", "base-audio", "base-pairs", "base-dialogue", "final-pairs", "final-dialogue", "final-audio"), startedAt: iso, finishedAt: nul(iso), day,
-    order: list(str), results: map(bool), choices: opt(map(num)), note: opt(str),
+    order: list(str), results: map(bool), choices: opt(map(num)), typed: opt(map(str)), note: opt(str),
   }),
   issues: shape({ id: text, at: iso, ref: str, label: str, note: str, cardId: opt(text), resolved: bool }),
 };

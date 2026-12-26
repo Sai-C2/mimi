@@ -7,7 +7,7 @@ import { audio } from "../../platform/audio.ts";
 import { pairAudio, type Contrast, type Pair, type Sentence, type Step } from "../../types.ts";
 import { Icon } from "../../ui/icons.tsx";
 import { AiMark, Button, Choice, Ja, Meter, PlayButton, useAudio, useOnce, type Tone } from "../../ui/ui.tsx";
-import { press, useClip, useFocusOn, useKit } from "./hooks.ts";
+import { keepKeyboard, press, useClip, useFocusOn, useKit } from "./hooks.ts";
 import { KanaField } from "./KanaField.tsx";
 import { AudioTrouble, Dock, Frame, Mixed, Moras, WrongButton } from "./parts.tsx";
 import { Shadowing } from "./shadowing.tsx";
@@ -126,7 +126,7 @@ function DictationItem({ block, left, s, n, total, preload, onNext }: { block: s
     </Frame>
   );
   return (
-    <Frame {...frame} class="revealed" footer={<Dock clip={clip} right={<Button onClick={() => void once(onNext)}>{n === total ? "Finish" : "Next sentence"}</Button>} />}>
+    <Frame {...frame} class="revealed" footer={<Dock clip={clip} right={<Button onClick={() => { if (n < total) keepKeyboard(); void once(onNext); }}>{n === total ? "Finish" : "Next sentence"}</Button>} />}>
       <div class="reveal-page reveal">
         <div class="stack g3">
           <h1 class="h2" tabIndex={-1} ref={head}>{result.correct ? "Every sound is right" : <><span class="num">{result.right} of {result.total}</span> sounds right</>}</h1>

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { checkHeard, slips } from "../../src/lib/answer.ts";
-import { heardWords } from "../../src/lib/measures.ts";
+import { heardWords, lineKey, typedLines, typedWords } from "../../src/lib/measures.ts";
 import { heardRow } from "../../src/lib/tally.ts";
-import type { Card, Course, Review } from "../../src/types.ts";
+import type { Assessment, Card, Course, Dialogue, Review } from "../../src/types.ts";
 import { emptyProgress } from "./fixtures.ts";
 
 describe("a heard word, typed", () => {
@@ -33,5 +33,22 @@ describe("what typing shows", () => {
     const p = emptyProgress({ cards, reviews: [review("a:ear", "けこん"), review("b:ear", "うみ"), review("b:ear", ""), review("a:ear", "けっこん", "s2")] });
     expect(heardWords(p, course)).toEqual({ ratio: { right: 2, of: 4 }, slips: [{ slip: "sokuon", words: 1 }] });
     expect(heardRow(p, course, "s1")).toEqual([{ name: "Words by ear", value: "1 of 3", note: "typed right" }]);
+  });
+});
+
+describe("what was typed in the tests", () => {
+  const course = { entries: [{ id: "a", readings: ["けっこん"] }, { id: "b", readings: ["うみ"] }] } as Course;
+  const test = (typed?: Record<string, string>, finishedAt: string | null = "2027-01-11T01:00:00Z") => ({ id: "base-audio", finishedAt, order: ["a", "b"], results: { a: true, b: true }, ...(typed ? { typed } : {}) }) as unknown as Assessment;
+  it("counts only words that were typed, because the test had no typing at first", () => {
+    expect(typedWords(test(), course)).toBeNull();
+    expect(typedWords(test({ b: "うみ" }), course)).toEqual({ right: 1, of: 1 });
+    expect(typedWords(test({ a: "けこん", b: "" }), course)).toEqual({ right: 0, of: 2 });
+    expect(typedWords(test({ a: "けこん", b: "うみ" }), course, ["b"])).toEqual({ right: 1, of: 1 });
+  });
+  it("shows nothing before the test is finished", () => expect(typedWords(test({ b: "うみ" }, null), course)).toBeNull());
+  it("counts the sounds of the dialogue lines, and an empty line as nothing heard", () => {
+    const d = { lines: [{ kana: "うみへ いきます。" }, { kana: "いいね。" }] } as Dialogue;
+    expect(typedLines(test(), d)).toBeNull();
+    expect(typedLines(test({ [lineKey(0)]: "うみえいきます", [lineKey(1)]: "" }), d)).toEqual({ right: 7, of: 10 });
   });
 });

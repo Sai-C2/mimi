@@ -12,12 +12,12 @@ export type TestInfo = { name: string; detail: string; minutes: number };
 /** Names and rough times. The times are planning estimates, not measurements. */
 export const TESTS: Record<AssessmentId, TestInfo> = {
   "base-paper": { name: "Official sample test", detail: "On paper", minutes: 60 },
-  "base-audio": { name: "Word check", detail: "100 words", minutes: 15 },
+  "base-audio": { name: "Word check", detail: "100 words, typed by ear", minutes: 25 },
   "base-pairs": { name: "Sound pairs", detail: "160 short words", minutes: 15 },
-  "base-dialogue": { name: "New dialogue", detail: "10 questions", minutes: 6 },
+  "base-dialogue": { name: "New dialogue", detail: "10 questions, then 10 lines to type", minutes: 12 },
   "final-pairs": { name: "Sound pairs", detail: "The same 160 short words", minutes: 15 },
-  "final-dialogue": { name: "New dialogue", detail: "10 questions", minutes: 6 },
-  "final-audio": { name: "Word check", detail: "Words from sessions 1 to 7", minutes: 5 },
+  "final-dialogue": { name: "New dialogue", detail: "10 questions, then 10 lines to type", minutes: 12 },
+  "final-audio": { name: "Word check", detail: "Words from sessions 1 to 7, typed by ear", minutes: 8 },
 };
 export const BASE_IN_APP: AssessmentId[] = ["base-audio", "base-pairs", "base-dialogue"];
 export const FINAL_TESTS: AssessmentId[] = ["final-pairs", "final-dialogue", "final-audio"];

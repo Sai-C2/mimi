@@ -60,7 +60,11 @@ export default async function final() {
     for (const [i, q] of course.tests.b.questions.entries()) {
       await p.getByRole("heading", { name: q.q }).waitFor(); if (!i) { await noKanji(p, "final questions"); await r.shot("dialogue-question"); }
       await p.locator(".choice").nth(i < 8 ? q.answer : (q.answer + 1) % q.options.length).click();
-      await p.getByRole("button", { name: i === 9 ? "Finish" : "Next question" }).click();
+      await p.getByRole("button", { name: i === 9 ? "Go on to the lines" : "Next question" }).click();
+    }
+    for (const [i, l] of course.tests.b.lines.entries()) {
+      await p.getByText(`${i + 1} of ${course.tests.b.lines.length}`).waitFor(); await p.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor({ timeout: 30_000 }); await noAnswer(p, "final line", course.tests.b.lines.map((x) => x.en));
+      await p.getByRole("textbox").fill(l.kana); await p.getByRole("button", { name: "Continue" }).click();
     }
     const talk = await results("final-dialogue", 4, 10); equal(right(talk), 8, "The dialogue score is saved");
     ok(!/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(await p.locator("body").innerText()), "No transcript appears after the test");
@@ -71,12 +75,13 @@ export default async function final() {
     const met = new Set(p0.reviews.filter((x) => first.has(x.sessionId) && x.first && x.cardId.endsWith(":ear")).map((x) => x.cardId.split(":")[0]));
     equal([...words].sort(), [...met].sort(), "The words met in sessions 1 to 7 are asked");
     const meaning = (id: string) => course.entries.find((e) => e.id === id)!.meaning;
-    await p.getByRole("button", { name: "Reveal", disabled: false }).waitFor(); await noAnswer(p, "final word check", [meaning(words[0])]); await accessible(p, "final word check");
+    await p.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor(); await noAnswer(p, "final word check", [meaning(words[0])]); await accessible(p, "final word check");
+    await p.getByRole("textbox").fill(course.entries.find((e) => e.id === words[0])!.readings[0]); await p.getByRole("button", { name: "Continue" }).click(); await p.getByRole("button", { name: "Reveal", disabled: false }).waitFor();
     await p.getByRole("button", { name: "Reveal" }).click(); await p.getByText(meaning(words[0]), { exact: true }).first().waitFor(); await p.waitForTimeout(500); await p.getByRole("button", { name: "Got it" }).click();
     await p.getByText(`2 of ${words.length}`).waitFor();
     await skipAhead(r, "final-audio", 1, { choice: 2, right: () => true });
     p = await r.reopen(); await begin(); await p.getByRole("button", { name: `Resume at word ${words.length}` }).click();
-    await p.getByRole("button", { name: "I don't know it", disabled: false }).click();
+    await p.getByRole("button", { name: "I can’t tell", disabled: false }).click(); await p.getByRole("button", { name: "I don't know it", disabled: false }).click();
     await p.getByRole("heading", { name: "Finished and saved" }).waitFor(); await accessible(p, "final words finished"); await r.shot("words-finished");
     ok((await p.locator("body").innerText()).replace(/\s+/g, " ").includes(`${words.length - 1} of ${words.length}`), "The word score is shown");
 
@@ -87,6 +92,7 @@ export default async function final() {
     const wordsBefore = words.filter((w) => base("base-audio").results[w]).length;
     equal([table["All 100 words"], table["Words from sessions 1–7"], table["New dialogue"], table["Sound pairs, new voice"]],
       [["20 of 100", "Not repeated"], [`${wordsBefore} of ${words.length}`, `${words.length - 1} of ${words.length}`], ["4 of 10", "8 of 10"], ["104 of 160", "127 of 160"]], "Progress compares each test with its own baseline");
+    equal([table["Those words, typed right"][1], /^(\d+) of \1$/.test(table["Sounds typed in its lines"][1])], ["1 of 2", true], "What was typed has its own rows");
     const perContrast = (a: Assessment) => { const o: Record<string, number> = {}; for (const [k, v] of Object.entries(a.results)) { const c = course.pairs.find((x) => x.id === k.split("/")[0])!.contrast; o[c] = (o[c] ?? 0) + (v ? 1 : 0); } return o; };
     equal(["Voicing", "Small っ"].map((n) => table[n]), (["voicing", "sokuon"] as const).map((c) => [`${perContrast(base("base-pairs"))[c]} of 32`, `${perContrast(pairs)[c]} of 32`]), "Each contrast has its own row");
     await r.shot("progress"); await p.locator("#p-t").scrollIntoViewIfNeeded(); await p.locator("#p-t").evaluate((e) => e.scrollIntoView()); await r.shot("progress-tests");

@@ -46,6 +46,8 @@ A **prompt** is one card with its own independent schedule. A word can have up t
 
 **Typing on `ear` cards** (owner's change, 26 December 2026). The typed word trains the ear and shows which sounds are misheard. It never changes the schedule, because a word can be typed right without being understood. "I can't tell" skips it. The repeat at the end of a session asks for the meaning only.
 
+**Typing in the tests** (owner's change, 26 December 2026). In the word checks of day 0 and day 15, type each word as heard, then recall its meaning. In the unseen dialogues, type the 10 lines after the 10 questions. What was typed is stored and shown in Progress. It never changes a result, so the section 10 targets keep their meaning. The minimal-pair test stays a choice between two spellings.
+
 **Typed answers.** Convert romaji to kana inside the app, so the phone keyboard never suggests kanji. Accept any reading listed for that entry, and treat hiragana and katakana as equal. A missing long vowel, small っ or voicing mark is wrong; highlight the exact mora.
 
 **Workload control.** New prompts count all card types together.

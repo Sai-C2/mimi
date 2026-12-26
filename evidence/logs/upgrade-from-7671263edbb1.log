@@ -1,4 +1,4 @@
-old 8379f73e7334, new 7671263edbb1
+old 7671263edbb1, new 62b039335580
 ok 1 the old version holds 13 cards, 15 reviews and an open session
 ok 2 the new version is downloaded and waits
 ok 3 the new version runs offline with every card, review and the open session as before

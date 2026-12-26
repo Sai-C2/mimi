@@ -19,6 +19,7 @@ const session: Session = {
 const trial: Trial = { id: "t1", at: "2026-12-21T09:20:00.000Z", contrast: "long", pairId: "long-1", voice: "f1", side: "b", correct: false, heldOut: false, ms: 1800, task: "s1" };
 const assessments: Assessment[] = [
   { id: "base-paper", startedAt: "2026-12-20T08:00:00.000Z", finishedAt: "2026-12-20T08:01:00.000Z", day: "2026-12-20", order: [], results: {}, note: "Reading 20 of 34" },
+  { id: "base-audio", startedAt: "2026-12-20T08:10:00.000Z", finishedAt: null, day: "2026-12-20", order: ["w001", "w002"], results: { w001: true }, choices: { w001: 2 }, typed: { w001: "よやっく" } },
   { id: "base-pairs", startedAt: "2026-12-20T09:00:00.000Z", finishedAt: null, day: "2026-12-20", order: ["long-1/a/1", "long-1/b/1"], results: { "long-1/a/1": true } },
 ];
 const issue: Issue = { id: "i1", at: "2026-12-21T09:25:00.000Z", ref: "w003", label: "予約", note: "Sounds odd, “quotes” and 日本語", cardId: "w003:ear", resolved: false };

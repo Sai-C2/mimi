@@ -13,7 +13,7 @@ First: iPhone Settings, Display & Brightness, Auto-Lock, **5 minutes**. iPhone m
 | 2 | Tap Share, Add to Home Screen. Leave "Open as Web App" on. Open Mimi from its icon. | Mimi opens without Safari's bars. | ☐ |
 | 3 | Stay on Wi-Fi until the download ends. | The percentage climbs, then "Ready for offline use". | ☐ |
 | 4 | **Audio.** Turn the mute switch **on** and the volume up. Tap Play on the sound check once. | A Japanese greeting on the **first** tap, although muted. | ☐ |
-| 5 | Start the word check. | You hear a word. No text gives it away before "Reveal". | ☐ |
+| 5 | Start the word check. Type what you hear, in kana or romaji, and tap Continue. | You hear a word. The field and "Continue" stay above the keyboard. No text gives the word away before "Reveal". | ☐ |
 | 6 | **Audio.** Lock the phone during a word, wait 10 seconds, unlock, tap Replay. | Same word, with sound. Nothing on the lock screen. | ☐ |
 | 7 | **Audio.** Use another app for a minute, come back, tap Replay. | Same word, with sound. | ☐ |
 | 8 | Get a phone call, or use Siri, while a word plays. Then tap Replay. | The sound works again. | ☐ |

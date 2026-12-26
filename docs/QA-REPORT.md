@@ -1,6 +1,6 @@
 # QA report
 
-Build `7671263edbb1` (the App version in Settings), content `2026-12-26-e61ad636`, tested on 2026-12-26. It adds typing to the listening cards, which the owner asked for after the first release (`8379f73e7334`). Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
+Build `62b039335580` (the App version in Settings), content `2026-12-26-e61ad636`, tested on 2026-12-26. It adds typing to the word checks and the two unseen dialogues, which the owner asked for after build `7671263edbb1` had brought typing to the listening cards. Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
 
 ## Verdict
 
@@ -16,14 +16,15 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | Check | Command | Result | Log |
 |---|---|---|---|
 | Content check, type check, build | `npm run build` | passed, 0 review items waiting | `evidence/logs/build.log` |
-| Unit and simulation, with 365 days | `npm test` | 381 of 381 | `evidence/logs/vitest.log` |
+| Unit and simulation, with 365 days | `npm test` | 384 of 384 | `evidence/logs/vitest.log` |
 | Sound files | `npm run voice:verify` | 879 clips in 873 files, 0 failures | `evidence/logs/voice-verify.log` |
-| Browser, 390 × 844 | `npm run e2e` | 8 of 8 scripts | `evidence/logs/e2e-390x844.log` |
-| Browser, 375 × 667 | session A, typed, day 15 | 3 of 3 | `evidence/logs/e2e-375x667.log` |
-| Browser, 430 × 932 | session A, typed | 2 of 2 | `evidence/logs/e2e-430x932.log` |
+| Browser, 390 × 844 | `npm run e2e`, in two runs | 8 of 8 scripts | `evidence/logs/e2e-390x844.log` |
+| Browser, 375 × 667 | day 0, day 15 | 2 of 2 | `evidence/logs/e2e-375x667.log` |
+| Browser, 430 × 932 | day 0 | 1 of 1 | `evidence/logs/e2e-430x932.log` |
 | Offline and update, this build | `update.mjs --dist dist` | 9 of 9 steps | `evidence/logs/update-dist.log` |
 | Offline and update, sample site with two versions | `update.mjs` | 13 of 13 steps | `evidence/offline-update-fixture.log` |
-| Update from the first release, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-8379f73e7334.log` |
+| Update from build `7671263edbb1`, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-7671263edbb1.log` |
+| The same update in the middle of the day 0 word check, with five answers | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, nothing lost | `evidence/logs/upgrade-word-check.log` |
 | Live address, 2026-12-26 | hash of every file, then install gate, download and offline reload in Chrome | 885 of 885 files identical, 884 of 884 stored, opens offline | `evidence/logs/live-site.log` |
 
 The browser scripts use a clock that can be moved forward and a fake microphone. They show that the steps work, not how a session feels.
@@ -40,6 +41,7 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 |---|---|
 | Block limits | A card that is already open gets up to one more minute, so reviews can last 10 minutes instead of 9 and new prompts 4 instead of 3. The 30-minute stop holds. |
 | Listening cards | The word is typed before the meaning is recalled. The owner asked for it. Only the meaning is graded. |
+| Tests of day 0 and day 15 | Words and dialogue lines are typed as well. Results still count understanding only. The pair test keeps its two choices. Day 0 takes about 15 minutes longer by our estimate. |
 | New words in the pilot | About 22 to 23 in our simulation, if typing makes a review 14 to 18 seconds and a new prompt 40 to 45. Without typing it was 32 to 34, and the spec expected about 36. Slower reviews lower the number of new prompts by the spec's own rule. The real time on a phone is not known yet. |
 | A missed week | Cleared in 2 to 3 study days early on, but 5 to 21 late in a year. The spec says 3. |
 | Word list | 予約, ＡＴＭ, アニメ, ゲーム and お願いします are not on the open N5 list. The spec itself requires them. |
@@ -59,4 +61,4 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 
 ## Best screenshots
 
-In `evidence/screens/e2e/`: `a-today`, `a-ear-type`, `a-ear-wrong`, `a-ear-revealed`, `a-pairs-answer`, `typed-corrected`, `b-recorded`, `b-summary`, `final-progress-tests`. The numbers in them come from the test scripts, not from a learner.
+In `evidence/screens/e2e/`: `word-type`, `word-revealed`, `dialogue-type`, `a-today`, `a-ear-type`, `a-ear-wrong`, `a-ear-revealed`, `a-pairs-answer`, `typed-corrected`, `b-recorded`, `b-summary`, `final-progress-tests`. The numbers in them come from the test scripts, not from a learner.

@@ -1,0 +1,5 @@
+old 7671263edbb1, new 62b039335580
+ok 1 the old version holds five answers of the word check
+ok 2 the new version opens offline at word 6 with the five answers as they were
+ok 3 word 6 is typed and stored beside the old answers
+PASS 3 steps

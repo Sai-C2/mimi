@@ -7,7 +7,7 @@ import { audio } from "../../platform/audio.ts";
 import type { Card, Entry, Grade, Step } from "../../types.ts";
 import { Icon } from "../../ui/icons.tsx";
 import { AiMark, Button, Ja, PlayButton, useOnce } from "../../ui/ui.tsx";
-import { press, useClip, useFocusOn, useGlide, useKit, useTake, type Clip } from "./hooks.ts";
+import { keepKeyboard, press, useClip, useFocusOn, useGlide, useKit, useTake, type Clip } from "./hooks.ts";
 import { KanaField } from "./KanaField.tsx";
 import { AudioTrouble, Dock, Frame, Meaning, MicTrouble, Mixed, Moras, RecordButton, WrongButton } from "./parts.tsx";
 import { Compare } from "./shadowing.tsx";
@@ -34,12 +34,17 @@ function useCard({ step, card }: P) {
   const once = useOnce(), again = step.phase === "reask";
   const [busy, setBusy] = useState(false);
   const active = app.progress.active;
+  /** Called in the tap that leaves this card. The next one may start with a field. */
+  const ahead = () => {
+    const [list, at] = step.phase === "review" ? [active?.reviews, active?.reviewPos] : step.phase === "new" ? [active?.fresh, active?.freshPos] : [];
+    if (list && at !== undefined && /:(ear|eye)$/.test(list[at + 1] ?? "")) keepKeyboard();
+  };
   return {
-    again, busy,
+    again, busy, ahead,
     frame: { block: BLOCK[step.phase], sub: <>{BY_CARD[card.type]} · {step.index + 1} of {step.total}</>, left: active ? blockRemaining(active) : null },
     /** One grade per showing. A repeat at the end of the session changes no schedule. */
     grade: (g: Grade, info: { ms: number; replays: number; typed?: string }) => once(async () => {
-      setBusy(true);
+      setBusy(true); ahead();
       try { await (again ? app.actions.event({ e: "reasked", cardId: card.id }) : app.actions.grade(card.id, g, info)); } finally { setBusy(false); }
     }),
     skip: () => once(() => app.actions.event(again ? { e: "reasked", cardId: card.id } : { e: "cardGone", cardId: card.id })),
@@ -144,7 +149,7 @@ function EyeCard(p: P) {
     if (r.correct) setDone(true);
     return true;
   });
-  const next = () => once(() => (c.again ? app.actions.event({ e: "reasked", cardId: card.id }) : app.actions.next(card.id)));
+  const next = () => once(() => (c.ahead(), c.again ? app.actions.event({ e: "reasked", cardId: card.id }) : app.actions.next(card.id)));
 
   if (!done) return (
     <Frame {...c.frame} class="typing">

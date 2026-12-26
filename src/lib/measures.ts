@@ -1,5 +1,5 @@
-import type { Assessment, AssessmentId, CardType, Contrast, Course, Day, Progress, Session } from "../types.ts";
-import { checkHeard, slips, type Slip } from "./answer.ts";
+import type { Assessment, AssessmentId, CardType, Contrast, Course, Day, Dialogue, Progress, Session } from "../types.ts";
+import { checkDictation, checkHeard, slips, type Slip } from "./answer.ts";
 import { addDays, diffDays } from "./days.ts";
 import { contrastAccuracy } from "./pairs.ts";
 import { KNOWN_GAP_DAYS } from "./scheduler.ts";
@@ -86,6 +86,19 @@ export function heardWords(progress: Progress, course: Course, sessionId?: strin
     else if (r.typed) for (const s of slips(c.marks)) count.set(s, (count.get(s) ?? 0) + 1);
   }
   return of ? { ratio: { right, of }, slips: [...count].map(([slip, words]) => ({ slip, words })).sort((a, b) => b.words - a.words) } : null;
+}
+
+/** Words typed right in a word check. Only words that were typed: the test had no typing at first. */
+export function typedWords(a: Assessment | undefined, course: Course, only?: string[]): Ratio | null {
+  const list = Object.entries(a?.typed ?? {}).flatMap(([id, text]) => { const e = course.entries.find((x) => x.id === id); return e && (!only || only.includes(id)) ? [checkHeard(text, e.readings[0]!).correct] : []; });
+  return a?.finishedAt && list.length ? { right: list.filter(Boolean).length, of: list.length } : null;
+}
+export const lineKey = (i: number) => `line${i}`;
+/** Sounds typed right in the lines of an unseen dialogue. */
+export function typedLines(a: Assessment | undefined, d: Dialogue): Ratio | null {
+  if (!a?.finishedAt || !a.typed) return null;
+  const all = d.lines.map((l, i) => checkDictation(a.typed![lineKey(i)] ?? "", l.kana));
+  return { right: all.reduce((n, x) => n + x.right, 0), of: all.reduce((n, x) => n + x.total, 0) };
 }
 
 /** The section 10 measures and the separate skill counts. `day` is today's study day. */

@@ -49,6 +49,11 @@ Defaults chosen where the spec was silent, unclear or contradicts itself. One li
 | Listening cards are typed first, then recalled. Only the meaning is graded. | The owner asked for it on 2026-12-26. Before that, `ear` had no typing. |
 | Typing counts in the time per review. | It is real time from the nine minutes. The spec's formula then allows fewer new prompts: about 22 to 23 words in the pilot instead of 32 to 34, if a review takes 14 to 18 seconds. |
 | On a listening card, another spelling of the same sound is right (べんきょお, ちづ). On a reading card it is wrong. | One checks the ear, the other the reading. |
+| The word checks and the unseen dialogues are typed too. The typed text is stored beside the result and never decides it. | The owner asked for typing in all tests on 2026-12-26. The targets of section 10 are about understanding. |
+| The dialogue lines are typed after the ten questions. | Before them, the lines could be replayed and the questions would become easier. |
+| The word check shows the sound correction only after Reveal. "I don't know it" shows nothing, also not whether the typing was right. | Unknown words are taught later and must stay new. |
+| The pair test keeps its two choices. | It measures whether two sounds are told apart, against guessing at half. Typing 160 words measures more than that contrast, could not be compared with the practice, and takes much longer. |
+| Answers of a word check that was begun before typing existed stay as they are. Only typed words count in the typing row. | Nobody should have to repeat them. |
 | "I can't tell" is stored as an empty answer and counts as not heard. Answers from before the change have none and are left out. | The share then stays honest. |
 | Fuzz is off in `ts-fsrs`. | Results can be repeated and the worked example can be tested. |
 | A card's date never runs backwards. | Flying west can put the phone a day behind the last review. |

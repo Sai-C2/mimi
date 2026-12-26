@@ -62,6 +62,22 @@ export function useKeyboardRoom(form: RefObject<HTMLFormElement | null>, change:
   }, [change]);
 }
 
+/**
+ * iPhone opens the keyboard only for a focus that happens inside a tap. When the next screen starts with a field, call this in the tap:
+ * a hidden field takes the keyboard and hands it over as soon as the real one appears. If none does, the keyboard closes again.
+ */
+export function keepKeyboard() {
+  let f = document.getElementById("kb-hold") as HTMLInputElement | null;
+  if (!f) {
+    f = Object.assign(document.createElement("input"), { id: "kb-hold", type: "text", tabIndex: -1, autocomplete: "off" });
+    f.setAttribute("aria-hidden", "true"); f.setAttribute("autocapitalize", "none"); f.setAttribute("autocorrect", "off");
+    f.style.cssText = "position:fixed;top:40%;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none";
+    document.body.append(f);
+  }
+  f.value = ""; f.focus({ preventScroll: true });
+  setTimeout(() => { if (document.activeElement === f) f!.blur(); }, 1200);
+}
+
 /** Feedback that appears below the fold is brought above the fixed action, with as little movement as possible. */
 export function useIntoView<T extends HTMLElement>(): RefObject<T | null> {
   const ref = useRef<T>(null);
