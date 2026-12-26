@@ -9,6 +9,7 @@ This is the pilot: 100 words, 7 dialogues, 40 minimal pairs, two unseen test dia
 | [STATUS.md](STATUS.md) | Where the work stands and the next action |
 | [IPHONE-CHECKLIST.md](IPHONE-CHECKLIST.md) | What the owner checks on the phone |
 | [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Each requirement, its code, its evidence, and what is missing |
+| [docs/QA-REPORT.md](docs/QA-REPORT.md) | What was tested, with results and known limits |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Choices made where the spec was silent or contradicts itself |
 
 **Not done yet:** the site is not live, nobody has run the iPhone checklist, no person has listened to the audio, and no native speaker has checked the sentences. "Works on iPhone" may only be written after the owner has run the checklist.
@@ -34,7 +35,7 @@ npm run dev
 | `npm run preview` | Serves `dist/` at port 4173 |
 | `npm test` | Unit and simulation tests, including 365 simulated days |
 | `npm run test:sim` | Prints the workload figures of the simulation |
-| `npm run e2e` | Runs the build in Chrome: install gate, baseline, two full sessions, typed answers, backup. Writes screenshots to `evidence/screens/e2e/` |
+| `npm run e2e` | Runs the build in Chrome: install gate, baseline, two full sessions, typed answers, speaking, the day 15 tests, backup. Writes screenshots to `evidence/screens/e2e/` |
 | `npm run voice:verify` | Measures every sound file. Writes `evidence/audio/report.json` |
 | `node tests/offline/update.mjs --dist dist` | Offline and interrupted update test on the finished build. Without `--dist` it uses a small sample site |
 

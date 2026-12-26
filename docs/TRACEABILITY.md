@@ -1,6 +1,6 @@
 # Traceability
 
-An audit of SPEC.md sections 1 to 8 and of the screens and release gates in [MASTER-PROMPT.md](MASTER-PROMPT.md). Done on 2026-12-26 by reading the code and the tests at commit `56e43ce`, plus screen changes that were in the working copy but not committed yet. Fixes were still going on. The auditor ran no unit, browser or update test and no build, only the simulation report (`npm run test:sim`). The pictures are older than the last screen changes.
+An audit of SPEC.md sections 1 to 8 and of the screens and release gates in [MASTER-PROMPT.md](MASTER-PROMPT.md). Done on 2026-12-26 by reading the code and the tests at commit `56e43ce`, plus screen changes that were in the working copy but not committed yet. The auditor ran only the simulation report (`npm run test:sim`). The gaps and the rows they touch were updated after the fixes and the final test run.
 
 **States**
 
@@ -17,20 +17,22 @@ Short names: `year`, `session`, `check` and so on are `year.test.ts`, `session.t
 
 ## Open gaps, most serious first
 
+Updated after the final test run. The numbers are kept, because the tables refer to them. Results are in [QA-REPORT.md](QA-REPORT.md).
+
 1. **Nothing has been run on an iPhone.** All nine iPhone rows are open.
 2. **No person has listened to the 879 clips**, and no native speaker has checked a sentence.
 3. **The site is not live.** The owner has not chosen a host.
-4. **No record of a passing final run.** The repository holds no log of `npm test`, `npm run e2e` or `update.mjs --dist dist` on a final build. `evidence/offline-update-fixture.log` covers a small sample site.
-5. **The second-model review is not finished.** It covered 297 items: 269 fine, 22 small points, 6 to fix. The texts were then changed, and 32 changed items wait for a new verdict (`content/reviews/pending.md`). The content check now fails until they have one, so `npm run build` should fail at this commit.
+4. Closed. The logs of the final run are in `evidence/logs/`.
+5. Closed. Every changed item has a new verdict and no fix is open.
 6. **Reviews can last 10 minutes and new prompts 4**, not 9 and 3, because an open card gets one more minute. The year test accepts these longer limits.
 7. **"Median session length 30 minutes or less" cannot be missed.** The app stops at 30 minutes of its own clock and measures with that clock. Only the owner's wall clock can test it.
-8. **The day 15 tests have no browser test**, only unit tests and pictures made with sample data.
-9. **The "not checked by a native speaker" mark is missing on the questions of the unseen dialogues.** In lessons it was added everywhere during this audit. The only way to record that a person has checked a sentence is to change its `origin`.
-10. **No "this looks wrong" button** on shadowing lines and in the tests. It was added to questions, gaps and pairs during this audit. These are logged, but only cards are suspended.
-11. **No test covers the weekly backup reminder.** It now appears after 7 days.
-12. **The safety copies** made before a restore or a schema change cannot be brought back from any screen.
-13. **The roleplay button** is only on the finish screen, where the session clock still runs, and it is gone after Done. The spec wants it outside the 30 minutes.
-14. **No QA report**, although the master prompt asks for one.
+8. Closed. `final.e2e` runs the three day 15 tests in the browser.
+9. The unseen dialogues play sound only, and show no "not checked by a native speaker" mark.
+10. **No "this looks wrong" button** on shadowing lines and in the tests. Reports on questions, gaps and pairs are logged, but only cards are suspended.
+11. Closed. `tests/app/backup-nudge.test.ts` covers the weekly reminder.
+12. The safety copies made before a restore or a schema change cannot be brought back from any screen.
+13. Closed. The roleplay button is also on Today after the session has ended.
+14. Closed. The QA report is written.
 15. Smaller: speaking results are counted but not shown in Progress. Dictation results are not stored. The loop button and the colour contrast have no automated test. The code has no licence file.
 
 ## 1. Purpose
@@ -58,7 +60,7 @@ Short names: `year`, `session`, `check` and so on are `year.test.ts`, `session.t
 | Day A order | `lib/session`, `screens/session/dialogue` | `session` (exact step order), `session-a.e2e` | automated |
 | Day B: listen, 5 gaps with audio, shadowing | same | `session-b.e2e`, `check` | automated |
 | "Talk to Claude" prompt with all rules, copied by hand | `lib/roleplay`, `screens/session/Summary` | `evidence` (roleplay prompt) | automated |
-| ... and outside the 30 minutes | `screens/session/Summary` | `e2e/a-summary` | not done, gap 13 |
+| ... and outside the 30 minutes | `screens/session/Summary` | `e2e/a-summary`, `e2e/a-today-done` | seen in screenshots |
 | No API key | whole source | Searched, none found. The page policy allows only its own site | automated (`gate.e2e`) |
 
 ## 3. Cards and scheduling
@@ -103,7 +105,7 @@ Short names: `year`, `session`, `check` and so on are `year.test.ts`, `session.t
 | Day 0: paper test, 100 words, 160 trials, dialogue A | `screens/assessment`, `lib/today` | `baseline.e2e`, `evidence` (Today) | automated |
 | The paper test itself | the owner, on paper | | needs owner |
 | Words heard on day 0 left out | `lib/scheduler` | `scheduler` | automated |
-| Day 15: same trials, dialogue B, words of sessions 1 to 7 | `lib/today`, `lib/measures`, `screens/assessment` | `evidence`, `store`, `other/390/today-final`. No browser test | automated, gap 8 |
+| Day 15: same trials, dialogue B, words of sessions 1 to 7 | `lib/today`, `lib/measures`, `screens/assessment` | `evidence`, `store`, `other/390/today-final`, `final.e2e` | automated |
 | 100 words from the N5 list, covering the dialogues | `content/source/words` | `check`. 4 words outside the list, see DECISIONS | automated |
 | Polite and plain form of each verb | `tools/content/build.ts` | `check` (帰る) | automated |
 | 7 dialogues of 6 to 8 lines, topics as in the table | `content/source/dialogues` | `check` | automated |
@@ -114,7 +116,7 @@ Short names: `year`, `session`, `check` and so on are `year.test.ts`, `session.t
 | Audio reading equals the stored one | `tools/content/reading.ts` | `check`, `reading` | automated |
 | Grammar note names a published page | `content/source/dialogues` (Irodori) | `check` tests that a source is there, not that the page says so | automated |
 | Taught grammar and listed words only | `tools/content/gate.ts` | `check` | automated |
-| Reviewed by a second model | `content/reviews`, `tools/content/review.ts` | `tests/content/review.test.ts`. The check fails while a verdict is missing or old | not done, gap 5 |
+| Reviewed by a second model | `content/reviews`, `tools/content/review.ts` | `tests/content/review.test.ts`. The check fails while a verdict is missing or old | automated |
 | Mark "not checked by a native speaker" | `ui/ui.tsx` | `e2e/a-ear-revealed`, `e2e/a-dictation-wrong` | seen in screenshots on cards and dictation, gap 9 for the tests |
 | "This looks wrong" suspends and logs, on every card | `screens/session/parts`, `app/store` | `store` (reports), `typed.e2e`, `e2e/typed-report` | automated, gap 10 |
 | Corrections table | `content/source` | 易, 便宜, 心中, 書ぐ in `check`. The other examples are not in the course | automated |
@@ -135,10 +137,10 @@ Short names: `year`, `session`, `check` and so on are `year.test.ts`, `session.t
 | Hosted | | README | needs owner, gap 3 |
 | Audio made at build time and credited | `tools/voice`, Settings | `evidence/audio/report.json` | automated |
 | Web Audio, unlocked by the first tap | `platform/audio` | `audio` with a stand-in for the phone | needs iPhone |
-| Update complete, checked, used on next launch | `src/sw`, `platform/offline` | `update.mjs` | automated, gap 4 |
+| Update complete, checked, used on next launch | `src/sw`, `platform/offline` | `update.mjs` | automated |
 | Schema change: snapshot, one transaction, restore | `platform/db`, `platform/migrations` | `db` (schema changes) | automated |
 | One backup file by the share sheet | `platform/backup` | `backup`, `backup.e2e` | needs iPhone |
-| Reminder every 7 days | `screens/today/BackupNudge` | `other/390/today-paused`. Test: not found | seen in screenshots, gap 11 |
+| Reminder every 7 days | `screens/today/BackupNudge` | `backup-nudge`, `other/390/today-paused` | automated |
 | Restore checks first, all or nothing | `platform/backup`, `platform/db` | `backup`, `db` (replaceAll), `backup.e2e` | automated |
 | A tab shows install steps and blocks study | `main.tsx`, `screens/install` | `gate.e2e`, `e2e/gate-install` | automated |
 | Persistent storage asked for, not promised | `platform/env`, `app/store` | `env`, `e2e/baseline-welcome-keep` | automated |
@@ -154,7 +156,7 @@ Short names: `year`, `session`, `check` and so on are `year.test.ts`, `session.t
 | Kanji hidden | `session-a.e2e`, `session-b.e2e`, `baseline.e2e` search the screen and the accessible names. `e2e/a-ear-hidden`, `a-listen-first`, `a-dictation` | automated, seen in screenshots |
 | Content checks | `check` (易, 便宜, たい, エエガ) | automated |
 | Recovery | `backup`, `store`, `backup.e2e` | automated, and needs iPhone (rows 16, 17) |
-| Interrupted update | `update.mjs`, 12 steps passed on the sample site only | automated, and needs iPhone (row 18) |
+| Interrupted update | `update.mjs`, on the sample site and on the final build | automated, and needs iPhone (row 18) |
 | Offline full session | `session-b.e2e` ends with the server gone | needs iPhone (row 11) |
 | Audio: first tap, lock, app switch | `audio` | needs iPhone (rows 4, 6, 7) |
 | Recording | `recorder`, `session-b.e2e` with a fake microphone | needs iPhone (row 13) |
@@ -174,7 +176,7 @@ Row numbers refer to [IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md). "Works on iP
 | 3 Listening, retry without a grade, no media titles | `session-a.e2e`, `audio`, `other/390/sound-error` | automated, seen in screenshots |
 | 4 Reveal and recall | `typed.e2e`, `session` (one grade), `e2e/typed-corrected`, `session/say-*` | automated, seen in screenshots |
 | 5 Dialogue and practice, microphone denied | `session-a.e2e`, `session-b.e2e`, `recorder`, `session/dlg-b3-denied` | automated, seen in screenshots |
-| 6 Finish and progress, no combined score | `evidence`, `other/390/progress-*`, `e2e/a-summary`. Speaking not shown | seen in screenshots, gaps 13 and 15 |
+| 6 Finish and progress, no combined score | `evidence`, `other/390/progress-*`, `e2e/a-summary`. Speaking not shown | seen in screenshots, gap 15 |
 | 7 Settings and recovery | `backup.e2e`, `other/390/settings-*`, `other/390/restore*` | automated, gap 12 |
 
 ## Master prompt: release gates
@@ -191,8 +193,8 @@ Row numbers refer to [IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md). "Works on iP
 | Test material kept out of practice | `check`, `evidence` | automated |
 | Release stops without audio, reading or source | `check`, inside `npm run build` | automated |
 | Release stops without the required review | `tests/content/review.test.ts`, `npm run check:content` | automated |
-| Final build: offline and update checked | log not found | not done, gap 4 |
+| Final build: offline and update checked | `evidence/logs/update-dist.log` | automated |
 | Screens at 390 × 844, main flows at 375 × 667 and 430 × 932 | `e2e/`, `session/`, `other/`. The auditor looked at a selection, mostly at 390 | seen in screenshots |
 | Live address checked | | needs owner, gap 3 |
 | README, iPhone checklist | written | seen by reading |
-| QA report | not found | not done, gap 14 |
+| QA report | [QA-REPORT.md](QA-REPORT.md) | seen by reading |

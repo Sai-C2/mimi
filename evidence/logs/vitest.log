@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/user/mimi
+
+ ✓ tests/content/review.test.ts (12 tests) 4851ms
+   ✓ the second-model gate (7)
+     ✓ fails on a missing verdict 527ms
+     ✓ fails on a verdict for older text 989ms
+     ✓ lets a minor note pass only once it is settled 710ms
+     ✓ does not accept the author as the reviewer, or records of items that do not exist 489ms
+     ✓ shows the true state on every word, and never claims a native speaker 583ms
+ ✓ tests/platform/db.test.ts (21 tests) 511ms
+ ✓ tests/lib/course.test.ts (3 tests) 289ms
+ ✓ tests/app/store.test.ts (27 tests) 289ms
+ ✓ tests/voice/voice.test.ts (24 tests) 353ms
+ ✓ tests/lib/days.test.ts (18 tests) 280ms
+ ✓ tests/lib/evidence.test.ts (16 tests) 216ms
+ ✓ tests/platform/audio.test.ts (13 tests) 254ms
+ ✓ tests/content/check.test.ts (48 tests) 8670ms
+   ✓ planted dictionary errors (13)
+     ✓ 便宜 with only one of its two readings 362ms
+     ✓ a rare reading that the app would show 372ms
+     ✓ 99 words, or one id twice 391ms
+   ✓ audio (9)
+     ✓ a missing file, a changed file and a wrong size fail 581ms
+ ✓ tests/platform/backup.test.ts (12 tests) 112ms
+ ✓ tests/lib/session.test.ts (21 tests) 70ms
+ ✓ tests/platform/range.test.ts (2 tests) 40ms
+ ✓ tests/platform/recorder.test.ts (8 tests) 53ms
+ ✓ tests/content/reading.test.ts (29 tests) 23ms
+ ✓ tests/lib/typed.test.ts (52 tests) 53ms
+ ✓ tests/platform/wakelock.test.ts (3 tests) 23ms
+ ✓ tests/lib/scheduler.test.ts (31 tests) 25ms
+ ✓ tests/platform/env.test.ts (3 tests) 13ms
+ ✓ tests/lib/rare.test.ts (3 tests) 8ms
+ ✓ tests/app/backup-nudge.test.ts (2 tests) 4ms
+ ✓ tests/lib/tally.test.ts (3 tests) 4ms
+ ✓ tests/sim/year.test.ts (10 tests) 27651ms
+   ✓ 365 days (10)
+     ✓ has no sibling clash and no session over its limits in Asia/Hong_Kong 6020ms
+     ✓ has no sibling clash and no session over its limits in America/New_York 4100ms
+     ✓ has no sibling clash and no session over its limits in Europe/London 2699ms
+     ✓ has no sibling clash and no session over its limits in Australia/Lord_Howe 2908ms
+     ✓ has no sibling clash and no session over its limits in UTC 2797ms
+     ✓ keeps every rule while travelling across time zones 2514ms
+     ✓ brings new prompts to 0 when reviews slow to 15 s with a full queue, then recovers 2804ms
+     ✓ clears a 7 day absence after two months within 3 study days 368ms
+     ✓ brings new prompts to 0 after a 7 day absence late in the year, then recovers without a reset 3019ms
+     ✓ runs out of words honestly on the 100 word pilot course 418ms
+
+ Test Files  22 passed (22)
+      Tests  361 passed (361)
+   Start at  16:08:16
+   Duration  27.83s (tests 97%, import 2%, transform 1%)
+

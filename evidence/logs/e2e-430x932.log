@@ -1,0 +1,9 @@
+
+> mimi@1.0.0 e2e
+> tsx tests/e2e/run.ts session-b typed say
+
+✓ typed (14.5 s)
+✓ say (21.9 s)
+✓ session-b (67.2 s)
+
+All passed in 67.2 s
