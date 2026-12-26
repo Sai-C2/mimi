@@ -1,5 +1,6 @@
 /** Reads the authored files in content/source. No dictionary data here. */
 import { DIALOGUES, TEST_DIALOGUES, type DialogueSource } from "../../content/source/dialogues.ts";
+import { COUNTED_ROWS, NOTE_ROWS } from "../../content/source/notes.ts";
 import { PAIR_FORMS, PAIR_ROWS } from "../../content/source/pairs.ts";
 import { SAY_MODEL, WORD_ROWS } from "../../content/source/words.ts";
 import type { Contrast, Seg } from "../../src/types.ts";
@@ -56,3 +57,12 @@ export function pairRows(src = PAIR_ROWS): PairRow[] {
 export const fillGap = (g: { ja: string; gap: string }) => g.ja.replace("＿", g.gap);
 export const sources = { dialogues: DIALOGUES, tests: TEST_DIALOGUES, sayModel: SAY_MODEL };
 export type { DialogueSource };
+
+export const hasKanji = (s: string) => /[\u3400-\u9fff々〆]/.test(s);
+
+export type NoteRow = { written: string; reading: string; seq: number; glosses: string[]; /** Not on the open N5 list. */ offList: boolean };
+export const noteRows = (src = NOTE_ROWS): NoteRow[] => src.trim().split("\n").map((line) => {
+  const [written, reading, seq, gloss] = line.replace(/^\*/, "").split("|") as [string, string, string, string];
+  return { written, reading, seq: Number(seq), glosses: gloss.split(/, (?=[^,])/), offList: line.startsWith("*") };
+});
+export const countedRows = () => COUNTED_ROWS.trim().split("\n").map((l) => { const [written, reading, meaning] = l.split("|") as [string, string, string]; return { written, reading, meaning }; });

@@ -30,7 +30,7 @@ export function allAudioItems(): AudioItem[] {
     for (const v of voices) add(`word/${w.id}/${v}`, v, w.ruby);
     add(`example/${w.id}`, voices[0], w.example);
     const say = sources.sayModel[w.id];
-    if (say) add(`say/${w.id}`, voices[0], say);
+    if (say) add(`say/${w.id}`, voices[0], say.ja);
   }
   for (const d of [...sources.dialogues, ...sources.tests]) {
     const training = sources.dialogues.includes(d);

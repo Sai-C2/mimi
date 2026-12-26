@@ -1,11 +1,11 @@
 /**
  * Tap-notes: N5-list words that appear in sentences but are not among the 100, plus the few set phrases.
  * written | reading | JMdict sequence number | glosses from ONE JMdict sense
- * "*" in front = not on the open N5 list; the reason must be in SET_PHRASES or NAMES.
+ * "*" in front = not on the open N5 list; the reason must be in SET_PHRASES or COMPOUNDS.
  */
 export const NOTE_ROWS = String.raw`
 何|なに|1577100|what
-何時|なんじ|1188770|what time
+*何時|なんじ|1188770|what time
 テレビ|テレビ|1080510|television, TV
 店|みせ|1582120|shop, restaurant
 本|ほん|1522150|book
@@ -57,7 +57,7 @@ export const NOTE_ROWS = String.raw`
 どうぞ|どうぞ|1189130|here you are
 お兄さん|おにいさん|1001830|older brother
 もしもし|もしもし|1012550|hello
-ない|ない|1529520|nonexistent
+ない|ない|1529520|nonexistent, not being
 忘れる|わすれる|1519210|to leave carelessly
 カメラ|カメラ|1038350|camera
 出口|でぐち|1338850|exit
@@ -70,7 +70,7 @@ export const NOTE_ROWS = String.raw`
 母|はは|1514990|mother
 買い物|かいもの|1589730|shopping
 二つ|ふたつ|1461160|two
-もう一度|もういちど|2005860|once more, again
+*もう一度|もういちど|2005860|once more, again
 *日本語|にほんご|1464530|Japanese
 *すみません|すみません|1295060|excuse me, I'm sorry
 *ありがとうございます|ありがとうございます|1541040|thank you
@@ -85,6 +85,8 @@ export const SET_PHRASES: Record<string, string> = {
   "お願いします": "Spec section 9 requires 予約をお願いします in unseen dialogue B.",
   "日本語": "Name of the learner's own subject: 日本 plus 〜語, which is on the list.",
 };
+/** One dictionary word built only from pieces that are on the N5 list. */
+export const COMPOUNDS: Record<string, string[]> = { "何時": ["何", "～時"], "もう一度": ["もう", "一", "～度"] };
 /** Proper names used in the sentences. */
 export const NAMES: Record<string, string> = { "リー": "リー", "まい": "まい", "佐藤": "さとう", "田中": "たなか", "中野": "なかの" };
 

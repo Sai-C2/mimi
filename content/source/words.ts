@@ -108,7 +108,7 @@ w100|7|{奥|おく}さん|w|wife|-|{奥|おく}さんは {今|いま}、{何|な
 `;
 
 /** Words with a `say` model shorter than the example sentence. */
-export const SAY_MODEL: Record<string, string> = { w060: "{予約|よやく}しました。" };
+export const SAY_MODEL: Record<string, { ja: string; en: string }> = { w060: { ja: "{予約|よやく}しました。", en: "I made a reservation." } };
 
 /** Spec section 5 asks for the open N5 list. These five are not on it; the spec itself requires them. */
 export const SPEC_EXCEPTIONS: Record<string, string> = {
@@ -166,3 +166,6 @@ export const CHINESE: Record<string, Zh> = {
 export const NO_CANTONESE: Record<string, string> = {
   w058: "Unihan gives only koeng4 for 強. That is not the reading used in 勉強, so none is shown.",
 };
+
+/** Second everyday readings of the same kanji that JMdict keeps under another number. Typed answers accept them. */
+export const ALSO_READ: Record<string, { reading: string; seq: number }> = { w006: { reading: "うち", seq: 1191740 } };

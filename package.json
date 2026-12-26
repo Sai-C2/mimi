@@ -5,6 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "refs": "tsx tools/content/refs.ts",
+    "content": "tsx tools/content/build.ts",
+    "check:content": "tsx tools/content/check.ts",
+    "build": "npm run check:content && tsc && vite build && tsx tools/build/service-worker.ts",
+    "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "icons": "tsx tools/icons/build.ts",
     "e2e": "tsx tests/e2e/run.ts"

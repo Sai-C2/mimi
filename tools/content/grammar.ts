@@ -1,0 +1,42 @@
+/**
+ * The explicit grammar allowlist. Lesson 0 is what a learner at about 30% of N5 is assumed to know already.
+ * The gate in gate.ts gives every construction it meets one of these tags. Anything without a tag fails.
+ */
+export const GRAMMAR = {
+  "です": { lesson: 0, what: "noun or predicative adjective + です" },
+  "ます": { lesson: 0, what: "ます, non-past" },
+  "ません": { lesson: 0, what: "ません" },
+  "ました": { lesson: 0, what: "ました" },
+  "は": { lesson: 0, what: "topic は" },
+  "も": { lesson: 0, what: "も, also" },
+  "の": { lesson: 0, what: "の between nouns" },
+  "を": { lesson: 0, what: "object or path を" },
+  "が": { lesson: 0, what: "subject が" },
+  "と": { lesson: 0, what: "と with nouns: and, with" },
+  "か": { lesson: 0, what: "question か" },
+  "ね": { lesson: 0, what: "ね" },
+  "よ": { lesson: 0, what: "よ" },
+  "から": { lesson: 0, what: "から after a place or time: from" },
+  "まで": { lesson: 0, what: "まで: until, as far as" },
+  "counter": { lesson: 0, what: "numbers with counters and clock times" },
+  "いいですね": { lesson: 0, what: "the set phrases いいですね and 〜がいいですか" },
+  "をください": { lesson: 0, what: "a thing + ください" },
+  "に": { lesson: 1, what: "に: place, clock time, destination, target" },
+  "で": { lesson: 1, what: "で: place of an action, means" },
+  "へ": { lesson: 1, what: "へ: direction" },
+  "います (place)": { lesson: 1, what: "います for being somewhere" },
+  "あります": { lesson: 2, what: "あります: there is a thing" },
+  "います": { lesson: 2, what: "〜がいます: there is a person or animal" },
+  "い + noun": { lesson: 3, what: "い-adjective before a noun" },
+  "な + noun": { lesson: 3, what: "な-adjective before a noun" },
+  "くない": { lesson: 3, what: "くない" },
+  "て": { lesson: 5, what: "て joining steps" },
+  "てください": { lesson: 5, what: "てください" },
+  "plain non-past": { lesson: 6, what: "plain verb, adjective or noun ending without です or ます" },
+  "plain past": { lesson: 6, what: "plain past た and かった" },
+  "plain negative": { lesson: 6, what: "ない and なかった" },
+  "だ": { lesson: 6, what: "だ" },
+  "question without か": { lesson: 6, what: "casual question without か" },
+  "ている": { lesson: 7, what: "ている" },
+} as const satisfies Record<string, { lesson: number; what: string }>;
+export type GrammarTag = keyof typeof GRAMMAR;
