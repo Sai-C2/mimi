@@ -144,8 +144,9 @@ function sameSound(t: string, e: string, particle: boolean, expectedBefore: stri
 }
 
 /** Dictation, compared mora by mora. `right` counts morae heard correctly, including ones with a different spelling. */
-export function checkDictation(typed: string, expectedKana: string): { correct: boolean; right: number; total: number; marks: Mark[]; message: string } {
-  const mine = morae([...finalKana(typed)].filter((c) => !IGNORED.test(c)).join(""));
+export function checkDictation(typed: string, expectedKana: string): { correct: boolean; typed: string; right: number; total: number; marks: Mark[]; message: string } {
+  const clean = [...finalKana(typed)].filter((c) => !IGNORED.test(c)).join("");
+  const mine = morae(clean);
   const theirs = expectedMorae(expectedKana);
   const { marks } = align(mine, theirs.map((x) => x.mora), (t, j, tb) => {
     const e = theirs[j]!;
@@ -156,5 +157,5 @@ export function checkDictation(typed: string, expectedKana: string): { correct: 
   const correct = mine.length > 0 && marks.every((m) => m.kind === "ok" || m.kind === "spelling");
   const spelling = marks.findIndex((m) => m.kind === "spelling");
   const message = mine.length === 0 ? "Nothing was typed." : !correct ? summary(marks, "This sentence") : spelling >= 0 ? `You heard it right. ${explain(marks, spelling, "This sentence")}` : "Right.";
-  return { correct, right, total: theirs.length, marks, message };
+  return { correct, typed: clean, right, total: theirs.length, marks, message };
 }

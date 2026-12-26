@@ -1,6 +1,8 @@
-import type { ActiveSession, BlockName, Card, Course, Day, Dialogue, DialogueStep, DialogueStepA, DialogueStepB, PracticeKind, Progress, Sentence, Session, SessionEvent, Step } from "../types.ts";
-import { heardOnDayZero, dueList, planNew } from "./scheduler.ts";
-import { rng, shuffle } from "./rng.ts";
+import type { ActiveSession, BlockName, Card, Course, Day, Dialogue, DialogueStep, DialogueStepA, DialogueStepB, PracticeKind, Progress, SessionEvent, Step } from "../types.ts";
+import { completedCount, nextDialogue } from "./journey.ts";
+import { dueList, planNew } from "./scheduler.ts";
+
+export { closeSession, nextDialogue } from "./journey.ts";
 
 const MIN = 60_000;
 export const TOTAL_MS = 30 * MIN;
@@ -16,38 +18,29 @@ export const dialogueSteps = (day: "A" | "B"): DialogueStep[] => (day === "A" ? 
 const ROTATION: PracticeKind[] = ["pairs", "dictation", "shadowing"];
 
 const dialogueOf = (course: Course, id: string): Dialogue | undefined => course.dialogues.find((d) => d.id === id);
-const completedCount = (p: Progress): number => p.sessions.filter((s) => s.completed).length;
-
-/**
- * Dialogues advance by completed session, never by date. Each is used on day A and day B.
- * After the last dialogue the course starts again from the first as review. Tests A and B are never returned.
- * `index` counts from 0 inside the course.
- */
-export function nextDialogue(progress: Progress, course: Course): { dialogueId: string; day: "A" | "B"; index: number; review: boolean } {
-  const done = completedCount(progress);
-  const slot = done % (course.dialogues.length * 2);
-  const index = slot >> 1;
-  return { dialogueId: course.dialogues[index]!.id, day: slot % 2 === 0 ? "A" : "B", index, review: done >= course.dialogues.length * 2 };
-}
 /** Dialogues whose day B was completed, other than today's. Safe to replay with nothing spoiled. */
 function earlierDialogues(progress: Progress, course: Course, today: string): Dialogue[] {
   const done = new Set(progress.sessions.filter((s) => s.completed && s.dialogueDay === "B").map((s) => s.dialogueId));
   return course.dialogues.filter((d) => d.id !== today && done.has(d.id));
 }
 
+/** Session number and today's practice task. An unfinished session keeps its number, so no task is skipped. */
+export function practiceFor(progress: Progress): { n: number; practice: PracticeKind } {
+  const n = completedCount(progress) + 1;
+  return { n, practice: ROTATION[(n - 1) % ROTATION.length]! };
+}
 export const sessionId = (day: Day): string => `s-${day}`;
 
 export function startSession(progress: Progress, course: Course, day: Day, now: Date): { active: ActiveSession; newCards: Card[] } {
   const id = sessionId(day);
   if (progress.sessions.some((s) => s.id === id || s.date === day)) throw new Error(`There is already a session on ${day}.`);
-  const n = completedCount(progress) + 1;
+  const { n, practice } = practiceFor(progress);
   const next = nextDialogue(progress, course);
   const entries = new Set(course.entries.map((e) => e.id));
   const reviews = dueList(progress.cards, progress.reviews, day).filter((c) => entries.has(c.entryId));
   const plan = planNew(progress, course, day, next.dialogueId);
   const known = new Set(progress.cards.map((c) => c.id));
   const newCards = plan.cards.filter((c) => !known.has(c.id)).map((c) => ({ ...c, unlockedAt: now.toISOString() }));
-  const practice = ROTATION[(n - 1) % 3]!;
   // The second ear task is never today's practice. On shadowing days pairs and dictation take turns.
   const ear2: PracticeKind = practice === "pairs" ? "dictation" : practice === "dictation" ? "pairs" : (n / 3) % 2 === 1 ? "pairs" : "dictation";
   const earlier = earlierDialogues(progress, course, next.dialogueId);
@@ -240,7 +233,7 @@ export function currentStep(a: ActiveSession, _course: Course): Step {
       return { k: "card", phase: review ? "review" : "new", cardId: card, index: review ? a.reviewPos : a.freshPos, total: review ? a.reviews.length : a.fresh.length, ...(a.pending === card ? { graded: true } : {}) };
     }
     if (a.fill === "replay" && a.replayId) return { k: "replay", dialogueId: a.replayId };
-    // Never today's dialogue when an earlier one exists: it has not been heard yet. See dictationPool for the first sessions.
+    // An earlier dialogue when there is one. Today's has not been heard yet, so its lines must not be used here.
     return { k: "practice", phase: "ear2", kind: a.ear2, dialogueId: a.replayId ?? id };
   }
   if (a.block === "dialogue") {
@@ -251,37 +244,4 @@ export function currentStep(a: ActiveSession, _course: Course): Step {
   if (a.block === "practice") return { k: "practice", phase: "practice", kind: a.practice, dialogueId: id };
   const miss = currentCard(a);
   return miss ? { k: "card", phase: "reask", cardId: miss, index: a.reaskPos, total: a.misses.length } : { k: "summary" };
-}
-
-/**
- * Sentences for the dictation task. After the dialogue block it uses today's dialogue. Before it, today's dialogue
- * must stay unheard, so it uses an earlier dialogue, or in the first sessions the example sentences of words the
- * learner already heard correctly or has met, then of words that are not coming up today.
- */
-export function dictationPool(a: ActiveSession, progress: Progress, course: Course, phase: "ear2" | "practice"): Sentence[] {
-  const id = phase === "practice" ? a.dialogueId : a.replayId;
-  const dialogue = id ? dialogueOf(course, id) : undefined;
-  if (dialogue) return dialogue.lines;
-  const fresh = new Set(a.fresh.map((c) => c.slice(0, c.lastIndexOf(":"))));
-  const heard = heardOnDayZero(progress);
-  for (const c of progress.cards) if (c.introducedDay !== null) heard.add(c.entryId);
-  const lines = new Set(dialogueOf(course, a.dialogueId)?.lines.map((l) => l.kana));
-  const usable = course.entries.filter((e) => !fresh.has(e.id) && !lines.has(e.example.kana));
-  const random = rng(a.id);
-  return [...shuffle(usable.filter((e) => heard.has(e.id)), random), ...shuffle(usable.filter((e) => !heard.has(e.id)), random)].slice(0, 8).map((e) => e.example);
-}
-
-/**
- * The stored record. `completed` needs the whole dialogue sequence and the finish block.
- * Used for a normal end, the 30 minute stop, and an unfinished session left over from an earlier study day.
- */
-export function closeSession(a: ActiveSession, now: Date): Session {
-  const names: BlockName[] = ["reviews", "new", "dialogue", "practice", "finish"];
-  return {
-    id: a.id, date: a.day, startedAt: a.startedAt, endedAt: now.toISOString(), n: a.n, dialogueId: a.dialogueId, dialogueDay: a.dialogueDay,
-    blocks: names.map((name) => ({ name, seconds: Math.floor(a.ms[name] / 1000) })),
-    completed: a.dialogueDone && a.block === "finish" && a.ended !== "incomplete", dialogueCompleted: a.dialogueDone,
-    ...(a.score ? { questions: a.score } : {}),
-    newIntroduced: a.freshPos + (a.block === "new" && a.pending ? 1 : 0), newLimit: a.newLimit, ...(a.newPausedReason ? { newPausedReason: a.newPausedReason } : {}),
-  };
 }

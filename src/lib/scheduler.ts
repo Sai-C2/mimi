@@ -1,6 +1,7 @@
 import { createEmptyCard, fsrs, generatorParameters, Rating, type Card as FsrsCard, type State } from "ts-fsrs";
 import type { Card, CardType, Course, Day, Dialogue, Entry, FsrsState, Grade, Progress, Review } from "../types.ts";
 import { addDays, diffDays, noonUtc } from "./days.ts";
+import { completedCount, nextDialogue, withClosed } from "./journey.ts";
 
 /**
  * ts-fsrs 5.4.2, target retention 0.9, no short-term steps, no fuzz (spec section 3).
@@ -125,7 +126,7 @@ export function newLimit(progress: Progress, day: Day): { limit: number; ceiling
   }
   if (ceiling < 1) return { limit: 0, ceiling, reason: "Each review is taking close to a minute, so there are no new prompts today." };
   // Rules 1 and 2. Rule 5 needs no code: nothing is reset after an absence.
-  const earned = START_NEW + Math.floor(progress.sessions.filter((s) => s.completed).length / 3);
+  const earned = START_NEW + Math.floor(completedCount(progress) / 3);
   return { limit: Math.min(earned, ceiling), ceiling };
 }
 
@@ -187,15 +188,11 @@ export function planNew(progress: Progress, course: Course, day: Day, dialogueId
 export function isKnown(id: string, reviews: Review[]): boolean {
   return reviews.some((r) => r.cardId === id && r.grade === "good" && r.gap !== null && r.gap >= KNOWN_GAP_DAYS);
 }
-/** Cards whose word left the course, as suspended copies to store. Nothing is deleted (spec section 6). */
-export function suspendRemoved(cards: Card[], course: Course): Card[] {
-  const ids = new Set(course.entries.map((e) => e.id));
-  return cards.filter((c) => !c.suspended && !ids.has(c.entryId)).map((c) => ({ ...c, suspended: true }));
-}
-/** Estimated load for a day: reviews that fit one per word, new prompts, and whole minutes for both blocks. */
-export function workload(progress: Progress, course: Course, day: Day, dialogueId?: string): { due: number; fresh: number; minutes: number } {
-  const due = dueList(progress.cards, progress.reviews, day).length;
-  const fresh = planNew(progress, course, day, dialogueId ?? course.dialogues[0]?.id ?? "").cards.length;
-  const seconds = Math.min(REVIEW_BLOCK_SECONDS, due * medianSeconds(progress.reviews)) + Math.min(NEW_BLOCK_SECONDS, fresh * NEW_PROMPT_SECONDS);
+/** Estimated load for a day: reviews (one per word), new prompts, and whole minutes for both blocks. A session still open from an earlier day counts as closed. */
+export function workload(progress: Progress, course: Course, day: Day): { due: number; fresh: number; minutes: number } {
+  const p = withClosed(progress, day);
+  const due = dueList(p.cards, p.reviews, day).length;
+  const fresh = planNew(p, course, day, nextDialogue(p, course).dialogueId).cards.length;
+  const seconds = Math.min(REVIEW_BLOCK_SECONDS, due * medianSeconds(p.reviews)) + Math.min(NEW_BLOCK_SECONDS, fresh * NEW_PROMPT_SECONDS);
   return { due, fresh, minutes: Math.ceil(seconds / 60) };
 }
