@@ -23,16 +23,24 @@ const check = async () => (await stored(r.page)).assessments.find((a) => a.id ==
 try {
   await r.page.getByRole("button", { name: /^(Start|Resume|Next)/ }).first().click(); await r.page.getByRole("heading", { name: "Word check" }).waitFor();
   await press(r.page, "Start");
+  await r.page.getByText("1 of 100").waitFor(); const start = await check(), typing = await r.page.getByRole("textbox").count() > 0;
   for (let i = 0; i < 5; i++) {
     await r.page.getByText(`${i + 1} of 100`).waitFor();
-    if (i % 2) await press(r.page, "I don't know it"); else { await press(r.page, "Reveal"); await r.page.waitForTimeout(500); await press(r.page, i ? "Missed" : "Got it"); }
+    const word = course.entries.find((e) => e.id === start.order[i])!;
+    // Builds before 62b039335580 had no typing in the word check.
+    if (typing) { await r.page.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor(); await r.page.getByRole("textbox").fill(word.readings[0]!); await press(r.page, "Continue"); }
+    if (!typing && i % 2) await press(r.page, "I don't know it"); else { await press(r.page, "Reveal"); await r.page.waitForTimeout(500); await press(r.page, i ? "Missed" : "Got it"); }
   }
   await r.page.getByText("6 of 100").waitFor(); const old = await check();
-  equal([Object.keys(old.results).length, old.typed], [5, undefined], "The old version has five answers and no typing");
-  console.log("ok 1 the old version holds five answers of the word check");
+  equal([Object.keys(old.results).length, Object.keys(old.typed ?? {}).length], [5, typing ? 5 : 0], "The old version has five answers, typed where it asks for typing");
+  console.log(`ok 1 the old version holds five ${typing ? "typed" : "untyped"} answers of the word check`);
   put(to);
-  await r.reopen(); await r.page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting, null, { timeout: 90_000 });
-  await r.context.setOffline(true); await r.reopen(); await r.page.waitForTimeout(1500); await r.reopen();
+  const waiting = () => r.page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting);
+  await r.reopen(); for (let t = 0; !(await waiting()); t++) { ok(t < 180, "The new version was not downloaded"); await r.page.waitForTimeout(500); }
+  await r.context.setOffline(true);
+  // The switch happens between two launches. On a busy computer it can take one more.
+  for (let i = 0; i < 4; i++) { await r.reopen(); await r.page.waitForTimeout(1500); if (!(await waiting())) break; }
+  ok(!(await waiting()), "The new version took over"); await r.reopen();
   await press(r.page, /^Resume/); await press(r.page, "Resume at word 6");
   equal(await check(), old, "Nothing changed in the word check");
   console.log("ok 2 the new version opens offline at word 6 with the five answers as they were");
@@ -40,7 +48,7 @@ try {
   await r.page.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor(); await r.page.getByRole("textbox").fill(word.readings[0]!); await press(r.page, "Continue");
   await press(r.page, "Reveal"); await r.page.waitForTimeout(500); await press(r.page, "Got it"); await r.page.getByText("7 of 100").waitFor();
   const now = await check();
-  equal([now.results, now.typed, now.order], [{ ...old.results, [id]: true }, { [id]: word.readings[0] }, old.order], "Word 6 is added to the old answers");
+  equal([now.results, now.typed, now.order], [{ ...old.results, [id]: true }, { ...old.typed, [id]: word.readings[0] }, old.order], "Word 6 is added to the old answers");
   console.log("ok 3 word 6 is typed and stored beside the old answers");
   equal(r.errors, [], "Page errors"); console.log("PASS 3 steps");
 } catch (e) { await failure(r, e); } finally { await close(r); rmSync(www, { recursive: true }); }

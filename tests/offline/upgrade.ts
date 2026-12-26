@@ -24,9 +24,13 @@ try {
   ok(old.reviews.length > 5 && old.active, "There is progress and an open session");
   console.log(`ok 1 the old version holds ${old.cards.length} cards, ${old.reviews.length} reviews and an open session`);
   put(to);
-  await r.reopen(); await r.page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting, null, { timeout: 90_000 });
+  const waiting = () => r.page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting);
+  await r.reopen(); for (let t = 0; !(await waiting()); t++) { ok(t < 180, "The new version was not downloaded"); await r.page.waitForTimeout(500); }
   console.log("ok 2 the new version is downloaded and waits");
-  await r.context.setOffline(true); await r.reopen(); await r.page.waitForTimeout(1500); await r.reopen();
+  await r.context.setOffline(true);
+  // The switch happens between two launches. On a busy computer it can take one more.
+  for (let i = 0; i < 4; i++) { await r.reopen(); await r.page.waitForTimeout(1500); if (!(await waiting())) break; }
+  ok(!(await waiting()), "The new version took over"); await r.reopen();
   await press(r.page, "Resume session"); await r.page.locator(".where").waitFor();
   equal(keep(await stored(r.page)), keep(old), "Nothing changed in the stored progress");
   console.log("ok 3 the new version runs offline with every card, review and the open session as before");

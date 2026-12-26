@@ -21,6 +21,7 @@ First: iPhone Settings, Display & Brightness, Auto-Lock, **5 minutes**. iPhone m
 | 10 | Turn on VoiceOver and swipe through one word. Turn it off. | Buttons have names. The answer is not read out before "Reveal". | ☐ |
 | 11 | **Offline.** Finish the baseline. Airplane mode on, Wi-Fi off. Force-close Mimi, open it, do **all of session 1**. | Every sound plays. It ends with "Session 1 is saved". | ☐ |
 | 12 | **Session length.** Time session 1 with a clock, without leaving the app. | 30 minutes or less. Write it down: ____ | ☐ |
+| 12a | In session 1, answer one item right and one wrong. | A chime and a flower mark, then a low tone. Neither covers the next word. Nothing stutters. Settings, Sound switches them off. | ☐ |
 | | **Day 2** | | |
 | 13 | **Recording.** Start session 2. When you repeat the lines, tap Record, allow the microphone, speak, tap Stop, play it back. | You hear yourself. The model is still loud. | ☐ |
 | 14 | Block the microphone in iPhone Settings (Apps, Safari, Microphone). Force-close and open Mimi. Tap Record. Allow it again later. | "The microphone is blocked." You can still go on. | ☐ |
@@ -39,10 +40,11 @@ No person has heard any of the 879 clips. Listen with headphones, on a computer,
 
 | Ids | Ask yourself | OK |
 |---|---|:-:|
-| `check/hello`, and `pair/long-1/a/` with `f1` `f2` `m1` `m2` `held` | Five different, natural voices? `f2` and `held` have the same pitch. | ☐ |
-| `pair/long-1/a/f2` and `/b/f2` (おばさん, おばあさん) | Is the long あ clear? It is the shortest difference of its kind. | ☐ |
-| `pair/voicing-7/a/f2` and `/b/f2` (たく, だく); `pair/ra-na-7/a/f2` and `/b/f2` (ラマ, なま) | Can you hear two different words? | ☐ |
-| `pair/nasal-2/a/held` and `/b/held` (かじ, かんじ) | Is ん clear? This is in the test voice. | ☐ |
+| `check/hello`, and `pair/long-1/a/` with `f1` `f2` `m1` `m2` `held` | Five different, natural voices? `f2` and `held` have nearly the same pitch. | ☐ |
+| `pair/long-1/a/f2` and `/b/f2` (おばさん, おばあさん) | Is the long あ clear? | ☐ |
+| `pair/long-8/a/f1` and `/b/f1` (ご, ごう) | Is the long お clear, and still natural? It was made longer by hand. | ☐ |
+| `pair/voicing-1/a/held` and `/b/held` (てんき, でんき); `pair/voicing-7/a/m1` and `/b/m1` (たく, だく); `pair/ra-na-7/a/f2` and `/b/f2` (ラマ, なま) | Can you hear two different words? | ☐ |
+| `pair/nasal-1/a/f2` and `/b/f2`; `pair/voicing-4/a/m2` and `/b/m2`; `pair/ra-na-4/a/f1` and `/b/f1` | Can you hear two different words? These are the smallest differences measured. | ☐ |
 | `pair/sokuon-6/a/m1` and `/b/m1` (きた, きった) | Does the melody give it away, not the っ? | ☐ |
 | `word/w037/f1`, `word/w040/f2`, `word/w018/f2` | じょうぶ, しずか, エーティーエム? The engine first said these wrongly. | ☐ |
 | `line/d1/0` to `line/d1/7`, and one line each of the other dialogues | Natural? Is Li too fast? Do questions rise at the end? | ☐ |

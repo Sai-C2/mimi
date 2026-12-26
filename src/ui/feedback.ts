@@ -9,7 +9,10 @@ let sounds = true, streak = 0;
 export const setEffects = (on: boolean) => { sounds = on; };
 
 let tap = { x: 0, y: 0, at: -Infinity };
-if (typeof window !== "undefined") window.addEventListener("pointerdown", (e: PointerEvent) => { tap = { x: e.clientX, y: e.clientY, at: performance.now() }; }, { capture: true, passive: true });
+if (typeof window !== "undefined") window.addEventListener("pointerdown", (e: PointerEvent) => {
+  document.querySelectorAll(".fx").forEach((x) => x.remove()); // the learner has moved on
+  tap = { x: e.clientX, y: e.clientY, at: performance.now() };
+}, { capture: true, passive: true });
 /** Where the answer was given: the last tap, otherwise the focused control. */
 function place(): { x: number; y: number } {
   const vv = window.visualViewport, w = window.innerWidth, h = vv?.height ?? window.innerHeight;

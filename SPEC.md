@@ -69,6 +69,8 @@ Simulated under these rules (without the 3-minute cap on new prompts, which may 
 | 7 | 15–18 | 63–80 | 8–11 |
 | 21 (7 words × 3 cards) | 41–47 | 201–235 | 27–31 |
 
+**Effects and pictures** (owner's wish, 26 December 2026). A right answer rings and gets a flower mark, a wrong one gets a low tone. The tests of day 0 and day 15 never tell. Every word has a picture, shown only with its meaning.
+
 ## 4. Ear training
 
 - Minimal pairs with a two-button answer and instant feedback, 40 trials a task, weakest contrast first.

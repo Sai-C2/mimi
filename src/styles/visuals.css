@@ -48,5 +48,6 @@
 .sect-head { display: flex; align-items: center; gap: var(--s3); } .sect-head > .pic { width: 40px; height: 40px; }
 .tests li .pic { width: 36px; height: 36px; }
 .hero-pic { width: 92px; height: 92px; }
-.switch { appearance: none; border: 0; width: 52px; height: 32px; border-radius: 16px; background: var(--line-strong); position: relative; flex: none; cursor: pointer; transition: background-color 160ms; } .switch::before { content: ""; position: absolute; inset: -6px 0; } .switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 180ms var(--ease); }
-.switch[aria-checked="true"] { background: var(--pine); } .switch[aria-checked="true"]::after { transform: translateX(20px); }
+.switch { appearance: none; border: 0; padding: 0; width: 52px; height: 44px; background: none; position: relative; flex: none; cursor: pointer; }
+.switch::before { content: ""; position: absolute; inset: 6px 0; border-radius: 16px; background: var(--line-strong); transition: background-color 160ms; } .switch::after { content: ""; position: absolute; left: 3px; top: 9px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 180ms var(--ease); }
+.switch[aria-checked="true"]::before { background: var(--pine); } .switch[aria-checked="true"]::after { transform: translateX(20px); }

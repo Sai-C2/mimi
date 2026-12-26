@@ -1,13 +1,13 @@
 # QA report
 
-Build `62b039335580` (the App version in Settings), content `2026-12-26-e61ad636`, tested on 2026-12-26. It adds typing to the word checks and the two unseen dialogues, which the owner asked for after build `7671263edbb1` had brought typing to the listening cards. Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
+Build `4f973f9ac248` (the App version in Settings), content `2026-12-26-677d423c`, tested on 2026-12-26. Compared with build `62b039335580` it has new voices for every sound, sound effects and animations for right and wrong answers, and pictures for words, dialogues and progress. The owner asked for all three. Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
 
 ## Verdict
 
 **M1 is not complete.** The app is built and every automatic check passes. It is online at <https://sai-c2.github.io/mimi/>. These release gates are open, and only the owner can close them:
 
 1. None of the nine iPhone rows of section 8 has been run ([IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md)).
-2. No person has listened to the 879 sounds. They were only measured.
+2. No person has listened to the 879 sounds, which are all new. They were only measured. The owner heard one short sample with two of the eight voices.
 
 No native speaker has checked the Japanese. The spec allows that for the pilot if the sentences are marked, and they are.
 
@@ -16,16 +16,17 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | Check | Command | Result | Log |
 |---|---|---|---|
 | Content check, type check, build | `npm run build` | passed, 0 review items waiting | `evidence/logs/build.log` |
-| Unit and simulation, with 365 days | `npm test` | 384 of 384 | `evidence/logs/vitest.log` |
-| Sound files | `npm run voice:verify` | 879 clips in 873 files, 0 failures | `evidence/logs/voice-verify.log` |
+| Unit and simulation, with 365 days | `npm test` | 392 of 392 | `evidence/logs/vitest.log` |
+| Sound files | `npm run voice:verify` | 879 clips in 873 files, 0 failures. At first 15 word pairs were too alike in one voice each; one sound in each was lengthened | `evidence/logs/voice-verify.log` |
 | Browser, 390 × 844 | `npm run e2e`, in two runs | 8 of 8 scripts | `evidence/logs/e2e-390x844.log` |
 | Browser, 375 × 667 | day 0, day 15 | 2 of 2 | `evidence/logs/e2e-375x667.log` |
 | Browser, 430 × 932 | day 0 | 1 of 1 | `evidence/logs/e2e-430x932.log` |
 | Offline and update, this build | `update.mjs --dist dist` | 9 of 9 steps | `evidence/logs/update-dist.log` |
 | Offline and update, sample site with two versions | `update.mjs` | 13 of 13 steps | `evidence/offline-update-fixture.log` |
-| Update from build `7671263edbb1`, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-7671263edbb1.log` |
-| The same update in the middle of the day 0 word check, with five answers | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, nothing lost | `evidence/logs/upgrade-word-check.log` |
-| Live address, 2026-12-26 | hash of every file, then install gate, download and offline reload in Chrome | 885 of 885 files identical, 884 of 884 stored, opens offline | `evidence/logs/live-site.log` |
+| Update from build `62b039335580`, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-62b039335580.log` |
+| The same update in the middle of the day 0 word check, with five answers | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, nothing lost. Also from build `7671263edbb1`, 3 of 3 | `evidence/logs/upgrade-word-check.log` |
+| Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | all passed | not kept |
+| Live address, 2026-12-26 | hash of every file, then install gate, download and offline reload in Chrome | 1002 of 1002 files identical, 1001 of 1001 stored, opens offline | `evidence/logs/live-site.log` |
 
 The browser scripts use a clock that can be moved forward and a fake microphone. They show that the steps work, not how a session feels.
 
@@ -42,6 +43,7 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 | Block limits | A card that is already open gets up to one more minute, so reviews can last 10 minutes instead of 9 and new prompts 4 instead of 3. The 30-minute stop holds. |
 | Listening cards | The word is typed before the meaning is recalled. The owner asked for it. Only the meaning is graded. |
 | Tests of day 0 and day 15 | Words and dialogue lines are typed as well. Results still count understanding only. The pair test keeps its two choices. Day 0 takes about 15 minutes longer by our estimate. |
+| Design | The master prompt asks for a restrained design. The owner asked for sound effects, animations and more pictures, so there are now many. The tests still never tell right from wrong. |
 | New words in the pilot | About 22 to 23 in our simulation, if typing makes a review 14 to 18 seconds and a new prompt 40 to 45. Without typing it was 32 to 34, and the spec expected about 36. Slower reviews lower the number of new prompts by the spec's own rule. The real time on a phone is not known yet. |
 | A missed week | Cleared in 2 to 3 study days early on, but 5 to 21 late in a year. The spec says 3. |
 | Word list | 予約, ＡＴＭ, アニメ, ゲーム and お願いします are not on the open N5 list. The spec itself requires them. |
@@ -50,7 +52,10 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 ## Known limits
 
 - The session length in Progress comes from the app's own clock, which stops when the app is not on screen. Only row 12 of the checklist tests the real time.
-- Test voice `held` and training voice `f2` have nearly the same pitch.
+- Test voice `held` and training voice `f2` have nearly the same pitch (246 and 263 Hz).
+- The owner began the day 0 word check before this build, so its first words were heard with the old voices and the rest with the new ones.
+- How loud the effects are next to the voices was not judged by ear.
+- The pictures were chosen by Claude. Abstract words have a loose match, such as a bullseye for "practice".
 - A word heard correctly on day 0 gets no cards at all, so its reading and speaking are never trained.
 - Speaking results are counted but not shown in Progress. Dictation results are not kept.
 - The app makes safety copies before a restore, but has no screen to bring one back.

@@ -89,10 +89,26 @@ Defaults chosen where the spec was silent, unclear or contradicts itself. One li
 | **No human has listened to the audio.** It was only measured. | None could, during the build. The iPhone checklist lists what to hear first. |
 | Pitch accents were corrected from general knowledge, not checked by a native speaker. | The engine got some wrong. The spec leaves pitch unchecked. |
 | Three more voices speak only in the unseen dialogues. The test voice speaks only in the pair tests. | Neither kind of test should become easier through practice. |
+| All voices are VOICEVOX voices of a bright, lively kind. Until 26 December 2026 they were VOICEVOX Nemo voices. | The owner found the first voices indifferent and picked "Bright" from samples. The sample had two voices, `f1` and `m1`. The other six were chosen to match and have not been heard by the owner. |
+| The owner's day 0 word check was begun with the old voices and ends with the new ones. | The word check asks for understanding, not for a voice. The pair test and the dialogue test are made with the new voices on both days. |
+| Sentences rise and fall 15% more than the engine's own melody in five of the voices. Pair words do not. | It sounds livelier. In the pairs the melody must not become a hint. |
 | The test voice is female and has nearly the same pitch as training voice `f2`. | It is still a different speaker. The test shows transfer to a new speaker, not to a new kind of voice. |
 | The slow version is made by the engine for each line, 0.75×. | Slowing down a recording makes it sound worse. |
 | Day 0 and day 15 use the same 160 trials in the same order. | The comparison is then fair. |
+| Sound effects are made in the phone, not played from files. The next word waits about a third of a second for them. | Nothing to download, and no effect ever covers a word. |
 | Sound plays although the mute switch is on. | Without sound there is no lesson. |
+
+## Pictures and effects
+
+| Decision | Reason |
+|---|---|
+| Right and wrong answers get a sound and an animation, and there are many more pictures. | The owner asked for it on 2026-12-26. It loosens the master prompt's restrained design. Colours, type and layout stay. |
+| Right is a 花丸, the flower Japanese teachers draw on good work. Wrong is one low tone and a ring, not a buzzer. | A miss is normal here and drives the schedule, so it should not feel like a punishment. |
+| The tests of day 0 and day 15 never tell right from wrong, by sound or by picture. They only celebrate the end. | Feedback would teach the answers and change the second result. |
+| A word's picture appears only together with its meaning. | Before that it would give the answer away. |
+| A scene shows only what the line above the dialogue already says, such as a hotel desk. | The questions ask about the rest. |
+| The 14-day path counts finished sessions, not right answers, and nothing is lost by missing a day. | Points and streaks would reward easy answers. |
+| Effects can be switched off in Settings. "Reduce Motion" on the phone removes the movement. | Not everyone wants them, or can bear them. |
 
 ## App and data
 
