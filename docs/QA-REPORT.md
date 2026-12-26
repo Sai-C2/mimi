@@ -6,7 +6,7 @@ Build `8379f73e7334` (the App version in Settings), content `2026-12-26-e61ad636
 
 **M1 is not complete.** The app is built and every automatic check passes. These release gates are open, and only the owner can close them:
 
-1. The site is not live. No host is chosen.
+1. The site is live at <https://sai-c2.github.io/mimi/>, but the live files have not been compared with the build yet.
 2. None of the nine iPhone rows of section 8 has been run ([IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md)).
 3. No person has listened to the 879 sounds. They were only measured.
 

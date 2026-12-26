@@ -12,7 +12,7 @@ This is the pilot: 100 words, 7 dialogues, 40 minimal pairs, two unseen test dia
 | [docs/QA-REPORT.md](docs/QA-REPORT.md) | What was tested, with results and known limits |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Choices made where the spec was silent or contradicts itself |
 
-**Not done yet:** the site is not live, nobody has run the iPhone checklist, no person has listened to the audio, and no native speaker has checked the sentences. "Works on iPhone" may only be written after the owner has run the checklist.
+**Not done yet:** nobody has run the iPhone checklist, no person has listened to the audio, and no native speaker has checked the sentences. "Works on iPhone" may only be written after the owner has run the checklist.
 
 ## Setup
 
@@ -103,15 +103,16 @@ Upload the **content of `dist/`** after `npm run build`. Two rules:
 
 The site works at the top of a domain and in a folder such as `/mimi/`. Whoever has the address can open the site, but no progress leaves the phone.
 
-**GitHub Pages.** Create a repository, put the content of `dist/` on a branch such as `gh-pages`, then choose that branch under Settings, Pages. Add an empty file called `.nojekyll` to the branch. A private repository may need a paid plan.
-
-**Cloudflare Pages, direct upload.** In the dashboard, create a Pages project by direct upload and drop the `dist` folder. Or use the command line (wrangler is not part of this project):
+**The host is GitHub Pages.** The source is on `main` of `Sai-C2/mimi`, the finished site on `gh-pages`, and the address is <https://sai-c2.github.io/mimi/>. A push to `gh-pages` publishes it. To put a new build online:
 
 ```sh
-npx wrangler pages deploy dist --project-name <name>
+npm run build
+git worktree add ../mimi-pages gh-pages
+rsync -a --delete --exclude=.git --exclude=.nojekyll dist/ ../mimi-pages/
+cd ../mimi-pages && git add -A && git commit -m "Mimi build" && git push origin gh-pages
 ```
 
-There is no deploy script here and neither host has been tried yet. After uploading, open the address in Safari and start the iPhone checklist.
+Keep the empty `.nojekyll` file on that branch. After uploading, open the address in Safari and start the iPhone checklist.
 
 ## Update during the pilot
 

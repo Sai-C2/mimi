@@ -21,7 +21,7 @@ Updated after the final test run. The numbers are kept, because the tables refer
 
 1. **Nothing has been run on an iPhone.** All nine iPhone rows are open.
 2. **No person has listened to the 879 clips**, and no native speaker has checked a sentence.
-3. **The site is not live.** The owner has not chosen a host.
+3. The site is on GitHub Pages at <https://sai-c2.github.io/mimi/> since 2026-12-26. The live files have not been compared with the build yet.
 4. Closed. The logs of the final run are in `evidence/logs/`.
 5. Closed. Every changed item has a new verdict and no fix is open.
 6. **Reviews can last 10 minutes and new prompts 4**, not 9 and 3, because an open card gets one more minute. The year test accepts these longer limits.
@@ -134,7 +134,7 @@ Updated after the final test run. The numbers are kept, because the tables refer
 | Requirement | Where | Evidence | State |
 |---|---|---|---|
 | Static app that also works in a sub-folder | `vite.config.ts` | `gate.e2e` | automated |
-| Hosted | | README | needs owner, gap 3 |
+| Hosted | | GitHub Pages, deployment reported as successful | automated, gap 3 |
 | Audio made at build time and credited | `tools/voice`, Settings | `evidence/audio/report.json` | automated |
 | Web Audio, unlocked by the first tap | `platform/audio` | `audio` with a stand-in for the phone | needs iPhone |
 | Update complete, checked, used on next launch | `src/sw`, `platform/offline` | `update.mjs` | automated |
@@ -195,6 +195,6 @@ Row numbers refer to [IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md). "Works on iP
 | Release stops without the required review | `tests/content/review.test.ts`, `npm run check:content` | automated |
 | Final build: offline and update checked | `evidence/logs/update-dist.log` | automated |
 | Screens at 390 × 844, main flows at 375 × 667 and 430 × 932 | `e2e/`, `session/`, `other/`. The auditor looked at a selection, mostly at 390 | seen in screenshots |
-| Live address checked | | needs owner, gap 3 |
+| Live address checked | GitHub reports success, files not compared yet | not done, gap 3 |
 | README, iPhone checklist | written | seen by reading |
 | QA report | [QA-REPORT.md](QA-REPORT.md) | seen by reading |

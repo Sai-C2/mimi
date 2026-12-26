@@ -96,4 +96,4 @@ Defaults chosen where the spec was silent, unclear or contradicts itself. One li
 | Recordings stay in memory, last at most 30 seconds and disappear on the next line. | The master prompt asks to discard them. |
 | The median session length uses the app's own clock. | The app cannot see the wall clock time a learner meant to spend. |
 | The screen stays on during a session or a test, where the phone allows it. | Listening needs no touch, so the phone would lock halfway. Low power mode can refuse it, so the checklist also sets Auto-Lock to 5 minutes. |
-| Hosting is not chosen. | The owner decides. Nothing was published. |
+| Hosted on GitHub Pages in a public repository. | The owner chose it on 2026-12-26. Updates can then be published without the owner uploading files. |
