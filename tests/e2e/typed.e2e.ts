@@ -29,7 +29,7 @@ export default async function typed() {
     // Reporting a card suspends it without a grade.
     await study(r, course, { at: (w) => (/(Listen|Read|Say) · /.test(w) ? "stop" : undefined) });
     const was = (await stored(r.page)).reviews.length;
-    await r.page.getByRole("button", { name: "Reveal meaning", disabled: false }).click();
+    await press(r.page, "I can’t tell"); await r.page.getByRole("button", { name: "Reveal meaning", disabled: false }).click();
     await press(r.page, "This looks wrong"); await accessible(r.page, "report sheet"); await r.page.getByRole("textbox").fill("The pitch sounds odd"); await r.page.waitForTimeout(300); await r.shot("report");
     await r.page.getByRole("dialog").getByRole("button").last().click(); await r.page.getByRole("dialog").waitFor({ state: "detached" });
     const d = await stored(r.page);

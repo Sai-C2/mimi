@@ -1,6 +1,6 @@
 # QA report
 
-Build `8379f73e7334` (the App version in Settings), content `2026-12-26-e61ad636`, tested on 2026-12-26. Code: commit `6033c38`. Building again from that commit gave the same version. Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
+Build `7671263edbb1` (the App version in Settings), content `2026-12-26-e61ad636`, tested on 2026-12-26. It adds typing to the listening cards, which the owner asked for after the first release (`8379f73e7334`). Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
 
 ## Verdict
 
@@ -16,13 +16,14 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | Check | Command | Result | Log |
 |---|---|---|---|
 | Content check, type check, build | `npm run build` | passed, 0 review items waiting | `evidence/logs/build.log` |
-| Unit and simulation, with 365 days | `npm test` | 361 of 361 | `evidence/logs/vitest.log` |
+| Unit and simulation, with 365 days | `npm test` | 381 of 381 | `evidence/logs/vitest.log` |
 | Sound files | `npm run voice:verify` | 879 clips in 873 files, 0 failures | `evidence/logs/voice-verify.log` |
 | Browser, 390 × 844 | `npm run e2e` | 8 of 8 scripts | `evidence/logs/e2e-390x844.log` |
-| Browser, 375 × 667 | session A and B, typed, speaking, day 15 | 5 of 5 | `evidence/logs/e2e-375x667.log` |
-| Browser, 430 × 932 | session B, typed, speaking | 3 of 3 | `evidence/logs/e2e-430x932.log` |
+| Browser, 375 × 667 | session A, typed, day 15 | 3 of 3 | `evidence/logs/e2e-375x667.log` |
+| Browser, 430 × 932 | session A, typed | 2 of 2 | `evidence/logs/e2e-430x932.log` |
 | Offline and update, this build | `update.mjs --dist dist` | 9 of 9 steps | `evidence/logs/update-dist.log` |
 | Offline and update, sample site with two versions | `update.mjs` | 13 of 13 steps | `evidence/offline-update-fixture.log` |
+| Update from the first release, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-8379f73e7334.log` |
 | Live address, 2026-12-26 | hash of every file, then install gate, download and offline reload in Chrome | 885 of 885 files identical, 884 of 884 stored, opens offline | `evidence/logs/live-site.log` |
 
 The browser scripts use a clock that can be moved forward and a fake microphone. They show that the steps work, not how a session feels.
@@ -38,7 +39,8 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 | Point | Difference |
 |---|---|
 | Block limits | A card that is already open gets up to one more minute, so reviews can last 10 minutes instead of 9 and new prompts 4 instead of 3. The 30-minute stop holds. |
-| New words in the pilot | About 32 to 34 in our simulation. The spec expected about 36. |
+| Listening cards | The word is typed before the meaning is recalled. The owner asked for it. Only the meaning is graded. |
+| New words in the pilot | About 22 to 23 in our simulation, if typing makes a review 14 to 18 seconds and a new prompt 40 to 45. Without typing it was 32 to 34, and the spec expected about 36. Slower reviews lower the number of new prompts by the spec's own rule. The real time on a phone is not known yet. |
 | A missed week | Cleared in 2 to 3 study days early on, but 5 to 21 late in a year. The spec says 3. |
 | Word list | 予約, ＡＴＭ, アニメ, ゲーム and お願いします are not on the open N5 list. The spec itself requires them. |
 | Dictionary | JMdict from April 2021, not a current one. |
@@ -57,4 +59,4 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 
 ## Best screenshots
 
-In `evidence/screens/e2e/`: `a-today`, `a-ear-hidden`, `a-ear-revealed`, `a-pairs-answer`, `typed-corrected`, `b-recorded`, `b-summary`, `final-progress-tests`. The numbers in them come from the test scripts, not from a learner.
+In `evidence/screens/e2e/`: `a-today`, `a-ear-type`, `a-ear-wrong`, `a-ear-revealed`, `a-pairs-answer`, `typed-corrected`, `b-recorded`, `b-summary`, `final-progress-tests`. The numbers in them come from the test scripts, not from a learner.

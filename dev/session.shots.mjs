@@ -30,10 +30,11 @@ const playAll = async (p) => { await p.locator("button.play").first().click(); a
 const type = (t) => async (p) => { await p.locator(".field").fill(""); await p.locator(".field").pressSequentially(t); };
 const hold = (p) => p.evaluate(() => { window.__audio.mode = "hold"; });
 const fail = (p) => p.evaluate(() => { window.__audio.mode = "fail"; });
+const CANT = B("I can’t tell");
 export const S = {
-  "ear-1-arrive": ["ear", []], "ear-2-playing": ["ear", [hold, playOnce]], "ear-3-heard": ["ear", [playOnce]], "ear-4-reveal": ["ear", [playOnce, B("Reveal meaning")]], "ear-5-error": ["ear", [fail, playOnce]],
-  "ear-new-reveal": ["ear-new", [playOnce, B("Reveal meaning")]], "ear-loan-reveal": ["ear-loan", [playOnce, B("Reveal meaning")]], "ear-reask": ["ear-reask", [playOnce]], "ear-reask-reveal": ["ear-reask", [playOnce, B("Reveal meaning")]],
-  "report-sheet": ["ear", [playOnce, B("Reveal meaning"), B("This looks wrong")]],
+  "ear-1-arrive": ["ear", []], "ear-2-playing": ["ear", [hold, playOnce]], "ear-3-wrong": ["ear", [playOnce, type("yoyakku"), B("Check"), playOnce]], "ear-3-right": ["ear", [playOnce, type("yoyaku"), B("Check"), playOnce]], "ear-3-cant": ["ear", [playOnce, CANT, playOnce]], "ear-4-reveal": ["ear", [playOnce, CANT, B("Reveal meaning")]], "ear-5-error": ["ear", [fail, playOnce]],
+  "ear-new-reveal": ["ear-new", [playOnce, CANT, B("Reveal meaning")]], "ear-loan-reveal": ["ear-loan", [playOnce, CANT, B("Reveal meaning")]], "ear-reask": ["ear-reask", [playOnce]], "ear-reask-reveal": ["ear-reask", [playOnce, B("Reveal meaning")]],
+  "report-sheet": ["ear", [playOnce, CANT, B("Reveal meaning"), B("This looks wrong")]],
   "eye-1": ["eye", []], "eye-2-wrong": ["eye", [type("yoyakku"), B("Check"), (p) => p.waitForTimeout(150)]], "eye-3-kanji-hint": ["eye", [type("予約"), B("Check")]], "eye-4-right": ["eye", [type("yoyakku"), B("Check"), type("yoyaku"), B("Check again"), (p) => p.waitForTimeout(150)]], "eye-long-wrong": ["eye-long", [type("toyobi"), B("Check"), (p) => p.waitForTimeout(150)]], "eye-reask": ["eye-reask", []],
   "say-1": ["say", []], "say-2-recording": ["say", [(p) => p.getByRole("button", { name: /Record/ }).click()]], "say-3-model": ["say", [B(/said it/), (p) => p.waitForTimeout(150)]], "say-4-compare": ["say", [(p) => p.getByRole("button", { name: /Record/ }).click(), B(/said it/), (p) => p.waitForTimeout(150)]], "say-5-denied": ["say", [(p) => p.evaluate(() => { window.__mic.mode = "denied"; }), (p) => p.getByRole("button", { name: /Record/ }).click()]],
   "dlg-a1-listen1": ["listen1", []], "dlg-a1-playing": ["listen1", [hold, async (p) => { await playOnce(p); for (let i = 0; i < 3; i++) { await p.evaluate(() => window.__audio.end()); await p.waitForTimeout(40); } }]], "dlg-a2-listen2": ["listen2", []], "dlg-a2-heard": ["listen2", [playAll]], "dlg-a1-error": ["listen1", [fail, playOnce]],

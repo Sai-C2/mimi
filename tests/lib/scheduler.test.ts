@@ -140,7 +140,7 @@ describe("new prompts", () => {
     expect(planNew(emptyProgress({ cards: [stored] }), course, day(2), "d1").cards[0]).toBe(stored);
   });
   it("estimates tomorrow", () => {
-    expect(workload(emptyProgress({ cards: due(10) }), course, D)).toEqual({ due: 10, fresh: 3, minutes: 3 });
+    expect(workload(emptyProgress({ cards: due(10) }), course, D)).toEqual({ due: 10, fresh: 3, minutes: 4 });
   });
 });
 

@@ -1,6 +1,7 @@
 import { useMemo } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
 import { evidence, type Measure, type Ratio, type SkillEvidence } from "../../lib/measures.ts";
+import type { Slip } from "../../lib/answer.ts";
 import type { Assessment, AssessmentId, Contrast } from "../../types.ts";
 import { Icon } from "../../ui/icons.tsx";
 import { Meter, Screen, plural } from "../../ui/ui.tsx";
@@ -21,6 +22,7 @@ export function ProgressScreen({ app }: { app: App }) {
       <div class="page-title"><h1 class="h1">Progress</h1><p class="muted">{when} Listening and reading are counted apart.</p></div>
       <Skill id="p-l" title="Listening" how="You hear a word and recall its meaning." s={e.listening} empty="No words yet. They appear here after your first session." />
       <Skill id="p-r" title="Reading" how="You see a word in kanji and type how it sounds." s={e.reading} empty="No words yet. A reading prompt opens after you recognise the word by ear on a later day." />
+      <ByEar heard={e.heard} />
       <Contrasts rows={e.contrasts} />
       <Tests app={app} contrasts={e.contrasts} />
       <Measures list={e.measures} />
@@ -38,6 +40,22 @@ function Skill({ id, title, how, s, empty }: { id: string; title: string; how: s
           <div class="fact"><dt>Right at least once</dt><dd class="val"><Num r={{ right: s.correctOnce, of: s.met }} /></dd><dd class="wide"><Meter value={s.correctOnce / s.met} label={`${title}, right at least once`} /></dd></div>
           <div class="fact"><dt>Right after 14 days or more</dt><dd class="val"><Num r={{ right: s.known, of: s.met }} /></dd><dd class="wide"><Meter value={s.known / s.met} label={`${title}, right after 14 days or more`} /></dd>
             <dd class="wide small muted">{s.tested14 ? `${plural(s.tested14, "word")} came back after a gap that long.` : "No word has had a gap that long yet."} Only this counts as known.</dd></div>
+        </dl>
+      )}
+    </section>
+  );
+}
+
+const slipName = (s: Slip) => (s === "other" ? { name: "Other sounds", example: "" } : CONTRAST[s]);
+function ByEar({ heard }: { heard: ReturnType<typeof evidence>["heard"] }) {
+  return (
+    <section class="sect" aria-labelledby="p-e">
+      <div><h2 class="sect-h" id="p-e">Typed by ear</h2><p class="small muted">What you typed on listening cards. It never changes when a card comes back.</p></div>
+      {!heard ? <p class="empty muted measure">Nothing typed yet. You type each word you hear before you recall its meaning.</p> : (
+        <dl class="facts">
+          <div class="fact"><dt>Words typed right</dt><dd class="val"><Num r={heard.ratio} /></dd><dd class="wide"><Meter value={heard.ratio.right / heard.ratio.of} label="Words typed right by ear" /></dd></div>
+          {heard.slips.map(({ slip, words }) => (
+            <div class="fact" key={slip}><dt>{slipName(slip).name}{slipName(slip).example && <> <span class="small muted nb" lang="ja">{slipName(slip).example}</span></>}</dt><dd class="val">{words} <span class="of">misheard</span></dd></div>))}
         </dl>
       )}
     </section>

@@ -18,6 +18,11 @@ for (const firstTry of [0.4, 0.55, 0.7]) for (const fresh of [15, 25, 35]) {
   const rs = seeds.map((seed) => run({ days: 14, course: pilot, seed, review: () => 8, fresh, firstTry }));
   console.log(`14 days, first tries ${Math.round(firstTry * 100)}% right, ${fresh} s per new prompt: words met ${range(rs.map((r) => r.wordsMet))}, new prompts ${range(rs.map((r) => window(r, 1, 14).reduce((a, x) => a + x.fresh, 0)))}, reviews on day 14 ${range(rs.map((r) => r.rows[13]!.reviews))}`);
 }
+// Listening cards are typed since 2026-12-26. How long that takes on a phone is a guess until real timings exist.
+for (const [review, fresh] of [[14, 40], [18, 45]] as const) {
+  const rs = [0.55, 0.7].flatMap((firstTry) => seeds.map((seed) => run({ days: 14, course: pilot, seed, review: () => review, fresh, firstTry })));
+  console.log(`14 days with typing, ${review} s per review, ${fresh} s per new prompt: words met ${range(rs.map((r) => r.wordsMet))}`);
+}
 const missed = seeds.map((seed) => run({ days: 14, course: pilot, seed, review: () => 8, fresh: 25, firstTry: 0.55, away: (n) => n % 4 === 0 }));
 console.log(`14 days with 3 missed (11 sessions), 55%, 25 s: words met ${range(missed.map((r) => r.wordsMet))}`);
 

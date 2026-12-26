@@ -14,8 +14,8 @@ export const START_NEW = 3;
 export const MAX_NEW = 7;
 export const DEFAULT_SECONDS = 8;
 export const KNOWN_GAP_DAYS = 14;
-/** Planning figure for one new prompt, including reading the explanation. Only used to estimate a day's load. */
-const NEW_PROMPT_SECONDS = 30;
+/** Planning figure for one new prompt, including typing what was heard and reading the explanation. Only used to estimate a day's load. */
+const NEW_PROMPT_SECONDS = 40;
 const NEW_BLOCK_SECONDS = 180;
 
 export const cardId = (entryId: string, type: CardType): string => `${entryId}:${type}`;

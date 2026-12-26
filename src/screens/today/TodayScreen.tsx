@@ -4,7 +4,7 @@ import type { AssessmentId, BlockName } from "../../types.ts";
 import { completedCount } from "../../lib/journey.ts";
 import { diffDays } from "../../lib/days.ts";
 import { PILOT_DAYS, pilotStart } from "../../lib/measures.ts";
-import { cardRows, pairRow, type TallyRow } from "../../lib/tally.ts";
+import { cardRows, heardRow, pairRow, type TallyRow } from "../../lib/tally.ts";
 import { audio } from "../../platform/audio.ts";
 import { Icon } from "../../ui/icons.tsx";
 import { Button, Screen, plural, useOnce } from "../../ui/ui.tsx";
@@ -99,7 +99,7 @@ function Resume({ app, t }: { app: App; t: Of<"resume"> }) {
 function Done({ app, t }: { app: App; t: Of<"done"> }) {
   const s = t.session;
   const minutes = Math.max(1, Math.round(s.blocks.reduce((a, b) => a + b.seconds, 0) / 60));
-  const rows: TallyRow[] = [...cardRows(app.progress, s), ...(s.questions ? [{ name: "Dialogue questions", value: `${s.questions.correct} of ${s.questions.total}`, note: "right" }] : []), ...pairRow(app.progress, s.startedAt, s.endedAt)];
+  const rows: TallyRow[] = [...cardRows(app.progress, s), ...heardRow(app.progress, app.course, s.id), ...(s.questions ? [{ name: "Dialogue questions", value: `${s.questions.correct} of ${s.questions.total}`, note: "right" }] : []), ...pairRow(app.progress, s.startedAt, s.endedAt)];
   const m = t.tomorrow, dialogue = app.course.dialogues.find((d) => d.id === s.dialogueId);
   const start = pilotStart(app.progress);
   const testsNext = start !== null && diffDays(start, s.date) + 1 >= PILOT_DAYS && !pilotFinished(app);

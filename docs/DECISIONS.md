@@ -45,7 +45,11 @@ Defaults chosen where the spec was silent, unclear or contradicts itself. One li
 | "On a later day" means a later study day, for the pass and for the unlock. | It gives the days of the worked example. |
 | A waiting sibling does not count in the 9 minutes. | It cannot be shown today. |
 | 8 seconds per review until ten valid timings exist. The first showing of a card is not a timing. | The master prompt sets 8 seconds. A first showing includes reading the explanation. |
-| 30 seconds per new prompt, for the estimate only. | No figure in the spec. |
+| 40 seconds per new prompt, for the estimate only. | No figure in the spec. It was 30 before listening cards were typed. |
+| Listening cards are typed first, then recalled. Only the meaning is graded. | The owner asked for it on 2026-12-26. Before that, `ear` had no typing. |
+| Typing counts in the time per review. | It is real time from the nine minutes. The spec's formula then allows fewer new prompts: about 22 to 23 words in the pilot instead of 32 to 34, if a review takes 14 to 18 seconds. |
+| On a listening card, another spelling of the same sound is right (べんきょお, ちづ). On a reading card it is wrong. | One checks the ear, the other the reading. |
+| "I can't tell" is stored as an empty answer and counts as not heard. Answers from before the change have none and are left out. | The share then stays honest. |
 | Fuzz is off in `ts-fsrs`. | Results can be repeated and the worked example can be tested. |
 | A card's date never runs backwards. | Flying west can put the phone a day behind the last review. |
 | When no unseen word is left, the app says so. | The master prompt forbids inventing words. |

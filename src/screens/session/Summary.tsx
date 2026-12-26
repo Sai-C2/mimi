@@ -1,6 +1,6 @@
 import { addDays } from "../../lib/days.ts";
 import { workload } from "../../lib/scheduler.ts";
-import { cardRows, pairRow } from "../../lib/tally.ts";
+import { cardRows, heardRow, pairRow } from "../../lib/tally.ts";
 import { Button, plural, useOnce } from "../../ui/ui.tsx";
 import { useFocusOn, useKit } from "./hooks.ts";
 import { Frame } from "./parts.tsx";
@@ -12,7 +12,7 @@ export function Summary() {
   const { progress: p, course } = app, a = p.active;
   if (!a) return null;
   const d = course.dialogues.find((x) => x.id === a.dialogueId);
-  const rows = cardRows(p, a);
+  const rows = [...cardRows(p, a), ...heardRow(p, course, a.id)];
   const day = a.dialogueDay, picks = day === "A" ? a.answers : a.gapAnswers, key = d ? (day === "A" ? d.questions : d.gaps) : [];
   const tried = picks.filter((x) => x !== null).length;
   if (d) rows.push({ name: `Dialogue ${d.lesson}`, value: tried ? `${picks.filter((x, i) => x !== null && x === key[i]?.answer).length} of ${tried}` : "–", note: tried ? (day === "A" ? "questions right" : "gaps right") : "no answers" });

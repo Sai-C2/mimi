@@ -1,4 +1,5 @@
 import type { Assessment, AssessmentId, CardType, Contrast, Course, Day, Progress, Session } from "../types.ts";
+import { checkHeard, slips, type Slip } from "./answer.ts";
 import { addDays, diffDays } from "./days.ts";
 import { contrastAccuracy } from "./pairs.ts";
 import { KNOWN_GAP_DAYS } from "./scheduler.ts";
@@ -26,6 +27,7 @@ export type SkillEvidence = {
 export type Evidence = {
   pilotStart: Day | null; /** 1 on the day of the first session, null before it. */ pilotDay: number | null; pilotOver: boolean;
   measures: Measure[];
+  /** Words typed by ear on listening cards. It never touches the schedule. null before the first one. */ heard: { ratio: Ratio; slips: { slip: Slip; words: number }[] } | null;
   listening: SkillEvidence; reading: SkillEvidence; speaking: SkillEvidence;
   /** null when nothing was answered. Training uses the four practice voices, the tests only the held-out voice. */
   contrasts: { contrast: Contrast; training: Ratio | null; before: Ratio | null; after: Ratio | null }[];
@@ -68,6 +70,22 @@ function skill(progress: Progress, type: CardType): SkillEvidence {
     if (r.grade === "good") { once.add(r.cardId); if (long) known.add(r.cardId); }
   }
   return { met: met.size, correctOnce: once.size, known: known.size, tested14: tested.size };
+}
+
+/** What was typed on listening cards against what was played. Cards answered before typing existed have no `typed`; an empty one means "couldn't tell". */
+export function heardWords(progress: Progress, course: Course, sessionId?: string): Evidence["heard"] {
+  const card = new Map(progress.cards.filter((c) => c.type === "ear").map((c) => [c.id, c.entryId])), word = new Map(course.entries.map((e) => [e.id, e.readings[0]!]));
+  const count = new Map<Slip, number>();
+  let right = 0, of = 0;
+  for (const r of progress.reviews) {
+    const reading = word.get(card.get(r.cardId) ?? "");
+    if (r.typed === undefined || !reading || (sessionId && r.sessionId !== sessionId)) continue;
+    const c = checkHeard(r.typed, reading);
+    of += 1;
+    if (c.correct) right += 1;
+    else if (r.typed) for (const s of slips(c.marks)) count.set(s, (count.get(s) ?? 0) + 1);
+  }
+  return of ? { ratio: { right, of }, slips: [...count].map(([slip, words]) => ({ slip, words })).sort((a, b) => b.words - a.words) } : null;
 }
 
 /** The section 10 measures and the separate skill counts. `day` is today's study day. */
@@ -129,7 +147,7 @@ export function evidence(progress: Progress, course: Course, day: Day): Evidence
   const asked = progress.sessions.flatMap((s) => s.questions ?? []);
   return {
     pilotStart: start, pilotDay, pilotOver, measures,
-    listening: skill(progress, "ear"), reading: skill(progress, "eye"), speaking: skill(progress, "say"), contrasts,
+    heard: heardWords(progress, course), listening: skill(progress, "ear"), reading: skill(progress, "eye"), speaking: skill(progress, "say"), contrasts,
     dialogueQuestions: asked.length ? { right: asked.reduce((n, q) => n + q.correct, 0), of: asked.reduce((n, q) => n + q.total, 0) } : null,
   };
 }

@@ -59,7 +59,7 @@
 .typing .screen-body { gap: var(--s5); padding-top: var(--s5); }
 .eye-word { text-align: center; } .target.big { font-size: clamp(3rem, 17vw, 4.2rem); line-height: 1.25; }
 .kana-form { display: flex; flex-direction: column; gap: var(--s2); } .kana-form label { text-align: center; } .kana-form .btn { margin-top: var(--s1); } .field-hint { text-align: center; } .field-hint:empty { display: none; }
-.kana-form textarea.field { text-align: center; }
+.kana-form textarea.field, .by-ear .kana-form .field { text-align: center; } .by-ear .cant { align-self: center; }
 .correction { text-align: center; display: flex; flex-direction: column; gap: var(--s2); } .correction.plain { text-align: left; } .correction.plain .mora.missing { border: 0; border-bottom: 2.5px dashed var(--rust); border-radius: 0; padding: 0; margin: 0; font-weight: 500; }
 .moras { font-family: var(--ja); font-size: var(--f-h1); line-height: 1.35; } .beat { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; } .beat .fix { font-size: 0.62em; line-height: 1.5; color: var(--pine); font-weight: 650; }
 .beat.spelling .fix { color: var(--ink-3); font-weight: 500; }

@@ -1,9 +1,9 @@
 # Mimi M1 status
 
-Updated 2026-12-26 18:35 UTC.
+Updated 2026-12-26 19:00 UTC.
 
 ## State
-Built and tested on a computer. It is online at <https://sai-c2.github.io/mimi/> (branch `gh-pages` of `Sai-C2/mimi`). **M1 is not complete:** nobody has run the iPhone checklist or listened to the audio. All 885 live files are identical to the build. All automatic checks pass on build `8379f73e7334`. Results and known limits: [docs/QA-REPORT.md](docs/QA-REPORT.md).
+Built and tested on a computer. It is online at <https://sai-c2.github.io/mimi/> (branch `gh-pages` of `Sai-C2/mimi`). **M1 is not complete:** nobody has run the iPhone checklist or listened to the audio. All 885 live files are identical to the build. All automatic checks pass on build `7671263edbb1`. Results and known limits: [docs/QA-REPORT.md](docs/QA-REPORT.md).
 
 A copy of the repository with its history (`mimi-git-history.bundle`, open with `git clone`) and the finished site (`mimi-site.zip`) are in the project's shared files under `mimi/`.
 

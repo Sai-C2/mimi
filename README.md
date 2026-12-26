@@ -41,6 +41,8 @@ npm run dev
 
 Run `npm run build` before the last three browser and update checks. One script or size at a time: `npm run e2e -- session-a`, `E2E_SIZE=375x667 npm run e2e`.
 
+Before publishing an update, check that stored progress survives it: `git archive gh-pages | tar -x -C <empty folder>`, then `npx tsx tests/offline/upgrade.ts <that folder>`.
+
 Chrome on a computer cannot show that something works on an iPhone.
 
 ## Where things are

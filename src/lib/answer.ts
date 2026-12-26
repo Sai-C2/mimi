@@ -1,3 +1,4 @@
+import type { Contrast } from "../types.ts";
 import { finalKana, morae, toHiragana, unvoiced, vowelOf } from "./kana.ts";
 
 /** `mora` is what was typed. For "missing" it is the mora that should have been there. */
@@ -143,11 +144,15 @@ function sameSound(t: string, e: string, particle: boolean, expectedBefore: stri
     && longVowel(expectedBefore, e) !== null && longVowel(typedBefore, t) !== null;
 }
 
+type Heard = { correct: boolean; typed: string; right: number; total: number; marks: Mark[]; message: string };
 /** Dictation, compared mora by mora. `right` counts morae heard correctly, including ones with a different spelling. */
-export function checkDictation(typed: string, expectedKana: string): { correct: boolean; typed: string; right: number; total: number; marks: Mark[]; message: string } {
+export const checkDictation = (typed: string, expectedKana: string): Heard => compareSound(typed, expectedMorae(expectedKana), "This sentence");
+/** One heard word, typed. It judges the ear, so another spelling of the same sound is right. A single word has no particles. 言う is written いう and said ゆう. */
+export const checkHeard = (typed: string, reading: string): Heard => compareSound(reading === "いう" && hira(finalKana(typed).trim()) === "ゆう" ? reading : typed, morae(reading.replace(/\s+/g, "")).map((mora) => ({ mora, particle: false })), reading);
+
+function compareSound(typed: string, theirs: { mora: string; particle: boolean }[], subject: string): Heard {
   const clean = [...finalKana(typed)].filter((c) => !IGNORED.test(c)).join("");
   const mine = morae(clean);
-  const theirs = expectedMorae(expectedKana);
   const { marks } = align(mine, theirs.map((x) => x.mora), (t, j, tb) => {
     const e = theirs[j]!;
     if (hira(t) === hira(e.mora)) return "ok";
@@ -156,8 +161,27 @@ export function checkDictation(typed: string, expectedKana: string): { correct: 
   const right = marks.filter((m) => m.kind === "ok" || m.kind === "spelling").length;
   const correct = mine.length > 0 && marks.every((m) => m.kind === "ok" || m.kind === "spelling");
   const spelling = marks.findIndex((m) => m.kind === "spelling");
-  const message = mine.length === 0 ? "Nothing was typed." : !correct ? summary(marks, "This sentence") : spelling >= 0 ? `You heard it right. ${explain(marks, spelling, "This sentence")}` : "Right.";
+  const message = mine.length === 0 ? "Nothing was typed." : !correct ? summary(marks, subject) : spelling >= 0 ? `You heard it right. ${explain(marks, spelling, subject)}` : "Right.";
   return { correct, typed: clean, right, total: theirs.length, marks, message };
+}
+
+/** Which kinds of sound were misheard, each once. They are the five contrasts of the minimal pairs, or "other". */
+export type Slip = Contrast | "other";
+export function slips(marks: Mark[]): Slip[] {
+  const row = (k: string) => "らりるれろ".includes(k[0]!) ? "r" : "なにぬねの".includes(k[0]!) ? "n" : "";
+  const out = new Set<Slip>();
+  marks.forEach((m, k) => {
+    if (m.kind === "ok" || m.kind === "spelling") return;
+    const t = hira(m.mora), e = hira(m.expected ?? ""), one = m.kind === "wrong" ? null : t;
+    const long = (x: string) => longVowel(before(marks, k), x) !== null;
+    if (t === "っ" || e === "っ") out.add("sokuon");
+    else if (t === "ん" || e === "ん") out.add("nasal");
+    else if (one !== null) out.add(long(one) ? "long" : "other");
+    else if (unvoiced(t) === unvoiced(e)) out.add("voicing");
+    else if (row(t) && row(e) && row(t) !== row(e) && vowelOf(t) === vowelOf(e)) out.add("ra-na");
+    else out.add("other");
+  });
+  return [...out];
 }
 
 /** Rare dictionary readings count as right when typed, but a correction never shows one. */

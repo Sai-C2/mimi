@@ -1,4 +1,5 @@
-import type { CardType, Progress } from "../types.ts";
+import type { CardType, Course, Progress } from "../types.ts";
+import { heardWords } from "./measures.ts";
 
 /** One line of a session's result, ready to print. */
 export type TallyRow = { name: string; value: string; note?: string };
@@ -16,6 +17,11 @@ export function cardRows(p: Progress, s: { id: string; newLimit: number; newPaus
   });
   rows.push(s.newLimit > 0 ? { name: "New prompts", value: `${mine.filter((r) => r.first).length} of ${s.newLimit}`, note: "met" } : { name: "New prompts", value: "Paused", note: s.newPausedReason });
   return rows;
+}
+/** Words typed by ear in one session, new ones included. */
+export function heardRow(p: Progress, course: Course, sessionId: string): TallyRow[] {
+  const h = heardWords(p, course, sessionId);
+  return h ? [{ name: "Words by ear", value: `${h.ratio.right} of ${h.ratio.of}`, note: "typed right" }] : [];
 }
 /** Practice trials between two moments. The tests are never mixed in. */
 export function pairRow(p: Progress, from: string, to?: string): TallyRow[] {

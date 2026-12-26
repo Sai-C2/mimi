@@ -67,7 +67,7 @@ Updated after the final test run. The numbers are kept, because the tables refer
 
 | Requirement | Where | Evidence | State |
 |---|---|---|---|
-| Listening card: audio only, self-marked | `screens/session/cards` | `session-a.e2e`, `e2e/a-ear-hidden` | automated |
+| Listening card: audio only, typed as heard, meaning self-marked | `screens/session/cards` | `session-a.e2e`, `e2e/a-ear-type` | automated |
 | Reading card: kanji, typed, exact match | `screens/session/cards`, `lib/answer` | `typed`, `typed.e2e` | automated |
 | Speaking card: meaning and situation, model after the attempt | `screens/session/cards` | `dev/session.check.mjs`, `session/say-*` | seen in screenshots |
 | Unlock rules, kanji and `active` | `lib/scheduler` | `scheduler` (unlocking), `store` | automated |
@@ -153,7 +153,7 @@ Updated after the final test run. The numbers are kept, because the tables refer
 | Due dates | `days` (9 p.m. then 7 a.m., change of time zone) | automated |
 | Workload control | `year` (15 s with a full queue, 7 days away) | automated |
 | Typed answers | `typed`, `typed.e2e` | automated |
-| Kanji hidden | `session-a.e2e`, `session-b.e2e`, `baseline.e2e` search the screen and the accessible names. `e2e/a-ear-hidden`, `a-listen-first`, `a-dictation` | automated, seen in screenshots |
+| Kanji hidden | `session-a.e2e`, `session-b.e2e`, `baseline.e2e` search the screen and the accessible names. `e2e/a-ear-type`, `a-listen-first`, `a-dictation` | automated, seen in screenshots |
 | Content checks | `check` (易, 便宜, たい, エエガ) | automated |
 | Recovery | `backup`, `store`, `backup.e2e` | automated, and needs iPhone (rows 16, 17) |
 | Interrupted update | `update.mjs`, on the sample site and on the final build | automated, and needs iPhone (row 18) |

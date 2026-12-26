@@ -34,7 +34,7 @@ A **prompt** is one card with its own independent schedule. A word can have up t
 
 | Card | Shows | Learner does | Marked by | Unlocks |
 |---|---|---|---|---|
-| `ear` | Audio only | Recalls the meaning, then reveals | Self: Got it / Missed | First |
+| `ear` | Audio only | Types the word as heard, the app marks each sound. Then recalls the meaning and reveals | Self, on the meaning only: Got it / Missed | First |
 | `eye` | The word in kanji | Types the reading | App, exact kana match | After `ear` passes on a later day. Only for words with kanji. |
 | `say` | English meaning plus situation | Says it aloud, then hears it | Self: Got it / Missed | After `eye` (or `ear` if no kanji) passes on a later day. Only for words tagged `active`. |
 
@@ -43,6 +43,8 @@ A **prompt** is one card with its own independent schedule. A word can have up t
 - **Siblings:** never show two cards of the same word on one day. The one with the lowest predicted recall goes first.
 - **Order:** due cards run lowest predicted recall first. Leftovers wait for tomorrow.
 - **Known** means `ear` has passed after a gap of 14 days or more, and so has `eye` if the word has kanji. Show the two separately. Never merge them into one score.
+
+**Typing on `ear` cards** (owner's change, 26 December 2026). The typed word trains the ear and shows which sounds are misheard. It never changes the schedule, because a word can be typed right without being understood. "I can't tell" skips it. The repeat at the end of a session asks for the meaning only.
 
 **Typed answers.** Convert romaji to kana inside the app, so the phone keyboard never suggests kanji. Accept any reading listed for that entry, and treat hiragana and katakana as equal. A missing long vowel, small っ or voicing mark is wrong; highlight the exact mora.
 

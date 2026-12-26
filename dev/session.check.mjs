@@ -28,15 +28,17 @@ async function hidden(p, words) { const t = await all(p); assert.ok(!JA.test(t),
 await test("ear: nothing leaks before, while or after playing", "ear", async (p) => {
   const secret = [yoyaku.meaning, "reservation", "yoyaku", yoyaku.example.en, yoyaku.id];
   await hidden(p, secret); await mode(p, "hold"); await play(p); await hidden(p, secret);
-  assert.equal(await btn(p, "Reveal meaning").getAttribute("aria-disabled"), "true"); await btn(p, "Reveal meaning").click({ force: true }); await hidden(p, secret);
+  assert.equal(await btn(p, "I can’t tell").getAttribute("aria-disabled"), "true"); await btn(p, "I can’t tell").click({ force: true }); await hidden(p, secret);
   await p.evaluate(() => window.__audio.end()); await p.waitForTimeout(60); await hidden(p, secret);
 });
 await test("ear: time runs from the first playback end, replays are counted, focus moves to the meaning", "ear", async (p) => {
   await play(p); await play(p); await play(p); await p.waitForTimeout(500);
+  await p.getByRole("textbox").pressSequentially("yoyakku"); await btn(p, "Check").click(); assert.equal((await events(p, "grade")).length, 0, "typing grades nothing");
+  assert.deepEqual(await p.locator(".mora.extra").allTextContents(), ["っ"]); assert.ok(!(await all(p)).includes(yoyaku.meaning) && !(await all(p)).includes("予約"));
   await btn(p, "Reveal meaning").click(); assert.equal(await p.evaluate(() => document.activeElement.textContent), yoyaku.meaning, "focus is on the meaning");
   await btn(p, "Got it").dblclick(); await p.waitForTimeout(100);
   const g = await events(p, "grade"); assert.ok(g.length >= 1); const [, id, grade, info] = g[0];
-  assert.deepEqual([id, grade, info.replays], [`${yoyaku.id}:ear`, "good", 2]); assert.ok(info.ms > 700 && info.ms < 4000, `ms ${info.ms}`);
+  assert.deepEqual([id, grade, info.replays, info.typed], [`${yoyaku.id}:ear`, "good", 2, "よやっく"]); assert.ok(info.ms > 700 && info.ms < 4000, `ms ${info.ms}`);
 });
 await test("ear: audio error offers retry and a skip without a grade", "ear", async (p) => {
   await mode(p, "fail"); await play(p); assert.equal(await p.locator(".trouble").count(), 1); await hidden(p, [yoyaku.meaning]);
@@ -86,7 +88,7 @@ await test("clock: real time while visible, capped after a sleep", "ear", async 
   const max = Math.max(...(await events(p, "event")).filter((e) => e[1].e === "tick").map((e) => e[1].ms)); assert.ok(max <= 5000, `longest tick ${max}`);
 });
 await test("report: card id and note, focus returns", "ear", async (p) => {
-  await play(p); await btn(p, "Reveal meaning").click(); await btn(p, "This looks wrong").click(); await p.getByRole("dialog").getByRole("textbox").fill("Odd pitch"); await btn(p, "Report and move on").click();
+  await play(p); await btn(p, "I can’t tell").click(); await btn(p, "Reveal meaning").click(); await btn(p, "This looks wrong").click(); await p.getByRole("dialog").getByRole("textbox").fill("Odd pitch"); await btn(p, "Report and move on").click();
   const r = await events(p, "report"); assert.equal(r.length, 1); assert.equal(r[0][3], "Odd pitch"); assert.equal(r[0][4], `${yoyaku.id}:ear`); await p.getByRole("dialog").waitFor({ state: "detached" });
 });
 await test("eye: an answer that could not be stored shows nothing and can be sent again", "eye", async (p) => {
@@ -119,7 +121,7 @@ await test("live: sessions 1 to 6 run from the first card to Done", "ear", async
       if (route !== "session" || !step) break;
       const where = await p.locator(".where").textContent(), key = JSON.stringify([step, a.answers, a.gapAnswers, a.shadowLine, a.practicePos]);
       seen.add(step.k === "card" ? `${step.phase}.${where.match(/Listen|Read|Say/)?.[0]}` : step.k === "practice" ? `${step.phase}.${step.kind}` : step.k === "dialogue" ? `${step.day}.${step.step}` : step.k);
-      if (step.k === "card" && /Listen/.test(where)) { await p.locator(".screen-foot .btn").first().waitFor(); if (!(await go.count())) await play(p); await go.click(); await btn(p, guard % 3 ? "Got it" : "Missed").click(); }
+      if (step.k === "card" && /Listen/.test(where)) { if (step.phase !== "reask") { const no = p.locator('.cant'); await no.waitFor(); if ((await no.getAttribute("aria-disabled")) === "true") await play(p); await no.click(); } await p.locator(".screen-foot .btn").first().waitFor(); if (!(await go.count())) await play(p); await go.click(); await btn(p, guard % 3 ? "Got it" : "Missed").click(); }
       else if (step.k === "card" && /Read/.test(where)) { const id = step.cardId.split(":")[0]; await p.getByRole("textbox").fill(course.entries.find((e) => e.id === id).readings[0]); await btn(p, "Check").click(); await btn(p, "Continue").click(); }
       else if (step.k === "card") { await btn(p, "I’ve said it").click(); await btn(p, "Got it").click(); }
       else if (step.k === "practice" && step.kind === "pairs") { if (a.practicePos > 2) await skip(6 * 60000); else { await p.waitForFunction(() => document.querySelector('.choice:not([aria-disabled="true"])')); await p.locator(".choice").first().click(); await go.click(); } }

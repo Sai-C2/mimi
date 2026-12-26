@@ -2,7 +2,7 @@
 import type { Locator, Page } from "playwright-core";
 import { dictationPool } from "../../src/lib/session.ts";
 import type { ActiveSession, Assessment, Card, Course, Entry, Progress } from "../../src/types.ts";
-import { accessible, disk, noAnswer, noKanji, ok, rig, seed, type Options, type Rig } from "./harness.ts";
+import { accessible, disk, equal, noAnswer, noKanji, ok, rig, seed, type Options, type Rig } from "./harness.ts";
 import { rows } from "./progress.ts";
 
 /** Opens the app with stored progress already in place, and waits until it can run offline. */
@@ -76,9 +76,20 @@ export async function study(r: Rig, course: Course, o: Play = {}): Promise<Seen>
       const card = d.cards.find((c) => c.id === id) as Card, entry = course.entries.find((e) => e.id === card.entryId)!;
       if (kind === "Listen") {
         await noAnswer(p, `ear card ${where}`, [entry.meaning]);
+        // A repeat at the end of the session goes straight to the meaning.
+        if (a.block !== "finish") {
+          const n = checked.has("ear-wrong") ? (checked.has("ear-right") ? 2 : 1) : 0, sound = entry.readings[0];
+          await p.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor({ timeout: 60_000 });
+          await noAnswer(p, `ear card before typing ${where}`, [entry.meaning]); await once("ear-type");
+          if (n === 2) await press(p, "I can’t tell"); else { await p.getByRole("textbox").fill(n === 0 ? `${sound}ん` : sound); await press(p, "Check"); }
+          await p.getByRole("heading", { name: "What does it mean?" }).waitFor();
+          await noKanji(p, `ear card after typing ${where}`); ok(!(await p.locator("body").innerText()).includes(entry.meaning), "Typing does not give the meaning away");
+          ok((await stored(p)).reviews.length === d.reviews.length, "Typing grades nothing");
+          await once(["ear-wrong", "ear-right", "ear-cant"][n]);
+          if (n === 0) equal(await p.locator(".mora.extra").allTextContents(), ["ん"], "The extra sound is marked");
+        }
         const reveal = p.getByRole("button", { name: "Reveal meaning", disabled: false }); await reveal.waitFor({ timeout: 60_000 });
-        await noAnswer(p, `ear card after playing ${where}`, [entry.meaning]);
-        await once("ear-hidden"); await reveal.dblclick();
+        await reveal.dblclick();
         await p.getByRole("heading", { name: entry.meaning }).waitFor(); await once("ear-revealed"); await p.waitForTimeout(450);
         ok((await stored(p)).reviews.length === d.reviews.length, "A double tap on Reveal grades nothing");
         await press(p, o.grade?.(entry, card) ?? "Got it");
