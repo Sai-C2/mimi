@@ -61,4 +61,4 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 
 ## Best screenshots
 
-In `evidence/screens/e2e/`: `word-type`, `word-revealed`, `dialogue-type`, `a-today`, `a-ear-type`, `a-ear-wrong`, `a-ear-revealed`, `a-pairs-answer`, `typed-corrected`, `b-recorded`, `b-summary`, `final-progress-tests`. The numbers in them come from the test scripts, not from a learner.
+In `evidence/screens/e2e/`: `baseline-word-type`, `baseline-word-revealed`, `baseline-dialogue-type`, `a-today`, `a-ear-type`, `a-ear-wrong`, `a-ear-revealed`, `a-pairs-answer`, `typed-corrected`, `b-recorded`, `b-summary`, `final-progress-tests`. The numbers in them come from the test scripts, not from a learner.
