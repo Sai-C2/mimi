@@ -1,4 +1,4 @@
-import type { ComponentChildren, JSX } from "preact";
+import type { ButtonHTMLAttributes, ComponentChildren } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import type { Seg, Sentence, Token } from "../types.ts";
 import type { PlayState } from "../platform/audio.contract.ts";
@@ -17,11 +17,11 @@ export function Screen({ left, title, right, footer, center, children, class: c 
   );
 }
 
-type BtnProps = Omit<JSX.HTMLAttributes<HTMLButtonElement>, "icon"> & { variant?: "primary" | "secondary" | "danger" | "quiet"; icon?: IconName; block?: boolean; small?: boolean; disabled?: boolean; children?: ComponentChildren };
+type BtnProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "icon"> & { variant?: "primary" | "secondary" | "danger" | "quiet"; icon?: IconName; block?: boolean; small?: boolean; disabled?: boolean; children?: ComponentChildren };
 export function Button({ variant = "primary", icon, block = variant === "primary", small, children, class: c, ...rest }: BtnProps) {
   return <button type="button" class={`btn btn-${variant} ${block ? "block" : ""} ${small ? "btn-small" : ""} ${c ?? ""}`} {...(rest as object)}>{icon && <Icon name={icon} />}{children}</button>;
 }
-export function IconButton({ icon, label, ...rest }: { icon: IconName; label: string } & Omit<JSX.HTMLAttributes<HTMLButtonElement>, "icon" | "label">) {
+export function IconButton({ icon, label, ...rest }: { icon: IconName; label: string } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "icon" | "label">) {
   return <button type="button" class="icon-btn" aria-label={label} {...(rest as object)}><Icon name={icon} /></button>;
 }
 

@@ -1,0 +1,62 @@
+import { useEffect, useRef, useState } from "preact/hooks";
+import { audio } from "../../platform/audio.ts";
+import { Button, Ja, PlayButton, useAudio, useOnce } from "../../ui/ui.tsx";
+import { TestFrame, Intro, type TestProps } from "./AssessmentScreen.tsx";
+import { FinishEmpty } from "./FinishEmpty.tsx";
+
+/** choices: 0 "I don't know it", 1 missed after the reveal, 2 got it. */
+export function WordTest({ app, a, save, finish, leave }: TestProps) {
+  const [on, setOn] = useState(false);
+  const total = a.order.length, done = a.order.filter((x) => x in a.results).length;
+  if (!total) return <FinishEmpty title="No words to check" text="No words were met in sessions 1 to 7, so this part has nothing to test." finish={() => finish()} leave={leave} />;
+  if (!on) return (
+    <Intro a={a} title="Word check" unit="word" resume={done} leave={leave} onStart={() => setOn(true)} rules={[
+      "You hear one word at a time. Nothing is written on the screen.",
+      "If you know the meaning, press Reveal and check yourself honestly.",
+      <>If you don't, press “I don't know it”. The answer stays hidden, because you will learn the word later.</>,
+    ]} />
+  );
+  const id = a.order.find((x) => !(x in a.results));
+  if (!id) return null;
+  return <Item key={id} app={app} id={id} n={done} total={total} leave={leave} answer={(code) => {
+    const patch = { results: { ...a.results, [id]: code === 2 }, choices: { ...a.choices, [id]: code } };
+    return done + 1 === total ? finish(patch) : save(patch);
+  }} />;
+}
+
+function Item({ app, id, n, total, leave, answer }: { app: TestProps["app"]; id: string; n: number; total: number; leave(): void; answer(code: 0 | 1 | 2): Promise<void> }) {
+  const entry = app.course.entries.find((e) => e.id === id);
+  const sound = entry?.audio.word[0] ?? "";
+  const { snap, stateOf } = useAudio();
+  const [heard, setHeard] = useState(false);
+  const [open, setOpen] = useState(false);
+  const once = useOnce();
+  const openedAt = useRef(0);
+  /** Reveal and Got it share a place, so a double tap on Reveal must not grade. */
+  const mark = (code: 1 | 2) => { if (performance.now() - openedAt.current > 450) void once(() => answer(code)); };
+  const top = useRef<HTMLParagraphElement>(null);
+  const play = () => { void audio.unlock(); void audio.play(sound).then((r) => r === "ended" && setHeard(true)); };
+  useEffect(() => { if (entry) play(); }, []);
+  useEffect(() => { if (open) top.current?.focus({ preventScroll: true }); }, [open]);
+  const state = stateOf(sound);
+  // A word removed by a content update cannot be tested. It counts as nothing learned, never as correct.
+  if (!entry) return <FinishEmpty title="This word was removed" text="It is no longer part of the course. Go on to the next one." finish={() => answer(0)} leave={leave} />;
+  return (
+    <TestFrame title="Word check" count={`${n + 1} of ${total}`} done={n} total={total} leave={leave} footer={open
+      ? <div class="grade-row"><Button variant="secondary" onClick={() => mark(1)}>Missed</Button><Button onClick={() => mark(2)}>Got it</Button></div>
+      : <div class="grade-row"><Button variant="secondary" disabled={!heard} onClick={() => once(() => answer(0))}>I don't know it</Button><Button disabled={!heard} onClick={() => { openedAt.current = performance.now(); setOpen(true); }}>Reveal</Button></div>}>
+      <div class="stage">
+        <PlayButton size={open ? "md" : "lg"} state={state} played={heard} onPress={play} />
+        {!open && <div class="ask">{state === "error"
+          ? <p class="small rust" role="alert">The sound could not be played. {snap.error ?? "Try again."} Nothing was marked.</p>
+          : <p class="lead">Do you know what it means?</p>}</div>}
+        {open && (
+          <div class="answer reveal">
+            <p class="h1" tabIndex={-1} ref={top}>{entry.meaning}</p>
+            <p class="target"><Ja segs={entry.segs} view="ruby" /></p>
+          </div>
+        )}
+      </div>
+    </TestFrame>
+  );
+}
