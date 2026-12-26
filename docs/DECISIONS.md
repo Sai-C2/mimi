@@ -1,0 +1,99 @@
+# Decisions
+
+Defaults chosen where the spec was silent, unclear or contradicts itself. One line each, with the reason.
+
+## Where the spec contradicts itself or cannot be met as written
+
+| Decision | Reason |
+|---|---|
+| Four course words are not on the open N5 list: 予約, ＡＴＭ, アニメ, ゲーム. | The spec requires them: the worked example, and the situations of dialogues 2, 6 and 7. |
+| お願いします is used although the list has no row for it. | The spec requires 予約をお願いします in dialogue B. |
+| Also allowed without a row: すみません, ありがとうございます, こんにちは, 日本語, 何時, もう一度. | Set phrases the list leaves out, or words built from pieces that are on it. |
+| Names used: リー, まい, 佐藤, 田中, 中野. | Dialogues need names. They are not taught as vocabulary. |
+| The pilot meets about 32 to 34 new words on average, not 36. | Our simulation of 14 sessions, 55 to 70% of first tries right, 25 s per new prompt, gives means of 31.9 and 34.4. The 3-minute stop costs a few words, as the spec expected. At 35 s it is 29 to 31. |
+| A year brings about 565 to 900 words, not 575 to 940. | Simulated means at 12 s and 8 s per review. `npm run test:sim` prints them. |
+| A 7-day absence clears within 3 days early on, but takes longer late in the year. | Simulated: 2 to 3 study days after day 60, 5 to 10 after day 180, 11 to 21 after day 330. The queue is several times larger by then. The rule itself is unchanged. |
+| Slow reviews alone do not stop new prompts. The queue must also be over 9 minutes. | Rule 4 multiplies cards by seconds. The master prompt confirms this reading. |
+| Sentences keep `origin: "ai"` and the mark after the second-model review. | A model is not a native speaker. |
+| The second reviewer is Sonnet 5.6, and each verdict belongs to one exact text. | The course was written by Opus 5.6, which cannot review itself. A later change needs a new verdict. |
+| The example field allows "tatoeba", but every sentence was written by Claude. | Each one had to use only taught grammar and listed words. The source field says so. |
+
+## Session
+
+| Decision | Reason |
+|---|---|
+| A card that is open when its block ends gets up to one more minute, then closes without a grade. Reviews can so last 10 minutes and new prompts 4. | Cutting a card in the middle of an answer loses the answer. No other card opens. The 30-minute stop still holds. |
+| Time counts only while Mimi is on screen. One step of the clock adds at most 5 seconds. | A locked phone or a call is not study time. So 30 minutes in the app can be longer by the wall clock. |
+| If the dialogue steps end early, the learner stays with the dialogue until 10 minutes are over. | The spec protects the ten minutes. |
+| An unfinished dialogue may use the practice time, up to minute 28. After that it counts as not completed and the same day comes back. | The dialogue is protected and the 30 minutes are a hard stop. An incomplete dialogue must not count. |
+| An interrupted session can be resumed until 4 a.m. Then it closes as partial and keeps its grades. | One session per study day. No answer is lost. |
+| "Completed" means that the dialogue is done and the finish block was reached. | The spec does not define it. |
+| One session per study day. | Reviews are planned by day. |
+| Practice rotates by session number: pairs, dictation, shadowing. | A missed day then skips no task. |
+| The second ear task differs from the day's main task and is never shadowing. | It is an ear task, and doing the same thing twice is less useful. |
+| Early dictation never uses today's dialogue before it was heard, or a sentence with one of today's new words. | It would give the answer away. |
+| First answers to questions, gaps and pairs count. Later tries do not. | A second try measures memory of the correction. |
+| After 14 completed sessions the dialogues start again as review. | There is no other content, and tests A and B must stay unseen. |
+
+## Cards and scheduling
+
+| Decision | Reason |
+|---|---|
+| A word heard correctly on day 0 is left out completely: no listening, reading or speaking card. | The spec leaves it out of new prompts, and reading unlocks only after a listening card. So reading of these words is never trained or measured. |
+| The first new word is shown second in the new block. | "At least one new word" would otherwise fall to the 3-minute stop. |
+| Word order: today's dialogue, the following ones, then the rest. | The spec says next dialogue first. |
+| "On a later day" means a later study day, for the pass and for the unlock. | It gives the days of the worked example. |
+| A waiting sibling does not count in the 9 minutes. | It cannot be shown today. |
+| 8 seconds per review until ten valid timings exist. The first showing of a card is not a timing. | The master prompt sets 8 seconds. A first showing includes reading the explanation. |
+| 30 seconds per new prompt, for the estimate only. | No figure in the spec. |
+| Fuzz is off in `ts-fsrs`. | Results can be repeated and the worked example can be tested. |
+| A card's date never runs backwards. | Flying west can put the phone a day behind the last review. |
+| When no unseen word is left, the app says so. | The master prompt forbids inventing words. |
+| A new install must finish the three in-app baseline tests. The paper test never blocks. | The day 15 comparison needs them. The app cannot check a paper test. |
+| Day 15 counts from the first session, in calendar days, whatever the number of sessions. Sessions wait until its three parts are done. | The spec counts days for the pilot and sessions for dialogues. A session before the test would change the result. |
+
+## Typed answers
+
+| Decision | Reason |
+|---|---|
+| In dictation, わ for は, え for へ, お for を, じ/ぢ, ず/づ and another spelling of a long vowel are shown but not counted as wrong. | They sound the same. The ear was right. |
+| A wrong reading can be typed again, but only the first answer is graded. | The schedule needs one grade per showing. |
+| 家 also accepts うち. | An everyday reading that JMdict keeps as another entry. |
+
+## Content
+
+| Decision | Reason |
+|---|---|
+| JMdict and KANJIDIC2 are the snapshot of April 2021 (`jamdict-data` 1.5). | It comes as one fixed package, so the checks can be repeated. Corrections made since then are missing. |
+| Loanwords without a language tag in JMdict are stored as English. | JMdict tags only the other languages. |
+| Only the part of each dictionary that the course uses is in the repository. | The checks run without the full datasets, and less data is passed on. |
+| The Cantonese field of 勉強 is left empty. | Unihan gives only koeng4 for 強, which is not the reading in this word. |
+| Assumed as known: です, ます, ません, ました, は, も, の, を, が, と, か, ね, よ, から and まで for places and times, counters, をください. | "About 30% of N5" needs a concrete list. The content check rejects everything else before its lesson. |
+| "Matched" tests A and B means: same number of lines, length within 10% in morae, same grammar, share of course words within 5 points. | The spec gives no numbers. |
+| 39 of 40 pairs have the same pitch pattern. おばさん / おばあさん does not. | The spec names this pair. |
+| 予約 has a shorter speaking model than its example sentence. | The worked example asks for 予約しました. |
+
+## Voices and audio
+
+| Decision | Reason |
+|---|---|
+| **No human has listened to the audio.** It was only measured. | None could, during the build. The iPhone checklist lists what to hear first. |
+| Pitch accents were corrected from general knowledge, not checked by a native speaker. | The engine got some wrong. The spec leaves pitch unchecked. |
+| Three more voices speak only in the unseen dialogues. The test voice speaks only in the pair tests. | Neither kind of test should become easier through practice. |
+| The test voice is female and has nearly the same pitch as training voice `f2`. | It is still a different speaker. The test shows transfer to a new speaker, not to a new kind of voice. |
+| The slow version is made by the engine for each line, 0.75×. | Slowing down a recording makes it sound worse. |
+| Day 0 and day 15 use the same 160 trials in the same order. | The comparison is then fair. |
+| Sound plays although the mute switch is on. | Without sound there is no lesson. |
+
+## App and data
+
+| Decision | Reason |
+|---|---|
+| A Safari tab creates no database and downloads nothing. | Progress can then never split. |
+| The backup also holds test results, the open session and reported items. | The master prompt asks for it. |
+| Restore replaces everything. A safety copy is kept inside the app, but there is no screen to bring it back. | The copy protects against a failed restore. A screen for it was not asked for. |
+| The backup reminder appears when the last backup is 7 days old, or after 2 sessions without one. "Later" hides it until the next day. | The spec gives 7 days, but no rule for a learner who never made a backup. |
+| Recordings stay in memory, last at most 30 seconds and disappear on the next line. | The master prompt asks to discard them. |
+| The median session length uses the app's own clock. | The app cannot see the wall clock time a learner meant to spend. |
+| The screen stays on during a session or a test, where the phone allows it. | Listening needs no touch, so the phone would lock halfway. Low power mode can refuse it, so the checklist also sets Auto-Lock to 5 minutes. |
+| Hosting is not chosen. | The owner decides. Nothing was published. |

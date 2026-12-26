@@ -1,0 +1,147 @@
+# Mimi
+
+Mimi (耳, "ear") is a Japanese listening app for one learner. It runs from the iPhone Home Screen and works without a connection. The learner already reads Chinese, so kanji stays hidden until the ear has done its work.
+
+This is the pilot: 100 words, 7 dialogues, 40 minimal pairs, two unseen test dialogues, 14 sessions of 30 minutes. The rules are in [SPEC.md](SPEC.md).
+
+| Document | What it is for |
+|---|---|
+| [STATUS.md](STATUS.md) | Where the work stands and the next action |
+| [IPHONE-CHECKLIST.md](IPHONE-CHECKLIST.md) | What the owner checks on the phone |
+| [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Each requirement, its code, its evidence, and what is missing |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Choices made where the spec was silent or contradicts itself |
+
+**Not done yet:** the site is not live, nobody has run the iPhone checklist, no person has listened to the audio, and no native speaker has checked the sentences. "Works on iPhone" may only be written after the owner has run the checklist.
+
+## Setup
+
+You need Node 22.13 or newer. The browser tests need Google Chrome at `/usr/bin/google-chrome`. Building or verifying audio needs `ffmpeg`.
+
+```sh
+npm ci
+npm run dev
+```
+
+`npm run dev` prints a local address. In a normal browser tab you only see the install page. That is intended: a tab and the Home Screen app keep separate storage, so studying in a tab is blocked. To look at the screens on a computer, open `/dev/screens.html` or `/dev/session.html` on the dev server. Those pages use sample data and are not part of the build.
+
+## Build and test
+
+| Command | What it does |
+|---|---|
+| `npm run check:content` | Checks the finished course and its audio against the dictionary excerpts |
+| `npm run typecheck` | Type check only |
+| `npm run build` | Content check, type check, site build, then the service worker with a hash of every file. Output in `dist/` |
+| `npm run preview` | Serves `dist/` at port 4173 |
+| `npm test` | Unit and simulation tests, including 365 simulated days |
+| `npm run test:sim` | Prints the workload figures of the simulation |
+| `npm run e2e` | Runs the build in Chrome: install gate, baseline, two full sessions, typed answers, backup. Writes screenshots to `evidence/screens/e2e/` |
+| `npm run voice:verify` | Measures every sound file. Writes `evidence/audio/report.json` |
+| `node tests/offline/update.mjs --dist dist` | Offline and interrupted update test on the finished build. Without `--dist` it uses a small sample site |
+
+Run `npm run build` before the last three browser and update checks. One script or size at a time: `npm run e2e -- session-a`, `E2E_SIZE=375x667 npm run e2e`.
+
+Chrome on a computer cannot show that something works on an iPhone.
+
+## Where things are
+
+| Path | Content |
+|---|---|
+| `content/source/` | Words, dialogues, notes, pairs and voices, written by hand. Edit here |
+| `content/reference/` | Excerpts of the dictionaries that the checks use |
+| `content/reviews/` | Second-model review of the sentences |
+| `public/course.json`, `public/a/`, `public/audio-manifest.json` | Generated. Do not edit |
+| `src/lib/` | Scheduler, session clock, scoring. No screen or storage code |
+| `src/app/`, `src/platform/`, `src/sw/` | State, storage, audio, recording, backup, offline |
+| `src/screens/`, `src/ui/`, `src/styles/` | Screens |
+| `tools/` | Content, voice, icon and service worker builders |
+
+## Change the content
+
+1. Edit files in `content/source/`.
+2. If you added a word or a kanji, refresh the dictionary excerpts (next section).
+3. `npm run content` writes `public/course.json`.
+4. `npm run check:content -- --no-audio-yet` checks the text while the audio is still old.
+5. `npm run voice` makes the sounds that changed.
+6. `npm run voice:verify`, then `npm run build`.
+
+Every changed sentence, question, note and pair needs a new verdict from a second model. It must not be the model that wrote the course. `npm run content` writes what is waiting to `content/reviews/pending.md`. Give that file to the reviewer and add the answer with `npm run review:merge -- <file.json>`. `npm run build` fails while something is waiting or a fix is open, so step 6 comes after the review. The step 4 check fails for the same reason.
+
+### Dictionary excerpts
+
+The full datasets stay outside this repository. Download these exact versions, unpack them and pass their paths:
+
+| Data | Source | Variable points to |
+|---|---|---|
+| JMdict, KANJIDIC2 | PyPI `jamdict-data` 1.5 (compiled April 2021) | `JMDICT_DB`: `jamdict.db`. Unpack `jamdict.db.xz` if it is not there |
+| CC-CEDICT | npm `cedict-json` 1.3.20251213 | `CEDICT_JSON`: `package/cedict.json` |
+| Unihan | npm `@mandel59/mojidata` 1.9.3 | `UNIHAN_DB`: `package/dist/moji.db` |
+| N5 word list | GitHub `jamsinclair/open-anki-jlpt-decks`, commit `1ad66734` | `N5_CSV`: `src/n5.csv` |
+
+```sh
+JMDICT_DB=… CEDICT_JSON=… UNIHAN_DB=… N5_CSV=… npm run refs
+```
+
+### Audio
+
+The sounds are made on a computer with VOICEVOX Nemo Engine 0.26.0, which must answer at `http://127.0.0.1:50121`. Install the engine, or use the official Docker image:
+
+```sh
+docker run --rm -p 127.0.0.1:50121:50121 voicevox/voicevox_nemo_engine:cpu-amd64-ubuntu24.04-0.26.0
+npm run voice -- --plan    # lists what would be made
+npm run voice              # makes only what changed
+```
+
+If the engine is elsewhere, set `VOICEVOX_URL`. Keep version 0.26.0. Another version sounds different, and the day 15 test must sound the same as day 0. `npx tsx tools/voice/voices.ts` measures the voices again and rewrites `evidence/audio/VOICES.md`. Listen to changed sounds yourself: the script cannot judge whether a voice sounds natural.
+
+## Put it online
+
+Upload the **content of `dist/`** after `npm run build`. Two rules:
+
+- **Change nothing in `dist/` after the build.** The phone checks every file against its hash and refuses a changed one. Turn off anything at the host that rewrites pages, such as Cloudflare Web Analytics, minifying or e-mail protection.
+- **Keep one address.** Progress belongs to the address. A new address starts empty. To move, save a backup at the old address first and restore it at the new one.
+
+The site works at the top of a domain and in a folder such as `/mimi/`. Whoever has the address can open the site, but no progress leaves the phone.
+
+**GitHub Pages.** Create a repository, put the content of `dist/` on a branch such as `gh-pages`, then choose that branch under Settings, Pages. Add an empty file called `.nojekyll` to the branch. A private repository may need a paid plan.
+
+**Cloudflare Pages, direct upload.** In the dashboard, create a Pages project by direct upload and drop the `dist` folder. Or use the command line (wrangler is not part of this project):
+
+```sh
+npx wrangler pages deploy dist --project-name <name>
+```
+
+There is no deploy script here and neither host has been tried yet. After uploading, open the address in Safari and start the iPhone checklist.
+
+## Update during the pilot
+
+1. Fix bugs only. Do not add features, and do not change the pairs or the two test dialogues between day 0 and day 15.
+2. Never reuse or renumber a word id. A removed word is suspended on the phone, not deleted.
+3. Test, build and upload to the same address.
+4. On the phone: open Mimi on Wi-Fi. It downloads and checks the new version while the old one keeps running. Settings says when it is ready. Close Mimi completely and open it again. Progress stays.
+
+**To test an interrupted update on the phone,** a normal update is too quick to interrupt. Make a large one:
+
+```sh
+npm run build
+head -c 20000000 /dev/urandom > dist/update-test.bin
+npx tsx tools/build/service-worker.ts dist
+```
+
+Upload it, run row 18 of the checklist, then build and upload again without the test file. This recipe has not been tried on a phone.
+
+## Licences
+
+The credits page in the app (Settings, Credits and licences) lists every source. A public site counts as sharing, so keep that page.
+
+| Part | Terms |
+|---|---|
+| JMdict and KANJIDIC2 data (EDRDG) | CC BY-SA 4.0 |
+| CC-CEDICT data | CC BY-SA 4.0 |
+| Course data derived from them (`public/course.json`, `content/reference/`) | CC BY-SA 4.0 |
+| Unihan data | Unicode License v3 |
+| N5 word list | MIT. The list is a community estimate, not an official one |
+| Audio | VOICEVOX Nemo terms. Credit "VOICEVOX Nemo" is required |
+| Irodori (Japan Foundation) | Cited by page only. No text is copied |
+| ts-fsrs, Preact, WanaKana, idb | MIT, MIT, MIT, ISC |
+
+The code itself has no licence file yet. The owner decides that.
