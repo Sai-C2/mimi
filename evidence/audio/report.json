@@ -4,7 +4,7 @@
  "heardByAPerson": false,
  "clips": 879,
  "files": 873,
- "bytes": 8832000,
+ "bytes": 8841408,
  "kinds": {
   "word": 200,
   "example": 100,
@@ -44,12 +44,12 @@
   },
   "ta1": {
    "clips": 8,
-   "medianPitchHz": 203,
+   "medianPitchHz": 202,
    "medianLufs": -18
   },
   "ta2": {
    "clips": 6,
-   "medianPitchHz": 231,
+   "medianPitchHz": 229,
    "medianLufs": -18
   },
   "ta3": {
@@ -69,7 +69,7 @@
  },
  "truePeak": {
   "min": -8.82,
-  "median": -3.23,
+  "median": -3.21,
   "max": -1.45
  },
  "leadMs": {
@@ -87,7 +87,7 @@
   "questions": 96,
   "riseSemitones": {
    "min": 2.6,
-   "median": 5.8,
+   "median": 5.75,
    "max": 10
   }
  },
@@ -442,6 +442,8 @@
     "example/w086",
     "line/d2/3",
     "slow/d2/3",
+    "line/d2/4",
+    "slow/d2/4",
     "line/d3/0",
     "slow/d3/0",
     "line/d3/3",

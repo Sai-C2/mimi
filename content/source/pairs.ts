@@ -7,7 +7,7 @@ voicing|きん|金|gold|1|ぎん|銀|silver|1
 voicing|かん|缶|can|1|がん|癌|cancer|1
 voicing|ふた|蓋|lid|0|ぶた|豚|pig|0
 voicing|パス|パス|pass|1|バス|バス|bus|1
-voicing|たく|炊く|to cook|0|だく|抱く|to embrace|0
+voicing|たく|炊く|to cook (grains, e.g. rice)|0|だく|抱く|to embrace|0
 voicing|てんし|天使|angel|1|でんし|電子|electron|1
 long|おばさん|おばさん|aunt|0|おばあさん|おばあさん|grandmother|2
 long|ここ|此処|here|0|こうこう|高校|senior high school|0
@@ -29,17 +29,17 @@ nasal|あに|兄|older brother|1|あんい|安易|easy|1
 nasal|かじ|家事|housework|1|かんじ|幹事|organizer|1
 nasal|しどう|指導|guidance|0|しんどう|振動|vibration|0
 nasal|たにん|他人|stranger|0|たんにん|担任|homeroom teacher|0
-nasal|きねん|記念|commemoration|0|きんえん|禁煙|abstaining from smoking|0
+nasal|きねん|記念|commemoration|0|きんえん|禁煙|quitting smoking|0
 nasal|しかい|視界|field of vision|0|しんかい|深海|deep sea|0
-nasal|かだい|課題|subject|0|かんだい|寛大|tolerant|0
+nasal|かだい|課題|assignment|0|かんだい|寛大|tolerant|0
 nasal|きこう|気候|climate|0|きんこう|近郊|outskirts|0
 ra-na|はら|腹|belly|2|はな|花|flower|2
-ra-na|つら|面|face|2|つな|綱|rope|2
+ra-na|つら|面|face, mug|2|つな|綱|rope|2
 ra-na|ライス|ライス|rice|1|ナイス|ナイス|nice|1
 ra-na|ライフ|ライフ|life|1|ナイフ|ナイフ|knife|1
 ra-na|わら|藁|straw|1|わな|罠|trap|1
 ra-na|ライト|ライト|light|1|ナイト|ナイト|night|1
-ra-na|ラマ|ラマ|lama|1|なま|生|raw|1
+ra-na|ラマ|ラマ|llama|1|なま|生|raw|1
 ra-na|らん|欄|column|1|なん|難|difficulty|1
 `;
 /** Inflected forms used as pair words: kana -> how it is formed and what it means. */

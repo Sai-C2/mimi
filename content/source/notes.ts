@@ -67,7 +67,7 @@ export const NOTE_ROWS = String.raw`
 一人|ひとり|1576150|one person
 近い|ちかい|1242130|near, close
 白い|しろい|1474910|white
-母|はは|1514990|mother
+お母さん|おかあさん|1002650|mother, mum
 買い物|かいもの|1589730|shopping
 二つ|ふたつ|1461160|two
 *もう一度|もういちど|2005860|once more, again

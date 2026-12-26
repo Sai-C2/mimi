@@ -24,10 +24,10 @@ w016|2|{近|ちか}く|w|near, neighbourhood|S|{家|いえ}の {近|ちか}く�
 w017|2|{駅|えき}|k|railway station, train station|S|{駅|えき}は どこですか。|Where is the station?|Stop someone in the street and ask where the station is.
 w018|2|ＡＴＭ|l|automated teller machine|S|{駅|えき}の {中|なか}に ＡＴＭが あります。|There is a cash machine inside the station.|Someone needs cash. Tell them there is a cash machine in the station.
 w019|2|ある|w|to be, to exist|S|{近|ちか}くに デパートは ありますか。|Is there a department store nearby?|Ask whether there is a department store nearby.
-w020|2|いる|w|to be, to exist|S|{家|いえ}に {猫|ねこ}が います。|There is a cat in my home.|Tell someone you have a cat at home.
+w020|2|いる|w|to be, to exist|S|{家|いえ}に {猫|ねこ}が います。|I have a cat at home.|Tell someone you have a cat at home.
 w021|2|{交番|こうばん}|k|police box|-|{駅|えき}の {前|まえ}に {交番|こうばん}が あります。|There is a police box in front of the station.|Giving directions to a lost visitor.
 w022|2|お{巡|まわ}りさん|w|police officer|-|{交番|こうばん}に お{巡|まわ}りさんが います。|There is a police officer in the police box.|Telling someone who can help.
-w023|2|{後|うし}ろ|w|back, behind|-|{銀行|ぎんこう}は {駅|えき}の {後|うし}ろに あります。|The bank is behind the station.|Giving directions.
+w023|2|{後|うし}ろ|w|back, behind|-|{銀行|ぎんこう}は デパートの {後|うし}ろに あります。|The bank is behind the department store.|Giving directions.
 w024|2|{中|なか}|w|inside|-|かばんの {中|なか}に {本|ほん}が あります。|There is a book in the bag.|Saying where something is.
 w025|2|デパート|l|department store|-|デパートで かばんを {買|か}いました。|I bought a bag at a department store.|Talking about where you bought something.
 w026|2|{地図|ちず}|k|map|S|{地図|ちず}は どこに ありますか。|Where is the map?|You are at a tourist office. Ask where the map is.
@@ -38,13 +38,13 @@ w030|3|{安|やす}い|w|cheap, inexpensive|S|{駅|えき}の {前|まえ}に {�
 w031|3|{大|おお}きい|w|big, large|S|{大|おお}きい {魚|さかな}ですね。|That's a big fish.|React to the fish someone caught: it is a big one.
 w032|3|{小|ちい}さい|w|small, little|S|{小|ちい}さい かばんを {買|か}いました。|I bought a small bag.|Say you bought a small bag.
 w033|3|{軽|かる}い|w|light|-|この かばんは とても {軽|かる}いです。|This bag is very light.|Comparing bags in a shop.
-w034|3|かばん|w|bag, briefcase|S|これは {私|わたし}の かばんです。|This is my bag.|Someone picks up your bag by mistake. Say it is yours.
+w034|3|かばん|w|bag, briefcase|S|これは {私|わたし}の かばんです。|This is my bag.|Someone asks whose bag this one beside you is. Say it is yours.
 w035|3|{黒|くろ}い|w|black|S|{黒|くろ}い かばんは ありますか。|Do you have a black bag?|Ask the shop assistant whether they have a black bag.
 w036|3|{色|いろ}|w|colour|-|どんな {色|いろ}が {好|す}きですか。|What colour do you like?|Choosing something together.
 w037|3|{丈夫|じょうぶ}|k|strong, durable|-|{丈夫|じょうぶ}な かばんですね。|That's a sturdy bag.|Commenting on how well something is made.
 w038|3|きれい|k|pretty, lovely, beautiful|S|きれいな {海|うみ}ですね。|What a beautiful sea.|You arrive at the coast with a friend. Say the sea is beautiful.
 w039|3|{少|すこ}し|w|small quantity, little|S|{少|すこ}し {高|たか}いですね。|It's a little expensive.|The price is higher than you hoped. Say so politely.
-w040|3|{静|しず}か|w|quiet, silent|-|{静|しず}かな {店|みせ}ですね。|This is a quiet place.|Commenting on a café.
+w040|3|{静|しず}か|w|quiet, silent|-|{静|しず}かな {店|みせ}ですね。|It's a quiet shop, isn't it?|Commenting on a small shop.
 w041|3|{新|あたら}しい|w|new|-|{新|あたら}しい {映画|えいが}を {見|み}ました。|I saw a new film.|Talking about your weekend.
 w042|4|{仕事|しごと}|w|work, job|S|{仕事|しごと}は {五時|ごじ}に {終|お}わります。|Work ends at five.|A friend wants to meet. Say work ends at five.
 w043|4|{始|はじ}まる|w|to begin, to start|S|{映画|えいが}は {何時|なんじ}に {始|はじ}まりますか。|What time does the film start?|At the cinema, ask what time the film starts.
@@ -123,12 +123,12 @@ type Zh = { simp: string; trad: string; relation: "same" | "partial" | "false-fr
 /** Chinese comparison, only where it helps. Readings are filled from CC-CEDICT and Unihan at build time. */
 export const CHINESE: Record<string, Zh> = {
   w002: { simp: "海", trad: "海", relation: "same", note: "Same idea. In daily speech Chinese often says 海边 for the seaside; Japanese says just 海." },
-  w006: { simp: "家", trad: "家", relation: "partial", note: "家 (いえ) is the building or your home. Chinese 家 also means family; Japanese uses 家族 for that." },
-  w008: { simp: "寝", trad: "寢", relation: "partial", note: "Chinese keeps 寝 in words such as 寝室. The everyday verb is 睡觉. In Japanese, 寝る is the everyday verb." },
+  w006: { simp: "家", trad: "家", relation: "partial", note: "家 (いえ) is the building or your home. Chinese 家 also means family. Japanese usually says 家族 for family." },
+  w008: { simp: "寝", trad: "寢", relation: "partial", note: "Chinese keeps 寝 in words such as 寝室. For sleeping, Mandarin says 睡觉, Cantonese 瞓覺. In Japanese, 寝る is the everyday verb." },
   w010: { simp: "鱼", trad: "魚", relation: "same", note: "Same meaning." },
-  w013: { simp: "见", trad: "見", relation: "partial", note: "見る covers 看: watching, looking and reading a screen. To meet a person, Japanese uses 会う, not 見る." },
+  w013: { simp: "见", trad: "見", relation: "partial", note: "見る covers 看 for watching and looking. Reading a book is 読む. To meet a person, use 会う." },
   w014: { simp: "食", trad: "食", relation: "same", note: "Cantonese still says 食 for eating. Mandarin says 吃." },
-  w015: { simp: "行", trad: "行", relation: "partial", note: "行く is to go, like Mandarin 去. In Cantonese 行 means to walk." },
+  w015: { simp: "行", trad: "行", relation: "partial", note: "行く is to go, like Mandarin 去. In Cantonese 行 means to walk and is read haang4." },
   w017: { simp: "驿", trad: "驛", relation: "partial", note: "駅 is the Japanese form of 驿, an old post station. Chinese today says 车站." },
   w021: { simp: "交番", trad: "交番", relation: "partial", note: "Not a word in modern Chinese. It is a small neighbourhood police post, close to 派出所." },
   w026: { simp: "地图", trad: "地圖", relation: "same", note: "Same word. Listen for ず: the Japanese ending is voiced." },
@@ -143,14 +143,14 @@ export const CHINESE: Record<string, Zh> = {
   w050: { simp: "电车", trad: "電車", relation: "partial", note: "Japanese 電車 is an ordinary commuter train. Chinese 电车 is usually a tram or trolleybus." },
   w053: { simp: "大变", trad: "大變", relation: "false-friend", note: "Chinese 大变 is a big change. Japanese 大変 is hard going, or an exclamation of trouble." },
   w056: { simp: "饮", trad: "飲", relation: "same", note: "Cantonese still says 飲. Mandarin says 喝. Japanese also uses 飲む for taking medicine." },
-  w058: { simp: "勉强", trad: "勉強", relation: "false-friend", note: "Chinese 勉强 is reluctant or to force someone. Japanese 勉強 is study, like 学习." },
+  w058: { simp: "勉强", trad: "勉強", relation: "false-friend", note: "Chinese 勉强 is reluctant or to force someone. Japanese 勉強 is study, like 学习. Cantonese reads 勉強 as min5 koeng5." },
   w059: { simp: "新闻", trad: "新聞", relation: "false-friend", note: "Chinese 新闻 is news. Japanese 新聞 is the newspaper itself, like 报纸. News is ニュース." },
   w060: { simp: "预约", trad: "預約", relation: "same", note: "Same idea. Japanese also uses it for hotels and restaurants, where Chinese often says 预订." },
   w065: { simp: "部", trad: "部", relation: "partial", note: "部屋 is not a Chinese word; Chinese says 房间. The reading へや belongs to the whole word, not to 部." },
   w071: { simp: "键", trad: "鍵", relation: "partial", note: "Japanese 鍵 is a door key. In modern Chinese 键 is mostly a button or keyboard key; a door key is 钥匙." },
   w073: { simp: "重", trad: "重", relation: "partial", note: "Heavy, as in zhòng. The chóng reading, to repeat, is a different idea." },
   w074: { simp: "番号", trad: "番號", relation: "partial", note: "Chinese 番号 is mainly a military unit's designation. Japanese 番号 is any number, like 号码." },
-  w075: { simp: "电话", trad: "電話", relation: "same", note: "Same word. Add する to make the verb: 電話する." },
+  w075: { simp: "电话", trad: "電話", relation: "same", note: "Same word. Spoken Cantonese says din6 waa2. Add する to make the verb: 電話する." },
   w078: { simp: "手纸", trad: "手紙", relation: "false-friend", note: "Chinese 手纸 is toilet paper. Japanese 手紙 is a letter you write to someone." },
   w081: { simp: "本当", trad: "本當", relation: "partial", note: "Not a word in everyday Chinese. Japanese 本当 is truth, like 真的. Do not read it as 本应 (ought to)." },
   w083: { simp: "今晚", trad: "今晚", relation: "same", note: "Same word. The last character is written 晩 in Japanese." },

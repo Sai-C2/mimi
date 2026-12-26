@@ -63,6 +63,11 @@ describe("planted dictionary errors", () => {
   it("a gloss that JMdict does not have", () => expect(plant((c) => { word(c, "海").meaning = "lake"; }).join("\n")).toContain('"lake" is not made of glosses'));
   it("glosses taken from two different senses", () => expect(plant((c) => { word(c, "高い").meaning = "high, expensive"; }).join("\n")).toContain("not made of glosses"));
   it("a wrong reading", () => expect(plant((c) => { word(c, "海").readings.push("かい"); }).join("\n")).toContain("JMdict does not give かい"));
+  it("a rare reading that the app would show", () => {
+    expect(good.entries.filter((e) => e.typedOnly).map((e) => `${e.written} ${e.typedOnly}`)).toEqual(["軽い かろい", "毎朝 まいちょう", "難しい むつかしい", "大丈夫 だいじょぶ"]);
+    expect(plant((c) => { word(c, "毎朝").readings.push("まいちょう"); }).join("\n")).toContain("まいちょう is rare in JMdict");
+    expect(plant((c) => { word(c, "毎朝").typedOnly = ["まいばん"]; }).join("\n")).toContain("typed-only reading まいばん");
+  });
   it("a wrong part of speech", () => expect(plant((c) => { word(c, "帰る").pos = "る-verb"; }).join("\n")).toContain("part of speech"));
   it("帰る conjugated as a る-verb", () => expect(plant((c) => { word(c, "帰る").forms!.polite = "帰ます"; }).join("\n")).toContain("帰ります"));
   it("a wrong loanword origin", () => expect(plant((c) => { word(c, "レストラン").loanFrom = "English"; }).join("\n")).toContain("JMdict says French"));

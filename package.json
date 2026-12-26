@@ -7,6 +7,7 @@
     "dev": "vite",
     "refs": "tsx tools/content/refs.ts",
     "content": "tsx tools/content/build.ts",
+    "review:merge": "tsx tools/content/review-merge.ts",
     "check:content": "tsx tools/content/check.ts",
     "build": "npm run check:content && tsc && vite build && tsx tools/build/service-worker.ts",
     "preview": "vite preview",

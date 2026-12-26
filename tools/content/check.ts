@@ -12,17 +12,19 @@ import type { AudioManifest, Contrast, Course, Dialogue, Entry, Sentence } from 
 import { analyser, type Analyser } from "./analyse.ts";
 import { analyseSentence, type Analysis } from "./gate.ts";
 import { GRAMMAR, type GrammarTag } from "./grammar.ts";
-import { conjugate, hasGloss, kunStems, mandarinReadings, posLabel, readingsOf, sameKana, soundsInWord, writes } from "./jm.ts";
+import { conjugate, hasGloss, isRareReading, kunStems, mandarinReadings, posLabel, readingsOf, sameKana, soundsInWord, writes } from "./jm.ts";
 import { exceptionReason, makeLexicon, type Lexicon } from "./lexicon.ts";
 import { normaliseReading, readingsMatch } from "./reading.ts";
 import { loadRefs } from "./refs-load.ts";
 import type { JmEntry, Refs } from "./refs-types.ts";
+import { loadReviews, reviewChecks, reviewProblems, type ReviewFile } from "./review.ts";
 import { hasKanji, pairRows } from "./source.ts";
 
 export type CheckOptions = {
   analyse: Analyser;
   manifest?: AudioManifest; /** Reads a file of the site, null when missing. */ readFile?: (file: string) => Uint8Array | null;
   /** Fail when there is no manifest. */ requireAudio?: boolean;
+  /** Verdicts of the second model. checkFiles always gives them, so a release cannot skip them. */ reviews?: ReviewFile;
 };
 export type CheckResult = { errors: string[]; notes: string[] };
 
@@ -98,8 +100,13 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
   for (const must of ["VOICEVOX Nemo", "JMdict", "CC-CEDICT", "Unihan", "N5", "Irodori", "ts-fsrs", "Preact", "idb", "WanaKana"]) if (!course.credits.some((c) => c.name.includes(must))) errors.push(`credits: ${must} is missing`);
   const { contentVersion, ...rest } = course;
   if (contentVersion.slice(-8) !== createHash("sha256").update(JSON.stringify(rest)).digest("hex").slice(0, 8)) errors.push("course: contentVersion does not match the content. Run npm run content.");
-  const pending = course.entries.filter((e) => !e.checks.review?.passed).length;
-  if (pending) notes.push(`Second-model and native review: not recorded for ${pending} of ${course.entries.length} words`);
+  if (options.reviews) {
+    errors.push(...reviewProblems(course, options.reviews));
+    for (const e of course.entries) for (const [name, want] of Object.entries(reviewChecks(e, options.reviews)))
+      if (e.checks[name]?.passed !== want.passed || e.checks[name]?.source !== want.source) errors.push(`${e.id} ${e.written}: check "${name}" does not say what the review record says. Run npm run content.`);
+  }
+  if (course.entries.some((e) => e.checks["Native speaker"]?.passed)) errors.push("course: no native speaker has checked anything yet, so no word may say so");
+  notes.push("Native speaker review: not done");
   return { errors, notes };
 
   /* ───────── */
@@ -282,7 +289,9 @@ function checkEntry(e: Entry, refs: Refs, lex: Lexicon, err: (m: string) => void
     if (!/^[ぁ-ゖァ-ヺー]+$/.test(r)) err(`reading ${r} is not kana`);
     const ok = readingsOf(jm, e.written).some((x) => sameKana(x, r)) || (hasKanji(e.written) && r !== e.readings[0] && Object.values(refs.jmdict).some((x) => x.kanji.some((k) => k.text === e.written) && readingsOf(x, e.written).includes(r) && e.checks.reading?.source.includes(String(x.seq))));
     if (!ok) err(`JMdict does not give ${r} as a reading of ${e.written}`);
+    else if (r !== e.readings[0] && isRareReading(jm, r)) err(`${r} is rare in JMdict. It belongs in typedOnly, where it is never shown`);
   }
+  for (const r of e.typedOnly ?? []) if (e.readings.includes(r) || !readingsOf(jm, e.written).includes(r)) err(`typed-only reading ${r} is not another JMdict reading of ${e.written}`);
   if (!glosses(e.meaning, sense)) err(`"${e.meaning}" is not made of glosses from JMdict ${jm.seq} sense ${e.jmdict.sense} (${sense.gloss.join(", ")})`);
   if (e.pos !== posLabel(sense.pos) || !e.pos || e.pos.includes("?")) err(`part of speech "${e.pos}", JMdict says ${sense.pos.join("; ")}`);
   if (e.hasKanji !== hasKanji(e.written)) err("hasKanji is wrong");
@@ -368,9 +377,11 @@ export async function checkFiles(options: { requireAudio?: boolean } = {}): Prom
   const file = new URL("course.json", site), list = new URL("audio-manifest.json", site);
   if (!existsSync(file)) return { errors: ["public/course.json is missing. Run npm run content."], notes: [] };
   const course = JSON.parse(readFileSync(file, "utf8")) as Course;
+  const reviews = loadReviews();
+  if (!reviews) return { errors: ["content/reviews/second-model.json is missing. The course has no second-model review."], notes: [] };
   const manifest = existsSync(list) ? (JSON.parse(readFileSync(list, "utf8")) as AudioManifest) : undefined;
   return checkCourse(course, loadRefs().refs, {
-    analyse: await analyser(), ...options, ...(manifest && { manifest }),
+    analyse: await analyser(), reviews, ...options, ...(manifest && { manifest }),
     readFile: (f) => { const u = new URL(f, site); return u.href.startsWith(site.href) && existsSync(u) ? readFileSync(u) : null; },
   });
 }

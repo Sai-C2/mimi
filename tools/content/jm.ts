@@ -15,6 +15,8 @@ export function readingsOf(e: JmEntry, written: string): string[] {
   const isKana = e.kana.some((k) => k.text === written);
   return e.kana.filter((k) => (isKana ? sameKana(k.text, written) : !k.noKanji && usable(k.info) && (k.onlyFor.length === 0 || k.onlyFor.includes(written)))).map((k) => k.text);
 }
+/** JMdict gives this reading no frequency mark: かろい for 軽い, まいちょう for 毎朝. Accepted when typed, never shown or played. */
+export const isRareReading = (e: JmEntry, reading: string) => e.kana.some((k) => k.text === reading && k.common.length === 0);
 export const writes = (e: JmEntry, written: string) => e.kanji.some((k) => k.text === written) || e.kana.some((k) => k.text === written);
 
 /** JMdict part-of-speech text -> label shown in the app. Labels left empty are not shown. */

@@ -32,7 +32,7 @@ speaking prompt: Ask your friend what time they are going out. [used as a prompt
 meaning: house, residence
 example: 日曜日は家にいます。 | にちようびは いえに います。 | I'm at home on Sunday.
 speaking prompt: Someone suggests Sunday. Say you will be at home that day. [used as a prompt]
-chinese: 家/家 [jiā] [gaa1] partial: 家 (いえ) is the building or your home. Chinese 家 also means family; Japanese uses 家族 for that.
+chinese: 家/家 [jiā] [gaa1] partial: 家 (いえ) is the building or your home. Chinese 家 also means family. Japanese usually says 家族 for family.
 
 ## w007 起きる (おきる) lesson 1 wago pos=る-verb
 meaning: to get up
@@ -45,7 +45,7 @@ meaning: to sleep
 forms: 寝ます / 寝る
 example: 十一時に寝ます。 | じゅういちじに ねます。 | I go to sleep at eleven.
 speaking prompt: Say you go to sleep at eleven. [used as a prompt]
-chinese: 寝/寢 [qǐn] [cam2] partial: Chinese keeps 寝 in words such as 寝室. The everyday verb is 睡觉. In Japanese, 寝る is the everyday verb.
+chinese: 寝/寢 [qǐn] [cam2] partial: Chinese keeps 寝 in words such as 寝室. For sleeping, Mandarin says 睡觉, Cantonese 瞓覺. In Japanese, 寝る is the everyday verb.
 
 ## w009 レストラン (レストラン) lesson 1 loan:French pos=noun
 meaning: restaurant
@@ -73,7 +73,7 @@ meaning: to see, to look, to watch
 forms: 見ます / 見る
 example: テレビを見ますか。 | テレビを みますか。 | Do you watch television?
 speaking prompt: Ask a friend whether they watch television. [used as a prompt]
-chinese: 见/見 [jiàn, xiàn] [gin3] partial: 見る covers 看: watching, looking and reading a screen. To meet a person, Japanese uses 会う, not 見る.
+chinese: 见/見 [jiàn, xiàn] [gin3] partial: 見る covers 看 for watching and looking. Reading a book is 読む. To meet a person, use 会う.
 
 ## w014 食べる (たべる) lesson 1 wago pos=る-verb
 meaning: to eat
@@ -87,7 +87,7 @@ meaning: to go
 forms: 行きます / 行く
 example: 駅へ行きます。 | えきへ いきます。 | I'm going to the station.
 speaking prompt: A taxi driver asks. Say you are going to the station. [used as a prompt]
-chinese: 行/行 [háng, héng, xíng] [hang4] partial: 行く is to go, like Mandarin 去. In Cantonese 行 means to walk.
+chinese: 行/行 [háng, héng, xíng] [hang4] partial: 行く is to go, like Mandarin 去. In Cantonese 行 means to walk and is read haang4.
 
 ## w016 近く (ちかく) lesson 2 wago pos=noun, adverb
 meaning: near, neighbourhood
@@ -114,7 +114,7 @@ speaking prompt: Ask whether there is a department store nearby. [used as a prom
 ## w020 いる (いる) lesson 2 wago pos=る-verb
 meaning: to be, to exist
 forms: います / いる
-example: 家に猫がいます。 | いえに ねこが います。 | There is a cat in my home.
+example: 家に猫がいます。 | いえに ねこが います。 | I have a cat at home.
 speaking prompt: Tell someone you have a cat at home. [used as a prompt]
 
 ## w021 交番 (こうばん) lesson 2 kango pos=noun
@@ -130,7 +130,7 @@ speaking prompt: Telling someone who can help.
 
 ## w023 後ろ (うしろ) lesson 2 wago pos=noun
 meaning: back, behind
-example: 銀行は駅の後ろにあります。 | ぎんこうは えきの うしろに あります。 | The bank is behind the station.
+example: 銀行はデパートの後ろにあります。 | ぎんこうは デパートの うしろに あります。 | The bank is behind the department store.
 speaking prompt: Giving directions.
 
 ## w024 中 (なか) lesson 2 wago pos=noun, adverb
@@ -191,7 +191,7 @@ chinese: 轻/輕 [qīng] [hing1] same: Same idea for weight.
 ## w034 かばん (かばん) lesson 3 wago pos=noun
 meaning: bag, briefcase
 example: これは私のかばんです。 | これは わたしの かばんです。 | This is my bag.
-speaking prompt: Someone picks up your bag by mistake. Say it is yours. [used as a prompt]
+speaking prompt: Someone asks whose bag this one beside you is. Say it is yours. [used as a prompt]
 
 ## w035 黒い (くろい) lesson 3 wago pos=い-adjective
 meaning: black
@@ -222,8 +222,8 @@ speaking prompt: The price is higher than you hoped. Say so politely. [used as a
 
 ## w040 静か (しずか) lesson 3 wago pos=な-adjective
 meaning: quiet, silent
-example: 静かな店ですね。 | しずかな みせですね。 | This is a quiet place.
-speaking prompt: Commenting on a café.
+example: 静かな店ですね。 | しずかな みせですね。 | It's a quiet shop, isn't it?
+speaking prompt: Commenting on a small shop.
 
 ## w041 新しい (あたらしい) lesson 3 wago pos=い-adjective
 meaning: new
@@ -328,7 +328,7 @@ speaking prompt: Order two coffees. [used as a prompt]
 meaning: study
 example: 毎日日本語を勉強します。 | まいにち にほんごを べんきょうします。 | I study Japanese every day.
 speaking prompt: Someone asks about your Japanese. Say you study every day. [used as a prompt]
-chinese: 勉强/勉強 [miǎn qiǎng] [] false-friend: Chinese 勉强 is reluctant or to force someone. Japanese 勉強 is study, like 学习.
+chinese: 勉强/勉強 [miǎn qiǎng] [] false-friend: Chinese 勉强 is reluctant or to force someone. Japanese 勉強 is study, like 学习. Cantonese reads 勉強 as min5 koeng5.
 
 ## w059 新聞 (しんぶん) lesson 4 kango pos=noun
 meaning: newspaper
@@ -426,7 +426,7 @@ chinese: 番号/番號 [fān hào] [faan1 hou6] partial: Chinese 番号 is mainl
 meaning: telephone call, phone call
 example: ホテルに電話してください。 | ホテルに でんわして ください。 | Please call the hotel.
 speaking prompt: Ask a friend to phone the hotel. [used as a prompt]
-chinese: 电话/電話 [diàn huà] [din6 waa6] same: Same word. Add する to make the verb: 電話する.
+chinese: 电话/電話 [diàn huà] [din6 waa6] same: Same word. Spoken Cantonese says din6 waa2. Add する to make the verb: 電話する.
 
 ## w076 エレベーター (エレベーター) lesson 5 loan:English pos=noun
 meaning: elevator, lift
@@ -588,18 +588,18 @@ d2.line0 Li: すみません。近くにＡＴＭはありますか。 | すみ�
 d2.line1 Woman: はい。駅の中にありますよ。 | はい。えきの なかに ありますよ。 | Yes. There's one inside the station.
 d2.line2 Li: 駅はどこにありますか。 | えきは どこに ありますか。 | Where is the station?
 d2.line3 Woman: あのデパートの後ろです。 | あの デパートの うしろです。 | Behind that department store.
-d2.line4 Li: ここに地図はありますか。 | ここに ちずは ありますか。 | Is there a map here?
+d2.line4 Li: この近くに地図はありますか。 | この ちかくに ちずは ありますか。 | Is there a map near here?
 d2.line5 Woman: 地図はありません。でも、あそこに交番があります。お巡りさんがいますよ。 | ちずは ありません。でも、あそこに こうばんが あります。おまわりさんが いますよ。 | There's no map. But there's a police box over there. There's a police officer in it.
 d2.line6 Li: 分かりました。ありがとうございます。 | わかりました。ありがとうございます。 | I understand. Thank you very much.
 d2.q0 Where is the cash machine? options: In the department store / Inside the station / Next to the police box ANSWER: Inside the station (why: えきの なかに あります。)
 d2.q1 Where is the station? options: Behind the department store / In front of the bank / In front of the police box ANSWER: Behind the department store (why: デパートの うしろです。)
-d2.q2 What does the woman say about a map? options: There is one inside the station / The department store sells one / There isn't one here ANSWER: There isn't one here (why: ちずは ありません。)
+d2.q2 What does the woman say about a map? options: There is one inside the station / The department store sells one / There isn't one nearby ANSWER: There isn't one nearby (why: ちずは ありません。)
 d2.gap0 近くに ＡＴＭは ＿か。 options: います / あります / です ANSWER: あります (why: A machine does not move by itself, so it takes あります.) en: Is there a cash machine nearby?
 d2.gap1 交番に お巡りさんが ＿よ。 options: います / あります / です ANSWER: います (why: A person takes います.) en: There's a police officer in the police box.
 d2.gap2 駅は どこ＿ ありますか。 options: で / を / に ANSWER: に (why: With あります, the place takes に.) en: Where is the station?
 d2.gap3 地図は ＿。 options: ありません / いません / しません ANSWER: ありません (why: あります becomes ありません when there is none.) en: There's no map.
-d2.gap4 家に 猫が ＿。 options: あります / します / います ANSWER: います (why: Animals move by themselves, so they take います.) en: There is a cat in my home.
-d2.grammar あります and います: あります is for things, buildings and plants. います is for people and animals. The place takes に: 駅の 中に あります. EX: 交番があります。 = There is a police box.; お巡りさんがいます。 = There is a police officer. TRAP: Chinese 有 and 在 do not care whether something is alive. In Japanese you choose by the thing: 有人 is 人がいます, never 人があります.
+d2.gap4 家に 猫が ＿。 options: あります / します / います ANSWER: います (why: Animals move by themselves, so they take います.) en: I have a cat at home.
+d2.grammar あります and います: あります is for things, buildings and plants. います is for people and animals. The place takes に: 駅の 中に あります. EX: 交番があります。 = There is a police box.; お巡りさんがいます。 = There is a police officer. TRAP: Chinese 有 and 在 do not care whether something is alive. In Japanese you choose by the thing. “There is someone” is 人がいます, not 人があります.
 
 ## d3 Buying a bag — Li is choosing a bag in a shop. (Polite) lesson 3
 d3.line0 Li: すみません。あの黒いかばんはいくらですか。 | すみません。あの くろい かばんは いくらですか。 | Excuse me. How much is that black bag?
@@ -616,7 +616,7 @@ d3.gap0 あの 黒＿ かばんは いくらですか。 options: いの / い /
 d3.gap1 丈夫＿ かばんですよ。 options: な / の / い ANSWER: な (why: A な-adjective needs な before a noun.) en: It's a sturdy bag.
 d3.gap2 いいえ、高＿です。 options: いない / じゃない / くない ANSWER: くない (why: い-adjectives change い to くない.) en: No, it isn't expensive.
 d3.gap3 この 小さ＿ かばんは どうですか。 options: いの / い / く ANSWER: い (why: 小さい keeps its い before a noun.) en: How about this small bag?
-d3.gap4 静か＿ 店ですね。 options: い / の / な ANSWER: な (why: 静か is a な-adjective.) en: This is a quiet place.
+d3.gap4 静か＿ 店ですね。 options: い / の / な ANSWER: な (why: 静か is a な-adjective.) en: It's a quiet shop, isn't it?
 d3.grammar い-adjectives and な-adjectives: い-adjectives go straight before a noun: 黒い かばん. The negative is くない. な-adjectives need な before a noun: 丈夫な かばん. きれい ends in い but is a な-adjective: きれいな 海. EX: 大きい家 = a big house; 静かな店 = a quiet shop TRAP: Chinese 大的房子 tempts you to add の. 大きいの家 is wrong. It is 大きい家.
 
 ## d4 First day at work — Sato shows Li how the working day runs. (Polite) lesson 4
@@ -624,13 +624,13 @@ d4.line0 Sato: リーさん、仕事は九時に始まります。 | リーさ�
 d4.line1 Li: はい。何時に終わりますか。 | はい。なんじに おわりますか。 | Right. What time does it finish?
 d4.line2 Sato: 五時です。でも、私は六時に帰ります。 | ごじです。でも、わたしは ろくじに かえります。 | Five. But I go home at six.
 d4.line3 Li: 昼ご飯はどこで食べますか。 | ひるごはんは どこで たべますか。 | Where do you eat lunch?
-d4.line4 Sato: 食堂で食べます。十二時に入ります。今日はカレーですよ。 | しょくどうで たべます。じゅうにじに はいります。きょうは カレーですよ。 | In the cafeteria. We go in at twelve. Today it's curry.
+d4.line4 Sato: 食堂で食べます。十二時に食堂に入ります。今日はカレーですよ。 | しょくどうで たべます。じゅうにじに しょくどうに はいります。きょうは カレーですよ。 | In the cafeteria. We go in at twelve. Today it's curry.
 d4.line5 Li: 佐藤さんは電車で来ますか。 | さとうさんは でんしゃで きますか。 | Do you come by train, Sato?
-d4.line6 Sato: いいえ、走ります。毎朝三十分走ります。 | いいえ、はしります。まいあさ さんじゅっぷん はしります。 | No, I run. I run for thirty minutes every morning.
+d4.line6 Sato: いいえ。毎朝三十分走ります。 | いいえ。まいあさ さんじゅっぷん はしります。 | No. I run for thirty minutes every morning.
 d4.line7 Li: 毎朝ですか。大変ですね。 | まいあさですか。たいへんですね。 | Every morning? That's hard work.
 d4.q0 What time does Sato go home? options: At five / At six / At nine ANSWER: At six (why: ろくじに かえります。)
 d4.q1 What is for lunch today? options: Fish / Bread / Curry ANSWER: Curry (why: きょうは カレーですよ。)
-d4.q2 How does Sato get to work? options: He runs / By train / By car ANSWER: He runs (why: はしります。)
+d4.q2 What does Sato do every morning? options: Runs for thirty minutes / Takes the train / Drinks coffee ANSWER: Runs for thirty minutes (why: まいあさ さんじゅっぷん はしります。)
 d4.gap0 私は 六時に 帰＿。 options: ます / ります / えます ANSWER: ります (why: 帰る looks like a る-verb but is in the う group: 帰ります.) en: I go home at six.
 d4.gap1 食堂に 入＿。 options: ります / ます / きます ANSWER: ります (why: 入る is in the う group: 入ります.) en: I go into the cafeteria.
 d4.gap2 毎朝 走＿。 options: します / ます / ります ANSWER: ります (why: 走る is in the う group: 走ります.) en: I run every morning.
@@ -655,7 +655,7 @@ d5.gap1 ちょっと 待＿ ください。 options: ちて / いて / って AN
 d5.gap2 まっすぐ 行＿、右です。 options: いて / って / んで ANSWER: って (why: 行く is the exception: 行って, not 行いて.) en: Go straight, and it's on the right.
 d5.gap3 タクシーを 呼＿ ください。 options: んで / って / びて ANSWER: んで (why: 呼ぶ ends in ぶ, so it becomes 呼んで, with ん and a voiced で.) en: Please call a taxi.
 d5.gap4 もう 一度 言＿ ください。 options: いて / って / うて ANSWER: って (why: 言う ends in う, so it becomes 言って.) en: Please say that once more.
-d5.grammar て-form and てください: う, つ, る become って: 待つ → 待って. む, ぶ, ぬ become んで: 飲む → 飲んで. く becomes いて: 書く → 書いて. す becomes して. 行く is the exception: 行って. Add ください to ask politely. Use て to join steps in order: 行って、曲がって ください. EX: ちょっと待ってください。 = Please wait a moment.; タクシーを呼んでください。 = Please call a taxi. TRAP: The small っ and the ん are each a full beat. まって has three beats: ま・っ・て. Hold the pause.
+d5.grammar て-form and てください: る-verbs drop る and add て: 見る → 見て. う-verbs: う, つ, る → って (待つ → 待って). む, ぶ, ぬ → んで (飲む → 飲んで). く → いて (書く → 書いて). ぐ → いで (泳ぐ → 泳いで). す → して. Three to remember: 行く → 行って, する → して, 来る → 来て (きて). Add ください to ask politely. Use て to join steps in order: 行って、曲がって ください. EX: ちょっと待ってください。 = Please wait a moment.; タクシーを呼んでください。 = Please call a taxi. TRAP: The small っ and the ん are each a full beat. まって has three beats: ま・っ・て. Hold the pause.
 
 ## d6 Last night's anime — Two close friends talk about an anime. (Casual) lesson 6
 d6.line0 Mai: 昨日、あのアニメを見た？ | きのう、あの アニメを みた？ | Did you watch that anime yesterday?
@@ -672,9 +672,9 @@ d6.q2 When does it start tonight? options: At seven / At eight / At nine ANSWER:
 d6.gap0 昨日、アニメを 見＿？ options: た / だ / て ANSWER: た (why: The casual past of 見る is 見た.) en: Did you watch the anime yesterday?
 d6.gap1 私は 見＿。 options: ないた / なかった / くなかった ANSWER: なかった (why: 見ない becomes 見なかった in the past.) en: I didn't watch it.
 d6.gap2 とても 面白＿。 options: いだった / だった / かった ANSWER: かった (why: い-adjectives change い to かった. No だった.) en: It was really good.
-d6.gap3 今晩 一緒に ＿？ options: 見て / 見る / 見ます ANSWER: 見る (why: Among close friends the plain form 見る fits. 見ます would switch to polite.) en: Shall we watch it together tonight? (to a close friend)
+d6.gap3 今晩 一緒に ＿？ options: 見るだ / 見る / 見るです ANSWER: 見る (why: A casual question is the plain verb alone, with no だ or です.) en: Shall we watch it together tonight? (to a close friend)
 d6.gap4 大丈夫＿よ。 options: い / な / だ ANSWER: だ (why: After a な-adjective or noun, the casual form of です is だ.) en: It's fine.
-d6.grammar Plain forms: Close friends drop です and ます: 見ます → 見る, 見ました → 見た, 見ませんでした → 見なかった. い-adjectives lose です: 面白かった. Nouns and な-adjectives take だ: 大丈夫だよ. A casual question often has no か. The voice rises instead. EX: 見ますか。 = Will you watch it? (polite); 見る？ = Will you watch it? (casual) TRAP: Chinese has no polite verb ending, so it is easy to mix styles. Choose one at the start and keep it. Jumping from 見る to 見ます sounds suddenly distant.
+d6.grammar Plain forms: Close friends drop です and ます: 見ます → 見る, 見ました → 見た, 見ませんでした → 見なかった. い-adjectives lose です: 面白かった. Nouns and な-adjectives take だ: 大丈夫だよ. だ drops in questions: 本当？ 大丈夫？ A casual question often has no か. The voice rises instead. EX: 見ますか。 = Will you watch it? (polite); 見る？ = Will you watch it? (casual) TRAP: Chinese has no polite verb ending, so it is easy to mix styles. Choose one at the start and keep it. Jumping from 見る to 見ます sounds suddenly distant.
 
 ## d7 Playing a game together — Li phones Mai while she is playing a game. (Casual) lesson 7
 d7.line0 Li: もしもし、まい？今、何をしている？ | もしもし、まい？ いま、なにを して いる？ | Hello, Mai? What are you doing now?
@@ -687,7 +687,7 @@ d7.line6 Li: お兄さんは結婚しているよね。奥さんも一緒にす�
 d7.line7 Mai: するよ。でも、とても弱い。 | するよ。でも、とても よわい。 | She does. But she's really bad at it.
 d7.q0 Who is Mai playing with? options: Her older brother / Her younger brother / Her colleague ANSWER: Her older brother (why: あにと ゲームを して いるよ。)
 d7.q1 What is happening in the game right now? options: They are swimming in the sea / They are driving on a snowy mountain / They are washing a car ANSWER: They are driving on a snowy mountain (why: ゆきの やまを はしって いるよ。)
-d7.q2 What do we learn about the brother? options: He is getting married tomorrow / He is not married / He is married, and his wife plays badly ANSWER: He is married, and his wife plays badly (why: けっこんして いる means already married. とても よわい is about his wife.)
+d7.q2 What do we learn about the brother? options: He is not married, and he plays alone / He is married, and his wife is very good at it / He is married, and his wife is bad at the game ANSWER: He is married, and his wife is bad at the game (why: けっこんして いる means already married. とても よわい is about his wife.)
 d7.gap0 兄と ゲームを して ＿よ。 options: ある / する / いる ANSWER: いる (why: て plus いる is an action in progress.) en: I'm playing a game with my older brother.
 d7.gap1 毎日 練習＿ いる。 options: する / して / しで ANSWER: して (why: ている also covers habits. It follows the て-form: して.) en: He practises every day.
 d7.gap2 雪の 山を 走＿ いるよ。 options: いて / て / って ANSWER: って (why: 走る is an う-verb: 走って.) en: We're driving over a snowy mountain.
@@ -700,7 +700,7 @@ ta.line0 Station staff: はい、中野駅です。 | はい、なかのえき�
 ta.line1 Woman: すみません。昨日、電車にかばんを忘れました。 | すみません。きのう、でんしゃに かばんを わすれました。 | Excuse me. I left my bag on the train yesterday.
 ta.line2 Station staff: はい。どんなかばんですか。 | はい。どんな かばんですか。 | I see. What kind of bag?
 ta.line3 Woman: 黒い、丈夫なかばんです。中にカメラと本が二冊あります。 | くろい、じょうぶな かばんです。なかに カメラと ほんが にさつ あります。 | A sturdy black bag. There's a camera and two books in it.
-ta.line4 Station staff: 分かりました。小さいかばんがありますよ。 | わかりました。ちいさい かばんが ありますよ。 | I understand. We have a small bag here.
+ta.line4 Station staff: 分かりました。黒い、小さいかばんがありますよ。 | わかりました。くろい、ちいさい かばんが ありますよ。 | I understand. We have a small black bag here.
 ta.line5 Woman: ありがとうございます。今日、五時に行きます。 | ありがとうございます。きょう、ごじに いきます。 | Thank you. I'll come today at five.
 ta.line6 Station staff: はい。公園の前の出口を出て、右に曲がってください。 | はい。こうえんの まえの でぐちを でて、みぎに まがって ください。 | All right. Leave by the exit in front of the park and turn right.
 ta.line7 Friend: かばん、あった？ | かばん、あった？ | Was your bag there?
@@ -717,7 +717,7 @@ ta.q7 What should she do after leaving the exit? options: Turn right / Turn left
 ta.q8 What does her friend offer to do? options: Lend her a bag / Call a taxi / Go with her ANSWER: Go with her (why: いっしょに いくね。)
 ta.q9 What is it like outside? options: Snowing / Raining / Clear and warm ANSWER: Raining (why: あめが ふって いるよ。)
 
-## tb Dialogue B — Two short scenes. First a phone call, then a conversation between friends. (Polite, then casual) lesson 7
+## tb Dialogue B — Two short scenes. First a phone call, then a conversation at home. (Polite, then casual) lesson 7
 tb.line0 Restaurant staff: はい、レストラン山です。 | はい、レストランやまです。 | Hello, Restaurant Yama.
 tb.line1 Man: すみません。土曜日の予約をお願いします。 | すみません。どようびの よやくを おねがいします。 | Excuse me. I'd like a reservation for Saturday, please.
 tb.line2 Restaurant staff: はい。何時がいいですか。 | はい。なんじが いいですか。 | Certainly. What time would you like?
@@ -725,9 +725,9 @@ tb.line3 Man: 七時に行きます。大人が三人と、子供が一人です
 tb.line4 Restaurant staff: 分かりました。静かな部屋がありますよ。 | わかりました。しずかな へやが ありますよ。 | I understand. We have a quiet room.
 tb.line5 Man: ありがとうございます。駅から近いですか。 | ありがとうございます。えきから ちかいですか。 | Thank you. Is it close to the station?
 tb.line6 Restaurant staff: はい。駅を出て、まっすぐ来てください。白い店です。 | はい。えきを でて、まっすぐ きて ください。しろい みせです。 | Yes. Leave the station and come straight on. It's a white building.
-tb.line7 Friend: 電話、終わった？ | でんわ、おわった？ | Have you finished your call?
+tb.line7 Sister: 電話、終わった？ | でんわ、おわった？ | Have you finished your call?
 tb.line8 Man: 終わったよ。土曜日はレストランで食べるよ。 | おわったよ。どようびは レストランで たべるよ。 | I have. We're eating at a restaurant on Saturday.
-tb.line9 Friend: 本当？じゃあ、母に言うね。母は今、買い物をしているよ。 | ほんとう？ じゃあ、ははに いうね。ははは いま、かいものを して いるよ。 | Really? Then I'll tell my mother. She's out shopping now.
+tb.line9 Sister: 本当？じゃあ、お母さんに言うね。お母さんは今、買い物をしているよ。 | ほんとう？ じゃあ、おかあさんに いうね。おかあさんは いま、かいものを して いるよ。 | Really? Then I'll tell Mum. She's out shopping now.
 tb.q0 Why is the man phoning? options: To make a reservation / To cancel a meal / To ask about a job ANSWER: To make a reservation (why: よやくを おねがいします。)
 tb.q1 Which day is it for? options: Friday / Saturday / Sunday ANSWER: Saturday (why: どようびの よやく。)
 tb.q2 What time will they arrive? options: At five / At six / At seven ANSWER: At seven (why: しちじに いきます。)
@@ -736,8 +736,8 @@ tb.q4 What does the restaurant have for them? options: A large table / A quiet r
 tb.q5 What does the man ask about the place? options: Whether it is expensive / Whether it is new / Whether it is near the station ANSWER: Whether it is near the station (why: えきから ちかいですか。)
 tb.q6 How should they walk from the station? options: Turn right / Go straight / Turn left ANSWER: Go straight (why: まっすぐ きて ください。)
 tb.q7 What colour is the restaurant? options: White / Black / Red ANSWER: White (why: しろい みせです。)
-tb.q8 What does the friend want to know first? options: What the time is / Who is coming / Whether the call is over ANSWER: Whether the call is over (why: でんわ、おわった？)
-tb.q9 What is the friend's mother doing now? options: Sleeping / Shopping / Cooking ANSWER: Shopping (why: かいものを して いるよ。)
+tb.q8 What does his sister want to know first? options: What the time is / Who is coming / Whether the call is over ANSWER: Whether the call is over (why: でんわ、おわった？)
+tb.q9 What is their mother doing now? options: Sleeping / Shopping / Cooking ANSWER: Shopping (why: かいものを して いるよ。)
 
 # Minimal pairs
 voicing-1: てんき 天気 "weather" vs でんき 電気 "electricity"
@@ -746,7 +746,7 @@ voicing-3: きん 金 "gold" vs ぎん 銀 "silver"
 voicing-4: かん 缶 "can" vs がん 癌 "cancer"
 voicing-5: ふた 蓋 "lid" vs ぶた 豚 "pig"
 voicing-6: パス パス "pass" vs バス バス "bus"
-voicing-7: たく 炊く "to cook" vs だく 抱く "to embrace"
+voicing-7: たく 炊く "to cook (grains, e.g. rice)" vs だく 抱く "to embrace"
 voicing-8: てんし 天使 "angel" vs でんし 電子 "electron"
 long-1: おばさん おばさん "aunt" vs おばあさん おばあさん "grandmother"
 long-2: ここ 此処 "here" vs こうこう 高校 "senior high school"
@@ -768,15 +768,15 @@ nasal-1: あに 兄 "older brother" vs あんい 安易 "easy"
 nasal-2: かじ 家事 "housework" vs かんじ 幹事 "organizer"
 nasal-3: しどう 指導 "guidance" vs しんどう 振動 "vibration"
 nasal-4: たにん 他人 "stranger" vs たんにん 担任 "homeroom teacher"
-nasal-5: きねん 記念 "commemoration" vs きんえん 禁煙 "abstaining from smoking"
+nasal-5: きねん 記念 "commemoration" vs きんえん 禁煙 "quitting smoking"
 nasal-6: しかい 視界 "field of vision" vs しんかい 深海 "deep sea"
-nasal-7: かだい 課題 "subject" vs かんだい 寛大 "tolerant"
+nasal-7: かだい 課題 "assignment" vs かんだい 寛大 "tolerant"
 nasal-8: きこう 気候 "climate" vs きんこう 近郊 "outskirts"
 ra-na-1: はら 腹 "belly" vs はな 花 "flower"
-ra-na-2: つら 面 "face" vs つな 綱 "rope"
+ra-na-2: つら 面 "face, mug" vs つな 綱 "rope"
 ra-na-3: ライス ライス "rice" vs ナイス ナイス "nice"
 ra-na-4: ライフ ライフ "life" vs ナイフ ナイフ "knife"
 ra-na-5: わら 藁 "straw" vs わな 罠 "trap"
 ra-na-6: ライト ライト "light" vs ナイト ナイト "night"
-ra-na-7: ラマ ラマ "lama" vs なま 生 "raw"
+ra-na-7: ラマ ラマ "llama" vs なま 生 "raw"
 ra-na-8: らん 欄 "column" vs なん 難 "difficulty"

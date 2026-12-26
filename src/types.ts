@@ -11,7 +11,7 @@ export type Sentence = { segs: Seg[]; tokens: Token[]; ja: string; kana: string;
 
 export type EntryCheck = { source: string; passed: boolean };
 export type Entry = {
-  id: string; written: string; readings: string[]; segs: Seg[]; pos: string;
+  id: string; written: string; readings: string[]; /** Rare readings: right when typed, never shown or played. */ typedOnly?: string[]; segs: Seg[]; pos: string;
   origin: "wago" | "kango" | "loan"; loanFrom?: string;
   meaning: string; context: string;
   forms?: { polite: string; plain: string };

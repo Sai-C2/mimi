@@ -1,4 +1,4 @@
-/** `npm run content`: authored source + dictionary excerpts -> public/course.json. */
+/** `npm run content`: authored source + dictionary excerpts -> public/course.json, and the sheets for the second reviewer in content/reviews. */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -7,18 +7,19 @@ import { ALSO_READ, CHINESE, NO_CANTONESE } from "../../content/source/words.ts"
 import type { Course, Dialogue, Entry, Gap, Line, Pair, Seg, Sentence, Token } from "../../src/types.ts";
 import { analyser, type Analyser } from "./analyse.ts";
 import { analyseSentence, type WordUse } from "./gate.ts";
-import { conjugate, hasGloss, kunStems, mandarinReadings, posLabel, readingsOf, sameKana, soundsInWord, writes } from "./jm.ts";
+import { conjugate, hasGloss, isRareReading, kunStems, mandarinReadings, posLabel, readingsOf, sameKana, soundsInWord, writes } from "./jm.ts";
 import { exceptionReason, makeLexicon, type Lexicon } from "./lexicon.ts";
 import { loadRefs } from "./refs-load.ts";
+import { loadReviews, printPending, printSheet, reviewChecks, reviewState, sheetItems, type ReviewFile } from "./review.ts";
 import type { JmEntry, Refs } from "./refs-types.ts";
 import { fillGap, hasKanji, pairRows, parseRuby, segsJa, segsKana, sources, wordRows, type DialogueSource, type WordRow } from "./source.ts";
 import { wordVoices } from "./sentences.ts";
 
 export const SOURCE_REF = "Written by Claude (Opus 5.6), 2026-12-26";
 const LANG: Record<string, string> = { eng: "English", ger: "German", fre: "French", dut: "Dutch", por: "Portuguese", ita: "Italian", spa: "Spanish", rus: "Russian", tib: "Tibetan", chi: "Chinese", kor: "Korean" };
-const out = new URL("../../public/course.json", import.meta.url);
+const out = new URL("../../public/course.json", import.meta.url), reviews = new URL("../../content/reviews/", import.meta.url);
 
-type Ctx = { refs: Refs; lex: Lexicon; an: Analyser };
+type Ctx = { refs: Refs; lex: Lexicon; an: Analyser; reviews: ReviewFile | undefined };
 
 /** Words of a sentence as tappable tokens. Verb endings stay with their verb. */
 function tokens(segs: Seg[], ja: string, ctx: Ctx): Token[] {
@@ -104,7 +105,8 @@ function entry(w: WordRow, ctx: Ctx): Entry {
   const { e, sense } = findSense(refs, written, reading, w.glosses), s = e.senses[sense - 1]!;
   const jm = `JMdict ${e.seq}`, checks: Entry["checks"] = {};
   const also = ALSO_READ[w.id];
-  const readings = [reading, ...readingsOf(e, written).filter((r) => !sameKana(r, reading)), ...(also ? [also.reading] : [])];
+  const others = readingsOf(e, written).filter((r) => !sameKana(r, reading)), typedOnly = others.filter((r) => isRareReading(e, r));
+  const readings = [reading, ...others.filter((r) => !typedOnly.includes(r)), ...(also ? [also.reading] : [])];
   checks.reading = { source: also ? `${jm}; ${also.reading}: JMdict ${also.seq}` : jm, passed: true };
   checks.meaning = { source: `${jm}, sense ${sense}`, passed: true };
   checks.pos = { source: `${jm}, sense ${sense}: ${s.pos.join("; ")}`, passed: true };
@@ -113,7 +115,7 @@ function entry(w: WordRow, ctx: Ctx): Entry {
   checks.n5 = { source: listed ? `Open N5 list: ${listed}` : `Not on the open N5 list. ${reason}`, passed: true };
   const c = conjugate(written, s.pos);
   const entry: Entry = {
-    id: w.id, written, readings, segs, pos: posLabel(s.pos), origin: ({ w: "wago", k: "kango", l: "loan" } as const)[w.origin],
+    id: w.id, written, readings, ...(typedOnly.length && { typedOnly }), segs, pos: posLabel(s.pos), origin: ({ w: "wago", k: "kango", l: "loan" } as const)[w.origin],
     meaning: w.glosses.join(", "), context: w.context, ...(c && { forms: { polite: c.polite, plain: written } }),
     example: sentence(w.example, w.en, `example/${w.id}`, ctx),
     audio: { word: wordVoices(w.n).map((v) => `word/${w.id}/${v}`), example: `example/${w.id}` },
@@ -141,8 +143,8 @@ function entry(w: WordRow, ctx: Ctx): Entry {
     checks.cantonese = { source: skip ?? "Unihan kCantonese, character by character", passed: true };
   }
   checks.example = { source: "Grammar and word lists, checked by script with kuromoji", passed: true };
-  checks.review = { source: "Second-model and native-speaker review: not done yet", passed: false };
   if (sources.sayModel[w.id]) entry.say = sentence(sources.sayModel[w.id]!.ja, sources.sayModel[w.id]!.en, `say/${w.id}`, ctx);
+  Object.assign(checks, reviewChecks(entry, ctx.reviews));
   return entry;
 }
 
@@ -172,10 +174,10 @@ export const contentHash = (course: Omit<Course, "contentVersion">) => {
   return createHash("sha256").update(JSON.stringify(rest)).digest("hex").slice(0, 8);
 };
 
-export async function buildCourse(): Promise<Omit<Course, "contentVersion">> {
+export async function buildCourse(verdicts: ReviewFile | undefined = loadReviews()): Promise<Omit<Course, "contentVersion">> {
   const { refs, meta } = loadRefs();
   const rows = wordRows();
-  const ctx: Ctx = { refs, an: await analyser(), lex: makeLexicon(refs, rows.map((w) => ({ id: w.id, written: segsJa(parseRuby(w.ruby)) }))) };
+  const ctx: Ctx = { refs, reviews: verdicts, an: await analyser(), lex: makeLexicon(refs, rows.map((w) => ({ id: w.id, written: segsJa(parseRuby(w.ruby)) }))) };
   const pairs: Pair[] = pairRows().map((p) => {
     const side = (s: typeof p.a) => ({ kana: s.kana, written: s.written, meaning: s.meaning, accent: s.accent });
     return { id: p.id, contrast: p.contrast, a: side(p.a), b: side(p.b), samePitch: p.a.accent === p.b.accent };
@@ -185,8 +187,8 @@ export async function buildCourse(): Promise<Omit<Course, "contentVersion">> {
     entries: rows.map((w) => entry(w, ctx)), dialogues: sources.dialogues.map((d) => dialogue(d, true, ctx)),
     tests: { a: tests[0]!, b: tests[1]! }, pairs,
     credits: [
-      { name: "VOICEVOX Nemo", use: "All voices", licence: "VOICEVOX Nemo terms of use, credit required", url: "https://voicevox.hiroshiba.jp/nemo/" },
-      { name: "JMdict and KANJIDIC2", use: `Readings, meanings, parts of speech, loanword origins and kanji readings. Property of the Electronic Dictionary Research and Development Group, used under its licence. Excerpts ${meta.jmdict.version}. Dictionary data in this app is shared under the same licence.`, licence: "CC BY-SA 4.0", url: "https://www.edrdg.org/edrdg/licence.html" },
+      { name: "VOICEVOX Nemo", use: "All voices in this app were made with VOICEVOX Nemo: 女声 1 to 5 and 男声 1 to 3. Anyone who uses the sounds elsewhere must follow the same terms and give the same credit.", licence: "VOICEVOX Nemo terms of use. Commercial and personal use allowed with the credit “VOICEVOX Nemo”", url: "https://voicevox.hiroshiba.jp/nemo/term/" },
+      { name: "JMdict and KANJIDIC2", use: `Readings, meanings, parts of speech, loanword origins and kanji readings. Property of the Electronic Dictionary Research and Development Group, used under its licence. Excerpts ${meta.jmdict.version}. Dictionary data in this app is shared under the same licence.`, licence: "CC BY-SA 3.0", url: "https://www.edrdg.org/edrdg/licence.html" },
       { name: "CC-CEDICT", use: `Chinese words and Mandarin readings, converted to tone marks. ${meta.cedict.version}.`, licence: "CC BY-SA 4.0", url: "https://cc-cedict.org/" },
       { name: "Unihan Database", use: "Cantonese readings. Unicode 18.0.0.", licence: "Unicode License v3", url: "https://www.unicode.org/charts/unihan.html" },
       { name: "Open N5 word list", use: "Choice of words. From open-anki-jlpt-decks by Jamie Sinclair, based on the JLPT lists of Jonathan Waller at tanos.co.uk.", licence: "MIT (repository)", url: "https://github.com/jamsinclair/open-anki-jlpt-decks" },
@@ -199,11 +201,17 @@ export async function buildCourse(): Promise<Omit<Course, "contentVersion">> {
   };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+export async function writeCourse(): Promise<void> {
   const course = await buildCourse(), hash = contentHash(course);
   const old = existsSync(out) ? (JSON.parse(readFileSync(out, "utf8")) as Course).contentVersion : "";
   // The date marks when the content last changed, so an unchanged rebuild gives the same file.
   const contentVersion = old.endsWith(`-${hash}`) ? old : `${new Date().toISOString().slice(0, 10)}-${hash}`;
   writeFileSync(out, `${JSON.stringify({ contentVersion, ...course })}\n`);
   console.log(`course.json ${contentVersion}: ${course.entries.length} words, ${course.dialogues.length} dialogues, 2 tests, ${course.pairs.length} pairs, ${Object.keys(NAMES).length} names`);
+  const file = loadReviews(), waiting = sheetItems(course).filter((i) => ["missing", "stale"].includes(reviewState(i, file).state)).length;
+  writeFileSync(new URL("sheet.md", reviews), printSheet(course));
+  writeFileSync(new URL("pending.md", reviews), printPending(course, file));
+  console.log(`Second-model review: ${waiting} items waiting, listed in content/reviews/pending.md`);
 }
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await writeCourse();

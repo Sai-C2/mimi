@@ -2,1194 +2,1494 @@
  "reviewer": "Sonnet 5.6 (claude-sonnet-5-6)",
  "date": "2026-12-26",
  "sheetSha256": "0c01896fb79afde60d9c85c2344d5dc98069b8467be1d3fec63acc40fcce440d",
+ "sheetCommit": "6b3ad2b",
  "items": {
   "w001": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "a3166cf70079723a5aaa94951f15a4cf86ab74721a4ac6ae24f7b30e9b55db21"
   },
   "w002": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "5b91cf972720e331d35e388353728a4f0832351da1d22e9c9dbc61589256965d"
   },
   "w003": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "9f22a2965bfa6e57dd88b754fda9f3a30b9bf513649fa254264023ab5f180f5c"
   },
   "w004": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f968495f543c0c9452e92952375ab8e5a752aee07e607ebd0449eb86e983ff21"
   },
   "w005": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "08c0b6aea9d558284f87e31370ffdc35cfaddcc932151bb9b3df40ba4510e34d"
   },
   "w006": {
    "verdict": "minor",
-   "note": "'Chinese 家 also means family; Japanese uses 家族 for that' overstates: いえ/うち can also mean household or family. Say 'Japanese usually says 家族 for family.'"
+   "note": "'Chinese 家 also means family; Japanese uses 家族 for that' overstates: いえ/うち can also mean household or family. Say 'Japanese usually says 家族 for family.'",
+   "textSha": "fb277543f49f26ff1727e36aa9977bbb2947023e582a443fab213cd79d52bc73"
   },
   "w007": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "60ef8df50f27643fc8fdb3f13959ab61adccb7bf511f8d8f251de4d43d6f4d02"
   },
   "w008": {
    "verdict": "minor",
-   "note": "'The everyday verb is 睡觉' is Mandarin only. Say 'Mandarin says 睡觉, Cantonese 瞓覺.'"
+   "note": "'The everyday verb is 睡觉' is Mandarin only. Say 'Mandarin says 睡觉, Cantonese 瞓覺.'",
+   "textSha": "1eead774163f6987046125910ea465e9750d09b43e74f113fb5d496a2fc48198"
   },
   "w009": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "648c3bda2504f9aa6726bb0f28f0f8bbdf626d82263fd533bf375f2a7707f45a"
   },
   "w010": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "c13e4b4f15cac0d9120e32062bb5968e7e14c44dc3cb8fc16776f9ae00871207"
   },
   "w011": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4e4ec9d0c9c5e7ad3e1b66193656515f55e8c241892a3d81955ae2a0e6277397"
   },
   "w012": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "e93962e6932840115f009c67ea36073434e1cac85ad59f817b434a4590eb9426"
   },
   "w013": {
    "verdict": "minor",
-   "note": "'見る covers 看 ... reading a screen' is muddled and too broad (reading a book is 読む). Say '見る covers 看 for watching and looking; reading a book is 読む. To meet a person, use 会う.'"
+   "note": "'見る covers 看 ... reading a screen' is muddled and too broad (reading a book is 読む). Say '見る covers 看 for watching and looking; reading a book is 読む. To meet a person, use 会う.'",
+   "textSha": "06a3760617f23db86b381caec926103cff7aeb4c08a592448190f77ecd95add7"
   },
   "w014": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "8088f70b3b22af1b34388da16f3d62524671369ed0ddd064e1cb4cbbca9562ce"
   },
   "w015": {
    "verdict": "minor",
-   "note": "Cantonese 行 'to walk' is read haang4; hang4 is the literary reading. Give [hang4, haang4]."
+   "note": "Cantonese 行 'to walk' is read haang4; hang4 is the literary reading. Give [hang4, haang4].",
+   "textSha": "c1b098ef055db3fac9a6512da814fea0e8b6de976061987d9af10bfeeae6117c"
   },
   "w016": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "ced1d4b9f62be4e0bea8648abb35aeeb7d76a79c141175a0c0779c8c3e610e17"
   },
   "w017": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "b2cac4da2e0e0d30518284d6d6d3b5e9637408b9ad92beb5efc2a9423849aae2"
   },
   "w018": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "dc0c52fe4b3ca36d2e67502bab3d22be60e12d08113ca0465f717d5463b2a591"
   },
   "w019": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "8d5643dc4d188202560d78f09fd4b482cecb70841e704edf0c25bd6cb47c60b7"
   },
   "w020": {
    "verdict": "minor",
-   "note": "'There is a cat in my home' is stiff English. Use 'I have a cat at home.'"
+   "note": "'There is a cat in my home' is stiff English. Use 'I have a cat at home.'",
+   "textSha": "cbf4bec77f30e49efcc555845668b3d292c355f225f1bce70b3963481a9a5e64"
   },
   "w021": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "2ac0647c371a58908466aefec1710a73c093a35b04c04fb739454216c1a057bf"
   },
   "w022": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "ab9f74f48857ce137cf48a2d946ae4a4ce9f4ade68c1c2b63ad8163845c7c264"
   },
   "w023": {
    "verdict": "minor",
-   "note": "駅の後ろ is understandable, but natives usually say 駅の裏. Within N5, use 銀行はデパートの後ろにあります。 'The bank is behind the department store.'"
+   "note": "駅の後ろ is understandable, but natives usually say 駅の裏. Within N5, use 銀行はデパートの後ろにあります。 'The bank is behind the department store.'",
+   "textSha": "52ca54855cfd3344f915014a91cb90e6f516ff6d39a44f037ccafaa2e47fdfc5"
   },
   "w024": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "0297d88dc3eea217c59f52d178c1c622f8a6ac8cc68b1fcc3d2d912299f0d5a0"
   },
   "w025": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "5ec9cc9d237e8a79a098d1bfa300a171a68aa8960ea58e1b8128f399ec093c0d"
   },
   "w026": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "2bd771f176a4e5d2ad720eebb6499960d248dd11ded9e82122ee78a5d55a87c8"
   },
   "w027": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f3c84f7508b5a043e0c77d7d97b280c42da81522a2ee46d9863ba1b3a63466e3"
   },
   "w028": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "a517d5e4983b300f26eda44a3c467858e0c8a4e6e26a306e5380302ae12084c6"
   },
   "w029": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "65d832c35c484222bcc8364874c678ee71598c17773c9825287a86305d486045"
   },
   "w030": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "9e23a6ee556d5776146142634e2987dcc7ed31fda2a7aa8a1e9b0fd150dd153c"
   },
   "w031": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "40a763e9eadca704c31b432bf9ff424e7d3bbd2fe249cfe06fbbcd1ab310b66d"
   },
   "w032": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "699256f7fae0c3b29f911b8b608cc90137e31ca890c467e30007a3decfa6c5a5"
   },
   "w033": {
    "verdict": "minor",
-   "note": "かろい is dialectal/old; remove it from the readings and keep かるい."
+   "note": "かろい is dialectal/old; remove it from the readings and keep かるい.",
+   "textSha": "69e18f0697ffa06a5422164cd7e5cd83e497decf572770cd2e5473fdf7034442",
+   "resolution": "applied: かろい is no longer among the readings the app shows or plays. JMdict lists it, so it is still accepted when typed."
   },
   "w034": {
    "verdict": "fix",
-   "note": "If the other person has picked the bag up, a native says それは, not これは, so the prompt leads to a different sentence. Keep the Japanese; prompt: 'Someone asks whose bag this one beside you is. Say it is yours.'"
+   "note": "If the other person has picked the bag up, a native says それは, not これは, so the prompt leads to a different sentence. Keep the Japanese; prompt: 'Someone asks whose bag this one beside you is. Say it is yours.'",
+   "textSha": "f3b2be491390e46f6859b8fbd4cd2be34b5b640102d25c665766cee9ee1ec2ba"
   },
   "w035": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "e7e3789c1ceec6c92c18dd7a3989465fb98a914b6f7c6b727e98361c1f57736e"
   },
   "w036": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "3a32800603e89f018c7e5b60485f48ab7680fa0a47e79b66399e9cf0e54db091"
   },
   "w037": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "1859a17bc4d257bb89809c8e288f3b475d45e5cb23c6c01f25ab88c27144bfee"
   },
   "w038": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "e99b9340d628a10e02277ddd1cbbba46ceeecbbe9bad0a2505184de6743195d7"
   },
   "w039": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "740228ea68a2e708f30e33820316d5f013fe310d1be3c9b822bcdaacbc01f09e"
   },
   "w040": {
    "verdict": "minor",
-   "note": "店 is a shop or café; 'This is a quiet place' is loose. Use 'It's a quiet café, isn't it?'"
+   "note": "店 is a shop or café; 'This is a quiet place' is loose. Use 'It's a quiet café, isn't it?'",
+   "textSha": "7dc35be68a2120dafd4c71d7b4b74f9620e73736a8e1864f34898dd32888e420"
   },
   "w041": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "e9c26be8387911fd14faf5ae90861a0f9341a6e632f77c42d0aa82efd5bb2252"
   },
   "w042": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "3c2a345d8b00ac2448657fd22cf399f1b8ee260d57aaae9feb6cf1b9e3c39d2a"
   },
   "w043": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f1d9e8d124aed133780f7d90e5dcce7268f341547a997af2d6b3553c13b265cb"
   },
   "w044": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f6042b98c54e1ab708d534f73a0ea1c8a9f7cbe54249a735cf5c36e087fdf6d9"
   },
   "w045": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "78ee0b6b54f72d0a42dcf333a4d331862c3c82e3f2183ffd3522993e88e4fed3"
   },
   "w046": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "0a352d74ae0c916928220b28261141d207a411e8063c2942b06a107c08595f7a"
   },
   "w047": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "60a9bf0b3c4e9e4ff23aeaa025e95cfa94035b40e134b6a1d7b0a76a204459b0"
   },
   "w048": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "12d461514efe427b21ca91d59782f1b658d256ac6fbe5a86475132aa22f0175b"
   },
   "w049": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "edc57869d85c64d38cded4e499b6131fd62d291d4bb670c3c8288f402d71aceb"
   },
   "w050": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "231786aa27bbd9898100b0b0a71551778361c478ce5722ac706750728777b806"
   },
   "w051": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "8531a60211ce98aa04f53f5bdca2c90e440d7c29c052221674f62c28c0af49ce"
   },
   "w052": {
    "verdict": "minor",
-   "note": "まいちょう is a rare literary reading; remove it and keep まいあさ."
+   "note": "まいちょう is a rare literary reading; remove it and keep まいあさ.",
+   "textSha": "2f35e10ba85ae2405d73ed6480ca38ad0b3d9bc9fdfb764386992b028cd1af7c",
+   "resolution": "applied: まいちょう is no longer among the readings the app shows or plays. JMdict lists it, so it is still accepted when typed."
   },
   "w053": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "98bece71bbe6a67e8769697fc78f0eff5b05bce06cceffbbcc1f5b19b7921785"
   },
   "w054": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "0e23c8f08cc3495bb9ce1b09a7e0e2c2b867728bbf31d0c49f3613d7c1741534"
   },
   "w055": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "7f6e74172de2b5033d266b571006c40ec17c02640cf0d35f72b9c0d3cef9f02d"
   },
   "w056": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "452ea259086981a27c5d8f63bacf741b971ed990f7e5621eedafec37ad44ebd3"
   },
   "w057": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "b59552dfd9cf2de8cdaa0a68544aac68b572d83f16d23aeec77d162a51fbd91e"
   },
   "w058": {
    "verdict": "minor",
-   "note": "Cantonese reading is missing: [min5 koeng5]."
+   "note": "Cantonese reading is missing: [min5 koeng5].",
+   "textSha": "544043848af5455d031c29619ce707b556173b02eb6ad79c2fd720ac90b06f5b"
   },
   "w059": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "02ceeaa21e737cd4d02554d666068cbf363692811ae6f6ce89f02825d86e8cf4"
   },
   "w060": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "357e9ee0088ba05c2647132dd34bf0885b66fd0c6b8b3e1297389674a1843b18"
   },
   "w061": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f6e3f3ba6f6bf1520ff7931321387308970cfd8760fefcf5981ad2ddb834d709"
   },
   "w062": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "0cbacaedf18a3d0d610ec591214a49b0f7978df28c45e4d4d84a94be4b7466d7"
   },
   "w063": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "43d8eeba180da295202d872879ac00ecbf863bf0fa3f1fe925f24eb8050817a9"
   },
   "w064": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "454528ad398aec9e43d7edf1fcab426b769e6762c9f2272dde8369d9460106ac"
   },
   "w065": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "6abe38e6c9dcf5cbbf3be8e26c4a196320694ceb549b556bfd5f1a86161bfb1b"
   },
   "w066": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "fc83f17b466cf565f3a12c7f39aa3f3be6f323aba483e6749178db6e7af9a8f3"
   },
   "w067": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "278ec21a3a97e47cbdfe3c33271cb5ee025c7c0cb8a28bf0fdc64ee1c79e8563"
   },
   "w068": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "005250d13ef3b2bbc003b2c77428a3c0de9faaae1348138b3edcfe4c24b3b57e"
   },
   "w069": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "21861237ffb2c3f1ee40b5875c4cfa8a5eb243afc43a996c8708422ad034d614"
   },
   "w070": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "df656017444bfa86a3f0bf644d4bf4381d47c2e078c1bbe310e4bd53e728bf60"
   },
   "w071": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "249a09a1369dd664022b344b0799584b70f9479234ec5ee6a20dcb8304436b86"
   },
   "w072": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "754b22f8483c10d1d421c5132c701286de9f89b7411769c26d8e468589fbc0e1"
   },
   "w073": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "ca4e9a3b4e675adc522aef2ca82e2178910846baf71b4e886bb973aa0e9d5687"
   },
   "w074": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "abc34d81e97daff1fdeb42f925bf7f5a79c80fa4136926dcf943d5a174378c21"
   },
   "w075": {
    "verdict": "minor",
-   "note": "Spoken Cantonese for 電話 is din6 waa2 (changed tone), not waa6."
+   "note": "Spoken Cantonese for 電話 is din6 waa2 (changed tone), not waa6.",
+   "textSha": "0d8df429e2f014e4a6802ad5bbe6f394cdf82a97599ff4a981565c7251c2bc47"
   },
   "w076": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "afc6e1aca6353434d068f54dae4dcd83e8a6d66415509ecdf1460d3a2837f76b"
   },
   "w077": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "3691685ed985494e5d2bb6f3daf786ff6e49ddbbeea480ea15134a9911148c87"
   },
   "w078": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "a985c0eda7c85c9fc3bccdfe8529c4fbce630edda6469b172891786758e4a2e7"
   },
   "w079": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "11a1a2ed7e62add7b793c2a6135088a9720307bbac2d0255e58888d15d47c6b4"
   },
   "w080": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "e37b5c3a5d36306b98f674036c0beb8c8b5b4dbe5f41ec17c440ff2612f86661"
   },
   "w081": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "cd51f21ed436fd739d4fc9ae92c14bc2f9e632ca1de7c499d475f0365cafe0dc"
   },
   "w082": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "a822cd4d3680e96589078756770512d5c324609121892718d79f9dd4571430f3"
   },
   "w083": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "d6ed061e77f0f070620c0a2199e42424e10249fdbf6f131451e418ab8b7febe7"
   },
   "w084": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "bd5cb3d87a378ab948c05efcbef8d1cc37f300116186dba337089060f36657f6"
   },
   "w085": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "24757096a9ac485fb96b537c05e03301fecdf03c3e00659de1d9103eecb6f363"
   },
   "w086": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "73a45414c0e5c9662bc95a1cdaac83bfff4fac6923f6b298eee6cc57aea428e9"
   },
   "w087": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "3f1c7ecacc3c84d69ca7355a9d45757227c37fc11118e78d845c97e43efa367a"
   },
   "w088": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4012f52ea19579d92494c587f733fd3e8bbb991a8bab9e1179370c9c7e6ce092"
   },
   "w089": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "403a8042f48cc31398bee0e3d939d77e05bc49eed6412a8a81179199abc13ab2"
   },
   "w090": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f9813f45e5510f81d84817542b62f05bd9737186aa841341e9d62330aaa67f5e"
   },
   "w091": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "5c2a64e82fe69ac8f881e9a6f9a687bb0f8e3c7e99d43e706c12f251e938dd40"
   },
   "w092": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "0c376ba0bff2e8bec08a75d8ca5e2aa2118932a053e1cc0768fc96a2324a22ee"
   },
   "w093": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "33491351afe97cb3dfd1ce6015f884658a5cc542d25defeb03ac30b8c0a3a906"
   },
   "w094": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "928062c947c05c8fb20754ae5ecbfbd74a0d05126392d3b492386bbd1f2b2e32"
   },
   "w095": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "c4ac2df744f04dbbbdf9afef9b230ded928329a2797d105fdf2e14d2d7d7c1dd"
   },
   "w096": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "0b584bb57b571156949f3b333a809f94ce1e0461f7888add667084bc33d42e54"
   },
   "w097": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "8a897772fb6ba47d0c799f35a8d9f87b5e63ec57c72b5c4b0db3f3f0ec9887dd"
   },
   "w098": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "46165fbfe0ea61024993b6e458cfd00116f3eb2aa92babb2d15eed6958ff6a15"
   },
   "w099": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "d9b6e1238143643d4459c2b3ac1e20bf0cd2ce03e9ad33d09d80e2ee059e64b8"
   },
   "w100": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "1220a0a563f66ffce65bad4429e77a3227ff05779ec66850f80d2b4d1a3f811e"
   },
   "d1.line0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "e0df08586d62931cb0c55a8756470fc5faf73a4b2c496e743fa396508bff96be"
   },
   "d1.line1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "dc528494ef3cee50c6cc613b01618b6217ee506935a106d840c5deb27eacb62b"
   },
   "d1.line2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "81798abd659a1fef46da7f73010c4f979b1ee32fc7d8508667f2976f57161eb3"
   },
   "d1.line3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "ac0b12a9dd8bfdcd3fe38c0fa6e59654190857e8349e0ca75bac55652b84add7"
   },
   "d1.line4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "617253913fc9de454a4f371412b6369a11a91b7630dc1ee81d6637547746afa1"
   },
   "d1.line5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "82eb58a066bc127e7a0dbd7f0d0b8acbbce55dd73a821f492495437c9a9278fa"
   },
   "d1.line6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "74787cde3123bfda93b20ceec0ab5bc57e054f0ef1bedfa05f460b9328bcdf77"
   },
   "d1.line7": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "5f724e34a2b07c1d670f90fb0c8fdb015ee67ac085e2cd5ed99ae627dbdb40d8"
   },
   "d1.q0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "448c469b06098e8d70c278556dc03fc43004c6cd0d0fa3cbff872466d125d6d8"
   },
   "d1.q1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "2597adbc3ae942b0f70f428c5b82c04e96af50ac8266bb7284a967eaf59c0e60"
   },
   "d1.q2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "37f23c739bd5d44354ddabe7703eca411a1978371f2493b486b5f62e9fb1562c"
   },
   "d1.gap0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "08b62378fcd00182a9e08dd9b64bb015e1150b768fa7d33077c4b4c6c007b3b6"
   },
   "d1.gap1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "65fd02dd8dd453979ce1c64dc0a82e186f1032e05e31b33352b9249473b8aafd"
   },
   "d1.gap2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "c1aea594638ac82d08acfae4e1a526871173ba2660824d422cb273d109c61f62"
   },
   "d1.gap3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "6e1bbf64064576333d6925807fda946baeccfea6412cceb5c5eb9e2a8ceeebac"
   },
   "d1.gap4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "9efc34bcb1ded40f2c00b7aa14902c1548037b4220d011dbe1900db620f46c71"
   },
   "d1.grammar": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "280fc58339fcf2cd0cd3b2245119080490833dcff6099c3815c4c879c86481ab"
   },
   "d2.line0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "98c69e22495b71b2efa7b3b5f636e67c09ac22b369acf57a04987934bba02e18"
   },
   "d2.line1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "da84a053d6f51f2ca7053036a5bec25e27a29420aa56dc36a5f52f70d944d10e"
   },
   "d2.line2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "18d2068e81ac2ee8ef58a59eba9809786d748cae45ae55acdd3e62eaf243154a"
   },
   "d2.line3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "c33f829715b1561d0c5061290fdbd15f58cf2d5522757486a922b83fa895bfb5"
   },
   "d2.line4": {
    "verdict": "fix",
-   "note": "Asking a passer-by ここに地図はありますか in the street is odd (ここ has no clear referent). Use この近くに地図はありますか。 / このちかくに ちずは ありますか。 'Is there a map near here?'"
+   "note": "Asking a passer-by ここに地図はありますか in the street is odd (ここ has no clear referent). Use この近くに地図はありますか。 / このちかくに ちずは ありますか。 'Is there a map near here?'",
+   "textSha": "7dee6cab37bfb684f17d82be18e621fcaa63825400d7fcfbc48b86759e195213"
   },
   "d2.line5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "1020a7cfe63c490cfb912a0ffd62f0e0c0869577e9c29d11e61c11d593c42b52"
   },
   "d2.line6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "7a6f8cfddcf45faade54b6d0b23e3525c0eb93b02ae8112cac625ace352a109c"
   },
   "d2.q0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "352917d3c9c5dd968698b4f796ff8539ebc1a5892d47621c1596c851c59cbdad"
   },
   "d2.q1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "b226f703e06d46ca576eab975ebe9aa22ff94b10e1bd42c81ea1e3f6419f5297"
   },
   "d2.q2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "bcdc18f3e568495a61a2cf7c83be2b5cb47e58ce8510cac3cfd31f3f836794ce"
   },
   "d2.gap0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "a35e3fe42f6e6fea2b3f7d67e2917a7fced38f520970fa956a83373abcf4e0dd"
   },
   "d2.gap1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4b1634ed410e017bc87f048489bbd75e067e9d6a6fb837dd45648b476cde6a25"
   },
   "d2.gap2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "c5a9582c5f95b8733cb0f4e08572f6f10a7176ad12a8cd12e70460c21a2d4b6d"
   },
   "d2.gap3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "6043feb6d5eeef09f42a4a82bac5f1a3b71e44ef9d1944724fde59d8b354ea4e"
   },
   "d2.gap4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "039101b0e45dee2887e07eea22f79255b85c3ee8db49c946c476854c29047f9c"
   },
   "d2.grammar": {
    "verdict": "minor",
-   "note": "'never 人があります' is too absolute (子供がある for having children exists). Say 'there is someone is 人がいます, not 人があります.'"
+   "note": "'never 人があります' is too absolute (子供がある for having children exists). Say 'there is someone is 人がいます, not 人があります.'",
+   "textSha": "91b8cb93750cde1357bcdd36c73873585a9e93a15c1723929ec311ab8434a0c1"
   },
   "d3.line0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "9504933c4c928ede69f759b40f53ea9367543431f892ab3dd1bfcfb6611709b8"
   },
   "d3.line1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "2d458b8bf433c2e81de333a73ff927dddc70a888234ba8663ee05cef98da9755"
   },
   "d3.line2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "c2c23de5cb55e89c85b57295009f0727b15b943086c4b80ad5630724cdc8b4b7"
   },
   "d3.line3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "0e44ce1cb4052703bbde45bed4392f3469d93d57ae506f57a6eb8b84ae3d95cd"
   },
   "d3.line4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "8ff69571fce8c10b0fb9d7db836951dff3c6380355cb9636ea3a0a9ca64df1e6"
   },
   "d3.line5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "67f5eddbe13cd95206644b124d5246f74f888457ec272cba20500691fcce35f3"
   },
   "d3.line6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "84b56e275a33e38da3d6efc925d735b9a76c2095c9ca00eb2d58f8626df33267"
   },
   "d3.q0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "c4af2c006b798cf46b680e3eb29248f3a003614a19afac7909cb1597399471a2"
   },
   "d3.q1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "9db19f02f6c0df1ffe7ebf772a7761d0fd1224b1a76a405c3fd339cddf303d98"
   },
   "d3.q2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "08dfec9dec33e58f14c18f3075c7bc1696271740a74057a0c5af41d0ec869529"
   },
   "d3.gap0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "b4609c2d46b841f83bc3bcb1d9497e2117e5c5a2e6cd73df1ba8ed6ecda0b58a"
   },
   "d3.gap1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "6f1fca749dd1ec94716bdcb2a6e1b6dd3d88ef159c8f648cf998435eae2aa3b9"
   },
   "d3.gap2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "abbc17c9b6ca7ddec54b6f4806d640ab69dd3b36d2a9595b5971359fabec4396"
   },
   "d3.gap3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "9774a73975c451aaa4240a6466892a21ec4396ddbaddd42125545e76b9aa35da"
   },
   "d3.gap4": {
    "verdict": "minor",
-   "note": "English 'This is a quiet place' is loose for 静かな店ですね. Use 'It's a quiet shop, isn't it?'"
+   "note": "English 'This is a quiet place' is loose for 静かな店ですね. Use 'It's a quiet shop, isn't it?'",
+   "textSha": "28b54f2b4896df2b42404a251eb75701d7420af99821fe38e2bdbfaba1601570"
   },
   "d3.grammar": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "46c7065c7a59a3cf3076704cb698d4babd7848323ba1c35566a77c43ececa995"
   },
   "d4.line0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "bfe96c96e8a6e14a0c86de68e7e068733861cb8aaa9030143af7468ab4d7f869"
   },
   "d4.line1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "92f01182dfadd97dd3f77db6e49629b1c94fe412eef6f0e0566475cb3c4f4bc4"
   },
   "d4.line2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "34ec102ef73f4d6a1be10a09ab0f1899b9d619159820caefa84c316ab4f3ee2b"
   },
   "d4.line3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "7a09e715c4743ea72939c6cf4a132e493e41a7ac91ddf25b7bff3cf6012493dd"
   },
   "d4.line4": {
    "verdict": "fix",
-   "note": "十二時に入ります with no place is unnatural for going to lunch. Use 食堂で食べます。十二時に行きます。今日はカレーですよ。 'In the cafeteria. We go at twelve. Today it's curry.'"
+   "note": "十二時に入ります with no place is unnatural for going to lunch. Use 食堂で食べます。十二時に行きます。今日はカレーですよ。 'In the cafeteria. We go at twelve. Today it's curry.'",
+   "textSha": "960805a378cc7688008b04553ce39328a65fdaaceb60ecec0f3ca2cc739baf84"
   },
   "d4.line5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "1b2bef67e397c02ed2795cebf75280db03f1442f28b163235212d212c995a3d8"
   },
   "d4.line6": {
    "verdict": "minor",
-   "note": "いいえ、走ります in answer to 電車で来ますか sounds like 'No, I will run'. Natural is 走ってきます (て-form is lesson 5). Within lesson 4: いいえ。毎朝三十分走ります。 is a little smoother."
+   "note": "いいえ、走ります in answer to 電車で来ますか sounds like 'No, I will run'. Natural is 走ってきます (て-form is lesson 5). Within lesson 4: いいえ。毎朝三十分走ります。 is a little smoother.",
+   "textSha": "fbd92c3fc675730bec03bfe353896df1c3128b6f733bc3cdd3ee3f99bdf0f516"
   },
   "d4.line7": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "5215ded297ea6f6875a885d25e7ba40115c74c7ce8e5240db35c6b74ad36795b"
   },
   "d4.q0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4b34fe38ebd5dbd0ea33cde5bb9bde5d93819abd9793584679cc1887df2079b9"
   },
   "d4.q1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "54ad0ce48d439884006cb1ba2b396062f11de1d67ea7677f053815bf47910182"
   },
   "d4.q2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "d6a758220b139548f82510ac7f33b5f674217b78d62d23542dad6498c512d187"
   },
   "d4.gap0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "eb83293a8ccf04ba00563a7658634231e28e32a126f1590e92d7123e5623b899"
   },
   "d4.gap1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "44e50923b0407b7a86984b71a38d56cf13900528f87dda7f694f99cd37682950"
   },
   "d4.gap2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "96aa43c1e12ecc3cd988f16565c4dfb74fe4008782f15a6e656347aa714323f4"
   },
   "d4.gap3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "e4c8df239005848382ac8db08898dc95920aadb04aa7590a015fd0dfe2c6732f"
   },
   "d4.gap4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "2bdc61fcb23508571c25309d344125950d15c505ed6f9b1bf3110f671647126c"
   },
   "d4.grammar": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "3c520494afb2a988cedd0690fe9f6d0096525d536a8f9b2b8694036c466bea67"
   },
   "d5.line0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "c7f401bc2f256675978d82d90bffd89f91ec0ef1a22201fa4697d8019331a4aa"
   },
   "d5.line1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f9835b61939f587a9db61ad559a5ee996a393105de3117b4b86a2b1ca21f3680"
   },
   "d5.line2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "e002da25d7495fe51f636b15d0c3020920773c148e115072abe35a422bce9d6f"
   },
   "d5.line3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "760c9a70b0cba13460ede5bf80f737c0cc03063834aa8b1e5b45b1203d6146e0"
   },
   "d5.line4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "dbaee68afb8ba0e8d92a93f51689498fd003496b294ad855b2ec83099c58d3a3"
   },
   "d5.line5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "90ecff3b945f4ff056a1f9230cc535c095737d20061b66bdf39bc05e5647c018"
   },
   "d5.line6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "6e2d780ee5ce3bc78ae39f11f85fa24654e5259ca35346aed196b225cafab7bb"
   },
   "d5.line7": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4fe1e5999bdfb4c6215af4eedfce5dde917fe48e3f666d1b54ec1d2f8fee6374"
   },
   "d5.q0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "a48687e5590764ea3b9b316739c20f2c4850d9f20c17b231640fe7801c59a5b3"
   },
   "d5.q1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "19d8b2cec8cef64ad203f10ec971f2ef8fe2b8128f4d9a91ededc08ecc4c4a23"
   },
   "d5.q2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "844ae47f00e5c89493a4486a1543252afa4629ed838fe6026fabfa0f27cca871"
   },
   "d5.gap0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "ec1c1f44a7d01f1ce32c3f14a16d0ad8bdcdb0a37200671f675ddeb295acc478"
   },
   "d5.gap1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "9766c19e113693df607ad38ac7671e32ef8841e141c5e79695020378c458a8d9"
   },
   "d5.gap2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "dd48f79b0842d261917344d8af3fe7c620d440abd9bc17c3ab2bcf6bb18fc462"
   },
   "d5.gap3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "58102c75200b3531c05a5b62cfd393b4678b1caf36d2185345243d86da8ccfe3"
   },
   "d5.gap4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f12433d693e5f2a161558f434db068405e12c86a9b8240fa4cee212eff349a4a"
   },
   "d5.grammar": {
    "verdict": "fix",
-   "note": "Omits ぐ→いで (泳ぐ, a course word) and る-verbs; 'う, つ, る become って' unqualified invites 食べって. Use: 'る-verbs drop る and add て: 見る → 見て. う-verbs: う, つ, る → って; む, ぶ, ぬ → んで; く → いて; ぐ → いで (泳ぐ → 泳いで); す → して. 行く → 行って. する → して, 来る → 来て (きて).'"
+   "note": "Omits ぐ→いで (泳ぐ, a course word) and る-verbs; 'う, つ, る become って' unqualified invites 食べって. Use: 'る-verbs drop る and add て: 見る → 見て. う-verbs: う, つ, る → って; む, ぶ, ぬ → んで; く → いて; ぐ → いで (泳ぐ → 泳いで); す → して. 行く → 行って. する → して, 来る → 来て (きて).'",
+   "textSha": "6bf005ccae1df52b0d2c6a0bf21029a099df54de87e667a70fd0001360fde3c3"
   },
   "d6.line0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "bf05f53e754f986045147d637f8f2741c8ee6d3a7afec44cf8fbb1e621478144"
   },
   "d6.line1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "85a17ac0bf5b7c1ff41bc3db1c9126418e6fe74b98b9220ae33631dce35093e8"
   },
   "d6.line2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4c5c9dda552254e7808cfe3866658b90e45c44dd2fdd07c8e2b21963dc9ca20a"
   },
   "d6.line3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f36884f6b4c115151b71b97a23c916fbce3b3b7892cd879a2afc9af9ed590d78"
   },
   "d6.line4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "b5dd5dde096c7938b55186ce6bd233213173887699ee397c705ea116c85e2d3c"
   },
   "d6.line5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "be43d94734e4c01892a63e946a84e80732da49eca612369fcdd5188033a481b4"
   },
   "d6.line6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4dd61a8a101d1e447a08eb485dc0f28c02fa8d0c423ed6563485bba593474e40"
   },
   "d6.line7": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "98eb6305738b43a84c57301d96a01b80a9979c18eb8a3ce4d9fe6b18734a7ed1"
   },
   "d6.q0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "b649a578246393215b0abb42321b434b108649f38a91fe650b27907fc668cabc"
   },
   "d6.q1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "94a49d942e85b7408137d7e29b3bfae6ab98ae2364012a7dcf5b7749093a261f"
   },
   "d6.q2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "ef771c370ef37132b0731a82edbb3041b5649619c72ec9157c99017cdc5d5453"
   },
   "d6.gap0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "64333843b89b4afe55eb340918096aa8f261ff0fae7e41d0a04184e4bf0c9c8b"
   },
   "d6.gap1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "8cbc0849b2f5adc6f023c6e333a2e732f315fe417982b2bc3373def4eb768990"
   },
   "d6.gap2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "1dcda3988bbd22a2b2d3993921b4e9f59f70d8eebcd967a7f006adc2a88e1154"
   },
   "d6.gap3": {
    "verdict": "fix",
-   "note": "More than one option works: 一緒に見て？ (a natural request) and 一緒に見ます？ (grammatical polite question). Options: 見る / 見るだ / 見るです; why: 'A casual question is the plain verb alone, with no だ or です.'"
+   "note": "More than one option works: 一緒に見て？ (a natural request) and 一緒に見ます？ (grammatical polite question). Options: 見る / 見るだ / 見るです; why: 'A casual question is the plain verb alone, with no だ or です.'",
+   "textSha": "7ab4aeb4241125fb3863fc70fdb8ae7416989af95e1c1a40c2fb759382269557"
   },
   "d6.gap4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "e177d09d7e770073598acf5c0b069a396e18c9e6278e0c844c032bd1edd97d27"
   },
   "d6.grammar": {
    "verdict": "minor",
-   "note": "'Nouns and な-adjectives take だ' needs the question exception. Add: 'but drop だ in questions: 本当？ 大丈夫？'"
+   "note": "'Nouns and な-adjectives take だ' needs the question exception. Add: 'but drop だ in questions: 本当？ 大丈夫？'",
+   "textSha": "572c159dfc4a2d7fe36f27957b43c28c17c1d755d998c905cba08c68caf63a1d"
   },
   "d7.line0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "7284b3f7a3ec5ed98e3a9ac2742d8e5ecd6629b17714ec8628606a25921e98f4"
   },
   "d7.line1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "1812542bb8d252f11b0dd990418e3f901b000518a15b92cde0b3d9fde544af09"
   },
   "d7.line2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "fc4b7e799d3be007b0858658b068455ce5927fdbb3c795cfb1d6e478c29972ae"
   },
   "d7.line3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "5a4b6b177f929ced1466cabdff699c2d4cb80dcd5913e3fad89c96524c0eb210"
   },
   "d7.line4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "bbd1038b2c97229fbb722b1c70d4b26f051f26c8de02005c0f03b48ec7a45e88"
   },
   "d7.line5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "a295f18ef4f456f28ed4abc96a48e1e146d0c9ccb697a851c397a895abbc5065"
   },
   "d7.line6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "53f5f3e687dffdcf3b0717080b0ad2837a7401d19df0b7fb9bf833211d4a13cc"
   },
   "d7.line7": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "a7b37de3e4cc8378724866c90ae8f5749847701f30f452bf3e72d0e4a243a0d8"
   },
   "d7.q0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f63f5e2cdc2238b08f7ddaab1fa2387bdbc486befd93ad4cc06e9452f2c3ccdb"
   },
   "d7.q1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "a105d486f42ad1d246df507399a17b73d509b451a400e76302962a19962e05f5"
   },
   "d7.q2": {
    "verdict": "minor",
-   "note": "The one long, detailed option is guessable without listening. Options: 'He is married, and his wife is bad at the game' / 'He is married, and his wife is very good at it' / 'He is not married, and he plays alone'."
+   "note": "The one long, detailed option is guessable without listening. Options: 'He is married, and his wife is bad at the game' / 'He is married, and his wife is very good at it' / 'He is not married, and he plays alone'.",
+   "textSha": "ebb4c2e802fd13e5587b4862854e3a4cb66ccb0108c96fd76be9a61e4d288c9d"
   },
   "d7.gap0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "92bfea0b7e72b9674592d8a7c14da6204d19cc2446a1b1add557d5422dc43577"
   },
   "d7.gap1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "88400f3b5abde938ecf51c75452d89a8b8cd4ac6d53bde1f6c0ace7cf626e382"
   },
   "d7.gap2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "a22377c4c75d16dc2ef0bf9e7ee7f9a5a9863d28c2473e7938219f2c96529fc0"
   },
   "d7.gap3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "d63160c995857698f6331b5287a2670187aec0b1dc66a7e52dd8bbc0de3bd1ce"
   },
   "d7.gap4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "26f2560d124e742e207bb160fb4585143babe833f799d35b972c1db073d8a738"
   },
   "d7.grammar": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "7d285a15c77cc5f9368d8c8aedc6e40de5af84dbba5b8d5dda446dd7aead5657"
   },
   "ta.line0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4e0cbb44818df3febad7e989ca67c9507d76b6f4eee178babac42da2e5488e30"
   },
   "ta.line1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "fa31ec17a687a69efadc01f749e4baac21a984ac96a793ddb2490c240650e923"
   },
   "ta.line2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "5b8af083c19810bc7bb0e55e20613cd8d2eadc8e1ae174e661bf6aba23c683f0"
   },
   "ta.line3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "bab8407740ed76ac86ece1656568ad57cfb7547f1ba9d52e66fcc9ea00fc39b9"
   },
   "ta.line4": {
    "verdict": "fix",
-   "note": "She asked about a black, sturdy bag; the reply 'we have a small bag' ignores that, yet she accepts it. Use 分かりました。黒い、小さいかばんがありますよ。 / くろい、ちいさい かばんが ありますよ。 'I understand. We have a small black bag here.' (q4 stays valid)."
+   "note": "She asked about a black, sturdy bag; the reply 'we have a small bag' ignores that, yet she accepts it. Use 分かりました。黒い、小さいかばんがありますよ。 / くろい、ちいさい かばんが ありますよ。 'I understand. We have a small black bag here.' (q4 stays valid).",
+   "textSha": "e3ee63289ec28a2fdf92118687db8a841d16cf09a91fa0730b5b81c8783f85c5"
   },
   "ta.line5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "932bc6dc286eb6d74abc0c199516342943379338c30668897a8ba8c952ed75bc"
   },
   "ta.line6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "1aab5e2fb23c4a1846dc3504c370e288c09b8a186380a79d9666e2f191e81bd8"
   },
   "ta.line7": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "d06e45022178b5a457dc0ceeb7298e3c8c596ff7120a7f12b38e29bccb97ebd9"
   },
   "ta.line8": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "cbc2f02ea7c96f1d94270d949ff2d2ff1195adc0e4e77a94a43e582f12a8625a"
   },
   "ta.line9": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "db3fa312650ca284b29cdf4e3c68c377398f94111a96421e8c5625ef52e5db14"
   },
   "ta.q0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "6229cd500e4e1e514e2b70ca35aca29b4da817c7e80145efd6ab02384d53bec4"
   },
   "ta.q1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "3a7750fe9b30ddad487329b5566e780616ef5fee9d1c2456adc992b3b484d43b"
   },
   "ta.q2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "681a6378f0ac2aa20a94c6e8487de880af83ea281546ace09515b65d29e4112d"
   },
   "ta.q3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "c4ac2ef19efce311c8eafe45a86a23b29978b2566c82c9aae75a77648509254e"
   },
   "ta.q4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4071a5b45fc6fff92fc01012d41ee56fde45f27dfc1cd94ddf1e7d0600d19ad4"
   },
   "ta.q5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f1e13bc3df0d82318be068fb8fa8415dcb2b16ed27a92cdef415638bf786a606"
   },
   "ta.q6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "a9d0fcdec1a68ad9afc4121a50d54f930ddf2b379225a24191d8255a28af8c55"
   },
   "ta.q7": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "32cc7ac5bf6538e7dd521d98c1f3c742d4ce33d97e231d8b330856c18b54e3d6"
   },
   "ta.q8": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4ebec73523ebe5ac63d21902c84061cb2ff22308d83612cf55e4671ebb72d886"
   },
   "ta.q9": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "328e9e13ab9228cab7d888dc144b02a9c62edc7e3387090a3d2750273e391dc7"
   },
   "tb.line0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "0cf2f48f827ff480f5e8842375ab338d99ff7682ac09df62e8b4352a85a0c860"
   },
   "tb.line1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "7701681825e231437b0bfefd431a545f6f5dde2293e550e95133fc41987ad2b6"
   },
   "tb.line2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "fb5c4a023fc484a7b34d4efcab004dd1637e5a1a18ab425ee985ef333c58c6d2"
   },
   "tb.line3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "83273202a48645b02ede38c3062de7b1951a8492a2c984283896c555a8109563"
   },
   "tb.line4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "47357906c6d196de53a3bc32b9e574c8ad263327b804cf7e0e30ccb3f04f8556"
   },
   "tb.line5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "5d3f045926de037ff8c3eca75d035746871ea403ac80fb72d954d98a6fcd8d79"
   },
   "tb.line6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "401177f5679e1bf0110e57bc9fd49b79b542436b9443f8a0cee6905b5f62a73e"
   },
   "tb.line7": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "45c35e03b08ca16c89167e1e9aef3da2a283beb6dca4ef914d58a35310a4f330"
   },
   "tb.line8": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "6041ca9df4e0a026bc0a3e599b467e4a742aadf7f8864d888a20ce491b08e8d1"
   },
   "tb.line9": {
    "verdict": "minor",
-   "note": "A friend announcing they will tell their own mother about the man's booking is hard to follow. Make the second speaker a family member (label and English questions too): じゃあ、お母さんに言うね。お母さんは今、買い物をしているよ。 'Then I'll tell Mum. She's out shopping now.'"
+   "note": "A friend announcing they will tell their own mother about the man's booking is hard to follow. Make the second speaker a family member (label and English questions too): じゃあ、お母さんに言うね。お母さんは今、買い物をしているよ。 'Then I'll tell Mum. She's out shopping now.'",
+   "textSha": "bd2dc45db8a2862d2b3caf69fe8645764bd9eec42a51a6569194fdaed32cd4b5"
   },
   "tb.q0": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "c8a3669b25be21dba9a0d2f4dd9c098aa9a7c3c0882846660405e7abdc30a85a"
   },
   "tb.q1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "beb18ce592286b046b06d33a90a54477e80b3cc3312b22bb47130afac8803cdd"
   },
   "tb.q2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "07a61baa0fe041efd1a3d656ba9a4c977b1cde334574519fadea0e8ea8373c85"
   },
   "tb.q3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "abc7c6c677df8b09ffdac77ac51df97ec6c14c178de10f6b2d25d17663d0b3a4"
   },
   "tb.q4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "26ee04a8a353aa9e0280f93c9ade5190340b7c65c2ede8a9d4a51e930ef0fd5a"
   },
   "tb.q5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f4cc75e854518db8d1aeff2502c243059a4707612df97b82cf145af9bc973d95"
   },
   "tb.q6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "6f5ad65d118935a1283394a671b0ef803f293cdc9d411d599418838afa3350d0"
   },
   "tb.q7": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "3a0cc8c8cebdf5bf1f29fe6f4a2294656b53da3be26b1cb3446b8805be362d5d"
   },
   "tb.q8": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "2d523eb29df23073ee38b1c4ef7cf0c2ace682a3f9bb66866af75ec34558a824"
   },
   "tb.q9": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "e54b90ac74b68323c5f449f4ac4420905339220593698aba5a1dffff5f8ac41e"
   },
   "voicing-1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4751a56e5ff82f538ff5e823cfbcfb9334b573429341d26c071314623183f116"
   },
   "voicing-2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4f35ffb609c4509e553de723e5d0e524e53b3bc2c505d5f81598860c8ea81a07"
   },
   "voicing-3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "fdebe372e99a4c8492a0db20ad6204764d161dadc47a7b263ce4f99c6e193251"
   },
   "voicing-4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "43932c8fb07956e2db890407877714371a76377db1375b83c9230f7cf56cbb55"
   },
   "voicing-5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "93babfa26281c202136bab87644f24c974a191bb32a5a95193e30d7eb76aa801"
   },
   "voicing-6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "60c0a2a4d532f9571d0cef54f08ddcb112d8017197fdbe52d37d52de58d83f31"
   },
   "voicing-7": {
    "verdict": "minor",
-   "note": "炊く is specifically cooking rice (or simmering): gloss 'to cook (rice)'."
+   "note": "炊く is specifically cooking rice (or simmering): gloss 'to cook (rice)'.",
+   "textSha": "92406141736868e3819eb027d2341db828b1f8d741ee02080903df8d4d449cd3"
   },
   "voicing-8": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f9cc95a6f15820cde5c0d3199a92c6f335804b49f5d2df263a0a30f0a73d3a5d"
   },
   "long-1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "c40fc337efe40dab54d5ca8cb341db03aac7a2cc191118ace71408a378d6840b"
   },
   "long-2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "c53b0b54d9dca6a98a1c727a9f72366fdbdd771a4c88e1a19eee0de23f4384c4"
   },
   "long-3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4851d0151b8d9df6aeee402cfe6d509a9d5e51015f4c8beb379539733119372c"
   },
   "long-4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "d3c6797cf421c25afec486c78c50ff9bebdf5a34ecbdd9de2b45a51198310d16"
   },
   "long-5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "e3b8e6b99335180a8fb5621f730aea48da19b563ea1497172f4a1b2208fc01d4"
   },
   "long-6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "e363fa38d85989c5b089262424b057d7ce84804a2727c85bd0eb61ba2c5d3765"
   },
   "long-7": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "15adb0f22d0f578b6eb5701f3d01b27581699d8ff411d0027287e330c8bebcfd"
   },
   "long-8": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "45847a8d99712bd971398cd3dd82058f130478afb7792830c0c49f7349bec01e"
   },
   "sokuon-1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "2101bbfea424953b62bec5179dc00251706a3d80b473600d413c8de19807ed89"
   },
   "sokuon-2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f4327b4e3ee78435a95aa447ed9ba582188446fae9d518ee2a30294c0787bd74"
   },
   "sokuon-3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f0c6a65d0b064e24b2ed326f1581d3dd30d1d63f9f68e4aa8ec69dd3e17e0ac7"
   },
   "sokuon-4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "d674a60d12d6f9b948d8ce36e445e45151e91528385d4216015ef9c73f5a05f1"
   },
   "sokuon-5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "84b0ae07802701667c6cb1ec8900eadd379b129c1ba9529f47361bb301bdc189"
   },
   "sokuon-6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "4e2fc02ea7c7bf34ebe36b0870afe35b8c2d1a564f90a5f6139197ade35fb9bf"
   },
   "sokuon-7": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "45b70182ad4c5a3b7ef778176a2754cc55b590cc9b3f6752ab5ed912ff7bb220"
   },
   "sokuon-8": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "bc42b60ac823b3e6bf403115b93a1004f2aeda58e9e4e7f6af1015c5fa5ffdd4"
   },
   "nasal-1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "58376743cac1dae8ad486a82ee51cfba02386efa4da27d22a0c8cec8b6ccafdf"
   },
   "nasal-2": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "b1ba8ad552608c049c77392a3132a15f39c10cac1bda9e4d440425307ef2f83a"
   },
   "nasal-3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f6dcfe8f3a2007053303bc7677ef8eecf942123ee9c65727d688f74c8130111c"
   },
   "nasal-4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "bfa07a7b5abd049908fad53ab2e9f916db5a613b951832534e95de1d2ed78ecb"
   },
   "nasal-5": {
    "verdict": "minor",
-   "note": "Gloss 禁煙 as 'no smoking; quitting smoking'."
+   "note": "Gloss 禁煙 as 'no smoking; quitting smoking'.",
+   "textSha": "f946a120bb16ce534bbb725ab36042b64e176b0f0d26672ef0155dd01c997e7f"
   },
   "nasal-6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "90a054639932627d778a5e1b119b5fa5507fa91580f4d6ebb19f8e9d0904ab25"
   },
   "nasal-7": {
    "verdict": "minor",
-   "note": "'subject' misleads for 課題: gloss 'assignment, task, issue'."
+   "note": "'subject' misleads for 課題: gloss 'assignment, task, issue'.",
+   "textSha": "a5e13ad536067c58b4839b32535a17ad776a8337b56412b00949ee2d001d910d"
   },
   "nasal-8": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "5117983a91849737c371c608cec7c8c7d371e136f14f204ddaecbfdbf18f2d90"
   },
   "ra-na-1": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "24de27ab181736c47c1cf0116271d720ee30f80ff909311c5163ddbaff5dbe58"
   },
   "ra-na-2": {
    "verdict": "minor",
-   "note": "つら is a rough word for face (like 'mug'): gloss 'face (rude)'."
+   "note": "つら is a rough word for face (like 'mug'): gloss 'face (rude)'.",
+   "textSha": "e710e8636f7134e73167ae95ffe27b22812e186666429535859b8c725262ac88"
   },
   "ra-na-3": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "299ad1c5ba5f6981e4a62073c73b25fa8437ab84adfd9602f53e52b4adb4f2d9"
   },
   "ra-na-4": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "f9c13866f4e263e02089ce155ababb35bced9ea27990eb415e38e6b2ffaf8410"
   },
   "ra-na-5": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "08d85311420cd6007cbf0dbd8f3a668f1ada2461c990b4deb7d0e6d002586cf1"
   },
   "ra-na-6": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "06a4ba45d200a34bb5bac4aa60d5a49f0757d8ba2cdc79db05ee480c36eb9c33"
   },
   "ra-na-7": {
    "verdict": "minor",
-   "note": "ラマ in everyday use is the animal: gloss 'llama'."
+   "note": "ラマ in everyday use is the animal: gloss 'llama'.",
+   "textSha": "963d02c9d4a1b79c13e80c7f75742a99b6a41ae1a9d7daed32fa4cf7e7aec31e"
   },
   "ra-na-8": {
    "verdict": "ok",
-   "note": ""
+   "note": "",
+   "textSha": "8781da9f75fdc5868fdb8dacd26fccb8c1aeb51d23d290bdf2068444432ad306"
   }
  }
 }

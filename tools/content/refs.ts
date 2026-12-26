@@ -62,13 +62,13 @@ const jmEntry = (seq: number): JmEntry => ({
 });
 save("jmdict", {
   name: "JMdict (excerpt)", version: "as packaged in jamdict-data 1.5, compiled 17 April 2021", dataset: "jamdict.db", sha256: sha(JMDICT), retrieved,
-  source: "https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project", licence: "CC BY-SA 4.0 (EDRDG licence; the jamdict-data package of 2021 states CC BY-SA 3.0)",
+  source: "https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project", licence: "CC BY-SA 3.0 (EDRDG licence statement, as shipped in jamdict-data 1.5)", licenceUrl: "https://www.edrdg.org/edrdg/licence.html",
   convention: "JMdict's default source language is English and ordinary English loans carry no language tag, so a katakana loanword without a tag is recorded as English.",
 }, Object.fromEntries([...seqs].sort((a, b) => a - b).map((s) => [s, jmEntry(s)])));
 
 save("kanjidic2", {
   name: "KANJIDIC2 (excerpt)", version: "as packaged in jamdict-data 1.5, compiled 17 April 2021", sha256: sha(JMDICT), retrieved,
-  source: "https://www.edrdg.org/wiki/index.php/KANJIDIC_Project", licence: "CC BY-SA 4.0 (EDRDG licence; the jamdict-data package of 2021 states CC BY-SA 3.0)",
+  source: "https://www.edrdg.org/wiki/index.php/KANJIDIC_Project", licence: "CC BY-SA 3.0 (EDRDG licence statement, as shipped in jamdict-data 1.5)", licenceUrl: "https://www.edrdg.org/edrdg/licence.html",
 }, Object.fromEntries([...kanji].sort().map((k): [string, KanjiRef] => {
   const read = (type: string) => col("SELECT r.value FROM reading r JOIN rm_group g ON r.gid = g.ID JOIN character c ON g.cid = c.ID WHERE c.literal = ? AND r.r_type = ?", k, type);
   return [k, { on: read("ja_on"), kun: read("ja_kun") }];
