@@ -21,7 +21,7 @@ type Snapshot = SnapshotInfo & { data: RawProgress };
 
 export interface Store {
   load(): Promise<Progress>;
-  /** One transaction across every store. Rejects with nothing written if any part fails. */
+  /** One transaction across every store. Rejects with nothing written if any part fails. After a "stuck" error the outcome is unknown: load again before the next change. */
   commit(change: Change): Promise<void>;
   /** Saves a snapshot, then replaces everything in one transaction, or changes nothing. */
   replaceAll(p: Progress): Promise<void>;
@@ -31,10 +31,24 @@ export interface Store {
   close(): void;
 }
 
-export type StoreErrorCode = "newer" | "migration" | "blocked" | "snapshot";
+export type StoreErrorCode = "newer" | "migration" | "blocked" | "snapshot" | "stuck";
 /** `message` is plain language and can be shown as it is. */
 export class StoreError extends Error {
   constructor(readonly code: StoreErrorCode, message: string, options?: { cause?: unknown }) { super(message, options); this.name = "StoreError"; }
+}
+
+/** On iPhone a request can stay unanswered for good. Everything here runs one change at a time, so one of those would stop the whole app. */
+const ANSWER_MS = 10_000;
+/** Replacing everything writes thousands of rows. */
+const REPLACE_MS = 60_000;
+const STUCK = "Your iPhone's storage did not answer, so your last step may not be saved. Everything before it is safe. Try again. If it keeps happening, close Mimi completely and open it again.";
+/** Gives up after `ms` of running time. It counts ten steps, so the time an iPhone froze the app in the background counts as one step at most. */
+function inTime<T>(work: Promise<T>, ms: number): Promise<T> {
+  return new Promise((ok, no) => {
+    let steps = 0;
+    const t = setInterval(() => { if (++steps >= 10) { clearInterval(t); no(new StoreError("stuck", STUCK)); } }, ms / 10);
+    work.then((x) => { clearInterval(t); ok(x); }, (e: unknown) => { clearInterval(t); no(e); });
+  });
 }
 
 /* ───────── Opening ───────── */
@@ -80,8 +94,9 @@ function writeRaw(tx: AnyTx, raw: RawProgress, schema: number): Promise<unknown>
 }
 
 /** Runs `fn` in one read-write transaction. Any failure, even before the first write, cancels all of it. */
-async function atomically(db: IDBPDatabase, stores: string[], fn: (tx: AnyTx) => Promise<unknown>): Promise<void> {
+async function atomically(db: IDBPDatabase, stores: string[], fn: (tx: AnyTx) => Promise<unknown>, started?: (tx: AnyTx) => void): Promise<void> {
   const tx = db.transaction(stores, "readwrite", { durability: "strict" }) as unknown as AnyTx;
+  started?.(tx);
   const done = tx.done.then(() => null, (e: unknown) => ({ e }));
   let failure: { e: unknown } | null = null;
   try { await fn(tx); } catch (e) { failure = { e }; try { tx.abort(); } catch { /* already cancelled */ } }
@@ -135,13 +150,16 @@ const connectionLost = (e: unknown) => e instanceof Error && (e.name === "Invali
 
 const by = <T>(key: (x: T) => string) => (a: T, b: T) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : 0; };
 
-/** The second argument exists for tests of future schema changes. */
-export async function openStore(name = "mimi", options: SchemaOptions = {}): Promise<Store> {
+/** The second argument exists for tests of future schema changes and of storage that does not answer. */
+export async function openStore(name = "mimi", options: SchemaOptions & { answerMs?: number } = {}): Promise<Store> {
   const schema = options.version ?? SCHEMA_VERSION, target = idbVersion(schema);
-  let db: IDBPDatabase | null = null;
+  const answerMs = options.answerMs ?? ANSWER_MS;
+  let db: IDBPDatabase | null = null, writing: AnyTx | null = null;
+  /** Goes up when a connection is given up, so one that opens too late is not used. */
+  let era = 0;
 
   async function connect(): Promise<IDBPDatabase> {
-    const found = await storedVersion(name);
+    const found = await inTime(storedVersion(name), answerMs);
     if (found > target) throw new StoreError("newer", "Your progress was saved by a newer version of Mimi. It is safe and was not changed. Close Mimi and open it again to use the newer version.");
     let snap: Snapshot | null = null, failure: unknown, timer: ReturnType<typeof setTimeout> | undefined;
     if (found && found < target) snap = await saveSnapshot(name, "migration", found - 1, await readWhole(name, found));
@@ -171,17 +189,28 @@ export async function openStore(name = "mimi", options: SchemaOptions = {}): Pro
     } finally { clearTimeout(timer); }
     return opened;
   }
-  const connection = async () => (db ??= await connect());
+  async function connection(): Promise<IDBPDatabase> {
+    if (db) return db;
+    const mine = era, d = await connect();
+    if (mine !== era) { d.close(); throw new StoreError("stuck", STUCK); }
+    return (db = d);
+  }
+  /** Lets go of this connection. The next call opens a new one. */
+  function drop() {
+    // A write that is still waiting must not go through later, after the learner has tried again. One that is already being saved cannot be stopped.
+    try { writing?.abort(); } catch { /* finished, or being saved */ }
+    try { db?.close(); } catch { /* already gone */ }
+    writing = null; db = null; era++;
+  }
+  const started = (tx: AnyTx) => { writing = tx; };
 
-  /** Runs once more on a fresh connection when the first one was lost. */
-  async function run<T>(fn: (d: IDBPDatabase, retry: boolean) => Promise<T>): Promise<T> {
-    try { return await fn(await connection(), false); }
-    catch (e) {
-      if (!connectionLost(e)) throw e;
-      try { db?.close(); } catch { /* already gone */ }
-      db = null;
-      return fn(await connection(), true);
-    }
+  /** Runs once more on a fresh connection when the first one was lost. Without an answer it gives up, because then nobody knows whether the change was saved. */
+  async function run<T>(fn: (d: IDBPDatabase, retry: boolean) => Promise<T>, ms = answerMs): Promise<T> {
+    const go = (retry: boolean) => inTime(connection().then((d) => fn(d, retry)), ms);
+    try {
+      try { return await go(false); }
+      catch (e) { if (!connectionLost(e)) throw e; drop(); return await go(true); }
+    } catch (e) { if (e instanceof StoreError && e.code === "stuck") drop(); throw e; }
   }
   await connection();
 
@@ -220,13 +249,13 @@ export async function openStore(name = "mimi", options: SchemaOptions = {}): Pro
         if (change.active !== undefined) queue(tx.objectStore("meta").put!(change.active, "active"));
         if (change.settings !== undefined) queue(tx.objectStore("meta").put!(change.settings, "settings"));
         return Promise.all(jobs);
-      });
+      }, started);
     }),
 
     replaceAll: async (p) => {
       const before = await run((d) => readRaw(d.transaction(ALL_STORES, "readonly") as unknown as AnyTx));
-      await saveSnapshot(name, "restore", schema, before);
-      await run((d) => atomically(d, ALL_STORES, async (tx) => writeRaw(tx, p, schema)));
+      await inTime(saveSnapshot(name, "restore", schema, before), REPLACE_MS);
+      await run((d) => atomically(d, ALL_STORES, async (tx) => writeRaw(tx, p, schema), started), REPLACE_MS);
     },
 
     async snapshots() {

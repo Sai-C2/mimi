@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAppStore, type AppStore, type Deps } from "../../src/app/store.ts";
 import type { App } from "../../src/app/contract.ts";
 import { makeBackup, readBackup } from "../../src/platform/backup.ts";
-import { openStore, type Store } from "../../src/platform/db.ts";
+import { openStore, StoreError, type Store } from "../../src/platform/db.ts";
 import { addDays } from "../../src/lib/days.ts";
 import type { Assessment, Course, Progress, Step } from "../../src/types.ts";
 import { fixtureCourse } from "./fixture.ts";
@@ -254,13 +254,66 @@ describe("storage failures", () => {
     await rig.app.actions.startSession(); await toBlock(rig, "new");
     const before = rig.app.progress, { cardId } = cardStep(rig);
     const spy = vi.spyOn(rig.db, "commit").mockRejectedValueOnce(new DOMException("full", "QuotaExceededError"));
-    await rig.app.actions.grade(cardId, "good", info);
+    expect(await rig.app.actions.grade(cardId, "good", info)).toBe(false);
     expect(rig.problem).toMatch(/could not be saved/i);
     expect(rig.app.route).toBe("session"); expect(rig.app.progress).toBe(before);
     expect((await rig.disk()).reviews).toHaveLength(0);
-    await rig.app.actions.grade(cardId, "good", info);
+    expect(await rig.app.actions.grade(cardId, "good", info)).toBe(true);
     expect(rig.problem).toBeNull(); expect(rig.app.progress.reviews).toHaveLength(1);
     expect(spy).toHaveBeenCalledTimes(2);
+  });
+  it("does not write twice when a write went through but storage never answered", async () => {
+    at(1, 20); const { rig } = await fresh();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await rig.app.actions.startSession(); await toBlock(rig, "new");
+    const { cardId } = cardStep(rig), real = rig.db.commit;
+    const spy = vi.spyOn(rig.db, "commit").mockImplementationOnce(async (c) => { await real(c); throw new StoreError("stuck", "Storage did not answer. Try again."); });
+    expect(await rig.app.actions.grade(cardId, "again", { ...info, typed: "よやっく" }, false)).toBe(false);
+    expect(rig.problem).toBe("Storage did not answer. Try again.");
+    wait(9000);
+    expect(await rig.app.actions.grade(cardId, "good", info, false)).toBe(true);
+    expect(rig.problem).toBeNull(); expect(spy).toHaveBeenCalledTimes(1);
+    const d = await rig.disk();
+    expect(d.reviews.map((r) => [r.grade, r.typed])).toEqual([["again", "よやっく"]]);
+    expect(rig.app.progress.reviews).toEqual(d.reviews); expect(cardStep(rig)).toMatchObject({ cardId, graded: true });
+    await rig.app.actions.next(cardId);
+    expect(cardStep(rig).cardId).not.toBe(cardId);
+  });
+  it("keeps counting time without storage, does not ask it every second, and loses no time once it is back", async () => {
+    at(1, 20); const { rig } = await fresh();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await rig.app.actions.startSession(); await toBlock(rig, "dialogue");
+    const start = rig.app.progress.active!.ms.dialogue, tick = async () => { wait(1000); await rig.app.actions.event({ e: "tick", ms: 1000 }); };
+    const write = vi.spyOn(rig.db, "commit").mockRejectedValue(new StoreError("stuck", "No answer.")), read = vi.spyOn(rig.db, "load").mockRejectedValue(new StoreError("stuck", "No answer."));
+    for (let i = 0; i < 25; i++) await tick();
+    expect(write).toHaveBeenCalledTimes(1); expect(read.mock.calls.length).toBeLessThanOrEqual(2);
+    expect(rig.app.progress.active!.ms.dialogue).toBe(start + 24_000); // the tick whose write failed was not counted
+    expect(rig.problem).toBe("No answer.");
+    write.mockRestore(); read.mockRestore();
+    await rig.app.actions.event({ e: "dialogueStep", from: "listen1" });
+    expect(rig.problem).toBeNull();
+    expect((await rig.disk()).active).toMatchObject({ dialogueStep: 1, ms: { dialogue: start + 24_000 } });
+  });
+  it("says whether an assessment and a report were stored, and keeps the previous record if not", async () => {
+    at(0, 20); const rig = await launch(`t${n++}`);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await rig.app.actions.startAssessment("base-pairs");
+    const a = rig.app.progress.assessments[0], one = { ...a, results: { [a.order[0]]: true } };
+    const spy = vi.spyOn(rig.db, "commit").mockRejectedValueOnce(new DOMException("full", "QuotaExceededError"));
+    expect(await rig.app.actions.saveAssessment(one)).toBe(false);
+    expect(rig.app.progress.assessments[0].results).toEqual({});
+    expect(await rig.app.actions.saveAssessment(one)).toBe(true);
+    spy.mockRejectedValueOnce(new DOMException("full", "QuotaExceededError"));
+    expect(await rig.app.actions.report("pair/long-1", "x", "")).toBe(false);
+    expect(await rig.app.actions.report("pair/long-1", "x", "")).toBe(true);
+    expect((await rig.disk()).issues.map((i) => [i.ref, i.cardId])).toEqual([["pair/long-1", undefined]]);
+  });
+  it("shows the database's own message when it cannot open", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const message = "Your progress was saved by a newer version of Mimi. It is safe.";
+    const store = createAppStore({ openStore: async () => { throw new StoreError("newer", message); }, loadCourse: async () => fixtureCourse(), now: () => clock, requestPersist: async () => null, startOffline: () => ({ retry() {} }), makeBackup, readBackup, shareBackup: async () => ({ ok: true, message: "" }) });
+    open.push(store);
+    await store.start(); expect(store.view()).toMatchObject({ k: "fatal", message });
   });
   it("shows a fatal screen with a way back when the course or database cannot open", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});

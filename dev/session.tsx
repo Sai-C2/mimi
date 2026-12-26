@@ -58,7 +58,7 @@ const course = built ?? fixtureCourse();
 document.documentElement.dataset.course = built ? "built" : "fixture";
 
 /* ───────── Silent audio and microphone with controllable outcomes ───────── */
-const w = window as unknown as { __events: unknown[]; __audio: { mode: "auto" | "hold" | "fail"; end(): void; ids: string[] }; __mic: { mode: RecorderState } };
+const w = window as unknown as { __events: unknown[]; __audio: { mode: "auto" | "hold" | "fail"; end(): void; ids: string[] }; __mic: { mode: RecorderState }; /** "full" makes grades and reports fail. */ __storage?: "full" };
 w.__events = [];
 w.__mic = { mode: (q.get("mic") as RecorderState) ?? "recording" };
 if (q.get("realaudio") === null) {
@@ -114,7 +114,7 @@ function Fixture({ s }: { s: State }) {
     course, route: "session", offline: null as never, today: null as never, assessmentId: null, day, step: st.step,
     progress: { cards: s.cards ?? [], reviews: (s.reviews ?? []).map((r) => ({ sessionId: "s5", ...r })) as Review[], trials: [], sessions: [], assessments: [], issues: [], active: st.active, settings: { micAsked: q.get("asked") !== null } as never },
     actions: {
-      go: (r: unknown) => log("go", r), grade: async (...a: unknown[]) => log("grade", ...a), next: async (id: string) => log("next", id), trial: async (t: unknown) => log("trial", t), report: async (...a: unknown[]) => log("report", ...a), saveSettings: async (x: unknown) => log("settings", x),
+      go: (r: unknown) => log("go", r), grade: async (...a: unknown[]) => { log("grade", ...a); return w.__storage !== "full"; }, next: async (id: string) => log("next", id), trial: async (t: unknown) => log("trial", t), report: async (...a: unknown[]) => { log("report", ...a); return w.__storage !== "full"; }, saveSettings: async (x: unknown) => log("settings", x),
       event: async (e: { e: string; index: number; choice: number; pos: number; ms: number }) => {
         log("event", e);
         if (e.e === "answer") patch({ answers: st.active.answers.map((x, i) => (i === e.index ? e.choice : x)) });

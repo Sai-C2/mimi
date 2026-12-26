@@ -81,6 +81,44 @@ describe("store", () => {
   });
 });
 
+describe("storage that does not answer", () => {
+  /** The next write is queued and never answered, as on an iPhone whose storage process hangs. */
+  const hang = (after = false) => {
+    const real = IDBObjectStore.prototype.add;
+    return vi.spyOn(IDBObjectStore.prototype, "add").mockImplementationOnce(function (this: IDBObjectStore, ...a: Parameters<typeof real>) {
+      if (after) real.apply(this, a); // written, but the answer is lost
+      else { const spin = () => { const r = this.get("x"); r.onsuccess = spin; }; try { spin(); } catch { /* cancelled */ } } // keeps the transaction open
+      return Object.assign(Object.create(IDBRequest.prototype), { addEventListener() {}, removeEventListener() {} });
+    });
+  };
+  it("gives up with a plain message, cancels the write and works again", async () => {
+    const name = fresh(), s = await store(name, { answerMs: 100 });
+    hang();
+    await expect(s.commit({ put: { reviews: [review("r1")] }, active: fullProgress().active })).rejects.toMatchObject({ code: "stuck", message: expect.stringMatching(/did not answer.*Try again/s) });
+    expect(await s.load()).toMatchObject({ reviews: [], active: null });
+    await s.commit({ put: { reviews: [review("r1", { ms: 9000 })] } });
+    expect((await s.load()).reviews).toEqual([review("r1", { ms: 9000 })]);
+  });
+  it("shows a write that went through without an answer when it is read again", async () => {
+    const s = await store(fresh(), { answerMs: 100 });
+    hang(true);
+    await expect(s.commit({ put: { reviews: [review("r1")] } })).rejects.toMatchObject({ code: "stuck" });
+    expect((await s.load()).reviews).toEqual([review("r1")]);
+  });
+  it("does not wait for ever for the database to open", async () => {
+    vi.spyOn(indexedDB, "open").mockImplementation(() => ({}) as never);
+    await expect(openStore(fresh(), { answerMs: 50 })).rejects.toMatchObject({ code: "stuck" });
+  });
+  it("lets go of a connection that opens too late", async () => {
+    const s = await store(fresh(), { answerMs: 100 });
+    s.close();
+    vi.spyOn(indexedDB, "open").mockImplementationOnce(() => ({}) as never);
+    await expect(s.load()).rejects.toMatchObject({ code: "stuck" });
+    vi.restoreAllMocks();
+    expect((await s.load()).reviews).toEqual([]);
+  });
+});
+
 describe("replaceAll", () => {
   it("saves a snapshot, then replaces everything", async () => {
     const s = await store(fresh()), old = { ...fullProgress(), active: null };

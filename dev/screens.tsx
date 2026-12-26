@@ -139,9 +139,9 @@ function Host({ spec }: { spec: Spec }) {
   const app: App = {
     course, progress: spec.app?.progress ?? empty(), route: spec.tabs ?? "today", offline: ready(), today: rdy(), step: null, assessmentId: null, day: DAY, ...spec.app, ...over,
     actions: {
-      go: (r) => { console.info("go", r); set((o) => ({ ...o, route: r })); }, startSession: log("startSession"), grade: log("grade"), next: log("next"), event: log("event"), trial: log("trial"), startAssessment: log("startAssessment"),
-      saveAssessment: async (a) => { set((o) => { const p = o.progress ?? spec.app?.progress ?? empty(); return { ...o, progress: { ...p, assessments: [...p.assessments.filter((x) => x.id !== a.id), a] } }; }); },
-      report: log("report"), resolveIssue: log("resolveIssue"), saveSettings: log("saveSettings"),
+      go: (r) => { console.info("go", r); set((o) => ({ ...o, route: r })); }, startSession: log("startSession"), grade: async () => true, next: log("next"), event: log("event"), trial: log("trial"), startAssessment: log("startAssessment"),
+      saveAssessment: async (a) => { set((o) => { const p = o.progress ?? spec.app?.progress ?? empty(); return { ...o, progress: { ...p, assessments: [...p.assessments.filter((x) => x.id !== a.id), a] } }; }); return !q.has("nosave"); },
+      report: async () => true, resolveIssue: log("resolveIssue"), saveSettings: log("saveSettings"),
       exportBackup: async () => { await wait(50); return { ok: true, message: "Backup saved." }; }, previewBackup: async (f) => { const t = await f.text(); return t.includes("ok") ? preview : { ok: false, message: "This file isn't a Mimi backup. Nothing was changed." }; },
       restoreBackup: async () => { await wait(300); return { ok: true, message: "Backup restored." }; }, retryOffline: log("retryOffline"),
     },

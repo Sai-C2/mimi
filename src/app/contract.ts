@@ -20,15 +20,16 @@ export type App = {
   actions: {
     go(route: Route): void;
     startSession(): Promise<void>;
-    /** Records the one review for this showing and moves the session on, in one transaction. A second call for the same showing is ignored. Pass advance=false to keep the card on screen; then call `next()`. */
-    grade(cardId: string, grade: Grade, info: { ms: number; replays: number; typed?: string }, advance?: boolean): Promise<void>;
+    /** Records the one review for this showing and moves the session on, in one transaction. A second call for the same showing is ignored. Pass advance=false to keep the card on screen; then call `next()`. Resolves to whether this showing has its review on disk: on false, show no answer and let the learner try again. */
+    grade(cardId: string, grade: Grade, info: { ms: number; replays: number; typed?: string }, advance?: boolean): Promise<boolean>;
     next(cardId: string): Promise<void>;
     event(e: SessionEvent): Promise<void>;
     trial(t: Omit<Trial, "id" | "at">): Promise<void>;
     startAssessment(id: AssessmentId): Promise<void>;
-    saveAssessment(a: Assessment): Promise<void>;
-    /** Suspends the card when there is one, and logs the note. */
-    report(ref: string, label: string, note: string, cardId?: string): Promise<void>;
+    /** Resolves to whether it was stored. On false the previous record stands. */
+    saveAssessment(a: Assessment): Promise<boolean>;
+    /** Suspends the card when there is one, and logs the note. Resolves to whether it was stored. */
+    report(ref: string, label: string, note: string, cardId?: string): Promise<boolean>;
     resolveIssue(id: string): Promise<void>;
     saveSettings(patch: Partial<Settings>): Promise<void>;
     exportBackup(): Promise<{ ok: boolean; message: string }>;

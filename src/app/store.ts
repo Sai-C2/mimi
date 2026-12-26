@@ -5,7 +5,7 @@ import { closeSession, currentStep, reduce, startSession } from "../lib/session.
 import { wordsMet } from "../lib/measures.ts";
 import { testPlan } from "../lib/pairs.ts";
 import { todayState } from "../lib/today.ts";
-import { reconcile as reconcileContent, StoreError, type Change, type Store } from "../platform/db.ts";
+import { reconcile, StoreError, type Change, type Store } from "../platform/db.ts";
 import type { makeBackup, readBackup, shareBackup } from "../platform/backup.ts";
 import type { ActiveSession, Assessment, AssessmentId, Backup, Course, Progress, SessionEvent, Settings, Step } from "../types.ts";
 import type { App, OfflineState, Route } from "./contract.ts";
@@ -28,6 +28,8 @@ export type View =
 
 /** Active time is written at most this often. Every other event is written at once. */
 export const TICK_SAVE_MS = 5000;
+/** After a failed write, passing time alone looks at the storage again at most this often. A tap always does. */
+const RECHECK_MS = 15_000;
 const NOT_SAVED = "That could not be saved. Your earlier progress is safe. Check that your iPhone has free space, then try again.";
 /** Storage errors that already carry a sentence for the learner. */
 const plain = (e: unknown, otherwise: string) => (e instanceof StoreError ? e.message : otherwise);
@@ -85,10 +87,35 @@ export function createAppStore(deps: Deps) {
 
   /* ── One change at a time ── */
   let tail: Promise<unknown> = Promise.resolve();
-  const inQueue = <T>(fn: () => Promise<T>): Promise<T> => { const r = tail.then(fn); tail = r.catch(() => {}); return r; };
+  /** `clock` marks changes that only count time. */
+  const inQueue = <T>(fn: () => Promise<T>, clock = false): Promise<T> => {
+    const r = tail.then(async () => { if (unsure && !(clock && Math.abs(deps.now().getTime() - lookedAt) < RECHECK_MS)) await lookAgain(); return fn(); });
+    tail = r.catch(() => {});
+    return r;
+  };
+  /** A write failed. It may still have reached the disk, so the disk is read before anything else is written. That way nothing is stored twice. */
+  let unsure = false, lookedAt = 0;
+  async function lookAgain() {
+    try {
+      const p = await db.load(), mine = progress.active;
+      if (mine && p.active?.id === mine.id) {
+        // Time is written every few seconds, so memory may have a little more of it.
+        const ms = { ...p.active.ms };
+        for (const k of Object.keys(ms) as (keyof typeof ms)[]) ms[k] = Math.max(ms[k], mine.ms[k]);
+        p.active = { ...p.active, ms };
+      }
+      progress = p; unsure = false; problem = null;
+      if (!progress.active && route === "session") route = "today";
+      await fitToCourse();
+    } catch (e) { console.error("Storage still fails", e); problem = plain(e, NOT_SAVED); }
+    lookedAt = deps.now().getTime();
+    emit();
+  }
   /** Writes one transaction, then updates memory. On failure nothing changes and the screen stays. */
   async function commit(c: Change): Promise<boolean> {
-    try { await db.commit(c); } catch (e) { console.error("Commit failed", e); problem = plain(e, NOT_SAVED); emit(); return false; }
+    if (unsure) return false;
+    try { await db.commit(c); }
+    catch (e) { console.error("Commit failed", e); unsure = true; lookedAt = deps.now().getTime(); problem = plain(e, NOT_SAVED); emit(); return false; }
     progress = applied(progress, c); problem = null;
     if (c.active !== undefined) savedTickAt = deps.now().getTime();
     emit();
@@ -129,8 +156,8 @@ export function createAppStore(deps: Deps) {
   }
 
   /** Fits stored progress to the installed course, and moves an unfinished session past anything that is no longer there. */
-  async function reconcile() {
-    const base = reconcileContent(progress, course), change: Change = { ...base, put: { ...base?.put } };
+  async function fitToCourse() {
+    const base = reconcile(progress, course), change: Change = { ...base, put: { ...base?.put } };
     const was = progress.active;
     if (was) {
       const usable = new Set(applied(progress, change).cards.filter((c) => !c.suspended).map((c) => c.id));
@@ -178,16 +205,16 @@ export function createAppStore(deps: Deps) {
       if (await commit({ active, put: { cards: newCards } })) { route = "session"; emit(); }
     }),
     grade: (cardId, grade, info, advance = true) => inQueue(async () => {
-      const a = progress.active; if (!a) return;
+      const a = progress.active; if (!a) return false;
       const step = currentStep(a, course);
-if (step.k !== "card" || step.phase === "reask" || step.cardId !== cardId || a.pending || stored(a, cardId)) return;
+      if (step.k !== "card" || step.phase === "reask" || step.cardId !== cardId || a.pending || stored(a, cardId)) return stored(a, cardId);
       const card = progress.cards.find((c) => c.id === cardId), entry = card && course.entries.find((e) => e.id === card.entryId);
-      if (!card || !entry) return;
+      if (!card || !entry) return false;
       const at = iso(), ms = Number.isFinite(info.ms) ? Math.max(0, Math.round(info.ms)) : 0;
       const review = makeReview(card, { ...info, ms, grade, at, day: a.day, sessionId: a.id });
       const next = applyGrade(card, grade, a.day);
       const cards = [next, ...unlockAfter(next, entry, review, progress.cards, at)];
-      await saveActive(reduce(a, { e: "graded", cardId, grade, advance }, course), { cards, reviews: [review] });
+      return saveActive(reduce(a, { e: "graded", cardId, grade, advance }, course), { cards, reviews: [review] });
     }),
     next: (cardId) => actions.event({ e: "next", cardId }),
     event: (e: SessionEvent) => inQueue(async () => {
@@ -195,11 +222,13 @@ if (step.k !== "card" || step.phase === "reask" || step.cardId !== cardId || a.p
       const b = reduce(a, e, course);
       if (b === a) return;
       const place = (x: ActiveSession) => { const { remainingMs: _r, ...rest } = currentStep(x, course) as Step & { remainingMs?: number }; return JSON.stringify([x.block, x.ended, rest]); };
+      // Without storage the clock goes on in memory, but nothing that changes the screen happens unsaved.
+      if (unsure && e.e === "tick") { if (place(a) === place(b)) { progress = { ...progress, active: b }; emit(); } return; }
       // Time alone is written every few seconds. Anything that changes what is on screen is written at once.
       if (e.e !== "tick" || place(a) !== place(b)) await saveActive(b);
       else if (Math.abs(deps.now().getTime() - savedTickAt) >= TICK_SAVE_MS) await commit({ active: b });
       else { progress = { ...progress, active: b }; emit(); }
-    }),
+    }, e.e === "tick"),
     trial: (t) => inQueue(async () => { await commit({ put: { trials: [{ ...t, id: uid(), at: iso() }] } }); }),
     startAssessment: (id) => inQueue(async () => {
       await checkDay();
@@ -209,15 +238,15 @@ if (step.k !== "card" || step.phase === "reask" || step.cardId !== cardId || a.p
     }),
     saveAssessment: (a) => inQueue(async () => {
       const old = progress.assessments.find((x) => x.id === a.id);
-      if (old?.finishedAt) return;
-      await commit({ put: { assessments: [a] } });
+      if (old?.finishedAt) return true;
+      return commit({ put: { assessments: [a] } });
     }),
     report: (ref, label, note, cardId) => inQueue(async () => {
       const card = cardId ? progress.cards.find((c) => c.id === cardId) : undefined;
       const issue = { id: uid(), at: iso(), ref, label, note: note.trim(), ...(card ? { cardId: card.id } : {}), resolved: false };
       const extra = { issues: [issue], ...(card ? { cards: [{ ...card, suspended: true }] } : {}) };
       const a = progress.active, b = a && card ? reduce(a, { e: "cardGone", cardId: card.id }, course) : a;
-      if (b && b !== a) await saveActive(b, extra); else await commit({ put: extra });
+      return b && b !== a ? saveActive(b, extra) : commit({ put: extra });
     }),
     resolveIssue: (id) => inQueue(async () => {
       const issue = progress.issues.find((i) => i.id === id);
@@ -250,10 +279,12 @@ if (step.k !== "card" || step.phase === "reask" || step.cardId !== cardId || a.p
       try {
         // The storage promise belongs to this device, not to the file.
         await db.replaceAll({ cards, reviews, trials, sessions, assessments, issues, active, settings: { ...settings, persisted: progress.settings.persisted } });
-      } catch (e) { console.error("Restore failed", e); return { ok: false, message: plain(e, "The backup could not be restored. Nothing was changed.") }; }
-      progress = await db.load(); problem = null; assessmentId = null;
+      } catch (e) { console.error("Restore failed", e); unsure = true; lookedAt = deps.now().getTime(); return { ok: false, message: plain(e, "The backup could not be restored. Nothing was changed.") }; }
+      try { progress = await db.load(); }
+      catch (e) { console.error("Reading the restored data failed", e); unsure = true; return { ok: true, message: "Backup restored. Close Mimi completely and open it again to see it." }; }
+      unsure = false; problem = null; assessmentId = null;
       if (route === "session" || route === "assessment") route = "today";
-      await reconcile(); await checkDay(); emit();
+      await fitToCourse(); await checkDay(); emit();
       return { ok: true, message: "Backup restored." };
     }),
     retryOffline: () => retryOffline(),
@@ -270,13 +301,13 @@ if (step.k !== "card" || step.phase === "reask" || step.cardId !== cardId || a.p
     }
     try {
       db ??= await deps.openStore();
-      progress = await db.load();
+      progress = await db.load(); unsure = false;
     } catch (e) {
       console.error("Storage failed", e);
       publish({ k: "fatal", title: "Your progress could not be opened", message: plain(e, "Nothing was deleted. Close Mimi completely, open it again, and check that your iPhone has free space.") }); return;
     }
     day = studyDay(deps.now());
-    try { await inQueue(async () => { await checkDay(); await reconcile(); }); }
+    try { await inQueue(async () => { await checkDay(); await fitToCourse(); }); }
     catch (e) { console.error("Launch checks failed", e); publish({ k: "fatal", title: "Mimi could not start", message: "Nothing was deleted. Close Mimi completely and open it again." }); return; }
     emit();
     retryOffline = deps.startOffline((s) => { offline = s; emit(); }).retry;
