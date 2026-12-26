@@ -1,5 +1,6 @@
 import { Component, type ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { keepScreenOn } from "../platform/wakelock.ts";
 import { AssessmentScreen } from "../screens/assessment/AssessmentScreen.tsx";
 import { InstallScreen } from "../screens/install/InstallScreen.tsx";
 import { WelcomeScreen } from "../screens/install/WelcomeScreen.tsx";
@@ -27,6 +28,8 @@ function Main({ store }: { store: AppStore }) {
   const where = view.k !== "ready" ? view.k : !view.app.progress.settings.onboarded ? "welcome" : view.app.route === "assessment" ? `assessment ${view.app.assessmentId}` : view.app.route;
   const box = useRef<HTMLDivElement>(null);
   useFocusOnChange(box, where);
+  const studying = view.k === "ready" && (view.app.route === "session" || view.app.route === "assessment");
+  useEffect(() => (studying ? keepScreenOn() : undefined), [studying]);
 
   if (view.k === "loading") return <Launch />;
   if (view.k === "fatal") return <Fatal title={view.title} message={view.message} retry={() => void store.start()} />;

@@ -69,6 +69,7 @@ function Offline({ app }: { app: App }) {
       {o.status === "downloading" && <Meter value={part} label="Offline download" />}
       {o.status === "error" && <div class="note warn stack g2" role="alert"><p>{o.error ?? "The connection was lost during the download."}</p><p class="small muted">Files that already arrived are kept. Connect to Wi-Fi and try again.</p><div><Button variant="secondary" small icon="replay" onClick={app.actions.retryOffline}>Try again</Button></div></div>}
       {o.status === "unsupported" && <p class="note warn small" role="alert">This browser can't store the course. Open Mimi from its Home Screen icon.</p>}
+      {(o.status === "downloading" || (o.status === "ready" && !o.updateReady)) && o.error && <p class="note small" role="status">{o.error}</p>}
       {o.updateReady && <p class="note good small" role="status">A new version is downloaded and checked. Close Mimi completely and open it again to use it. Your progress stays.</p>}
       {o.status === "ready" && <p class="small muted">You can study in airplane mode.</p>}
     </section>
