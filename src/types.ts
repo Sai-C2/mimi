@@ -82,7 +82,7 @@ export type DialogueStep = DialogueStepA | DialogueStepB;
 
 /** What the session screen must show now. Derived by currentStep(); never stored. */
 export type Step =
-  | { k: "card"; phase: "review" | "new" | "reask"; cardId: string; index: number; total: number }
+  | { k: "card"; phase: "review" | "new" | "reask"; cardId: string; index: number; total: number; /** Already graded and still on screen: show the feedback, then send `next`. */ graded?: boolean }
   | { k: "practice"; phase: "ear2" | "practice"; kind: PracticeKind; dialogueId: string }
   | { k: "replay"; dialogueId: string }
   | { k: "dialogue"; dialogueId: string; day: "A" | "B"; step: DialogueStep }
@@ -98,18 +98,23 @@ export type ActiveSession = {
   dialogueStep: number; dialogueDone: boolean; answers: (number | null)[]; gapAnswers: (number | null)[]; shadowLine: number;
   practice: PracticeKind; practiceDone: boolean; /** Items finished inside pairs or dictation, so a reload resumes. */ practicePos: number;
   misses: string[]; reaskPos: number;
+  /** Card graded with advance=false and still on screen. `next` clears it. After a reload, send `next` for it. */ pending?: string | null;
+  /** First answers to the Day A questions, kept by the reducer. */ score?: { correct: number; total: number };
   ended: null | "complete" | "incomplete";
 };
 export type SessionEvent =
   | { e: "tick"; ms: number }
-  | { e: "graded"; cardId: string; grade: Grade }
+  /** advance=false records the grade and keeps the card on screen until `next`. */
+  | { e: "graded"; cardId: string; grade: Grade; advance?: boolean }
+  | { e: "next"; cardId: string }
   | { e: "reasked"; cardId: string }
   | { e: "cardGone"; cardId: string }
   | { e: "fillDone" }
   | { e: "answer"; index: number; choice: number }
   | { e: "gap"; index: number; choice: number }
   | { e: "shadowLine"; index: number }
-  | { e: "dialogueStep" }
+  /** Moves to the next dialogue step. Pass `from` (the step on screen) so a double tap cannot skip one. */
+  | { e: "dialogueStep"; from?: DialogueStep }
   | { e: "leaveDialogue" }
   | { e: "practicePos"; pos: number }
   | { e: "practiceDone" }
