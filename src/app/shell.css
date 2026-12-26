@@ -6,3 +6,5 @@
 .launch p { color: var(--ink-2); }
 /* The words appear only when opening is slow, so a normal launch does not flash. */
 .launch p { animation: fade 200ms 700ms both; }
+/* A double tap must not select a label. */
+button { -webkit-user-select: none; user-select: none; }

@@ -29,7 +29,7 @@ export const press = async (p: Page, name: string | RegExp, timeout = 60_000) =>
  * that start in the next block play in real time. Every timer on the way fires, so the session counts it second by second.
  */
 export async function runOut(p: Page): Promise<void> {
-  const [m, s] = /(\d+):(\d\d)/.exec((await p.locator(".time").textContent())!)!.slice(1).map(Number), skip = m * 60 + s - 3;
+  const [m, s] = /(\d+):(\d\d)/.exec((await p.locator(".time, .screen-foot").allTextContents()).join(" "))!.slice(1).map(Number), skip = m * 60 + s - 3;
   if (skip <= 0) return;
   const goal = Object.values((await stored(p)).active!.ms).reduce((x, y) => x + y, 0) + skip * 1000 - 6000; // time is written every five seconds
   await p.clock.runFor(skip * 1000);

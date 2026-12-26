@@ -7,7 +7,7 @@ export default async function sessionA() {
   const course = loadCourse(), r = await openWith("a", await played(course, []));
   try {
     await r.page.getByRole("heading", { name: "Session 1" }).waitFor();
-    await accessible(r.page, "today"); await focusOrder(r.page, "today"); await r.shot("today");
+    await r.shot("today"); await accessible(r.page, "today"); await focusOrder(r.page, "today");
     // Two quick taps on Start must open one session.
     await r.page.getByRole("button", { name: "Start session" }).dblclick();
     let first = true;

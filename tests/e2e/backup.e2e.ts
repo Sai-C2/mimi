@@ -13,7 +13,7 @@ export default async function backup() {
   try {
     // Chrome on Linux has no share sheet, so the app falls back to a download.
     await r.page.getByRole("button", { name: "Progress" }).click(); await r.page.getByRole("heading", { level: 1 }).waitFor(); await accessible(r.page, "progress"); await r.shot("progress");
-    await r.page.getByRole("button", { name: "Settings" }).click(); await r.page.getByRole("heading", { level: 1 }).waitFor(); await accessible(r.page, "settings"); await focusOrder(r.page, "settings"); await r.shot("settings");
+    await r.page.getByRole("button", { name: "Settings" }).click(); await r.page.getByRole("heading", { level: 1 }).waitFor(); await r.shot("settings"); await accessible(r.page, "settings"); await focusOrder(r.page, "settings");
     const download = r.page.waitForEvent("download");
     await press(r.page, /(save|export|make).*backup|back up/i);
     const file = join(mkdtempSync(join(tmpdir(), "mimi-")), "backup.json"); await (await download).saveAs(file);
@@ -27,13 +27,11 @@ export default async function backup() {
       const pick = async (f: string) => { await empty.page.locator('input[type="file"]').first().setInputFiles(f); };
       await pick(broken); await empty.page.getByText(/changed|damaged|checksum|not complete/i).first().waitFor(); await empty.shot("refused");
       equal((await stored(empty.page)).cards.length, 0, "A damaged file changes nothing");
-      const x = empty.page.getByRole("dialog").getByRole("button", { name: /close/i }); if (await x.count()) await x.click();
-      await pick(file); await empty.page.getByRole("button", { name: /replace|restore/i }).last().waitFor(); await empty.page.waitForTimeout(300); await accessible(empty.page, "restore preview"); await empty.shot("preview");
-      await empty.page.getByRole("button", { name: /replace|restore/i }).last().click();
-      for (let i = 0; i < 40 && (await stored(empty.page)).cards.length === 0; i++) {
-        const again = empty.page.getByRole("dialog").getByRole("button", { name: /replace|restore/i }); if (await again.count()) await again.last().click().catch(() => {});
-        await empty.page.waitForTimeout(100);
-      }
+      equal(await empty.page.getByRole("dialog").count(), 0, "A damaged file opens no restore preview");
+      await pick(file); const sheet = empty.page.getByRole("dialog"); await sheet.waitFor(); await empty.page.waitForTimeout(300); await accessible(empty.page, "restore preview"); await empty.shot("preview");
+      await sheet.getByRole("button", { name: "Continue" }).click(); await accessible(empty.page, "restore confirmation"); await empty.shot("confirm");
+      equal((await stored(empty.page)).cards.length, 0, "Nothing is replaced before the second confirmation");
+      await sheet.getByRole("button", { name: "Replace my progress" }).click(); await sheet.waitFor({ state: "detached" });
       const after = await stored(empty.page);
       for (const k of ["cards", "reviews", "trials", "sessions", "assessments", "issues"] as const) equal(after[k], before[k], `${k} are identical after the restore`);
       ok(after.cards.some((c) => c.dueDay), "Due dates came along");

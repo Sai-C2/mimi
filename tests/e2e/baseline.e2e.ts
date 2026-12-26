@@ -25,7 +25,7 @@ export default async function baseline() {
     await accessible(p, "welcome keep"); await r.shot("welcome-keep");
     await p.getByRole("button", { name: "Continue to the baseline" }).click();
     await p.getByRole("navigation", { name: "Main" }).waitFor();
-    await accessible(p, "today baseline"); await focusOrder(p, "today baseline"); await r.shot("today");
+    await r.shot("today"); await accessible(p, "today baseline"); await focusOrder(p, "today baseline");
     const course: Course = await p.evaluate(async () => (await fetch("course.json")).json());
 
     /* Word check: hidden until Reveal, "I don't know it" shows nothing, resume after a force close. */

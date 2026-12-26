@@ -13,6 +13,8 @@ export const ROOT = new URL("../../", import.meta.url).pathname;
 export const DIST = process.env.E2E_DIST ?? join(ROOT, "dist");
 export const SHOTS = join(ROOT, "evidence/screens/e2e");
 export const BASE = "/mimi/";
+/** The browser context uses the same zone, so study days agree on both sides. */
+process.env.TZ = "Asia/Hong_Kong";
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".mp3": "audio/mpeg" };
 
 /* ───────── Server ───────── */
@@ -116,7 +118,7 @@ export async function accessible(page: Page, where: string): Promise<void> {
     const out: string[] = [];
     const seen = (e: Element) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.visibility !== "hidden"; };
     const scope = document.querySelector('[role="dialog"]') ?? document.body;
-    const all = [...scope.querySelectorAll<HTMLElement>("button,a[href],input,textarea,select,[role=button]")].filter(seen);
+    const all = [...scope.querySelectorAll<HTMLElement>("button,a[href],input,textarea,select,[role=button]")].filter((e) => seen(e) && !e.closest("[aria-hidden=true]"));
     const text = (id: string) => id.split(/\s+/).map((x) => document.getElementById(x)?.textContent ?? "").join(" ");
     for (const e of all) {
       const label = e.getAttribute("aria-label") || (e.getAttribute("aria-labelledby") && text(e.getAttribute("aria-labelledby")!)) || (e as HTMLInputElement).labels?.[0]?.textContent || e.textContent || "";
@@ -137,12 +139,12 @@ export async function accessible(page: Page, where: string): Promise<void> {
 }
 /** Tab reaches every control, in reading order for controls that are not pinned to the frame. */
 export async function focusOrder(page: Page, where: string): Promise<void> {
-  const total = await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur?.(); getSelection()?.removeAllRanges(); return document.querySelectorAll("button:not([disabled]),a[href],input,textarea").length; });
+  const total = await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur?.(); getSelection()?.removeAllRanges(); return document.querySelectorAll("button:not([disabled]),a[href],input:not([tabindex='-1']),textarea").length; });
   const order: number[] = [];
   await page.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex"); });
   for (let i = 0; i < total; i++) {
     await page.keyboard.press("Tab");
-    order.push(await page.evaluate(() => [...document.querySelectorAll("button:not([disabled]),a[href],input,textarea")].indexOf(document.activeElement!)));
+    order.push(await page.evaluate(() => [...document.querySelectorAll("button:not([disabled]),a[href],input:not([tabindex='-1']),textarea")].indexOf(document.activeElement!)));
   }
   if (new Set(order.filter((x) => x >= 0)).size !== total) log.get(page.context())!.push(`${where}: Tab reaches ${new Set(order.filter((x) => x >= 0)).size} of ${total} controls`);
 }
