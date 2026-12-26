@@ -67,7 +67,7 @@ function TrialView({ pair, sound, n, total, leave, answer }: { pair: Pair; sound
         <PlayButton state={state} played={heard} onPress={() => !picked && play()} />
         <div class="ask">{state === "error"
           ? <p class="small rust" role="alert">The sound could not be played. {snap.error ?? "Try again."} Nothing was marked.</p>
-          : <p class="lead">Which word did you hear?</p>}</div>
+          : <h1 class="lead" style={{ fontWeight: 400 }}>Which word did you hear?</h1>}</div>
         <p class="vh" role="status">{picked ? "Answer saved" : ""}</p>
       </div>
     </TestFrame>

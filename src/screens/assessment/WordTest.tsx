@@ -49,7 +49,7 @@ function Item({ app, id, n, total, leave, answer }: { app: TestProps["app"]; id:
         <PlayButton size={open ? "md" : "lg"} state={state} played={heard} onPress={play} />
         {!open && <div class="ask">{state === "error"
           ? <p class="small rust" role="alert">The sound could not be played. {snap.error ?? "Try again."} Nothing was marked.</p>
-          : <p class="lead">Do you know what it means?</p>}</div>}
+          : <h1 class="lead" style={{ fontWeight: 400 }}>Do you know what it means?</h1>}</div>}
         {open && (
           <div class="answer reveal">
             <p class="h1" tabIndex={-1} ref={top}>{entry.meaning}</p>
