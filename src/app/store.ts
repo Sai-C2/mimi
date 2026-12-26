@@ -137,8 +137,6 @@ export function createAppStore(deps: Deps) {
       let a = was;
       if (course.dialogues.some((d) => d.id === was.dialogueId)) {
         for (const id of new Set([...a.reviews, ...a.fresh, ...a.misses])) if (!usable.has(id)) a = reduce(a, { e: "cardGone", cardId: id }, course);
-        // Reloaded while reading an answer: that card is already recorded, so move past it.
-        if (a.pending) a = reduce(a, { e: "next", cardId: a.pending }, course);
       }
       if (a !== was || !course.dialogues.some((d) => d.id === was.dialogueId)) {
         const closing = a.ended || a === was;

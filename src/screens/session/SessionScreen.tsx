@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "preact/hooks";
+import { useCallback, useMemo, useRef, useState } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
 import type { Step } from "../../types.ts";
 import { Button, Screen } from "../../ui/ui.tsx";
@@ -16,10 +16,13 @@ const stepKey = (s: Step) =>
 
 /** The study session. It shows app.step, sends what happened, and stores nothing itself. */
 export function SessionScreen({ app }: { app: App }) {
-  const [said, setSaid] = useState({ n: 0, text: "" });
+  const [said, setSaid] = useState<{ n: number; text: string; /** Unset: holds no answer and may stay. */ at?: string }>({ n: 0, text: "" });
   const [wrong, setWrong] = useState<ReportTarget | null>(null);
   useSessionClock(app);
-  const announce = useCallback((text: string) => setSaid((x) => ({ n: x.n + 1, text })), []);
+  // What was announced can hold an answer, so it leaves the page together with the item it belongs to.
+  const place = app.step ? `${stepKey(app.step)}.${app.progress.active?.practicePos}.${app.progress.active?.dialogueStep}` : "", here = useRef(place);
+  here.current = place;
+  const announce = useCallback((text: string) => setSaid((x) => ({ n: x.n + 1, text, at: here.current })), []);
   const kit = useMemo<Kit>(() => ({ app, announce, report: setWrong }), [app, announce]);
   const { step } = app;
   if (!step) return <Screen center><h1 class="h2">Your session is saved</h1><Button onClick={() => app.actions.go("today")}>Back to Today</Button></Screen>;
@@ -33,13 +36,13 @@ export function SessionScreen({ app }: { app: App }) {
           : step.k === "replay" ? <ReplayView step={step} />
           : <Summary />}
       </div>
-      <div class="vh" role="status" aria-live="polite">{said.text && <span key={said.n}>{said.text}</span>}</div>
+      <div class="vh" role="status" aria-live="polite">{said.text && (said.at === undefined || said.at === place) && <span key={said.n}>{said.text}</span>}</div>
       {wrong && (
         <ReportSheet label={wrong.label} cardId={wrong.cardId} onClose={() => setWrong(null)}
           onSend={async (note) => {
             await app.actions.report(wrong.ref, wrong.label, note, wrong.cardId);
             setWrong(null);
-            announce("Reported. Thank you, it is on your list in Settings.");
+            setSaid((x) => ({ n: x.n + 1, text: "Reported. Thank you, it is on your list in Settings." }));
             wrong.after?.();
           }} />
       )}

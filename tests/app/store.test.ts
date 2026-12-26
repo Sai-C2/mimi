@@ -78,6 +78,11 @@ describe("vertical slice with 予約", () => {
     expect(again.app.progress.reviews).toHaveLength(1);
     expect(again.app.progress.reviews[0]).toMatchObject({ cardId: first.cardId, grade: "again", ms: 5200, replays: 1, first: true, gap: null });
     await again.app.actions.startSession();
+    // Closed while the answer was being read: it comes back as already graded and cannot be graded again.
+    expect(cardStep(again)).toMatchObject({ cardId: first.cardId, graded: true });
+    await again.app.actions.grade(first.cardId, "good", info);
+    expect(again.app.progress.reviews).toHaveLength(1);
+    await again.app.actions.next(first.cardId);
     expect(cardStep(again).cardId).not.toBe(first.cardId);
     expect(again.app.progress.active!.misses).toContain(first.cardId);
     expect(again.app.progress.cards.find((c) => c.id === first.cardId)!.dueDay).toBe(addDays(again.app.day, 1));

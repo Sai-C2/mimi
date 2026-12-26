@@ -20,6 +20,8 @@ export default async function typed() {
     await accessible(r.page, "correction"); await r.page.waitForTimeout(400); await r.shot("corrected");
     await field.pressSequentially("ヨヤク"); await press(r.page, "Check again");
     await r.page.getByRole("heading", { name: word.meaning }).waitFor(); await r.page.waitForTimeout(400); await r.shot("right");
+    // Closed while reading the answer: it comes back answered, not as a fresh question.
+    await r.reopen(); await press(r.page, "Resume session"); await r.page.getByRole("heading", { name: word.meaning }).waitFor(); equal(await r.page.getByRole("textbox").count(), 0, "An answered card is not asked again");
     await press(r.page, "Continue");
     const mine = (await stored(r.page)).reviews.filter((x) => x.cardId === `${word.id}:eye`);
     equal(mine.map((x) => [x.grade, x.typed]), [["again", "よやっく"]], "Only the first answer is graded");
