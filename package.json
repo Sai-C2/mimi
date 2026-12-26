@@ -3,7 +3,12 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "scripts": {},
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "icons": "tsx tools/icons/build.ts",
+    "e2e": "tsx tests/e2e/run.ts"
+  },
   "dependencies": {
     "idb": "^8.0.4",
     "preact": "^11.3.0",
