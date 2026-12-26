@@ -4,11 +4,10 @@ Build `8379f73e7334` (the App version in Settings), content `2026-12-26-e61ad636
 
 ## Verdict
 
-**M1 is not complete.** The app is built and every automatic check passes. These release gates are open, and only the owner can close them:
+**M1 is not complete.** The app is built and every automatic check passes. It is online at <https://sai-c2.github.io/mimi/>. These release gates are open, and only the owner can close them:
 
-1. The site is live at <https://sai-c2.github.io/mimi/>, but the live files have not been compared with the build yet.
-2. None of the nine iPhone rows of section 8 has been run ([IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md)).
-3. No person has listened to the 879 sounds. They were only measured.
+1. None of the nine iPhone rows of section 8 has been run ([IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md)).
+2. No person has listened to the 879 sounds. They were only measured.
 
 No native speaker has checked the Japanese. The spec allows that for the pilot if the sentences are marked, and they are.
 
@@ -24,6 +23,7 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | Browser, 430 × 932 | session B, typed, speaking | 3 of 3 | `evidence/logs/e2e-430x932.log` |
 | Offline and update, this build | `update.mjs --dist dist` | 9 of 9 steps | `evidence/logs/update-dist.log` |
 | Offline and update, sample site with two versions | `update.mjs` | 13 of 13 steps | `evidence/offline-update-fixture.log` |
+| Live address, 2026-12-26 | hash of every file, then install gate, download and offline reload in Chrome | 885 of 885 files identical, 884 of 884 stored, opens offline | `evidence/logs/live-site.log` |
 
 The browser scripts use a clock that can be moved forward and a fake microphone. They show that the steps work, not how a session feels.
 

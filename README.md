@@ -108,8 +108,8 @@ The site works at the top of a domain and in a folder such as `/mimi/`. Whoever 
 ```sh
 npm run build
 git worktree add ../mimi-pages gh-pages
-rsync -a --delete --exclude=.git --exclude=.nojekyll dist/ ../mimi-pages/
-cd ../mimi-pages && git add -A && git commit -m "Mimi build" && git push origin gh-pages
+cd ../mimi-pages && git rm -rq . && cp -r ../mimi/dist/. . && touch .nojekyll
+git add -A && git commit -m "Mimi build" && git push origin gh-pages
 ```
 
 Keep the empty `.nojekyll` file on that branch. After uploading, open the address in Safari and start the iPhone checklist.
