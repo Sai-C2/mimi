@@ -4,6 +4,7 @@
  */
 import { createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
+import { tmpdir } from "node:os";
 import type { AddressInfo } from "node:net";
 import { extname, join, normalize } from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
@@ -35,6 +36,17 @@ export async function serve(dir = DIST): Promise<Site> {
 
 /* ───────── Browser ───────── */
 export type Rig = { site: Site; page: Page; context: BrowserContext; browser: Browser; errors: string[]; shot(name: string): Promise<void>; /** A fresh page on the same storage, as if the app was force-closed and reopened. */ reopen(): Promise<Page> };
+
+export async function close(r: Rig) { await r.browser.close(); await r.site.stop(); }
+/** Accessibility findings join the page errors, so one run reports all of them. Every script ends by checking that the list is empty. */
+const log = new WeakMap<BrowserContext, string[]>();
+/** Call from a script's catch: keeps what was on screen when it failed. */
+export async function failure(r: Rig, e: unknown): Promise<never> {
+  const path = join(tmpdir(), `mimi-e2e-failed-${(r as Rig & { name: string }).name}.png`);
+  const text = await r.page.locator("body").innerText({ timeout: 1000 }).catch(() => "");
+  await r.page.screenshot({ path, timeout: 3000 }).catch(() => {});
+  throw new Error(`${e instanceof Error ? e.message : e}\n  on screen: ${text.replace(/\s+/g, " ").slice(0, 300)}\n  picture: ${path}\n  page errors: ${r.errors.join(" | ") || "none"}`, { cause: e });
+}
 export type Options = { standalone?: boolean; width?: number; height?: number; /** Local start time. Installs a clock that runs normally and can be moved. */ at?: string; storage?: Rig };
 export const START = "2027-01-11T20:00:00";
 
@@ -46,9 +58,11 @@ export async function rig(name: string, o: Options = {}): Promise<Rig> {
     viewport: { width: o.width ?? 390, height: o.height ?? 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, permissions: ["microphone"], timezoneId: "Asia/Hong_Kong", locale: "en-GB",
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1",
   });
+  await context.addInitScript("globalThis.__name = (f) => f"); // tsx wraps functions that are sent to the page
   if (o.standalone !== false) await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
   if (o.at !== undefined || o.standalone !== false) await context.clock.install({ time: new Date(`${o.at ?? START}+08:00`) });
   const errors: string[] = [];
+  log.set(context, errors);
   const watch = (p: Page) => {
     p.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     p.on("console", (m) => { if (m.type() === "error" && !/ERR_CONNECTION_REFUSED|ERR_FAILED|Failed to load resource/.test(m.text())) errors.push(`console: ${m.text()}`); });
@@ -60,6 +74,7 @@ export async function rig(name: string, o: Options = {}): Promise<Rig> {
     reopen: async () => { await r.page.close(); r.page = await context.newPage(); watch(r.page); await r.page.goto(site.url); return r.page; },
   };
   watch(r.page);
+  Object.assign(r, { name });
   return r;
 }
 
@@ -109,7 +124,7 @@ export async function accessible(page: Page, where: string): Promise<void> {
       if (!label.trim()) out.push(`no name: ${id}`);
       // A word inside running text is exempt, as in WCAG 2.5.8; so is a control wrapped by a larger label.
       const b = (e.closest("label") ?? e).getBoundingClientRect();
-      if (!e.classList.contains("tok") && (b.width < 43.5 || b.height < 43.5)) out.push(`target ${Math.round(b.width)}×${Math.round(b.height)}: ${id}`);
+      if (!e.matches(".tok, .word") && (b.width < 43.5 || b.height < 43.5)) out.push(`target ${Math.round(b.width)}×${Math.round(b.height)}: ${id}`);
       if (e.tabIndex > 0) out.push(`positive tabindex: ${id}`);
     }
     if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`scrolls sideways: ${document.documentElement.scrollWidth} > ${innerWidth}`);
@@ -118,7 +133,7 @@ export async function accessible(page: Page, where: string): Promise<void> {
     for (const i of document.querySelectorAll("img:not([alt])")) out.push(`image without alt: ${i.outerHTML.slice(0, 60)}`);
     return out;
   });
-  ok(!problems.length, `Accessibility in ${where}:\n  ${problems.join("\n  ")}`);
+  log.get(page.context())!.push(...problems.map((x) => `${where}: ${x}`));
 }
 /** Tab reaches every control, in reading order for controls that are not pinned to the frame. */
 export async function focusOrder(page: Page, where: string): Promise<void> {
@@ -129,7 +144,7 @@ export async function focusOrder(page: Page, where: string): Promise<void> {
     await page.keyboard.press("Tab");
     order.push(await page.evaluate(() => [...document.querySelectorAll("button:not([disabled]),a[href],input,textarea")].indexOf(document.activeElement!)));
   }
-  equal([...new Set(order)].filter((x) => x >= 0).sort((a, b) => a - b), Array.from({ length: total }, (_, i) => i), `Tab does not reach every control in ${where}`);
+  if (new Set(order.filter((x) => x >= 0)).size !== total) log.get(page.context())!.push(`${where}: Tab reaches ${new Set(order.filter((x) => x >= 0)).size} of ${total} controls`);
 }
 
 /* ───────── Stored data, read straight from IndexedDB ───────── */

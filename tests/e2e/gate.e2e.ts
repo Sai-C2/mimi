@@ -1,5 +1,5 @@
 /** A browser tab shows install steps only: no database, no download, no way into study. */
-import { accessible, disk, equal, focusOrder, ok, rig } from "./harness.ts";
+import { accessible, close, disk, equal, failure, focusOrder, ok, rig } from "./harness.ts";
 
 export default async function gate() {
   const r = await rig("gate", { standalone: false });
@@ -18,6 +18,6 @@ export default async function gate() {
     equal([m.display, m.name, m.startAt, m.scopeAt, [...new Set(m.icons)]], ["standalone", "Mimi", "/mimi/", "/mimi/", [200]], "Manifest works under a sub-path");
     await accessible(r.page, "install"); await focusOrder(r.page, "install");
     await r.shot("install");
-    equal(r.errors, [], "No errors");
-  } finally { await r.browser.close(); await r.site.stop(); }
+    equal(r.errors, [], "Page errors and accessibility findings");
+  } catch (e) { await failure(r, e); } finally { await close(r); }
 }

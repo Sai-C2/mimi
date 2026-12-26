@@ -1,6 +1,6 @@
 /** First launch from the Home Screen: download, sound check, then the baseline with interruptions. */
 import type { Course } from "../../src/types.ts";
-import { accessible, disk, equal, focusOrder, noAnswer, noKanji, ok, rig, seed, type Rig } from "./harness.ts";
+import { accessible, close, disk, equal, failure, focusOrder, noAnswer, noKanji, ok, type Rig, rig, seed } from "./harness.ts";
 
 const row = async (r: Rig, id: string) => (await disk(r.page))!.assessments.find((a) => a.id === id);
 /** Finishes all but the last `left` items directly in the database, so the run stays short. The screens still do the first and last ones. */
@@ -41,14 +41,15 @@ export default async function baseline() {
     await reveal.waitFor(); await noAnswer(p, "word check", [meaning(words[0])]); await accessible(p, "word check"); await r.shot("word-hidden");
     await p.getByRole("button", { name: "I don't know it" }).click();
     await p.getByText(`2 of ${words.length}`).waitFor(); await noAnswer(p, "word check after a miss", [meaning(words[0]), meaning(words[1])]);
-    await reveal.click(); await p.getByText(meaning(words[1]), { exact: true }).first().waitFor(); await r.shot("word-revealed");
+    await reveal.dblclick(); await p.getByText(meaning(words[1]), { exact: true }).first().waitFor(); await p.waitForTimeout(500); await r.shot("word-revealed");
+    equal(Object.keys((await row(r, "base-audio")).results).length, 1, "A double tap on Reveal grades nothing");
     await p.getByRole("button", { name: "Got it" }).click();
     await p.getByText(`3 of ${words.length}`).waitFor();
     await skipAhead(r, "base-audio", 1, 0);
     p = await r.reopen();
     await p.getByRole("button", { name: /^Resume/ }).first().click();
     await p.getByRole("button", { name: `Resume at word ${words.length}` }).click();
-    await p.getByRole("button", { name: "Reveal", disabled: false }).click(); await p.getByRole("button", { name: "Missed" }).click();
+    await p.getByRole("button", { name: "Reveal", disabled: false }).click(); await p.waitForTimeout(500); await p.getByRole("button", { name: "Missed" }).click();
     await p.getByRole("heading", { name: "Finished and saved" }).waitFor(); await r.shot("word-finished");
     const audio = await row(r, "base-audio");
     equal([Object.keys(audio.results).length, audio.results[words[0]], audio.results[words[1]]], [words.length, false, true], "Word results are saved");
@@ -92,6 +93,6 @@ export default async function baseline() {
     equal([Object.values(ta.results).filter(Boolean).length, !!ta.finishedAt], [7, true], "The dialogue score is saved");
     await p.getByRole("button", { name: "Back to Today" }).click();
     await p.getByRole("button", { name: "Start session" }).waitFor(); await accessible(p, "today ready"); await r.shot("today-ready");
-    equal(r.errors, [], "No errors");
-  } finally { await r.browser.close(); await r.site.stop(); }
+    equal(r.errors, [], "Page errors and accessibility findings");
+  } catch (e) { await failure(r, e); } finally { await close(r); }
 }

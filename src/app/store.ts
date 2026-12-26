@@ -2,6 +2,7 @@ import { diffDays, nextRollover, studyDay } from "../lib/days.ts";
 import { shuffle, rng } from "../lib/rng.ts";
 import { applyGrade, makeReview, reviewId, unlockAfter } from "../lib/scheduler.ts";
 import { closeSession, currentStep, reduce, startSession } from "../lib/session.ts";
+import { wordsMet } from "../lib/measures.ts";
 import { testPlan } from "../lib/pairs.ts";
 import { todayState } from "../lib/today.ts";
 import { reconcile as reconcileContent, StoreError, type Change, type Store } from "../platform/db.ts";
@@ -55,13 +56,6 @@ const applied = (p: Progress, c: Change): Progress => {
 
 /** Both minimal-pair tests use the same seed: day 15 repeats the day 0 test exactly. */
 export const PAIR_TEST_SEED = 20260;
-
-/** Words first shown in sessions 1 to 7, in the order they were met. */
-export function wordsMet(p: Progress, sessions = 7): string[] {
-  const early = new Set(p.sessions.filter((s) => s.n <= sessions).map((s) => s.id));
-  const cards = new Map(p.cards.map((c) => [c.id, c]));
-  return [...new Set(p.reviews.filter((r) => r.first && early.has(r.sessionId) && cards.get(r.cardId)?.type === "ear").map((r) => cards.get(r.cardId)!.entryId))];
-}
 
 export function createAppStore(deps: Deps) {
   let db: Store, course: Course, progress: Progress;
@@ -181,7 +175,7 @@ export function createAppStore(deps: Deps) {
     startSession: () => inQueue(async () => {
       await checkDay();
       if (progress.active) { route = "session"; emit(); return; }
-      if (progress.sessions.some((s) => s.date === day)) return;
+      if (todayState(progress, course, day).k !== "ready") return;
       const { active, newCards } = startSession(progress, course, day, deps.now());
       if (await commit({ active, put: { cards: newCards } })) { route = "session"; emit(); }
     }),

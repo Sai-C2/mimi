@@ -1,0 +1,135 @@
+/** Plays the session screen the way a learner would, checking each screen on the way. */
+import type { Locator, Page } from "playwright-core";
+import { dictationPool } from "../../src/lib/session.ts";
+import type { ActiveSession, Card, Course, Entry, Progress } from "../../src/types.ts";
+import { accessible, disk, noAnswer, noKanji, ok, rig, seed, type Options, type Rig } from "./harness.ts";
+import { rows } from "./progress.ts";
+
+/** Opens the app with stored progress already in place, and waits until it can run offline. */
+export async function openWith(name: string, p: Progress, o: Options = {}): Promise<Rig> {
+  const r = await rig(name, o);
+  await r.page.goto(r.site.url);
+  await r.page.getByText("Ready for offline use").waitFor({ timeout: 60_000 });
+  await seed(r.page, rows(p) as never);
+  await r.reopen();
+  return r;
+}
+export const stored = async (page: Page) => { const d = (await disk(page))!; return { ...d, active: d.meta.active as ActiveSession | null }; };
+export const asProgress = (d: Awaited<ReturnType<typeof stored>>): Progress => ({ ...d, settings: d.meta.settings, active: d.active }) as unknown as Progress;
+
+const header = async (p: Page) => ((await p.locator(".where").first().textContent({ timeout: 8000 })) ?? "").trim();
+const main = (p: Page): Locator => p.locator(".screen-foot");
+/** Buttons that wait for the audio use aria-disabled, so they stay reachable for VoiceOver. */
+export const press = async (p: Page, name: string | RegExp, timeout = 60_000) => {
+  const b = p.getByRole("button", { name, exact: typeof name === "string", disabled: false }).first();
+  await b.click({ timeout });
+};
+/**
+ * Fast-forwards to three seconds before the end of the current block, then lets real time cross the limit, so that sounds
+ * that start in the next block play in real time. Every timer on the way fires, so the session counts it second by second.
+ */
+export async function runOut(p: Page): Promise<void> {
+  const [m, s] = /(\d+):(\d\d)/.exec((await p.locator(".time").textContent())!)!.slice(1).map(Number), skip = m * 60 + s - 3;
+  if (skip <= 0) return;
+  const goal = Object.values((await stored(p)).active!.ms).reduce((x, y) => x + y, 0) + skip * 1000 - 6000; // time is written every five seconds
+  await p.clock.runFor(skip * 1000);
+  for (let i = 0; ; i++) {
+    const a = (await stored(p)).active;
+    if (!a || Object.values(a.ms).reduce((x, y) => x + y, 0) >= goal) return;
+    if (i > 200) throw new Error("The session clock did not keep up"); 
+    await p.waitForTimeout(50);
+  }
+}
+
+export type Seen = { steps: string[]; checked: Set<string> };
+export type Play = {
+  /** Grade for ear and say cards. */ grade?(e: Entry, c: Card): "Missed" | "Got it";
+  /** Called once per screen, before anything is pressed. Return "stop" to hand control back. */ at?(where: string): Promise<"stop" | void> | "stop" | void;
+  shots?: boolean; pairs?: number;
+};
+/** Runs until the session is over, or until `at` returns "stop". */
+export async function study(r: Rig, course: Course, o: Play = {}): Promise<Seen> {
+  const steps: string[] = [], checked = new Set<string>();
+  const once = async (key: string, shot = true) => { if (checked.has(key)) return; checked.add(key); await accessible(r.page, key); if (o.shots && shot) { await r.page.waitForTimeout(450); await r.shot(key); } };
+  for (let guard = 0; guard < 300; guard++) {
+    const p = r.page;
+    await p.waitForFunction(() => document.querySelector(".where, .tabs"));
+    if (await p.locator(".tabs").count()) return { steps, checked };
+    const where = await header(p);
+    if (steps.at(-1) !== where) { steps.push(where); if (process.env.E2E_TRACE) console.log("   ", where); }
+    if ((await o.at?.(where)) === "stop") return { steps, checked };
+    const d = await stored(p), a = d.active!; if (process.env.E2E_TRACE) console.log("      ", JSON.stringify(a.ms));
+    const same = async () => { await p.waitForFunction((w) => document.querySelector(".where")?.textContent?.trim() !== w || !document.querySelector(".where"), where, { timeout: 60_000 }); };
+
+    const kind = /(Listen|Read|Say) · \d+ of \d+/.exec(where)?.[1];
+    if (kind) {
+      const id = a.block === "finish" ? a.misses[a.reaskPos] : a.block === "reviews" ? a.reviews[a.reviewPos] : a.fresh[a.freshPos];
+      const card = d.cards.find((c) => c.id === id) as Card, entry = course.entries.find((e) => e.id === card.entryId)!;
+      if (kind === "Listen") {
+        await noAnswer(p, `ear card ${where}`, [entry.meaning]);
+        const reveal = p.getByRole("button", { name: "Reveal meaning", disabled: false }); await reveal.waitFor({ timeout: 60_000 });
+        await noAnswer(p, `ear card after playing ${where}`, [entry.meaning]);
+        await once("ear-hidden"); await reveal.dblclick();
+        await p.getByRole("heading", { name: entry.meaning }).waitFor(); await once("ear-revealed"); await p.waitForTimeout(450);
+        ok((await stored(p)).reviews.length === d.reviews.length, "A double tap on Reveal grades nothing");
+        await press(p, o.grade?.(entry, card) ?? "Got it");
+      } else if (kind === "Read") {
+        ok((await p.locator(".eye-word").textContent())!.includes(entry.written), "The word is shown in kanji"); await once("eye");
+        await p.getByRole("textbox").fill(entry.readings[0]); await press(p, "Check"); await press(p, "Continue");
+      } else {
+        const model = entry.say ?? entry.example;
+        await noAnswer(p, `say card ${where}`); ok(!(await p.locator("body").innerText()).includes(model.ja), "The model stays hidden until the attempt"); await once("say");
+        await press(p, "I’ve said it"); await once("say-model"); await press(p, o.grade?.(entry, card) ?? "Got it");
+      }
+      await same();
+    } else if (/Minimal pairs · (\d+)/.test(where)) {
+      const n = Number(/· (\d+)/.exec(where)![1]);
+      if (n > (o.pairs ?? 2)) { await runOut(p); await same(); continue; }
+      await p.waitForFunction(() => document.querySelector('.choice:not([aria-disabled="true"])'), null, { timeout: 30_000 });
+      await noKanji(p, "pair trial"); await once("pairs");
+      await p.locator(".choice").first().click(); await once("pairs-answer"); await press(p, "Next"); await same();
+    } else if (/Dictation · (\d+)/.test(where)) {
+      const n = Number(/· (\d+)/.exec(where)![1]), phase = a.block === "reviews" ? "ear2" : "practice";
+      if (n > 2) { await runOut(p); await same(); continue; }
+      const s = dictationPool(a, asProgress(d), course, phase)[a.practicePos]!;
+      await noAnswer(p, `dictation ${where}`, [s.en]); await once("dictation");
+      await p.getByRole("textbox").fill(n === 1 ? s.kana.slice(0, 2) : s.kana); await press(p, "Check");
+      await p.getByRole("heading", { name: n === 1 ? /^\d+ of \d+/ : /^Every \w+ is right/ }).waitFor(); await once(`dictation-${n === 1 ? "wrong" : "right"}`);
+      await press(p, /^(Next sentence|Finish)$/); await same();
+    } else if (/Listen \d of \d/.test(where)) {
+      const x = course.dialogues.find((y) => y.id === a.dialogueId)!, hidden = [x.title, ...x.lines.map((l) => l.en)];
+      await noAnswer(p, where, hidden);
+      const last = /Listen (\d) of \1/.test(where);
+      if (await p.getByRole("button", { name: "Play", exact: true }).count()) await press(p, "Play");
+      await p.getByRole("button", { name: /^Playing/ }).waitFor(); await once(`listen-${last ? "last" : "first"}`); await noAnswer(p, `${where}, playing`, hidden);
+      if (last) await press(p, a.dialogueDay === "B" ? "Fill the gaps" : /^Answer \d questions$/);
+      await same();
+    } else if (/Question (\d) of (\d)/.test(where)) {
+      const x = course.dialogues.find((y) => y.id === a.dialogueId)!, i = Number(/Question (\d)/.exec(where)![1]) - 1, q = x.questions[i];
+      await noKanji(p, where); await once("question");
+      await p.locator(".choice").nth(i === 1 ? (q.answer + 1) % 3 : q.answer).click(); await noKanji(p, `${where}, answered`); await once("question-answer");
+      await main(p).getByRole("button").first().click(); await same();
+    } else if (/Listen with kana/.test(where)) { await noKanji(p, where); await once("kana-listen"); await press(p, "Show kanji and notes"); await same(); }
+    else if (/Kanji and notes/.test(where)) { ok(await p.locator("ruby").count(), "Kanji has readings above it"); await once("kanji"); await press(p, "Finish the dialogue"); await same(); }
+    else if (/Kana$/.test(where)) { await noKanji(p, where); await once("kana"); await press(p, "Listen again with the text"); await same(); }
+    else if (/Gap (\d) of (\d)/.test(where)) {
+      const x = course.dialogues.find((y) => y.id === a.dialogueId)!, i = Number(/Gap (\d)/.exec(where)![1]) - 1, g = x.gaps[i];
+      await once("gap"); await p.locator(".choice").nth(i === 1 ? (g.answer + 1) % g.options.length : g.answer).click(); await once("gap-answer");
+      await press(p, /^(Next gap|Shadow the lines)$/); await same();
+    } else if (/Line (\d+) of (\d+)/.test(where)) {
+      await once("shadow");
+      if (!checked.has("record")) {
+        await press(p, /^Record/); await p.getByRole("button", { name: /^Stop/ }).waitFor(); await p.waitForTimeout(700); await once("record"); await press(p, /^Stop/);
+        await press(p, "Play your recording"); await once("recorded");
+      }
+      await press(p, /^(Next line|Finish the dialogue|Finish practice)$/); await same();
+    } else if (/Free listening|An earlier dialogue/.test(where)) {
+      await once("free");
+      if (a.block === "dialogue") await runOut(p);
+      const go = p.getByRole("button", { name: /^(Continue|Go on)$/ }); await go.click(); await same();
+    } else if (await p.getByRole("heading", { name: /^Session \d+ is saved$/ }).count()) {
+      await once("summary"); await press(p, "Done"); await p.locator(".tabs").waitFor();
+    } else throw new Error(`No idea what to do at “${where}”`);
+  }
+  throw new Error(`The session did not end. Steps: ${steps.join(" → ")}`);
+}
