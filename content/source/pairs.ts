@@ -43,9 +43,9 @@ ra-na|ラマ|ラマ|lama|1|なま|生|raw|1
 ra-na|らん|欄|column|1|なん|難|difficulty|1
 `;
 /** Inflected forms used as pair words: kana -> how it is formed and what it means. */
-export const PAIR_FORMS: Record<string, { form: "te" | "ta" | "imp"; meaning: string }> = {
-  "きて": { form: "te", meaning: "come (て-form)" }, "きって": { form: "te", meaning: "cut (て-form)" },
-  "かった": { form: "ta", meaning: "won" }, "いた": { form: "ta", meaning: "was there" }, "いった": { form: "ta", meaning: "went" },
-  "きた": { form: "ta", meaning: "came" }, "きった": { form: "ta", meaning: "cut (past)" },
-  "まて": { form: "imp", meaning: "wait! (command)" }, "まって": { form: "te", meaning: "wait (て-form)" },
+export const PAIR_FORMS: Record<string, { form: "te" | "ta" | "imp"; written: string; meaning: string }> = {
+  "きて": { form: "te", written: "来て", meaning: "come (て-form)" }, "きって": { form: "te", written: "切って", meaning: "cut (て-form)" },
+  "かった": { form: "ta", written: "勝った", meaning: "won" }, "いた": { form: "ta", written: "いた", meaning: "was there" }, "いった": { form: "ta", written: "行った", meaning: "went" },
+  "きた": { form: "ta", written: "来た", meaning: "came" }, "きった": { form: "ta", written: "切った", meaning: "cut (past)" },
+  "まて": { form: "imp", written: "待て", meaning: "wait! (command)" }, "まって": { form: "te", written: "待って", meaning: "wait (て-form)" },
 };
