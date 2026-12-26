@@ -201,7 +201,7 @@ export const DIALOGUES: DialogueSource[] = [
     ],
     grammar: {
       title: "Plain forms",
-      body: ["Close friends drop です and ます: 見ます → 見る, 見ました → 見た, 見ませんでした → 見なかった.", "い-adjectives lose です: 面白かった. Nouns and な-adjectives take だ: 大丈夫だよ. だ drops in questions: 本当？ 大丈夫？", "A casual question often has no か. The voice rises instead."],
+      body: ["Close friends drop です and ます: 見ます → 見る, 見ません → 見ない, 見ました → 見た, 見ませんでした → 見なかった.", "い-adjectives lose です: 面白かった. Nouns and な-adjectives take だ: 大丈夫だよ. だ drops in questions: 本当？ 大丈夫？", "A casual question often has no か. The voice rises instead."],
       examples: [{ ja: "{見|み}ますか。", en: "Will you watch it? (polite)" }, { ja: "{見|み}る？", en: "Will you watch it? (casual)" }],
       trap: "Chinese has no polite verb ending, so it is easy to mix styles. Choose one at the start and keep it. Jumping from 見る to 見ます sounds suddenly distant.",
       source: "Irodori grammar notes, Elementary 1 (A2), Lesson 1 note 1 “Polite style / Plain style” (p. L1-15)", sourceUrl: IRODORI,

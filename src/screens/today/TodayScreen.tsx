@@ -9,6 +9,7 @@ import { audio } from "../../platform/audio.ts";
 import { Icon } from "../../ui/icons.tsx";
 import { Button, Screen, plural, useOnce } from "../../ui/ui.tsx";
 import { PaperArt } from "../install/art.tsx";
+import { Roleplay } from "../session/Roleplay.tsx";
 import { Tally } from "../session/Tally.tsx";
 import { BackupNudge } from "./BackupNudge.tsx";
 import { Hero } from "./Hero.tsx";
@@ -99,7 +100,7 @@ function Done({ app, t }: { app: App; t: Of<"done"> }) {
   const s = t.session;
   const minutes = Math.max(1, Math.round(s.blocks.reduce((a, b) => a + b.seconds, 0) / 60));
   const rows: TallyRow[] = [...cardRows(app.progress, s), ...(s.questions ? [{ name: "Dialogue questions", value: `${s.questions.correct} of ${s.questions.total}`, note: "right" }] : []), ...pairRow(app.progress, s.startedAt, s.endedAt)];
-  const m = t.tomorrow;
+  const m = t.tomorrow, dialogue = app.course.dialogues.find((d) => d.id === s.dialogueId);
   const start = pilotStart(app.progress);
   const testsNext = start !== null && diffDays(start, s.date) + 1 >= PILOT_DAYS && !pilotFinished(app);
   return (
@@ -118,6 +119,7 @@ function Done({ app, t }: { app: App; t: Of<"done"> }) {
         <h2 class="sect-h" id="td">Today</h2>
         <Tally rows={rows} />
       </section>
+      {dialogue && s.dialogueCompleted && <Roleplay dialogue={dialogue} />}
       <OfflineLine app={app} />
       <BackupNudge app={app} />
     </Page>

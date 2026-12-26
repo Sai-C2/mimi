@@ -86,7 +86,7 @@ chinese: 食/食 [shí, sì] [sik6] same: Cantonese still says 食 for eating. M
 meaning: to go
 forms: 行きます / 行く
 example: 駅へ行きます。 | えきへ いきます。 | I'm going to the station.
-speaking prompt: A taxi driver asks. Say you are going to the station. [used as a prompt]
+speaking prompt: A neighbour asks where you are going. Say you are going to the station. [used as a prompt]
 chinese: 行/行 [háng, héng, xíng] [hang4] partial: 行く is to go, like Mandarin 去. In Cantonese 行 means to walk and is read haang4.
 
 ## w016 近く (ちかく) lesson 2 wago pos=noun, adverb
@@ -112,7 +112,7 @@ example: 近くにデパートはありますか。 | ちかくに デパート�
 speaking prompt: Ask whether there is a department store nearby. [used as a prompt]
 
 ## w020 いる (いる) lesson 2 wago pos=る-verb
-meaning: to be, to exist
+meaning: to be (of animate objects), to exist
 forms: います / いる
 example: 家に猫がいます。 | いえに ねこが います。 | I have a cat at home.
 speaking prompt: Tell someone you have a cat at home. [used as a prompt]
@@ -425,7 +425,7 @@ chinese: 番号/番號 [fān hào] [faan1 hou6] partial: Chinese 番号 is mainl
 ## w075 電話 (でんわ) lesson 5 kango pos=noun, する-verb
 meaning: telephone call, phone call
 example: ホテルに電話してください。 | ホテルに でんわして ください。 | Please call the hotel.
-speaking prompt: Ask a friend to phone the hotel. [used as a prompt]
+speaking prompt: Ask someone to phone the hotel. [used as a prompt]
 chinese: 电话/電話 [diàn huà] [din6 waa6] same: Same word. Spoken Cantonese says din6 waa2. Add する to make the verb: 電話する.
 
 ## w076 エレベーター (エレベーター) lesson 5 loan:English pos=noun
@@ -674,7 +674,7 @@ d6.gap1 私は 見＿。 options: ないた / なかった / くなかった ANS
 d6.gap2 とても 面白＿。 options: いだった / だった / かった ANSWER: かった (why: い-adjectives change い to かった. No だった.) en: It was really good.
 d6.gap3 今晩 一緒に ＿？ options: 見るだ / 見る / 見るです ANSWER: 見る (why: A casual question is the plain verb alone, with no だ or です.) en: Shall we watch it together tonight? (to a close friend)
 d6.gap4 大丈夫＿よ。 options: い / な / だ ANSWER: だ (why: After a な-adjective or noun, the casual form of です is だ.) en: It's fine.
-d6.grammar Plain forms: Close friends drop です and ます: 見ます → 見る, 見ました → 見た, 見ませんでした → 見なかった. い-adjectives lose です: 面白かった. Nouns and な-adjectives take だ: 大丈夫だよ. だ drops in questions: 本当？ 大丈夫？ A casual question often has no か. The voice rises instead. EX: 見ますか。 = Will you watch it? (polite); 見る？ = Will you watch it? (casual) TRAP: Chinese has no polite verb ending, so it is easy to mix styles. Choose one at the start and keep it. Jumping from 見る to 見ます sounds suddenly distant.
+d6.grammar Plain forms: Close friends drop です and ます: 見ます → 見る, 見ません → 見ない, 見ました → 見た, 見ませんでした → 見なかった. い-adjectives lose です: 面白かった. Nouns and な-adjectives take だ: 大丈夫だよ. だ drops in questions: 本当？ 大丈夫？ A casual question often has no か. The voice rises instead. EX: 見ますか。 = Will you watch it? (polite); 見る？ = Will you watch it? (casual) TRAP: Chinese has no polite verb ending, so it is easy to mix styles. Choose one at the start and keep it. Jumping from 見る to 見ます sounds suddenly distant.
 
 ## d7 Playing a game together — Li phones Mai while she is playing a game. (Casual) lesson 7
 d7.line0 Li: もしもし、まい？今、何をしている？ | もしもし、まい？ いま、なにを して いる？ | Hello, Mai? What are you doing now?

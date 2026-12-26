@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { checkReading } from "../../lib/answer.ts";
+import { checkEntry, type checkReading } from "../../lib/answer.ts";
 import { finalKana, hasKanji } from "../../lib/kana.ts";
 import { blockRemaining } from "../../lib/session.ts";
 import { audio } from "../../platform/audio.ts";
@@ -107,7 +107,7 @@ function EyeCard(p: P) {
     if (!typed) { setHint("Type how the word sounds, in kana or romaji."); return false; }
     if (hasKanji(typed)) { setHint("Use kana, not kanji. Type how the word sounds."); return false; }
     void audio.unlock();
-    const r = checkReading(typed, entry.readings);
+    const r = checkEntry(typed, entry);
     setHint("");
     // Only the first answer is graded. Later tries are practice. If it was not stored it does not count, so nothing is shown and it can be sent again.
     if (tries === 0 && !c.again && !(await app.actions.grade(card.id, r.correct ? "good" : "again", { ms: performance.now() - t0.current, replays: 0, typed }, false))) return false;

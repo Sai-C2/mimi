@@ -159,3 +159,9 @@ export function checkDictation(typed: string, expectedKana: string): { correct: 
   const message = mine.length === 0 ? "Nothing was typed." : !correct ? summary(marks, "This sentence") : spelling >= 0 ? `You heard it right. ${explain(marks, spelling, "This sentence")}` : "Right.";
   return { correct, typed: clean, right, total: theirs.length, marks, message };
 }
+
+/** Rare dictionary readings count as right when typed, but a correction never shows one. */
+export function checkEntry(typed: string, entry: { readings: string[]; typedOnly?: string[] }): ReturnType<typeof checkReading> {
+  const rare = checkReading(typed, entry.typedOnly ?? []);
+  return rare.correct ? rare : checkReading(typed, entry.readings);
+}

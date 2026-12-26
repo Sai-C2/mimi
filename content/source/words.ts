@@ -19,12 +19,12 @@ w011|1|{映画|えいが}|k|movie, film|-|{家|いえ}で {映画|えいが}を 
 w012|1|{日曜日|にちようび}|k|Sunday|-|{日曜日|にちようび}も {仕事|しごと}ですか。|Do you work on Sunday too?|Asking about someone's week.
 w013|1|{見|み}る|w|to see, to look, to watch|S|テレビを {見|み}ますか。|Do you watch television?|Ask a friend whether they watch television.
 w014|1|{食|た}べる|w|to eat|S|{何|なに}を {食|た}べますか。|What are you going to eat?|You are both looking at the menu. Ask your friend what they will eat.
-w015|1|{行|い}く|w|to go|S|{駅|えき}へ {行|い}きます。|I'm going to the station.|A taxi driver asks. Say you are going to the station.
+w015|1|{行|い}く|w|to go|S|{駅|えき}へ {行|い}きます。|I'm going to the station.|A neighbour asks where you are going. Say you are going to the station.
 w016|2|{近|ちか}く|w|near, neighbourhood|S|{家|いえ}の {近|ちか}くに {駅|えき}が あります。|There is a station near my house.|Describe where you live: there is a station near your house.
 w017|2|{駅|えき}|k|railway station, train station|S|{駅|えき}は どこですか。|Where is the station?|Stop someone in the street and ask where the station is.
 w018|2|ＡＴＭ|l|automated teller machine|S|{駅|えき}の {中|なか}に ＡＴＭが あります。|There is a cash machine inside the station.|Someone needs cash. Tell them there is a cash machine in the station.
 w019|2|ある|w|to be, to exist|S|{近|ちか}くに デパートは ありますか。|Is there a department store nearby?|Ask whether there is a department store nearby.
-w020|2|いる|w|to be, to exist|S|{家|いえ}に {猫|ねこ}が います。|I have a cat at home.|Tell someone you have a cat at home.
+w020|2|いる|w|to be (of animate objects), to exist|S|{家|いえ}に {猫|ねこ}が います。|I have a cat at home.|Tell someone you have a cat at home.
 w021|2|{交番|こうばん}|k|police box|-|{駅|えき}の {前|まえ}に {交番|こうばん}が あります。|There is a police box in front of the station.|Giving directions to a lost visitor.
 w022|2|お{巡|まわ}りさん|w|police officer|-|{交番|こうばん}に お{巡|まわ}りさんが います。|There is a police officer in the police box.|Telling someone who can help.
 w023|2|{後|うし}ろ|w|back, behind|-|{銀行|ぎんこう}は デパートの {後|うし}ろに あります。|The bank is behind the department store.|Giving directions.
@@ -79,7 +79,7 @@ w071|5|{鍵|かぎ}|w|key|S|{部屋|へや}の {鍵|かぎ}は どこですか�
 w072|5|{言|い}う|w|to say|S|もう {一度|いちど} {言|い}って ください。|Please say that once more.|You didn't catch it. Ask the person to say it once more.
 w073|5|{重|おも}い|w|heavy|S|この {荷物|にもつ}は とても {重|おも}いです。|This luggage is very heavy.|Warn the porter that this luggage is very heavy.
 w074|5|{番号|ばんごう}|k|number|-|{部屋|へや}の {番号|ばんごう}を {書|か}いて ください。|Please write the room number.|Filling in a form.
-w075|5|{電話|でんわ}|k|telephone call, phone call|S|ホテルに {電話|でんわ}して ください。|Please call the hotel.|Ask a friend to phone the hotel.
+w075|5|{電話|でんわ}|k|telephone call, phone call|S|ホテルに {電話|でんわ}して ください。|Please call the hotel.|Ask someone to phone the hotel.
 w076|5|エレベーター|l|elevator, lift|S|エレベーターは どこに ありますか。|Where is the lift?|Your bags are heavy. Ask where the lift is.
 w077|5|タクシー|l|taxi|S|タクシーを {呼|よ}んで ください。|Please call a taxi.|Ask the front desk to call a taxi.
 w078|5|{手紙|てがみ}|w|letter|-|{友達|ともだち}に {手紙|てがみ}を {書|か}きました。|I wrote a letter to a friend.|Talking about keeping in touch.

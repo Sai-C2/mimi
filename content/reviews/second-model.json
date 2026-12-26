@@ -30,9 +30,10 @@
    "textSha": "08c0b6aea9d558284f87e31370ffdc35cfaddcc932151bb9b3df40ba4510e34d"
   },
   "w006": {
-   "verdict": "minor",
-   "note": "'Chinese 家 also means family; Japanese uses 家族 for that' overstates: いえ/うち can also mean household or family. Say 'Japanese usually says 家族 for family.'",
-   "textSha": "fb277543f49f26ff1727e36aa9977bbb2947023e582a443fab213cd79d52bc73"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "1be1a82f3f8d98e6cb9ca243bc241992343ae981bc468f3fcfdd147c2c6a0ffd",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "w007": {
    "verdict": "ok",
@@ -40,9 +41,10 @@
    "textSha": "60ef8df50f27643fc8fdb3f13959ab61adccb7bf511f8d8f251de4d43d6f4d02"
   },
   "w008": {
-   "verdict": "minor",
-   "note": "'The everyday verb is 睡觉' is Mandarin only. Say 'Mandarin says 睡觉, Cantonese 瞓覺.'",
-   "textSha": "1eead774163f6987046125910ea465e9750d09b43e74f113fb5d496a2fc48198"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "41bfda24eee749190b0785c7cdb07f117adbf366b06de0774527fd51133b4ddf",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "w009": {
    "verdict": "ok",
@@ -65,9 +67,10 @@
    "textSha": "e93962e6932840115f009c67ea36073434e1cac85ad59f817b434a4590eb9426"
   },
   "w013": {
-   "verdict": "minor",
-   "note": "'見る covers 看 ... reading a screen' is muddled and too broad (reading a book is 読む). Say '見る covers 看 for watching and looking; reading a book is 読む. To meet a person, use 会う.'",
-   "textSha": "06a3760617f23db86b381caec926103cff7aeb4c08a592448190f77ecd95add7"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "1de356860aadb0932134f93a758214e6ed80f6a8c8a7d10acdecfa55e5d44383",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "w014": {
    "verdict": "ok",
@@ -76,8 +79,9 @@
   },
   "w015": {
    "verdict": "minor",
-   "note": "Cantonese 行 'to walk' is read haang4; hang4 is the literary reading. Give [hang4, haang4].",
-   "textSha": "c1b098ef055db3fac9a6512da814fea0e8b6de976061987d9af10bfeeae6117c"
+   "note": "Everything else is right, and the note (haang4 = walk) is true. But the reading line shows only [hang4] labelled Cantonese, right above a note saying haang4. Show [hang4, haang4], or haang4 first.",
+   "textSha": "30ba6bb6145f75e5717e2c36aff351a8d3e456676fa2178792618dfed2173ba4",
+   "resolution": "kept: the spec takes Cantonese readings from Unihan, which gives hang4; the note adds the spoken haang4"
   },
   "w016": {
    "verdict": "ok",
@@ -100,9 +104,9 @@
    "textSha": "8d5643dc4d188202560d78f09fd4b482cecb70841e704edf0c25bd6cb47c60b7"
   },
   "w020": {
-   "verdict": "minor",
-   "note": "'There is a cat in my home' is stiff English. Use 'I have a cat at home.'",
-   "textSha": "cbf4bec77f30e49efcc555845668b3d292c355f225f1bce70b3963481a9a5e64"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "2b9dc0933a3c016e11dee9cacd0b31dc9adf4b5b36eb4e124a592fcec8da555a"
   },
   "w021": {
    "verdict": "ok",
@@ -115,9 +119,10 @@
    "textSha": "ab9f74f48857ce137cf48a2d946ae4a4ce9f4ade68c1c2b63ad8163845c7c264"
   },
   "w023": {
-   "verdict": "minor",
-   "note": "駅の後ろ is understandable, but natives usually say 駅の裏. Within N5, use 銀行はデパートの後ろにあります。 'The bank is behind the department store.'",
-   "textSha": "52ca54855cfd3344f915014a91cb90e6f516ff6d39a44f037ccafaa2e47fdfc5"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "4996b5aa3cd8ef65c6a9473696094823125f674676119e6ddca7301092deae41",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "w024": {
    "verdict": "ok",
@@ -171,9 +176,10 @@
    "resolution": "applied: かろい is no longer among the readings the app shows or plays. JMdict lists it, so it is still accepted when typed."
   },
   "w034": {
-   "verdict": "fix",
-   "note": "If the other person has picked the bag up, a native says それは, not これは, so the prompt leads to a different sentence. Keep the Japanese; prompt: 'Someone asks whose bag this one beside you is. Say it is yours.'",
-   "textSha": "f3b2be491390e46f6859b8fbd4cd2be34b5b640102d25c665766cee9ee1ec2ba"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "143c1ec442a1909e95b15f4b55b0c9b3986a2c1252cde22c36ce9f90d4e04895",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "w035": {
    "verdict": "ok",
@@ -201,9 +207,10 @@
    "textSha": "740228ea68a2e708f30e33820316d5f013fe310d1be3c9b822bcdaacbc01f09e"
   },
   "w040": {
-   "verdict": "minor",
-   "note": "店 is a shop or café; 'This is a quiet place' is loose. Use 'It's a quiet café, isn't it?'",
-   "textSha": "7dc35be68a2120dafd4c71d7b4b74f9620e73736a8e1864f34898dd32888e420"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "839a652d1965790b1a8cbb9d6b4b1d4606cf4c51abdc1586425b751f9b291965",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "w041": {
    "verdict": "ok",
@@ -292,9 +299,10 @@
    "textSha": "b59552dfd9cf2de8cdaa0a68544aac68b572d83f16d23aeec77d162a51fbd91e"
   },
   "w058": {
-   "verdict": "minor",
-   "note": "Cantonese reading is missing: [min5 koeng5].",
-   "textSha": "544043848af5455d031c29619ce707b556173b02eb6ad79c2fd720ac90b06f5b"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "ffb1c32959ca05ca26e2748aec5e6397e4fc80585490ddc11c3ed44be4a95806",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "w059": {
    "verdict": "ok",
@@ -377,9 +385,9 @@
    "textSha": "abc34d81e97daff1fdeb42f925bf7f5a79c80fa4136926dcf943d5a174378c21"
   },
   "w075": {
-   "verdict": "minor",
-   "note": "Spoken Cantonese for 電話 is din6 waa2 (changed tone), not waa6.",
-   "textSha": "0d8df429e2f014e4a6802ad5bbe6f394cdf82a97599ff4a981565c7251c2bc47"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "572ffd5e64796fd3e9bb97a26ad1f62c0c96d5f73d0c49a157ce9262f8029b05"
   },
   "w076": {
    "verdict": "ok",
@@ -612,9 +620,10 @@
    "textSha": "c33f829715b1561d0c5061290fdbd15f58cf2d5522757486a922b83fa895bfb5"
   },
   "d2.line4": {
-   "verdict": "fix",
-   "note": "Asking a passer-by ここに地図はありますか in the street is odd (ここ has no clear referent). Use この近くに地図はありますか。 / このちかくに ちずは ありますか。 'Is there a map near here?'",
-   "textSha": "7dee6cab37bfb684f17d82be18e621fcaa63825400d7fcfbc48b86759e195213"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "d44116be49de7a77942ae23b59438f788703734ec48a029bf0db229aafeed452",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "d2.line5": {
    "verdict": "ok",
@@ -639,7 +648,8 @@
   "d2.q2": {
    "verdict": "ok",
    "note": "",
-   "textSha": "bcdc18f3e568495a61a2cf7c83be2b5cb47e58ce8510cac3cfd31f3f836794ce"
+   "textSha": "3feb6936887a06532578dee8bbd86198b713b1dffdfd60aacc255f9cfd2d80a2",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "d2.gap0": {
    "verdict": "ok",
@@ -664,12 +674,14 @@
   "d2.gap4": {
    "verdict": "ok",
    "note": "",
-   "textSha": "039101b0e45dee2887e07eea22f79255b85c3ee8db49c946c476854c29047f9c"
+   "textSha": "41fd705169b1c698a771e1941da5439f59fb0c7352bb06bc90bffe4c4cae2228",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "d2.grammar": {
-   "verdict": "minor",
-   "note": "'never 人があります' is too absolute (子供がある for having children exists). Say 'there is someone is 人がいます, not 人があります.'",
-   "textSha": "91b8cb93750cde1357bcdd36c73873585a9e93a15c1723929ec311ab8434a0c1"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "89c376907f2f57666e7b4c92960698cddb1cf89acb58617a5cdb19d55ea99412",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "d3.line0": {
    "verdict": "ok",
@@ -742,9 +754,10 @@
    "textSha": "9774a73975c451aaa4240a6466892a21ec4396ddbaddd42125545e76b9aa35da"
   },
   "d3.gap4": {
-   "verdict": "minor",
-   "note": "English 'This is a quiet place' is loose for 静かな店ですね. Use 'It's a quiet shop, isn't it?'",
-   "textSha": "28b54f2b4896df2b42404a251eb75701d7420af99821fe38e2bdbfaba1601570"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "5fef5396e2bc525ece604d068aaf24804e30e8f35463cc7146298856fa988130",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "d3.grammar": {
    "verdict": "ok",
@@ -772,9 +785,10 @@
    "textSha": "7a09e715c4743ea72939c6cf4a132e493e41a7ac91ddf25b7bff3cf6012493dd"
   },
   "d4.line4": {
-   "verdict": "fix",
-   "note": "十二時に入ります with no place is unnatural for going to lunch. Use 食堂で食べます。十二時に行きます。今日はカレーですよ。 'In the cafeteria. We go at twelve. Today it's curry.'",
-   "textSha": "960805a378cc7688008b04553ce39328a65fdaaceb60ecec0f3ca2cc739baf84"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "8a2b2e249e96a8aa168dc83b98a83d8ee9cc045f912c40b3bf6dc6037153f968",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "d4.line5": {
    "verdict": "ok",
@@ -783,8 +797,10 @@
   },
   "d4.line6": {
    "verdict": "minor",
-   "note": "いいえ、走ります in answer to 電車で来ますか sounds like 'No, I will run'. Natural is 走ってきます (て-form is lesson 5). Within lesson 4: いいえ。毎朝三十分走ります。 is a little smoother.",
-   "textSha": "fbd92c3fc675730bec03bfe353896df1c3128b6f733bc3cdd3ee3f99bdf0f516"
+   "note": "Japanese is correct, but 'いいえ。毎朝三十分走ります。' only implies that Sato runs to work, so it reads as a partial non sequitur after 電車で来ますか. Suggest changing d4.line5 to '佐藤さんは毎朝何をしますか。' (さとうさんは まいあさ なにを しますか。 / What do you do every morning, Sato?) and line6 to '毎朝三十分走ります。' (I run for thirty minutes every morning.).",
+   "textSha": "28b02c75c645f10f5b59692c37b3670833ab92edba74759f30fec6b26f52022d",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "resolution": "kept: the answer to 電車で来ますか is いいえ, and 走る must stay in the line because it is the trap verb of this lesson"
   },
   "d4.line7": {
    "verdict": "ok",
@@ -804,7 +820,8 @@
   "d4.q2": {
    "verdict": "ok",
    "note": "",
-   "textSha": "d6a758220b139548f82510ac7f33b5f674217b78d62d23542dad6498c512d187"
+   "textSha": "409c3f30540548a735684f4245bc51430189c55beeac1d88cb0d1dd7afee5195",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "d4.gap0": {
    "verdict": "ok",
@@ -917,9 +934,10 @@
    "textSha": "f12433d693e5f2a161558f434db068405e12c86a9b8240fa4cee212eff349a4a"
   },
   "d5.grammar": {
-   "verdict": "fix",
-   "note": "Omits ぐ→いで (泳ぐ, a course word) and る-verbs; 'う, つ, る become って' unqualified invites 食べって. Use: 'る-verbs drop る and add て: 見る → 見て. う-verbs: う, つ, る → って; む, ぶ, ぬ → んで; く → いて; ぐ → いで (泳ぐ → 泳いで); す → して. 行く → 行って. する → して, 来る → 来て (きて).'",
-   "textSha": "6bf005ccae1df52b0d2c6a0bf21029a099df54de87e667a70fd0001360fde3c3"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "7c37906cf06db0ebc3d59becfb2b416151b6205013e1b568b6d8fe0351dfb8be",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "d6.line0": {
    "verdict": "ok",
@@ -992,9 +1010,10 @@
    "textSha": "1dcda3988bbd22a2b2d3993921b4e9f59f70d8eebcd967a7f006adc2a88e1154"
   },
   "d6.gap3": {
-   "verdict": "fix",
-   "note": "More than one option works: 一緒に見て？ (a natural request) and 一緒に見ます？ (grammatical polite question). Options: 見る / 見るだ / 見るです; why: 'A casual question is the plain verb alone, with no だ or です.'",
-   "textSha": "7ab4aeb4241125fb3863fc70fdb8ae7416989af95e1c1a40c2fb759382269557"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "e0060f5e5c2ec9ba8f0d40ddc1d374b6bc1903add12b6d8aae33d9ec6ef7715b",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "d6.gap4": {
    "verdict": "ok",
@@ -1002,9 +1021,9 @@
    "textSha": "e177d09d7e770073598acf5c0b069a396e18c9e6278e0c844c032bd1edd97d27"
   },
   "d6.grammar": {
-   "verdict": "minor",
-   "note": "'Nouns and な-adjectives take だ' needs the question exception. Add: 'but drop だ in questions: 本当？ 大丈夫？'",
-   "textSha": "572c159dfc4a2d7fe36f27957b43c28c17c1d755d998c905cba08c68caf63a1d"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "280e8bdefd02730d483d5cda25cacf59c44312fae879d7c3635fdb6a77c2e83a"
   },
   "d7.line0": {
    "verdict": "ok",
@@ -1057,9 +1076,10 @@
    "textSha": "a105d486f42ad1d246df507399a17b73d509b451a400e76302962a19962e05f5"
   },
   "d7.q2": {
-   "verdict": "minor",
-   "note": "The one long, detailed option is guessable without listening. Options: 'He is married, and his wife is bad at the game' / 'He is married, and his wife is very good at it' / 'He is not married, and he plays alone'.",
-   "textSha": "ebb4c2e802fd13e5587b4862854e3a4cb66ccb0108c96fd76be9a61e4d288c9d"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "5f4652b277e51af16ce9ab12bd98b3a12ae0f1494fb3aceefdca4aff136d93cd",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "d7.gap0": {
    "verdict": "ok",
@@ -1112,9 +1132,10 @@
    "textSha": "bab8407740ed76ac86ece1656568ad57cfb7547f1ba9d52e66fcc9ea00fc39b9"
   },
   "ta.line4": {
-   "verdict": "fix",
-   "note": "She asked about a black, sturdy bag; the reply 'we have a small bag' ignores that, yet she accepts it. Use 分かりました。黒い、小さいかばんがありますよ。 / くろい、ちいさい かばんが ありますよ。 'I understand. We have a small black bag here.' (q4 stays valid).",
-   "textSha": "e3ee63289ec28a2fdf92118687db8a841d16cf09a91fa0730b5b81c8783f85c5"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "602a5be21d16934f34aaf6c4154ec535aea11f4a372a79950426eec7f3ecfc0d",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "ta.line5": {
    "verdict": "ok",
@@ -1229,7 +1250,8 @@
   "tb.line7": {
    "verdict": "ok",
    "note": "",
-   "textSha": "45c35e03b08ca16c89167e1e9aef3da2a283beb6dca4ef914d58a35310a4f330"
+   "textSha": "8cd75e556919472f37f8791777bf7a5d770da4e13116dc345210e9604635c70a",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "tb.line8": {
    "verdict": "ok",
@@ -1237,9 +1259,10 @@
    "textSha": "6041ca9df4e0a026bc0a3e599b467e4a742aadf7f8864d888a20ce491b08e8d1"
   },
   "tb.line9": {
-   "verdict": "minor",
-   "note": "A friend announcing they will tell their own mother about the man's booking is hard to follow. Make the second speaker a family member (label and English questions too): じゃあ、お母さんに言うね。お母さんは今、買い物をしているよ。 'Then I'll tell Mum. She's out shopping now.'",
-   "textSha": "bd2dc45db8a2862d2b3caf69fe8645764bd9eec42a51a6569194fdaed32cd4b5"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "d10047f1e0984e800a027945f79ed325079e77165b274be3deab6bbfb7a14098",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "tb.q0": {
    "verdict": "ok",
@@ -1284,12 +1307,14 @@
   "tb.q8": {
    "verdict": "ok",
    "note": "",
-   "textSha": "2d523eb29df23073ee38b1c4ef7cf0c2ace682a3f9bb66866af75ec34558a824"
+   "textSha": "4a84df75bc712275ece1e9e3477a049505bf58c39c08ecfb078df006ae163123",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "tb.q9": {
    "verdict": "ok",
    "note": "",
-   "textSha": "e54b90ac74b68323c5f449f4ac4420905339220593698aba5a1dffff5f8ac41e"
+   "textSha": "627d376ed2187e672fa175a08b2dbc4a862d3d4ffa20a429ccbc68347fcd06bf",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "voicing-1": {
    "verdict": "ok",
@@ -1322,9 +1347,10 @@
    "textSha": "60c0a2a4d532f9571d0cef54f08ddcb112d8017197fdbe52d37d52de58d83f31"
   },
   "voicing-7": {
-   "verdict": "minor",
-   "note": "炊く is specifically cooking rice (or simmering): gloss 'to cook (rice)'.",
-   "textSha": "92406141736868e3819eb027d2341db828b1f8d741ee02080903df8d4d449cd3"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "ea018f8db78d438f6c935ef17bb6d5e70e7606bfd560b95ffcf325e76b13d797",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "voicing-8": {
    "verdict": "ok",
@@ -1433,8 +1459,10 @@
   },
   "nasal-5": {
    "verdict": "minor",
-   "note": "Gloss 禁煙 as 'no smoking; quitting smoking'.",
-   "textSha": "f946a120bb16ce534bbb725ab36042b64e176b0f0d26672ef0155dd01c997e7f"
+   "note": "禁煙 most often means 'no smoking'. Suggest gloss: 'no smoking; giving up smoking'.",
+   "textSha": "91e21699bdf037ccd15ebf7807b33b7f7b6ff7af679de78392d76cf32507ca2f",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "resolution": "kept: JMdict lists \"quitting smoking\" in this sense and the gloss only labels a sound pair"
   },
   "nasal-6": {
    "verdict": "ok",
@@ -1442,9 +1470,10 @@
    "textSha": "90a054639932627d778a5e1b119b5fa5507fa91580f4d6ebb19f8e9d0904ab25"
   },
   "nasal-7": {
-   "verdict": "minor",
-   "note": "'subject' misleads for 課題: gloss 'assignment, task, issue'.",
-   "textSha": "a5e13ad536067c58b4839b32535a17ad776a8337b56412b00949ee2d001d910d"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "5e39e7046be1782825565088037fa72ca0e67baa3ef51913935646a8db06e6d2",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "nasal-8": {
    "verdict": "ok",
@@ -1457,9 +1486,10 @@
    "textSha": "24de27ab181736c47c1cf0116271d720ee30f80ff909311c5163ddbaff5dbe58"
   },
   "ra-na-2": {
-   "verdict": "minor",
-   "note": "つら is a rough word for face (like 'mug'): gloss 'face (rude)'.",
-   "textSha": "e710e8636f7134e73167ae95ffe27b22812e186666429535859b8c725262ac88"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "1c9189e5f84c74619e1c1c3a32a0b51ef93a57ca2e7421a93b89556ccf14a47d",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "ra-na-3": {
    "verdict": "ok",
@@ -1482,9 +1512,10 @@
    "textSha": "06a4ba45d200a34bb5bac4aa60d5a49f0757d8ba2cdc79db05ee480c36eb9c33"
   },
   "ra-na-7": {
-   "verdict": "minor",
-   "note": "ラマ in everyday use is the animal: gloss 'llama'.",
-   "textSha": "963d02c9d4a1b79c13e80c7f75742a99b6a41ae1a9d7daed32fa4cf7e7aec31e"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "c4ebeba24901607edd6ecc974d23b736d61f67ddbcd11d10250c9ad7edbd9f31",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
   },
   "ra-na-8": {
    "verdict": "ok",
