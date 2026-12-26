@@ -1,0 +1,1195 @@
+{
+ "reviewer": "Sonnet 5.6 (claude-sonnet-5-6)",
+ "date": "2026-12-26",
+ "sheetSha256": "0c01896fb79afde60d9c85c2344d5dc98069b8467be1d3fec63acc40fcce440d",
+ "items": {
+  "w001": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w002": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w003": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w004": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w005": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w006": {
+   "verdict": "minor",
+   "note": "'Chinese 家 also means family; Japanese uses 家族 for that' overstates: いえ/うち can also mean household or family. Say 'Japanese usually says 家族 for family.'"
+  },
+  "w007": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w008": {
+   "verdict": "minor",
+   "note": "'The everyday verb is 睡觉' is Mandarin only. Say 'Mandarin says 睡觉, Cantonese 瞓覺.'"
+  },
+  "w009": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w010": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w011": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w012": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w013": {
+   "verdict": "minor",
+   "note": "'見る covers 看 ... reading a screen' is muddled and too broad (reading a book is 読む). Say '見る covers 看 for watching and looking; reading a book is 読む. To meet a person, use 会う.'"
+  },
+  "w014": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w015": {
+   "verdict": "minor",
+   "note": "Cantonese 行 'to walk' is read haang4; hang4 is the literary reading. Give [hang4, haang4]."
+  },
+  "w016": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w017": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w018": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w019": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w020": {
+   "verdict": "minor",
+   "note": "'There is a cat in my home' is stiff English. Use 'I have a cat at home.'"
+  },
+  "w021": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w022": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w023": {
+   "verdict": "minor",
+   "note": "駅の後ろ is understandable, but natives usually say 駅の裏. Within N5, use 銀行はデパートの後ろにあります。 'The bank is behind the department store.'"
+  },
+  "w024": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w025": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w026": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w027": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w028": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w029": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w030": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w031": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w032": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w033": {
+   "verdict": "minor",
+   "note": "かろい is dialectal/old; remove it from the readings and keep かるい."
+  },
+  "w034": {
+   "verdict": "fix",
+   "note": "If the other person has picked the bag up, a native says それは, not これは, so the prompt leads to a different sentence. Keep the Japanese; prompt: 'Someone asks whose bag this one beside you is. Say it is yours.'"
+  },
+  "w035": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w036": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w037": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w038": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w039": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w040": {
+   "verdict": "minor",
+   "note": "店 is a shop or café; 'This is a quiet place' is loose. Use 'It's a quiet café, isn't it?'"
+  },
+  "w041": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w042": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w043": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w044": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w045": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w046": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w047": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w048": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w049": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w050": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w051": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w052": {
+   "verdict": "minor",
+   "note": "まいちょう is a rare literary reading; remove it and keep まいあさ."
+  },
+  "w053": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w054": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w055": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w056": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w057": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w058": {
+   "verdict": "minor",
+   "note": "Cantonese reading is missing: [min5 koeng5]."
+  },
+  "w059": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w060": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w061": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w062": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w063": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w064": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w065": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w066": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w067": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w068": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w069": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w070": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w071": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w072": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w073": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w074": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w075": {
+   "verdict": "minor",
+   "note": "Spoken Cantonese for 電話 is din6 waa2 (changed tone), not waa6."
+  },
+  "w076": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w077": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w078": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w079": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w080": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w081": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w082": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w083": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w084": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w085": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w086": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w087": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w088": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w089": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w090": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w091": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w092": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w093": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w094": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w095": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w096": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w097": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w098": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w099": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "w100": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.line0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.line1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.line2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.line3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.line4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.line5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.line6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.line7": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.q0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.q1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.q2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.gap0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.gap1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.gap2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.gap3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.gap4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d1.grammar": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.line0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.line1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.line2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.line3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.line4": {
+   "verdict": "fix",
+   "note": "Asking a passer-by ここに地図はありますか in the street is odd (ここ has no clear referent). Use この近くに地図はありますか。 / このちかくに ちずは ありますか。 'Is there a map near here?'"
+  },
+  "d2.line5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.line6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.q0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.q1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.q2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.gap0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.gap1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.gap2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.gap3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.gap4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d2.grammar": {
+   "verdict": "minor",
+   "note": "'never 人があります' is too absolute (子供がある for having children exists). Say 'there is someone is 人がいます, not 人があります.'"
+  },
+  "d3.line0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.line1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.line2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.line3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.line4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.line5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.line6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.q0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.q1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.q2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.gap0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.gap1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.gap2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.gap3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d3.gap4": {
+   "verdict": "minor",
+   "note": "English 'This is a quiet place' is loose for 静かな店ですね. Use 'It's a quiet shop, isn't it?'"
+  },
+  "d3.grammar": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.line0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.line1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.line2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.line3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.line4": {
+   "verdict": "fix",
+   "note": "十二時に入ります with no place is unnatural for going to lunch. Use 食堂で食べます。十二時に行きます。今日はカレーですよ。 'In the cafeteria. We go at twelve. Today it's curry.'"
+  },
+  "d4.line5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.line6": {
+   "verdict": "minor",
+   "note": "いいえ、走ります in answer to 電車で来ますか sounds like 'No, I will run'. Natural is 走ってきます (て-form is lesson 5). Within lesson 4: いいえ。毎朝三十分走ります。 is a little smoother."
+  },
+  "d4.line7": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.q0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.q1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.q2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.gap0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.gap1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.gap2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.gap3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.gap4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d4.grammar": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.line0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.line1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.line2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.line3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.line4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.line5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.line6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.line7": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.q0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.q1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.q2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.gap0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.gap1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.gap2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.gap3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.gap4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d5.grammar": {
+   "verdict": "fix",
+   "note": "Omits ぐ→いで (泳ぐ, a course word) and る-verbs; 'う, つ, る become って' unqualified invites 食べって. Use: 'る-verbs drop る and add て: 見る → 見て. う-verbs: う, つ, る → って; む, ぶ, ぬ → んで; く → いて; ぐ → いで (泳ぐ → 泳いで); す → して. 行く → 行って. する → して, 来る → 来て (きて).'"
+  },
+  "d6.line0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.line1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.line2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.line3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.line4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.line5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.line6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.line7": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.q0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.q1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.q2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.gap0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.gap1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.gap2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.gap3": {
+   "verdict": "fix",
+   "note": "More than one option works: 一緒に見て？ (a natural request) and 一緒に見ます？ (grammatical polite question). Options: 見る / 見るだ / 見るです; why: 'A casual question is the plain verb alone, with no だ or です.'"
+  },
+  "d6.gap4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d6.grammar": {
+   "verdict": "minor",
+   "note": "'Nouns and な-adjectives take だ' needs the question exception. Add: 'but drop だ in questions: 本当？ 大丈夫？'"
+  },
+  "d7.line0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.line1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.line2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.line3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.line4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.line5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.line6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.line7": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.q0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.q1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.q2": {
+   "verdict": "minor",
+   "note": "The one long, detailed option is guessable without listening. Options: 'He is married, and his wife is bad at the game' / 'He is married, and his wife is very good at it' / 'He is not married, and he plays alone'."
+  },
+  "d7.gap0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.gap1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.gap2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.gap3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.gap4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "d7.grammar": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.line0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.line1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.line2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.line3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.line4": {
+   "verdict": "fix",
+   "note": "She asked about a black, sturdy bag; the reply 'we have a small bag' ignores that, yet she accepts it. Use 分かりました。黒い、小さいかばんがありますよ。 / くろい、ちいさい かばんが ありますよ。 'I understand. We have a small black bag here.' (q4 stays valid)."
+  },
+  "ta.line5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.line6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.line7": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.line8": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.line9": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.q0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.q1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.q2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.q3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.q4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.q5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.q6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.q7": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.q8": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ta.q9": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.line0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.line1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.line2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.line3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.line4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.line5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.line6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.line7": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.line8": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.line9": {
+   "verdict": "minor",
+   "note": "A friend announcing they will tell their own mother about the man's booking is hard to follow. Make the second speaker a family member (label and English questions too): じゃあ、お母さんに言うね。お母さんは今、買い物をしているよ。 'Then I'll tell Mum. She's out shopping now.'"
+  },
+  "tb.q0": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.q1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.q2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.q3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.q4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.q5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.q6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.q7": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.q8": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "tb.q9": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "voicing-1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "voicing-2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "voicing-3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "voicing-4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "voicing-5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "voicing-6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "voicing-7": {
+   "verdict": "minor",
+   "note": "炊く is specifically cooking rice (or simmering): gloss 'to cook (rice)'."
+  },
+  "voicing-8": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "long-1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "long-2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "long-3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "long-4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "long-5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "long-6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "long-7": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "long-8": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "sokuon-1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "sokuon-2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "sokuon-3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "sokuon-4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "sokuon-5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "sokuon-6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "sokuon-7": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "sokuon-8": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "nasal-1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "nasal-2": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "nasal-3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "nasal-4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "nasal-5": {
+   "verdict": "minor",
+   "note": "Gloss 禁煙 as 'no smoking; quitting smoking'."
+  },
+  "nasal-6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "nasal-7": {
+   "verdict": "minor",
+   "note": "'subject' misleads for 課題: gloss 'assignment, task, issue'."
+  },
+  "nasal-8": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ra-na-1": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ra-na-2": {
+   "verdict": "minor",
+   "note": "つら is a rough word for face (like 'mug'): gloss 'face (rude)'."
+  },
+  "ra-na-3": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ra-na-4": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ra-na-5": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ra-na-6": {
+   "verdict": "ok",
+   "note": ""
+  },
+  "ra-na-7": {
+   "verdict": "minor",
+   "note": "ラマ in everyday use is the animal: gloss 'llama'."
+  },
+  "ra-na-8": {
+   "verdict": "ok",
+   "note": ""
+  }
+ }
+}
