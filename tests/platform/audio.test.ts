@@ -1,0 +1,183 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AudioEngine, AudioSnapshot } from "../../src/platform/audio.contract.ts";
+
+/** A stand-in for the iPhone's audio hardware, with the ways it is known to misbehave. */
+const phone = { hangs: false, tap: true, session: { type: "auto" }, contexts: [] as FakeContext[], fetches: [] as string[], offline: false, seconds: 1, started: [] as { offset: number; rate: number }[] };
+class FakeContext extends EventTarget {
+  state = "suspended"; frozen = false; destination = {}; #t = 0; #from = Date.now();
+  constructor() { super(); phone.contexts.push(this); }
+  get currentTime() { this.#move(); return this.#t; }
+  #move() { const n = Date.now(); if (this.state === "running" && !this.frozen) this.#t += (n - this.#from) / 1000; this.#from = n; }
+  go(state: string) { this.#move(); this.state = state; this.dispatchEvent(new Event("statechange")); }
+  freeze() { this.#move(); this.frozen = true; }
+  resume() { if (phone.hangs || !phone.tap && this.state === "suspended") return new Promise<void>(() => {}); this.go("running"); return Promise.resolve(); }
+  close() { this.go("closed"); return Promise.resolve(); }
+  createBuffer() { return { duration: 0, silent: true }; }
+  createBufferSource() {
+    const ctx = this;
+    let timer: ReturnType<typeof setInterval>;
+    return {
+      buffer: null as null | { duration: number; silent?: boolean }, playbackRate: { value: 1 }, onended: null as null | (() => void), connect() {}, disconnect() {},
+      start(_w = 0, offset = 0) {
+        const b = this.buffer!, t0 = ctx.currentTime;
+        if (b.silent) return;
+        phone.started.push({ offset, rate: this.playbackRate.value });
+        timer = setInterval(() => { if (ctx.currentTime - t0 >= (b.duration - offset) / this.playbackRate.value) { clearInterval(timer); this.onended?.(); } }, 10);
+      },
+      stop() { clearInterval(timer); },
+    };
+  }
+}
+
+let audio: AudioEngine, seen: AudioSnapshot[];
+const page = () => Object.assign(new EventTarget(), { baseURI: "https://mimi.test/app/", visibilityState: "visible" });
+let doc = page();
+const ids = ["word/1/f1", "word/2/f2", "word/3/f1"];
+beforeEach(async () => {
+  Object.assign(phone, { hangs: false, tap: true, session: { type: "auto" }, contexts: [], fetches: [], offline: false, seconds: 1, started: [] });
+  doc = page();
+  vi.useFakeTimers();
+  vi.stubGlobal("document", doc);
+  vi.stubGlobal("addEventListener", () => {});
+  vi.stubGlobal("navigator", { audioSession: phone.session, get userActivation() { return { isActive: phone.tap }; } });
+  vi.stubGlobal("AudioContext", FakeContext);
+  vi.stubGlobal("OfflineAudioContext", class { decodeAudioData = async (b: ArrayBuffer) => { if (!b.byteLength) throw new Error("bad"); return { duration: phone.seconds, length: phone.seconds * 48_000, numberOfChannels: 1 }; }; });
+  vi.stubGlobal("fetch", async (url: string) => {
+    phone.fetches.push(url);
+    if (phone.offline) throw new TypeError("offline");
+    if (url.endsWith("audio-manifest.json")) return Response.json({ engine: "x", items: { ...Object.fromEntries(ids.map((id, i) => [id, { file: `a/${i}.mp3` }])), broken: { file: "a/broken.mp3" } } });
+    return new Response(url.includes("broken") ? "" : "bytes");
+  });
+  vi.resetModules();
+  ({ audio } = await import("../../src/platform/audio.ts"));
+  seen = [];
+  audio.subscribe((s) => seen.push(s));
+});
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+const outcome = <T>(p: Promise<T>) => { const o: { r?: T } = {}; void p.then((r) => { o.r = r; }); return o; };
+
+describe("playing", () => {
+  it("fetches the file from our own site, plays it to the end and asks for the playback session", async () => {
+    const o = outcome(audio.play(ids[0]));
+    await wait(1200);
+    expect(o.r).toBe("ended");
+    expect(phone.fetches).toEqual(["https://mimi.test/app/audio-manifest.json", "https://mimi.test/app/a/0.mp3"]);
+    expect(seen.map((s) => s.state)).toEqual(["loading", "playing", "idle"]);
+    expect(phone.session.type).toBe("playback");
+    void audio.play(ids[0]); await wait(1200);
+    expect(phone.fetches).toHaveLength(2);
+  });
+
+  it("plays at a slower speed", async () => {
+    const o = outcome(audio.play(ids[0], { rate: 0.75 }));
+    await wait(1200); expect(o.r).toBeUndefined();
+    await wait(300); expect(o.r).toBe("ended");
+    expect(phone.started).toEqual([{ offset: 0, rate: 0.75 }]);
+  });
+
+  it("resolves the old sound as stopped when a new one starts, and on stop, even while loading", async () => {
+    const a = outcome(audio.play(ids[0])), b = outcome(audio.play(ids[1]));
+    await wait(0); expect(a.r).toBe("stopped");
+    await wait(500);
+    expect(audio.snapshot()).toEqual({ state: "playing", id: ids[1] });
+    audio.stop(); await wait(0);
+    expect(b.r).toBe("stopped");
+    expect(audio.snapshot()).toEqual({ state: "idle", id: null });
+    await wait(3000);
+    expect(phone.started).toHaveLength(1);
+  });
+
+  it("keeps an error on screen until a retry works", async () => {
+    phone.offline = true;
+    const a = outcome(audio.play(ids[0]));
+    await wait(5000);
+    expect(a.r).toBe("error");
+    expect(audio.snapshot()).toMatchObject({ state: "error", id: ids[0], error: expect.stringMatching(/try again/) });
+    phone.offline = false;
+    const b = outcome(audio.play(ids[0]));
+    await wait(1200); expect(b.r).toBe("ended");
+  });
+
+  it("reports an unknown id and a damaged file as errors that do not name the word", async () => {
+    for (const id of ["word/99/f1", "broken"]) {
+      const o = outcome(audio.play(id)); await wait(100);
+      expect(o.r).toBe("error");
+      expect(audio.snapshot().error).not.toContain(id);
+    }
+  });
+
+  it("drops the oldest decoded sounds when they take too much memory", async () => {
+    phone.seconds = 80;
+    for (const id of [...ids, ids[2], ids[0]]) { audio.preload([id]); await wait(0); }
+    expect(phone.fetches.slice(1).map((f) => f.slice(-5))).toEqual(["0.mp3", "1.mp3", "2.mp3", "0.mp3"].map((x) => x.padStart(5, "/")));
+  });
+});
+
+describe("lists", () => {
+  it("plays in order with pauses, and stops inside a pause", async () => {
+    const at: number[] = [], t0 = Date.now(), items: number[] = [];
+    const a = outcome(audio.playAll(ids, { gapMs: 500, onItem: (i) => { items.push(i); at.push(Math.round((Date.now() - t0) / 100)); } }));
+    await wait(4200);
+    expect(a.r).toBe("ended"); expect(items).toEqual([0, 1, 2]); expect(at).toEqual([0, 15, 30]);
+    expect(seen.map((s) => s.state)).toEqual(["loading", "playing", "playing", "playing", "idle"]);
+    phone.started.length = 0;
+    const b = outcome(audio.playAll(ids, { gapMs: 500 }));
+    await wait(1200); audio.stop(); await wait(3000);
+    expect(b.r).toBe("stopped"); expect(phone.started).toHaveLength(1);
+  });
+});
+
+describe("after the phone interrupts", () => {
+  it("carries on where it was when the context can be resumed", async () => {
+    const o = outcome(audio.play(ids[0]));
+    await wait(400);
+    doc.visibilityState = "hidden"; phone.contexts[0].go("interrupted");
+    await wait(20_000); expect(o.r).toBeUndefined();
+    doc.visibilityState = "visible"; phone.tap = false; doc.dispatchEvent(new Event("visibilitychange"));
+    await wait(400); expect(o.r).toBeUndefined();
+    await wait(400); expect(o.r).toBe("ended");
+    expect(phone.contexts).toHaveLength(1);
+  });
+
+  it("makes a new context inside the tap when resume hangs", async () => {
+    void audio.play(ids[0]); await wait(1200);
+    phone.contexts[0].go("interrupted");
+    phone.contexts[0].resume = () => new Promise<void>(() => {});
+    const o = outcome(audio.play(ids[1]));
+    await wait(2000);
+    expect(o.r).toBe("ended"); expect(phone.contexts).toHaveLength(2); expect(phone.contexts[0].state).toBe("closed");
+  });
+
+  it("carries on from the same place when the clock stands still", async () => {
+    const o = outcome(audio.play(ids[0]));
+    await wait(500); phone.contexts[0].freeze();
+    await wait(1000); expect(o.r).toBeUndefined();
+    await wait(1000); expect(o.r).toBe("ended");
+    expect(phone.started).toHaveLength(2);
+    expect(phone.started[1].offset).toBeCloseTo(0.5, 1);
+  });
+
+  it("gives up with an error when nothing helps, and the next tap works", async () => {
+    const o = outcome(audio.play(ids[0]));
+    await wait(300); phone.hangs = true; phone.tap = false; phone.contexts[0].go("interrupted");
+    await wait(4000);
+    expect(o.r).toBe("error"); expect(audio.snapshot().state).toBe("error");
+    phone.hangs = false; phone.tap = true;
+    const b = outcome(audio.play(ids[0]));
+    await wait(1200); expect(b.r).toBe("ended"); expect(phone.contexts.length).toBeGreaterThan(1);
+  });
+
+  it("reports an error, not silence, when a sound is asked for without a tap and the phone refuses", async () => {
+    phone.tap = false;
+    const o = outcome(audio.play(ids[0]));
+    await wait(3000); expect(o.r).toBe("error");
+  });
+});
+
+describe("lock screen", () => {
+  it("never writes media titles", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const f of ["audio.ts", "recorder.ts", "audio-session.ts"]) expect(readFileSync(new URL(`../../src/platform/${f}`, import.meta.url), "utf8")).not.toMatch(/mediaSession|MediaMetadata|document\.title/);
+  });
+});
