@@ -11,15 +11,15 @@ voicing|たく|炊く|to cook|0|だく|抱く|to embrace|0
 voicing|てんし|天使|angel|1|でんし|電子|electron|1
 long|おばさん|おばさん|aunt|0|おばあさん|おばあさん|grandmother|2
 long|ここ|此処|here|0|こうこう|高校|senior high school|0
-long|ビル|ビル|building|1|ビール|ビール|beer|1
+long|ビル|ビル|multi-storey building|1|ビール|ビール|beer|1
 long|かど|角|corner|1|カード|カード|card|1
-long|とる|取る|to take|1|とおる|通る|to go through|1
+long|とる|取る|to take|1|とおる|通る|to go past|1
 long|ちず|地図|map|1|チーズ|チーズ|cheese|1
 long|くろ|黒|black|1|くろう|苦労|hardship|1
 long|ご|五|five|1|ごう|号|number|1
 sokuon|きて|来る|to come|1|きって|切る|to cut|1
 sokuon|かた|肩|shoulder|1|かった|勝つ|to win|1
-sokuon|かこ|過去|the past|1|かっこ|括弧|parenthesis|1
+sokuon|かこ|過去|the past|1|かっこ|括弧|parentheses|1
 sokuon|せかい|世界|the world|1|せっかい|石灰|lime|1
 sokuon|いた|居る|to be|0|いった|行く|to go|0
 sokuon|きた|来る|to come|1|きった|切る|to cut|1
@@ -32,7 +32,7 @@ nasal|たにん|他人|stranger|0|たんにん|担任|homeroom teacher|0
 nasal|きねん|記念|commemoration|0|きんえん|禁煙|abstaining from smoking|0
 nasal|しかい|視界|field of vision|0|しんかい|深海|deep sea|0
 nasal|かだい|課題|subject|0|かんだい|寛大|tolerant|0
-nasal|きこう|気候|climate|0|きんこう|近郊|suburbs|0
+nasal|きこう|気候|climate|0|きんこう|近郊|outskirts|0
 ra-na|はら|腹|belly|2|はな|花|flower|2
 ra-na|つら|面|face|2|つな|綱|rope|2
 ra-na|ライス|ライス|rice|1|ナイス|ナイス|nice|1

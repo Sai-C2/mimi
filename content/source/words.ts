@@ -10,9 +10,9 @@ w002|1|{海|うみ}|w|sea, ocean|S|{日曜日|にちようび}に {海|うみ}�
 w003|1|{泳|およ}ぐ|w|to swim|S|{海|うみ}で {泳|およ}ぎます。|I swim in the sea.|Say what you do at the sea: you swim there.
 w004|1|{土曜日|どようび}|k|Saturday|-|{土曜日|どようび}に {友達|ともだち}と {出|で}かけます。|I'm going out with a friend on Saturday.|Making plans for the weekend.
 w005|1|{出|で}かける|w|to go out|S|{何時|なんじ}に {出|で}かけますか。|What time are you going out?|Ask your friend what time they are going out.
-w006|1|{家|いえ}|w|house, home|S|{日曜日|にちようび}は {家|いえ}に います。|I'm at home on Sunday.|Someone suggests Sunday. Say you will be at home that day.
+w006|1|{家|いえ}|w|house, residence|S|{日曜日|にちようび}は {家|いえ}に います。|I'm at home on Sunday.|Someone suggests Sunday. Say you will be at home that day.
 w007|1|{起|お}きる|w|to get up|S|{七時|しちじ}に {起|お}きます。|I get up at seven.|Say you get up at seven.
-w008|1|{寝|ね}る|w|to sleep, to go to bed|S|{十一時|じゅういちじ}に {寝|ね}ます。|I go to bed at eleven.|Say you go to bed at eleven.
+w008|1|{寝|ね}る|w|to sleep|S|{十一時|じゅういちじ}に {寝|ね}ます。|I go to sleep at eleven.|Say you go to sleep at eleven.
 w009|1|レストラン|l|restaurant|-|レストランで {魚|さかな}を {食|た}べました。|I ate fish at a restaurant.|Talking about dinner last night.
 w010|1|{魚|さかな}|w|fish|-|{魚|さかな}を {食|た}べますか。|Do you eat fish?|Choosing a dish with a friend.
 w011|1|{映画|えいが}|k|movie, film|-|{家|いえ}で {映画|えいが}を {見|み}ました。|I watched a film at home.|Talking about last night.
@@ -31,9 +31,9 @@ w023|2|{後|うし}ろ|w|back, behind|-|{銀行|ぎんこう}は {駅|えき}の
 w024|2|{中|なか}|w|inside|-|かばんの {中|なか}に {本|ほん}が あります。|There is a book in the bag.|Saying where something is.
 w025|2|デパート|l|department store|-|デパートで かばんを {買|か}いました。|I bought a bag at a department store.|Talking about where you bought something.
 w026|2|{地図|ちず}|k|map|S|{地図|ちず}は どこに ありますか。|Where is the map?|You are at a tourist office. Ask where the map is.
-w027|2|{分|わ}かる|w|to understand, to know|S|はい、{分|わ}かりました。|Yes, I understand.|Someone explains the way. Tell them you understand.
+w027|2|{分|わ}かる|w|to understand, to grasp|S|はい、{分|わ}かりました。|Yes, I understand.|Someone explains the way. Tell them you understand.
 w028|2|トイレ|l|toilet|S|トイレは どこに ありますか。|Where is the toilet?|You are in a shop. Ask where the toilet is.
-w029|3|{高|たか}い|w|high, expensive|S|この かばんは {高|たか}いです。|This bag is expensive.|You look at a price tag. Say this bag is expensive.
+w029|3|{高|たか}い|w|expensive, high-priced|S|この かばんは {高|たか}いです。|This bag is expensive.|You look at a price tag. Say this bag is expensive.
 w030|3|{安|やす}い|w|cheap, inexpensive|S|{駅|えき}の {前|まえ}に {安|やす}い {店|みせ}が あります。|There is a cheap shop in front of the station.|Recommend a shop: there is a cheap one in front of the station.
 w031|3|{大|おお}きい|w|big, large|S|{大|おお}きい {魚|さかな}ですね。|That's a big fish.|React to the fish someone caught: it is a big one.
 w032|3|{小|ちい}さい|w|small, little|S|{小|ちい}さい かばんを {買|か}いました。|I bought a small bag.|Say you bought a small bag.
@@ -42,15 +42,15 @@ w034|3|かばん|w|bag, briefcase|S|これは {私|わたし}の かばんです
 w035|3|{黒|くろ}い|w|black|S|{黒|くろ}い かばんは ありますか。|Do you have a black bag?|Ask the shop assistant whether they have a black bag.
 w036|3|{色|いろ}|w|colour|-|どんな {色|いろ}が {好|す}きですか。|What colour do you like?|Choosing something together.
 w037|3|{丈夫|じょうぶ}|k|strong, durable|-|{丈夫|じょうぶ}な かばんですね。|That's a sturdy bag.|Commenting on how well something is made.
-w038|3|きれい|k|pretty, beautiful, clean|S|きれいな {海|うみ}ですね。|What a beautiful sea.|You arrive at the coast with a friend. Say the sea is beautiful.
-w039|3|{少|すこ}し|w|a little|S|{少|すこ}し {高|たか}いですね。|It's a little expensive.|The price is higher than you hoped. Say so politely.
+w038|3|きれい|k|pretty, lovely, beautiful|S|きれいな {海|うみ}ですね。|What a beautiful sea.|You arrive at the coast with a friend. Say the sea is beautiful.
+w039|3|{少|すこ}し|w|small quantity, little|S|{少|すこ}し {高|たか}いですね。|It's a little expensive.|The price is higher than you hoped. Say so politely.
 w040|3|{静|しず}か|w|quiet, silent|-|{静|しず}かな {店|みせ}ですね。|This is a quiet place.|Commenting on a café.
 w041|3|{新|あたら}しい|w|new|-|{新|あたら}しい {映画|えいが}を {見|み}ました。|I saw a new film.|Talking about your weekend.
 w042|4|{仕事|しごと}|w|work, job|S|{仕事|しごと}は {五時|ごじ}に {終|お}わります。|Work ends at five.|A friend wants to meet. Say work ends at five.
 w043|4|{始|はじ}まる|w|to begin, to start|S|{映画|えいが}は {何時|なんじ}に {始|はじ}まりますか。|What time does the film start?|At the cinema, ask what time the film starts.
 w044|4|{終|お}わる|w|to finish, to end|S|{仕事|しごと}は {何時|なんじ}に {終|お}わりますか。|What time does work finish?|Ask a colleague what time work finishes.
 w045|4|{帰|かえ}る|w|to return, to go home|S|{六時|ろくじ}に {家|いえ}へ {帰|かえ}ります。|I go home at six.|Say you go home at six.
-w046|4|{入|はい}る|w|to enter, to go into|-|この {店|みせ}に {入|はい}りますか。|Shall we go into this shop?|Standing outside a shop with a friend.
+w046|4|{入|はい}る|w|to enter, to go into|-|この {店|みせ}に {入|はい}りますか。|Are you going into this shop?|Standing outside a shop with a friend.
 w047|4|{走|はし}る|w|to run|S|{毎朝|まいあさ} {公園|こうえん}で {走|はし}ります。|I run in the park every morning.|Tell a colleague you run in the park every morning.
 w048|4|{昼|ひる}ご{飯|はん}|w|lunch|-|{昼|ひる}ご{飯|はん}は {何|なに}を {食|た}べますか。|What are you having for lunch?|Chatting before the lunch break.
 w049|4|{食堂|しょくどう}|k|cafeteria, dining hall|-|{食堂|しょくどう}で カレーを {食|た}べました。|I ate curry in the cafeteria.|Talking about lunch.
@@ -84,13 +84,13 @@ w076|5|エレベーター|l|elevator, lift|S|エレベーターは どこに あ
 w077|5|タクシー|l|taxi|S|タクシーを {呼|よ}んで ください。|Please call a taxi.|Ask the front desk to call a taxi.
 w078|5|{手紙|てがみ}|w|letter|-|{友達|ともだち}に {手紙|てがみ}を {書|か}きました。|I wrote a letter to a friend.|Talking about keeping in touch.
 w079|6|アニメ|l|animation, anime|S|{昨日|きのう}、アニメを {見|み}た。|I watched an anime yesterday.|Tell a close friend you watched an anime yesterday.
-w080|6|{面白|おもしろ}い|w|interesting, amusing, funny|S|この アニメ、{面白|おもしろ}い？|Is this anime any good?|Ask a close friend whether this anime is fun.
+w080|6|{面白|おもしろ}い|w|interesting, fascinating|S|この アニメ、{面白|おもしろ}い？|Is this anime interesting?|Ask a close friend whether this anime is interesting.
 w081|6|{本当|ほんとう}|k|truth, reality|S|それは {本当|ほんとう}？|Is that true?|A close friend tells you surprising news. Ask whether it is true.
 w082|6|{忙|いそが}しい|w|busy|S|{今日|きょう}は {忙|いそが}しい？|Are you busy today?|Ask a close friend whether they are busy today.
-w083|6|{今晩|こんばん}|k|tonight, this evening|-|{今晩|こんばん}、{何|なに}を {食|た}べる？|What shall we eat tonight?|Planning dinner with a close friend.
+w083|6|{今晩|こんばん}|k|tonight, this evening|-|{今晩|こんばん}、{何|なに}を {食|た}べる？|What are you eating tonight?|Asking a close friend about dinner.
 w084|6|{一緒|いっしょ}|k|together|S|{一緒|いっしょ}に {帰|かえ}る？|Shall we go home together?|You and a close friend are both leaving. Suggest going home together.
 w085|6|{難|むずか}しい|w|difficult, hard|S|{日本語|にほんご}は {難|むずか}しい？|Is Japanese difficult?|Ask a close friend whether Japanese is difficult.
-w086|6|{言葉|ことば}|w|word, language|-|この {言葉|ことば}、{分|わ}かる？|Do you know this word?|Reading something together.
+w086|6|{言葉|ことば}|w|word, phrase, expression|-|この {言葉|ことば}、{分|わ}かる？|Do you know this word?|Reading something together.
 w087|6|{大丈夫|だいじょうぶ}|k|all right, OK|S|{大丈夫|だいじょうぶ}？ {少|すこ}し {休|やす}む？|Are you all right? Do you want to rest a bit?|A close friend looks tired. Ask if they are all right and want a short rest.
 w088|6|{子供|こども}|w|child|-|{子供|こども}の {本|ほん}を {買|か}った。|I bought a children's book.|Talking about shopping.
 w089|6|{昨日|きのう}|w|yesterday|S|{昨日|きのう}は {何|なに}を した？|What did you do yesterday?|Ask a close friend what they did yesterday.
@@ -99,7 +99,7 @@ w091|7|{兄|あに}|w|older brother, elder brother|-|{兄|あに}は {銀行|ぎ
 w092|7|{強|つよ}い|w|strong|S|{兄|あに}は ゲームが とても {強|つよ}い。|My older brother is very good at games.|Warn a close friend that your older brother is very strong at games.
 w093|7|{弱|よわ}い|w|weak|-|{私|わたし}は お{酒|さけ}に {弱|よわ}い。|I can't hold my drink.|Turning down another drink.
 w094|7|{毎日|まいにち}|k|every day|-|{毎日|まいにち} ゲームを して いる。|I play games every day.|Talking about habits.
-w095|7|{練習|れんしゅう}|k|practice, practising|S|{今|いま}、{日本語|にほんご}を {練習|れんしゅう}して いる。|I'm practising Japanese right now.|A close friend calls. Say you are practising Japanese right now.
+w095|7|{練習|れんしゅう}|k|practice, training|S|{今|いま}、{日本語|にほんご}を {練習|れんしゅう}して いる。|I'm practising Japanese right now.|A close friend calls. Say you are practising Japanese right now.
 w096|7|{車|くるま}|w|car, automobile|-|{兄|あに}は {車|くるま}を {洗|あら}って いる。|My older brother is washing the car.|Saying what someone is doing.
 w097|7|{雪|ゆき}|w|snow|S|{外|そと}は {雪|ゆき}が {降|ふ}って いる。|It's snowing outside.|Look out of the window and tell a close friend it is snowing.
 w098|7|{山|やま}|w|mountain, hill|-|{山|やま}の {写真|しゃしん}を {見|み}て いる。|I'm looking at photos of mountains.|Saying what you are doing.
@@ -110,7 +110,7 @@ w100|7|{奥|おく}さん|w|wife|-|{奥|おく}さんは {今|いま}、{何|な
 /** Words with a `say` model shorter than the example sentence. */
 export const SAY_MODEL: Record<string, string> = { w060: "{予約|よやく}しました。" };
 
-/** Spec section 5 asks for the open N5 list. These four are not on it; the spec itself requires them. */
+/** Spec section 5 asks for the open N5 list. These five are not on it; the spec itself requires them. */
 export const SPEC_EXCEPTIONS: Record<string, string> = {
   "予約": "Spec section 9 uses 予約 as the worked example card.",
   "ＡＴＭ": "Spec section 5, dialogue 2 is set around finding a cash machine.",
@@ -130,15 +130,15 @@ export const CHINESE: Record<string, Zh> = {
   w014: { simp: "食", trad: "食", relation: "same", note: "Cantonese still says 食 for eating. Mandarin says 吃." },
   w015: { simp: "行", trad: "行", relation: "partial", note: "行く is to go, like Mandarin 去. In Cantonese 行 means to walk." },
   w017: { simp: "驿", trad: "驛", relation: "partial", note: "駅 is the Japanese form of 驿, an old post station. Chinese today says 车站." },
-  w021: { simp: "交番", trad: "交番", relation: "partial", note: "Not a modern Chinese word. It is a small neighbourhood police post, close to 派出所." },
+  w021: { simp: "交番", trad: "交番", relation: "partial", note: "Not a word in modern Chinese. It is a small neighbourhood police post, close to 派出所." },
   w026: { simp: "地图", trad: "地圖", relation: "same", note: "Same word. Listen for ず: the Japanese ending is voiced." },
   w029: { simp: "高", trad: "高", relation: "partial", note: "高い is both high and expensive. For price Chinese says 贵. For a person's height Japanese says 背が高い." },
   w030: { simp: "安", trad: "安", relation: "false-friend", note: "In Chinese 安 is peaceful or safe. In Japanese 安い is cheap, like 便宜." },
   w033: { simp: "轻", trad: "輕", relation: "same", note: "Same idea for weight." },
   w036: { simp: "色", trad: "色", relation: "same", note: "Same idea. Chinese usually says 颜色; Japanese 顔色 means the colour of someone's face." },
   w037: { simp: "丈夫", trad: "丈夫", relation: "false-friend", note: "Chinese 丈夫 is a husband. Japanese 丈夫 describes something sturdy or a person in good health." },
-  w042: { simp: "仕事", trad: "仕事", relation: "partial", note: "Not used in modern Chinese, which says 工作. Japanese 工作 means handicraft or construction work." },
-  w047: { simp: "走", trad: "走", relation: "false-friend", note: "Mandarin 走 is to walk or leave. Japanese 走る is to run, like 跑. It conjugates 走ります, not 走ます." },
+  w042: { simp: "仕事", trad: "仕事", relation: "partial", note: "Not a word in modern Chinese, which says 工作. Japanese 工作 means handicraft or construction work." },
+  w047: { simp: "走", trad: "走", relation: "false-friend", note: "Mandarin 走 is to walk or leave. Japanese 走る is to run, like 跑. Cantonese 走 keeps some of the old sense of running off. It conjugates 走ります, not 走ます." },
   w049: { simp: "食堂", trad: "食堂", relation: "same", note: "Same idea: a canteen. In Japanese it can also be a small, simple restaurant." },
   w050: { simp: "电车", trad: "電車", relation: "partial", note: "Japanese 電車 is an ordinary commuter train. Chinese 电车 is usually a tram or trolleybus." },
   w053: { simp: "大变", trad: "大變", relation: "false-friend", note: "Chinese 大变 is a big change. Japanese 大変 is hard going, or an exclamation of trouble." },
@@ -146,13 +146,13 @@ export const CHINESE: Record<string, Zh> = {
   w058: { simp: "勉强", trad: "勉強", relation: "false-friend", note: "Chinese 勉强 is reluctant or to force someone. Japanese 勉強 is study, like 学习." },
   w059: { simp: "新闻", trad: "新聞", relation: "false-friend", note: "Chinese 新闻 is news. Japanese 新聞 is the newspaper itself, like 报纸. News is ニュース." },
   w060: { simp: "预约", trad: "預約", relation: "same", note: "Same idea. Japanese also uses it for hotels and restaurants, where Chinese often says 预订." },
-  w065: { simp: "部", trad: "部", relation: "partial", note: "部屋 is not a Chinese word; Chinese says 房间. The reading へや does not come from the kanji 部." },
+  w065: { simp: "部", trad: "部", relation: "partial", note: "部屋 is not a Chinese word; Chinese says 房间. The reading へや belongs to the whole word, not to 部." },
   w071: { simp: "键", trad: "鍵", relation: "partial", note: "Japanese 鍵 is a door key. In modern Chinese 键 is mostly a button or keyboard key; a door key is 钥匙." },
   w073: { simp: "重", trad: "重", relation: "partial", note: "Heavy, as in zhòng. The chóng reading, to repeat, is a different idea." },
   w074: { simp: "番号", trad: "番號", relation: "partial", note: "Chinese 番号 is mainly a military unit's designation. Japanese 番号 is any number, like 号码." },
   w075: { simp: "电话", trad: "電話", relation: "same", note: "Same word. Add する to make the verb: 電話する." },
   w078: { simp: "手纸", trad: "手紙", relation: "false-friend", note: "Chinese 手纸 is toilet paper. Japanese 手紙 is a letter you write to someone." },
-  w081: { simp: "本当", trad: "本當", relation: "false-friend", note: "In Chinese 本当 means ought to have. Japanese 本当 is truth, like 真的." },
+  w081: { simp: "本当", trad: "本當", relation: "partial", note: "Not a word in everyday Chinese. Japanese 本当 is truth, like 真的. Do not read it as 本应 (ought to)." },
   w083: { simp: "今晚", trad: "今晚", relation: "same", note: "Same word. The last character is written 晩 in Japanese." },
   w087: { simp: "大丈夫", trad: "大丈夫", relation: "false-friend", note: "Chinese 大丈夫 is a man of courage. Japanese 大丈夫 is all right, like 没关系. It can also politely turn down an offer." },
   w095: { simp: "练习", trad: "練習", relation: "same", note: "Same word. Add する to make the verb: 練習する." },
@@ -160,4 +160,9 @@ export const CHINESE: Record<string, Zh> = {
   w097: { simp: "雪", trad: "雪", relation: "same", note: "Same meaning. Snow falls with 降る: 雪が降る." },
   w098: { simp: "山", trad: "山", relation: "same", note: "Same meaning." },
   w099: { simp: "结婚", trad: "結婚", relation: "same", note: "Same word, different grammar. 結婚している means already married, not in the middle of a wedding." },
+};
+
+/** Unihan gives one Cantonese reading per character. Where that is not the reading used in this word, show none. */
+export const NO_CANTONESE: Record<string, string> = {
+  w058: "Unihan gives only koeng4 for 強. That is not the reading used in 勉強, so none is shown.",
 };
