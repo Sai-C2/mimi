@@ -40,7 +40,8 @@ export function SessionScreen({ app }: { app: App }) {
       {wrong && (
         <ReportSheet label={wrong.label} cardId={wrong.cardId} onClose={() => setWrong(null)}
           onSend={async (note) => {
-            await app.actions.report(wrong.ref, wrong.label, note, wrong.cardId);
+            // Not stored: the sheet stays open with the note, and the message above says why.
+            if (!(await app.actions.report(wrong.ref, wrong.label, note, wrong.cardId))) return;
             setWrong(null);
             setSaid((x) => ({ n: x.n + 1, text: "Reported. Thank you, it is on your list in Settings." }));
             wrong.after?.();

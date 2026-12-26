@@ -89,6 +89,23 @@ await test("report: card id and note, focus returns", "ear", async (p) => {
   await play(p); await btn(p, "Reveal meaning").click(); await btn(p, "This looks wrong").click(); await p.getByRole("dialog").getByRole("textbox").fill("Odd pitch"); await btn(p, "Report and move on").click();
   const r = await events(p, "report"); assert.equal(r.length, 1); assert.equal(r[0][3], "Odd pitch"); assert.equal(r[0][4], `${yoyaku.id}:ear`); await p.getByRole("dialog").waitFor({ state: "detached" });
 });
+await test("eye: an answer that could not be stored shows nothing and can be sent again", "eye", async (p) => {
+  const f = p.getByRole("textbox"); await p.evaluate(() => { window.__storage = "full"; });
+  await f.pressSequentially("yoyakku"); await btn(p, "Check").click(); await p.waitForTimeout(250);
+  assert.equal(await p.locator(".mora").count(), 0, "no correction"); assert.equal(await f.inputValue(), "よやっく", "the answer is still in the field");
+  let t = await all(p); assert.ok(!t.includes("よやく") && !t.includes("reservation"), "nothing given away");
+  await p.evaluate(() => { window.__storage = ""; }); await btn(p, "Check").click(); await p.locator(".mora.extra").waitFor();
+  const g = await events(p, "grade"); assert.deepEqual([g.at(-1)[2], g.at(-1)[3].typed], ["again", "よやっく"]);
+});
+/** Opens the report sheet of an answered item, sends it and returns the stored reference. */
+async function reported(p) { await btn(p, "This looks wrong").click(); await p.getByRole("dialog").getByRole("button").last().click(); await p.getByRole("dialog").waitFor({ state: "detached" }); const r = await events(p, "report"); assert.equal(r.length, 1); assert.equal(r[0][4] ?? null, null, "no card to suspend"); return r[0][1]; }
+for (const [state, ref] of [["pairs", /^pair\/[a-z-]+-\d+$/], ["questions", /^question\/d\d+\/\d+$/], ["gaps", /^gap\/d\d+\/\d+$/]]) await test(`report: ${state} can be reported after the answer, not before`, state, async (p) => {
+  await p.locator(".choice").first().waitFor(); if (state === "pairs") await play(p);
+  assert.equal(await p.getByRole("button", { name: "This looks wrong" }).count(), 0, "not before the answer");
+  await p.waitForFunction(() => !document.querySelector('.choice[aria-disabled="true"]')); const top = () => p.locator(".choice").first().evaluate((e) => Math.round(e.getBoundingClientRect().top)), was = await top();
+  await p.locator(".choice").first().click(); await btn(p, "This looks wrong").waitFor(); assert.equal(await top(), was, "the answers do not move");
+  assert.match(await reported(p), ref);
+});
 /* ───────── Whole sessions with the real store and rules ───────── */
 await test("live: sessions 1 to 6 run from the first card to Done", "ear", async (p) => {
   await p.waitForFunction(() => window.__store);

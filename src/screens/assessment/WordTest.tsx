@@ -24,7 +24,7 @@ export function WordTest({ app, a, save, finish, leave }: TestProps) {
   }} />;
 }
 
-function Item({ app, id, n, total, leave, answer }: { app: TestProps["app"]; id: string; n: number; total: number; leave(): void; answer(code: 0 | 1 | 2): Promise<void> }) {
+function Item({ app, id, n, total, leave, answer }: { app: TestProps["app"]; id: string; n: number; total: number; leave(): void; answer(code: 0 | 1 | 2): Promise<boolean> }) {
   const entry = app.course.entries.find((e) => e.id === id);
   const sound = entry?.audio.word[0] ?? "";
   const { snap, stateOf } = useAudio();

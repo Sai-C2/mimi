@@ -51,6 +51,10 @@
 .once-more { color: var(--ink-2); background: var(--paper-sunk); border-radius: var(--radius-s); padding: 6px 12px; align-self: flex-start; } .center .once-more { align-self: center; }
 .verdict { display: flex; align-items: center; gap: var(--s2); }
 
+/* ── Questions and gaps: on a tall screen everything starts lower, before and after the answer, so the choices are in reach ── */
+@media (min-height: 780px) { .asking .screen-body { padding-top: 12vh; } }
+.origin { display: flex; flex-direction: column; gap: var(--s1); }
+
 /* ── Typing ── */
 .typing .screen-body { gap: var(--s5); padding-top: var(--s5); }
 .eye-word { text-align: center; } .target.big { font-size: clamp(3rem, 17vw, 4.2rem); line-height: 1.25; }
@@ -107,7 +111,8 @@ mark.gap { background: var(--pine-tint); color: var(--pine); font-weight: 700; b
 .pair-more { font-size: var(--f-small); line-height: 1.35; color: var(--ink-2); } .pair-more:empty { min-height: 1.35em; } .pair-icon { position: absolute; inset: 8px auto auto 8px; height: 24px; color: var(--pine); } .pair-icon[data-on="true"] .icon { stroke-width: 3; }
 .pairs .choices.two .choice .mark { position: absolute; inset: 8px 8px auto auto; margin: 0; } .pairs .choice .mark, .pair-icon { display: flex; line-height: 0; } .pairs .choice { position: relative; }
 .pair-kana { font-size: min(var(--f-h1), calc((min(100vw, 560px) / 2 - 52px) / var(--n))); white-space: nowrap; }
-.pair-tip { text-align: center; min-height: 1.4em; margin-top: calc(var(--s3) * -1); }
+/* always the same height, so nothing moves when the answer appears */
+.pair-tip { min-height: 44px; display: flex; align-items: center; justify-content: space-between; column-gap: var(--s3); margin-top: calc(var(--s4) * -1); } .pair-tip .wrong-btn { align-self: center; margin-inline: 0 -12px; }
 
 /* ── Summary ── */
 .sec { padding-bottom: var(--s2); } .tally { border-top: 1px solid var(--line); } .tally > div { display: flex; justify-content: space-between; gap: var(--s4); align-items: baseline; padding: var(--s3) 0; border-bottom: 1px solid var(--line); } .tally dd { text-align: right; }

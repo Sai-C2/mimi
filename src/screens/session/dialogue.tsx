@@ -63,6 +63,8 @@ function useOneByOne(answers: (number | null)[], total: number) {
   const [at, setAt] = useState(firstOpen);
   return { at, answer: answers[at] ?? null, isLast: at >= total - 1, forward: () => setAt((x) => Math.min(total - 1, x + 1)) };
 }
+/** One mark for the whole text. */
+const DialogueMark = ({ d }: { d: Dialogue }) => <AiMark origin={d.lines.some((l) => l.origin === "ai") ? "ai" : "other"} />;
 const tone = (i: number, picked: number | null, right: number): Tone => (picked === null ? undefined : i === right ? "right" : i === picked ? "wrong" : "dim");
 
 function Questions({ d, left, next }: P) {
@@ -76,11 +78,14 @@ function Questions({ d, left, next }: P) {
   };
   useEffect(() => { if (picked !== null) go.current?.querySelector("button")?.focus({ preventScroll: true }); }, [picked === null]);
   return (
-    <Frame block="Dialogue" over="Extra time" sub={`Question ${one.at + 1} of ${d.questions.length}`} left={left}
+    <Frame block="Dialogue" over="Extra time" sub={`Question ${one.at + 1} of ${d.questions.length}`} left={left} class="asking"
       footer={picked === null ? undefined : <div ref={go}><Button onClick={() => (one.isLast ? void next() : one.forward())}>{one.isLast ? "See it in kana" : "Next question"}</Button></div>}>
       <h1 class="h1" tabIndex={-1} ref={head}>{q.q}</h1>
       <div class="choices">{q.options.map((o, i) => <Choice key={`${one.at}.${i}`} tone={tone(i, picked, q.answer)} disabled={picked !== null} onPress={() => choose(i)}>{o}</Choice>)}</div>
-      {picked !== null && <Verdict key={one.at} right={picked === q.answer}><p><span class="small muted">You heard </span><Mixed text={q.why} /></p></Verdict>}
+      {picked !== null && <>
+        <Verdict key={one.at} right={picked === q.answer}><p><span class="small muted">You heard </span><Mixed text={q.why} /></p></Verdict>
+        <div class="origin"><DialogueMark d={d} /><WrongButton target={{ ref: `question/${d.id}/${one.at}`, label: q.q }} /></div>
+      </>}
     </Frame>
   );
 }
@@ -108,7 +113,8 @@ function Reading({ d, left, next, step }: P & { step: "kana" | "listen3" | "kanj
       </div>
       {clip.failed && <AudioTrouble error={clip.error} />}
       <Script d={d} view={view} english={english} current={clip.index} onWord={step === "kanji" ? setWord : undefined} />
-      {step === "kanji" && <><AiMark origin={d.lines[0]?.origin ?? "ai"} />{d.grammar && <Grammar g={d.grammar} />}<WrongButton target={{ ref: `dialogue/${d.id}`, label: d.title }} /></>}
+      <DialogueMark d={d} />
+      {step === "kanji" && <>{d.grammar && <Grammar g={d.grammar} />}<WrongButton target={{ ref: `dialogue/${d.id}`, label: d.title }} /></>}
       {word && <WordSheet token={word} onClose={() => setWord(null)} />}
     </Frame>
   );
@@ -138,11 +144,12 @@ function Gaps({ d, left, next }: P) {
   };
   useEffect(() => { if (picked !== null) go.current?.querySelector<HTMLElement>(".btn")?.focus({ preventScroll: true }); }, [picked === null]);
   return (
-    <Frame block="Dialogue" over="Extra time" sub={`Gap ${one.at + 1} of ${d.gaps.length}`} left={left}
+    <Frame block="Dialogue" over="Extra time" sub={`Gap ${one.at + 1} of ${d.gaps.length}`} left={left} class="asking"
       footer={picked === null ? undefined : <div ref={go}><Dock clip={clip} right={<Button onClick={() => { if (one.isLast) void next(); else { clip.stop(); one.forward(); } }}>{one.isLast ? "Shadow the lines" : "Next gap"}</Button>} /></div>}>
       <div class="stack g3">
         <p class="muted">{g.full.en}</p>
         <h1 class="ja-xl gap-line" tabIndex={-1} ref={head}><GapLine g={g} filled={picked !== null} /></h1>
+        <AiMark origin={g.full.origin} />
       </div>
       <div class="choices gap-choices">
         {g.options.map((o, i) => (
@@ -151,7 +158,10 @@ function Gaps({ d, left, next }: P) {
           </Choice>
         ))}
       </div>
-      {picked !== null && <Verdict key={one.at} right={picked === g.answer}><p><Mixed text={g.why} /></p></Verdict>}
+      {picked !== null && <>
+        <Verdict key={one.at} right={picked === g.answer}><p><Mixed text={g.why} /></p></Verdict>
+        <WrongButton target={{ ref: `gap/${d.id}/${one.at}`, label: g.full.ja }} />
+      </>}
       {clip.failed && <AudioTrouble error={clip.error} />}
     </Frame>
   );
@@ -209,6 +219,7 @@ function FreeListening({ d, block, sub, left, title, note, go }: { d: Dialogue; 
       <div class="stack g4">{heading}{toggles}</div>
       {clip.failed && <AudioTrouble error={clip.error} />}
       <Script d={d} view="ruby" english={english} current={clip.index} onWord={setWord} />
+      <DialogueMark d={d} />
       {word && <WordSheet token={word} onClose={() => setWord(null)} />}
     </Frame>
   );

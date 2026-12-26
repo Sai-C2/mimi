@@ -36,13 +36,14 @@ export function PairTest({ app, a, save, finish, leave }: TestProps) {
   return <TrialView key={key} pair={pair} sound={soundOf(key)} n={done} total={total} leave={leave} answer={async (chosen, ms) => {
     const correct = chosen === side;
     const patch = { results: { ...a.results, [key]: correct } };
-    await (done + 1 === total ? finish(patch) : save(patch));
+    if (!(await (done + 1 === total ? finish(patch) : save(patch)))) return false;
     await app.actions.trial({ contrast: pair.contrast, pairId, voice: HELD_OUT_VOICE, side, correct, heldOut: true, ms, task: a.id });
+    return true;
   }} />;
 }
 const soundOf = (key: string) => { const [p, s] = key.split("/") as [string, "a" | "b"]; return pairAudio(p, s, HELD_OUT_VOICE); };
 
-function TrialView({ pair, sound, n, total, leave, answer }: { pair: Pair; sound: string; n: number; total: number; leave(): void; answer(side: "a" | "b", ms: number): Promise<void> }) {
+function TrialView({ pair, sound, n, total, leave, answer }: { pair: Pair; sound: string; n: number; total: number; leave(): void; answer(side: "a" | "b", ms: number): Promise<boolean> }) {
   const { snap, stateOf } = useAudio();
   const [heard, setHeard] = useState(false);
   const [picked, setPicked] = useState<"a" | "b" | null>(null);
@@ -54,7 +55,7 @@ function TrialView({ pair, sound, n, total, leave, answer }: { pair: Pair; sound
     if (picked || !heard) return;
     setPicked(side);
     const ms = Math.round(performance.now() - from.current);
-    setTimeout(() => void answer(side, ms), MARK_MS);
+    setTimeout(() => void answer(side, ms).then((ok) => { if (!ok) setPicked(null); }), MARK_MS);
   };
   return (
     <TestFrame class="pair" title="Sound pairs" count={`${n + 1} of ${total}`} done={n} total={total} leave={leave} footer={

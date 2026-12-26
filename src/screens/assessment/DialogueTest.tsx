@@ -29,40 +29,44 @@ export function DialogueTest({ app, a, save, finish, leave }: TestProps) {
   }} />;
 }
 
-function Listen({ lines, listens, leave, onHeard, onAsk }: { lines: string[]; listens: number; leave(): void; onHeard(): Promise<void>; onAsk(): void }) {
+function Listen({ lines, listens, leave, onHeard, onAsk }: { lines: string[]; listens: number; leave(): void; onHeard(): Promise<boolean>; onAsk(): void }) {
   const { snap } = useAudio();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [cut, setCut] = useState(false);
+  /** Heard to the end, but not stored yet. The next press stores it and does not play again. */
+  const [owed, setOwed] = useState(false);
   const live = useRef(true);
   useEffect(() => { live.current = true; audio.preload(lines); return () => { live.current = false; }; }, []);
   const over = listens >= LISTENS;
   const play = async () => {
     if (busy || over) return;
+    if (owed) { setBusy(true); const ok = await onHeard(); if (live.current) { setBusy(false); setOwed(!ok); } return; }
     setBusy(true); setFailed(false); setCut(false);
     void audio.unlock();
     const r = await audio.playAll(lines, { gapMs: 450 });
     if (!live.current) return;
-    setBusy(false); setFailed(r === "error"); setCut(r === "stopped");
-    if (r === "ended") await onHeard();
+    const stored = r !== "ended" || (await onHeard());
+    if (!live.current) return;
+    setBusy(false); setFailed(r === "error"); setCut(r === "stopped"); setOwed(!stored);
   };
-  const state = failed ? "error" : busy ? (snap.state === "loading" ? "loading" : "playing") : "idle";
+  const state = owed ? "idle" : failed ? "error" : busy ? (snap.state === "loading" ? "loading" : "playing") : "idle";
   return (
     <TestFrame title="New dialogue" leave={leave} footer={<Button disabled={!over} onClick={onAsk}>Go to the questions</Button>}>
       <div class="stage">
         <h1 class="h2">{over ? "You have listened twice" : listens ? "Listen once more" : "Listen to the whole conversation"}</h1>
-        <div style={{ opacity: over ? 0.35 : 1 }} aria-hidden={over}><PlayButton state={state} onPress={play} label={busy ? "Playing" : failed ? "Try again" : over ? " " : "Play"} /></div>
+        <div style={{ opacity: over ? 0.35 : 1 }} aria-hidden={over}><PlayButton state={state} onPress={play} whilePlaying="wait" label={owed ? "Save this listen" : busy ? "Playing" : failed ? "Try again" : over ? " " : "Play"} /></div>
         <div class="stack g2" style={{ alignItems: "center" }}>
           <span class="listens" aria-hidden="true">{Array.from({ length: LISTENS }, (_, i) => <i key={i} data-on={i < listens ? "" : undefined} />)}</span>
           <p class="small muted num">{busy ? `Listen ${listens + 1} of ${LISTENS}` : `${listens} of ${LISTENS} listens finished`}</p>
         </div>
-        {failed ? <p class="small rust" role="alert">The sound stopped. {snap.error ?? ""} This listen wasn't counted.</p> : <p class="muted measure" style={{ minHeight: "3em" }}>{cut ? "The sound was interrupted. This listen wasn't counted, so start it again." : over ? "Answer from memory now." : "It plays to the end without a pause. Nothing is written on the screen."}</p>}
+        {failed ? <p class="small rust" role="alert">The sound stopped. {snap.error ?? ""} This listen wasn't counted.</p> : <p class="muted measure" style={{ minHeight: "3em" }}>{owed ? "You heard it to the end, but that could not be saved. Press again to save it." : cut ? "The sound was interrupted. This listen wasn't counted, so start it again." : over ? "Answer from memory now." : "It plays to the end without a pause. Nothing is written on the screen."}</p>}
       </div>
     </TestFrame>
   );
 }
 
-function Ask({ n, total, q, options, leave, answer }: { n: number; total: number; q: string; options: string[]; leave(): void; answer(i: number): Promise<void> }) {
+function Ask({ n, total, q, options, leave, answer }: { n: number; total: number; q: string; options: string[]; leave(): void; answer(i: number): Promise<boolean> }) {
   const [pick, setPick] = useState<number | null>(null);
   const once = useOnce();
   return (

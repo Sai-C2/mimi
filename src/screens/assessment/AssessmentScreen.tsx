@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
 import { audio } from "../../platform/audio.ts";
 import type { Assessment, AssessmentId } from "../../types.ts";
@@ -14,23 +14,16 @@ import "../../styles/screens.css";
 
 export type TestProps = {
   app: App; a: Assessment;
-  /** Updates the screen at once and writes the whole record. */ save(patch: Partial<Assessment>): Promise<void>;
-  finish(patch?: Partial<Assessment>): Promise<void>;
+  /** Writes the whole record. On false nothing was stored: the same item stays on screen and can be answered again. */ save(patch: Partial<Assessment>): Promise<boolean>;
+  finish(patch?: Partial<Assessment>): Promise<boolean>;
   leave(): void;
 };
 
 export function AssessmentScreen({ app }: { app: App }) {
-  const stored = app.progress.assessments.find((x) => x.id === app.assessmentId);
-  const [a, setA] = useState(stored);
-  const latest = useRef(a);
-  if (!latest.current && stored) latest.current = stored;
+  // Always the stored record, so the screen can never run ahead of what is saved.
+  const rec = app.progress.assessments.find((x) => x.id === app.assessmentId);
   useEffect(() => () => audio.stop(), []);
-  const rec = a ?? stored;
-  const save = async (patch: Partial<Assessment>) => {
-    const next = { ...latest.current!, ...patch };
-    latest.current = next; setA(next);
-    await app.actions.saveAssessment(next);
-  };
+  const save = (patch: Partial<Assessment>) => app.actions.saveAssessment({ ...rec!, ...patch });
   const leave = () => { audio.stop(); app.actions.go("today"); };
   if (!rec) return <Screen footer={<Button onClick={leave}>Back to Today</Button>}><h1 class="h1">This test isn't open</h1></Screen>;
   const p: TestProps = { app, a: rec, save, finish: (patch) => save({ ...patch, finishedAt: new Date().toISOString() }), leave };
@@ -73,7 +66,7 @@ function Finished({ app, a, leave }: TestProps) {
   const mine = score(a);
   return (
     <Screen footer={next
-      ? <><Button onClick={() => once(() => app.actions.startAssessment(next))}>Next: {TESTS[next].name.toLowerCase()}</Button><Button variant="quiet" block onClick={leave}>Back to Today</Button></>
+      ? <><Button onClick={() => { void audio.unlock(); void once(() => app.actions.startAssessment(next)); }}>Next: {TESTS[next].name.toLowerCase()}</Button><Button variant="quiet" block onClick={leave}>Back to Today</Button></>
       : <><Button onClick={leave}>Back to Today</Button>{final && <Button variant="quiet" block onClick={() => app.actions.go("progress")}>See all results</Button>}</>}>
       <div class="page-title">
         <p class="small muted">{TESTS[a.id].name}</p>

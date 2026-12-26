@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { checkReading } from "../../lib/answer.ts";
 import { finalKana, hasKanji } from "../../lib/kana.ts";
 import { blockRemaining } from "../../lib/session.ts";
+import { audio } from "../../platform/audio.ts";
 import type { Card, Entry, Grade, Step } from "../../types.ts";
 import { Icon } from "../../ui/icons.tsx";
 import { AiMark, Button, Ja, PlayButton, useOnce } from "../../ui/ui.tsx";
@@ -105,11 +106,13 @@ function EyeCard(p: P) {
     const typed = finalKana(raw);
     if (!typed) { setHint("Type how the word sounds, in kana or romaji."); return false; }
     if (hasKanji(typed)) { setHint("Use kana, not kanji. Type how the word sounds."); return false; }
+    void audio.unlock();
     const r = checkReading(typed, entry.readings);
-    setHint(""); setResult(r); setTries((n) => n + 1);
+    setHint("");
+    // Only the first answer is graded. Later tries are practice. If it was not stored it does not count, so nothing is shown and it can be sent again.
+    if (tries === 0 && !c.again && !(await app.actions.grade(card.id, r.correct ? "good" : "again", { ms: performance.now() - t0.current, replays: 0, typed }, false))) return false;
+    setResult(r); setTries((n) => n + 1);
     announce(r.message);
-    // Only the first answer is graded. Later tries are practice.
-    if (tries === 0 && !c.again) await app.actions.grade(card.id, r.correct ? "good" : "again", { ms: performance.now() - t0.current, replays: 0, typed }, false);
     void clip.play();
     if (r.correct) setDone(true);
     return true;

@@ -13,8 +13,8 @@ export function PaperTest({ a, finish, save, leave }: TestProps) {
   const done = !!a.finishedAt;
   const trimmed = note.trim();
   const footer = done ? <Button onClick={leave}>Back to Today</Button>
-    : scoring ? <><Button onClick={() => once(async () => { await finish(trimmed ? { note: trimmed } : {}); leave(); })}>{trimmed ? "Save the score" : "Save without a score"}</Button><Button variant="quiet" block onClick={() => setScoring(false)}>Not finished yet</Button></>
-    : <><Button onClick={() => setScoring(true)}>I've done the paper test</Button><Button variant="quiet" block onClick={() => once(async () => { if (trimmed) await save({ note: trimmed }); leave(); })}>Not yet, do it later</Button></>;
+    : scoring ? <><Button onClick={() => once(async () => { if (await finish(trimmed ? { note: trimmed } : {})) leave(); })}>{trimmed ? "Save the score" : "Save without a score"}</Button><Button variant="quiet" block onClick={() => setScoring(false)}>Not finished yet</Button></>
+    : <><Button onClick={() => setScoring(true)}>I've done the paper test</Button><Button variant="quiet" block onClick={() => once(async () => { if (!trimmed || (await save({ note: trimmed }))) leave(); })}>Not yet, do it later</Button></>;
   return (
     <Screen left={<IconButton icon="close" label="Back to Today" onClick={leave} />} footer={footer}>
       {scoring ? (

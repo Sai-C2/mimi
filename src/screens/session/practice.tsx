@@ -86,7 +86,7 @@ function PairTrial({ block, left, pair, side, voice, n, total, preload, onNext }
           );
         })}
       </div>
-      <p class="cap faint pair-tip">{answered ? "Tap either word to hear it again." : ""}</p>
+      <div class="pair-tip">{answered && <><p class="cap faint">Tap a word to hear it.</p><WrongButton target={{ ref: `pair/${pair.id}`, label: `${pair.a.kana} / ${pair.b.kana}` }} /></>}</div>
     </Frame>
   );
 }

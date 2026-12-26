@@ -2,7 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { audio } from "../../platform/audio.ts";
 import type { Dialogue, Line } from "../../types.ts";
-import { Button, Ja, PlayButton, useAudio, useOnce } from "../../ui/ui.tsx";
+import { AiMark, Button, Ja, PlayButton, PlayGlyph, useAudio, useOnce } from "../../ui/ui.tsx";
 import { MINE, press, useFocusOn, useKit, useTake, type Clip, type Take } from "./hooks.ts";
 import { AudioTrouble, Frame, MicTrouble, RecordButton, Toggle } from "./parts.tsx";
 
@@ -53,6 +53,7 @@ function ShadowLine({ block, sub, left, line, dialogue, i, footer }: { block: st
         <p class="cap who">{dialogue.speakers[line.speaker]?.name ?? line.speaker}</p>
         <h1 class="ja-xl" tabIndex={-1} ref={head}><Ja segs={line.segs} view="ruby" /></h1>
         {english && <p class="muted">{line.en}</p>}
+        <AiMark origin={line.origin} />
       </div>
       <div class="row wrap chips">
         <Toggle icon="loop" on={loop} onChange={(v) => { keepLoop = v; setLoop(v); }}>Loop</Toggle>
@@ -63,7 +64,7 @@ function ShadowLine({ block, sub, left, line, dialogue, i, footer }: { block: st
       <div class="compare">
         <div class="side">
           <p class="cap side-name">Model</p>
-          <PlayButton size="md" state={state} played={played} label={on && loop ? "Stop" : undefined} onPress={() => (on && loop ? halt() : void start())} />
+          <PlayButton size="md" state={state} played={played} label={on && loop ? "Stop" : undefined} whilePlaying={loop ? "stop" : "again"} onPress={() => (on && loop ? halt() : void start())} />
         </div>
         <Mine take={take} />
       </div>
@@ -80,7 +81,7 @@ function Mine({ take }: { take: Take }) {
       {take.blob && !take.recording ? (
         <div class="rec-wrap">
           <button type="button" class="rec mine" data-state={s} aria-label={s === "playing" ? "Playing your recording. Press to start again" : "Play your recording"} onClick={() => { void audio.unlock(); void audio.playBlob(take.blob!, MINE); }}>
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4a.8.8 0 0 0 1.2.7l11.6-7.2a.8.8 0 0 0 0-1.4L9.2 4.1A.8.8 0 0 0 8 4.8z" /></svg>
+            <PlayGlyph kind={s === "playing" ? "again" : "play"} />
           </button>
           <span class="play-label" aria-hidden="true">{s === "playing" ? "Playing" : s === "error" ? "Try again" : "Play"}</span>
           <Button variant="quiet" small icon="mic" onClick={() => void take.start()}>Again</Button>

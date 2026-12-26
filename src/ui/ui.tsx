@@ -32,19 +32,23 @@ export function useAudio() {
   useEffect(() => audio.subscribe(set), []);
   return { snap, stateOf: (id: string): PlayState => (snap.id === id ? snap.state : "idle") };
 }
+/** What a press does, drawn in the disc: play, start again, stop, or nothing while a test plays (the two arcs of the mark). */
+export function PlayGlyph({ kind }: { kind: "play" | "again" | "stop" | "wait" }) {
+  if (kind === "play") return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4a.8.8 0 0 0 1.2.7l11.6-7.2a.8.8 0 0 0 0-1.4L9.2 4.1A.8.8 0 0 0 8 4.8z" /></svg>;
+  if (kind === "stop") return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" /></svg>;
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={kind === "again" ? "M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4" : "M7 9a4.2 4.2 0 0 1 0 6M11 6a8.4 8.4 0 0 1 0 12"} /></svg>;
+}
 /** The large play control. The label never says what is being played. */
-export function PlayButton({ state, played, onPress, size = "lg", label }: { state: PlayState; played?: boolean; onPress(): void; size?: "lg" | "md"; label?: string }) {
+export function PlayButton({ state, played, onPress, size = "lg", label, whilePlaying = "again" }: { state: PlayState; played?: boolean; onPress(): void; size?: "lg" | "md"; label?: string; /** What a press does while it plays. */ whilePlaying?: "again" | "stop" | "wait" }) {
   const text = label ?? (state === "playing" ? "Playing" : state === "loading" ? "Loading" : state === "error" ? "Try again" : played ? "Replay" : "Play");
   return (
     <div class="stack g2" style={{ alignItems: "center" }}>
-      <button type="button" class={`play ${size}`} data-state={state} aria-label={state === "playing" ? "Playing. Press to start again" : text} aria-busy={state === "loading"} onClick={onPress}>
+      <button type="button" class={`play ${size}`} data-state={state} aria-label={state !== "playing" ? text : whilePlaying === "again" ? "Playing. Press to start again" : whilePlaying === "stop" ? "Playing. Press to stop" : "Playing"} aria-busy={state === "loading"} onClick={onPress}>
         <svg class="arcs" viewBox="0 0 208 132" aria-hidden="true" stroke-width="6" preserveAspectRatio="xMidYMid meet">
           <path class="arc a1" d="M181 40a46 46 0 0 1 0 52" /><path class="arc a2" d="M194 24a74 74 0 0 1 0 84" />
         </svg>
         <span class="disc">
-          {state === "error" ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4" /></svg>
-            : played && state !== "playing" ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4" /></svg>
-            : <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4a.8.8 0 0 0 1.2.7l11.6-7.2a.8.8 0 0 0 0-1.4L9.2 4.1A.8.8 0 0 0 8 4.8z" /></svg>}
+          <PlayGlyph kind={state === "playing" ? whilePlaying : state === "error" || played ? "again" : "play"} />
         </span>
       </button>
       <span class="play-label" aria-hidden="true">{text}</span>

@@ -16,6 +16,7 @@ import { TodayScreen } from "../src/screens/today/TodayScreen.tsx";
 import { TabBar } from "../src/ui/TabBar.tsx";
 import { type ActiveSession, type Assessment, type AssessmentId, type Backup, type Card, type Contrast, type Course, type Dialogue, type Entry, type Progress, type Review, type Seg, type Sentence, type Session, type Settings, type Trial, TRAIN_VOICES } from "../src/types.ts";
 import "../src/styles/app.css";
+import "../src/styles/session.css";
 
 /* ── Course: the built file when it exists, else a rough one parsed from the authored source ── */
 const segs = (s: string): Seg[] => [...s.matchAll(/\{([^|}]+)\|([^}]+)\}|( )|([^{ ]+)/g)].map((m) => (m[1] ? { t: m[1], r: m[2] } : { t: m[3] ?? m[4] }));
@@ -73,7 +74,7 @@ function pilot(n: number, end = DAY): Progress {
     }
     if (i % 3 === 0) for (let t = 0; t < 40; t++) { const pair = course.pairs[(t * 11 + i) % 40]; p.trials.push({ id: `t${i}.${t}`, at: at(date), contrast: pair.contrast, pairId: pair.id, voice: TRAIN_VOICES[t % 4], side: t % 2 ? "a" : "b", correct: (t * 7 + i * 3 + CONTRASTS.indexOf(pair.contrast) * 2) % 10 < 7, heldOut: false, ms: 1500, task: "practice" } satisfies Trial); }
   }
-  p.sessions.forEach((s) => { const m = new Set(p.reviews.filter((r) => r.day === s.date).map((r) => r.id)); p.reviews.forEach((r) => { if (m.has(r.id)) r.sessionId = s.id; }); });
+  p.sessions.forEach((s) => { const m = new Set(p.reviews.filter((r) => r.day === s.date).map((r) => r.id)); p.reviews.forEach((r) => { if (m.has(r.id)) r.sessionId = s.id; }); s.newLimit = Math.max(3, p.reviews.filter((r) => r.first && r.day === s.date).length); });
   return p;
 }
 const ready = (o: Partial<OfflineState> = {}): OfflineState => ({ status: "ready", done: 742, total: 742, bytesDone: 11_400_000, bytesTotal: 11_400_000, updateReady: false, version: "1.0.0", ...o });
@@ -93,6 +94,10 @@ const SPECS = (): Record<string, () => Spec> => ({
   "install-ios": () => ({ view: () => <InstallScreen ios /> }),
   "install-other": () => ({ view: () => <InstallScreen ios={false} /> }),
   "welcome-download": () => ({ app: { offline: downloading }, view: (a) => <WelcomeScreen app={a} /> }),
+  "welcome-evicted": () => ({ app: { offline: { ...downloading, error: "Your iPhone removed some offline files to save space. They are being downloaded again. Your progress is separate." } }, view: (a) => <WelcomeScreen app={a} /> }),
+  "today-update": () => today({ today: rdy(), progress: pilot(3), offline: ready({ updateReady: true }) }),
+  "today-notice": () => today({ today: rdy(), progress: pilot(3), offline: ready({ error: "A newer version could not be downloaded yet. This version still works offline, and Mimi will try again." }) }),
+  "settings-notice": () => ({ app: { progress: pilot(5), offline: ready({ error: "A newer version could not be downloaded yet. This version still works offline, and Mimi will try again." }) }, view: (a) => <SettingsScreen app={a} />, tabs: "settings" }),
   "welcome-ready": () => ({ view: (a) => <WelcomeScreen app={a} /> }),
   "welcome-error": () => ({ app: { offline: { ...downloading, status: "error", error: "The connection was lost." } }, view: (a) => <WelcomeScreen app={a} /> }),
   "welcome-sound": () => ({ view: (a) => <WelcomeScreen app={a} start="sound" /> }),
@@ -140,7 +145,7 @@ function Host({ spec }: { spec: Spec }) {
     course, progress: spec.app?.progress ?? empty(), route: spec.tabs ?? "today", offline: ready(), today: rdy(), step: null, assessmentId: null, day: DAY, ...spec.app, ...over,
     actions: {
       go: (r) => { console.info("go", r); set((o) => ({ ...o, route: r })); }, startSession: log("startSession"), grade: async () => true, next: log("next"), event: log("event"), trial: log("trial"), startAssessment: log("startAssessment"),
-      saveAssessment: async (a) => { set((o) => { const p = o.progress ?? spec.app?.progress ?? empty(); return { ...o, progress: { ...p, assessments: [...p.assessments.filter((x) => x.id !== a.id), a] } }; }); return !q.has("nosave"); },
+      saveAssessment: async (a) => { if (q.has("nosave")) return false; set((o) => { const p = o.progress ?? spec.app?.progress ?? empty(); return { ...o, progress: { ...p, assessments: [...p.assessments.filter((x) => x.id !== a.id), a] } }; }); return true; },
       report: async () => true, resolveIssue: log("resolveIssue"), saveSettings: log("saveSettings"),
       exportBackup: async () => { await wait(50); return { ok: true, message: "Backup saved." }; }, previewBackup: async (f) => { const t = await f.text(); return t.includes("ok") ? preview : { ok: false, message: "This file isn't a Mimi backup. Nothing was changed." }; },
       restoreBackup: async () => { await wait(300); return { ok: true, message: "Backup restored." }; }, retryOffline: log("retryOffline"),
