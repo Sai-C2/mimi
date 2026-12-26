@@ -33,7 +33,7 @@ function Item({ app, id, n, total, leave, answer }: { app: TestProps["app"]; id:
   const once = useOnce();
   const openedAt = useRef(0);
   /** Reveal and Got it share a place, so a double tap on Reveal must not grade. */
-  const mark = (code: 1 | 2) => { if (performance.now() - openedAt.current > 450) void once(() => answer(code)); };
+  const mark = (code: 1 | 2) => { if (performance.now() - openedAt.current > 350) void once(() => answer(code)); };
   const top = useRef<HTMLParagraphElement>(null);
   const play = () => { void audio.unlock(); void audio.play(sound).then((r) => r === "ended" && setHeard(true)); };
   useEffect(() => { if (entry) play(); }, []);

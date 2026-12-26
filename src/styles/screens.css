@@ -110,3 +110,4 @@ a.link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; 
 .tbl tr.sub th, .tbl tr.sub td { padding-top: 9px; padding-bottom: 9px; font-size: var(--f-small); color: var(--ink-2); font-weight: 500; } .tbl tr.sub th { padding-left: var(--s4); font-weight: 400; }
 .fact .meter { margin-top: 2px; }
 .edge { margin-right: calc(var(--s3) * -1); margin-top: -8px; }
+.cmp td { white-space: normal; } .cmp th:first-child { width: 33%; text-wrap: balance; } .cmp thead th { white-space: nowrap; }

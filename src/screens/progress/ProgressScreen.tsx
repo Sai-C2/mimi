@@ -73,7 +73,7 @@ function Tests({ app, contrasts }: { app: App; contrasts: ContrastRow[] }) {
   const paper = get("base-paper");
   const rows: { label: string; sub?: boolean; ja?: string; a: Ratio | null; b: Ratio | null; once?: boolean }[] = [
     { label: "All 100 words", a: scored(get("base-audio")), b: null, once: true },
-    { label: "Words from sessions 1 to 7", a: words ? scored(get("base-audio"), words) : null, b: scored(get("final-audio")) },
+    { label: "Words from sessions 1–7", a: words ? scored(get("base-audio"), words) : null, b: scored(get("final-audio")) },
     { label: "New dialogue", a: scored(get("base-dialogue")), b: scored(get("final-dialogue")) },
     { label: "Sound pairs, new voice", a: scored(get("base-pairs")), b: scored(get("final-pairs")) },
     ...contrasts.map((c) => ({ label: CONTRAST[c.contrast].name, sub: true, a: c.before, b: c.after })),
@@ -84,7 +84,7 @@ function Tests({ app, contrasts }: { app: App; contrasts: ContrastRow[] }) {
     <section class="sect" aria-labelledby="p-t">
       <div><h2 class="sect-h" id="p-t">Baseline and final</h2><p class="small muted">Before session 1, and again on day 15.</p></div>
       {!any ? <p class="empty muted measure">No test is finished yet. The baseline results appear here first.</p> : (
-        <table class="tbl">
+        <table class="tbl cmp">
           <caption class="vh">Right answers in the baseline and final tests</caption>
           <thead><tr><th scope="col"><span class="vh">Test</span></th><th scope="col">Baseline</th><th scope="col">Final</th></tr></thead>
           <tbody>{rows.map((r) => (r.sub && !r.a && !r.b ? null
