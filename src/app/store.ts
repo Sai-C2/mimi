@@ -1,11 +1,12 @@
 import { diffDays, nextRollover, studyDay } from "../lib/days.ts";
-import { applyGrade, unlockAfter } from "../lib/scheduler.ts";
+import { shuffle, rng } from "../lib/rng.ts";
+import { applyGrade, makeReview, reviewId, unlockAfter } from "../lib/scheduler.ts";
 import { closeSession, currentStep, reduce, startSession } from "../lib/session.ts";
 import { testPlan } from "../lib/pairs.ts";
 import { todayState } from "../lib/today.ts";
-import type { Store } from "../platform/db.ts";
+import { reconcile as reconcileContent, StoreError, type Change, type Store } from "../platform/db.ts";
 import type { makeBackup, readBackup, shareBackup } from "../platform/backup.ts";
-import type { ActiveSession, Assessment, AssessmentId, Backup, Card, Course, Progress, Review, SessionEvent, Settings, Step } from "../types.ts";
+import type { ActiveSession, Assessment, AssessmentId, Backup, Course, Progress, SessionEvent, Settings, Step } from "../types.ts";
 import type { App, OfflineState, Route } from "./contract.ts";
 
 /** Everything the store needs from outside, so tests can run it with a fake clock and database. */
@@ -24,15 +25,13 @@ export type View =
   /** `problem` is a plain-language storage failure, shown over the current screen. */
   | { k: "ready"; app: App; problem: string | null };
 
-type Change = Parameters<Store["commit"]>[0];
-
 /** Active time is written at most this often. Every other event is written at once. */
 export const TICK_SAVE_MS = 5000;
 const NOT_SAVED = "That could not be saved. Your earlier progress is safe. Check that your iPhone has free space, then try again.";
+/** Storage errors that already carry a sentence for the learner. */
+const plain = (e: unknown, otherwise: string) => (e instanceof StoreError ? e.message : otherwise);
 const OFFLINE_START: OfflineState = { status: "starting", done: 0, total: 0, bytesDone: 0, bytesTotal: 0, updateReady: false, version: "" };
 
-/** One review per card per session. The fixed id makes the database refuse a duplicate even if this file has a bug. */
-const reviewId = (a: ActiveSession, cardId: string) => `${a.id}:${cardId}`;
 const put = <T extends { id: string }>(list: T[], items: T[]): T[] => {
   if (!items.length) return list;
   const m = new Map(items.map((x) => [x.id, x]));
@@ -54,16 +53,6 @@ const applied = (p: Progress, c: Change): Progress => {
   return n;
 };
 
-/** Small seeded shuffle, so an assessment order is random but reproducible from its seed. */
-function shuffled<T>(list: T[], seed: number): T[] {
-  const a = [...list]; let s = seed >>> 0;
-  for (let i = a.length - 1; i > 0; i--) {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    const j = Math.floor((s / 2 ** 32) * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 /** Both minimal-pair tests use the same seed: day 15 repeats the day 0 test exactly. */
 export const PAIR_TEST_SEED = 20260;
 
@@ -105,7 +94,7 @@ export function createAppStore(deps: Deps) {
   const inQueue = <T>(fn: () => Promise<T>): Promise<T> => { const r = tail.then(fn); tail = r.catch(() => {}); return r; };
   /** Writes one transaction, then updates memory. On failure nothing changes and the screen stays. */
   async function commit(c: Change): Promise<boolean> {
-    try { await db.commit(c); } catch (e) { console.error("Commit failed", e); problem = NOT_SAVED; emit(); return false; }
+    try { await db.commit(c); } catch (e) { console.error("Commit failed", e); problem = plain(e, NOT_SAVED); emit(); return false; }
     progress = applied(progress, c); problem = null;
     if (c.active !== undefined) savedTickAt = deps.now().getTime();
     emit();
@@ -113,12 +102,7 @@ export function createAppStore(deps: Deps) {
   }
 
   /* ── Session helpers ── */
-  const reviewOf = (a: ActiveSession, cardId: string): Review | undefined => { const id = reviewId(a, cardId); return progress.reviews.find((r) => r.id === id); };
-  /** The review already stored for the scheduled card on screen, when the learner is still reading its answer. */
-  const answered = (a: ActiveSession): Review | undefined => {
-    const s = currentStep(a, course);
-    return s.k === "card" && s.phase !== "reask" ? reviewOf(a, s.cardId) : undefined;
-  };
+  const stored = (a: ActiveSession, cardId: string) => { const id = reviewId(a.id, cardId); return progress.reviews.some((r) => r.id === id); };
   /** Writes the new session state, or closes the session when it has ended. */
   const activeChange = (a: ActiveSession): Change => (a.ended ? { active: null, put: { sessions: [closeSession(a, deps.now())] } } : { active: a });
   async function saveActive(a: ActiveSession, extra: Change["put"] = {}) {
@@ -150,39 +134,33 @@ export function createAppStore(deps: Deps) {
     (rolloverTimer as { unref?(): void }).unref?.();
   }
 
-  /** Brings stored progress in line with the installed course. Never deletes anything. */
+  /** Fits stored progress to the installed course, and moves an unfinished session past anything that is no longer there. */
   async function reconcile() {
-    const entries = new Set(course.entries.map((e) => e.id));
-    const open = new Set(progress.issues.filter((i) => !i.resolved && i.cardId).map((i) => i.cardId!));
-    const cards: Card[] = [];
-    for (const c of progress.cards) {
-      const suspended = !entries.has(c.entryId) || open.has(c.id);
-      if (suspended !== c.suspended) cards.push({ ...c, suspended });
-    }
-    const change: Change = { put: { cards } };
-    let a = progress.active;
-    if (a) {
-      const known = new Set(progress.cards.map((c) => c.id)), gone = new Set(cards.filter((c) => c.suspended).map((c) => c.id));
-      const dialogue = course.dialogues.some((d) => d.id === a!.dialogueId);
-      if (!dialogue) { change.active = null; change.put!.sessions = [closeSession(a, deps.now())]; }
-      else {
-        for (const id of [...a.reviews, ...a.fresh, ...a.misses]) if (gone.has(id) || !known.has(id)) a = reduce(a, { e: "cardGone", cardId: id }, course);
+    const base = reconcileContent(progress, course), change: Change = { ...base, put: { ...base?.put } };
+    const was = progress.active;
+    if (was) {
+      const usable = new Set(applied(progress, change).cards.filter((c) => !c.suspended).map((c) => c.id));
+      let a = was;
+      if (course.dialogues.some((d) => d.id === was.dialogueId)) {
+        for (const id of new Set([...a.reviews, ...a.fresh, ...a.misses])) if (!usable.has(id)) a = reduce(a, { e: "cardGone", cardId: id }, course);
         // Reloaded while reading an answer: that card is already recorded, so move past it.
-        const r = answered(a);
-        if (r) a = reduce(a, { e: "graded", cardId: r.cardId, grade: r.grade }, course);
-        if (a !== progress.active) Object.assign(change, a.ended ? { active: null, put: { ...change.put, sessions: [closeSession(a, deps.now())] } } : { active: a });
+        if (a.pending) a = reduce(a, { e: "next", cardId: a.pending }, course);
+      }
+      if (a !== was || !course.dialogues.some((d) => d.id === was.dialogueId)) {
+        const closing = a.ended || a === was;
+        change.active = closing ? null : a;
+        if (closing) change.put!.sessions = [closeSession(a, deps.now())];
       }
     }
-    const s = progress.settings;
-    if (s.contentVersion !== course.contentVersion || !s.installedAt) change.settings = { ...s, contentVersion: course.contentVersion, installedAt: s.installedAt ?? iso() };
-    if (cards.length || change.settings || change.active !== undefined) await commit(change);
+    if (!progress.settings.installedAt) change.settings = { ...(change.settings ?? progress.settings), installedAt: iso() };
+    if (change.put!.cards || change.settings || change.active !== undefined) await commit(change);
   }
 
   function newAssessment(id: AssessmentId): Assessment {
-    const at = iso(), seed = deps.now().getTime();
+    const at = iso(), seed = `${id} ${at}`;
     const order =
-      id === "base-audio" ? shuffled(course.entries.map((e) => e.id), seed)
-      : id === "final-audio" ? shuffled(wordsMet(progress).filter((w) => course.entries.some((e) => e.id === w)), seed)
+      id === "base-audio" ? shuffle(course.entries.map((e) => e.id), rng(seed))
+      : id === "final-audio" ? shuffle(wordsMet(progress).filter((w) => course.entries.some((e) => e.id === w)), rng(seed))
       : id === "base-pairs" || id === "final-pairs" ? testPlan(course, PAIR_TEST_SEED)
       : id === "base-dialogue" ? course.tests.a.questions.map((_, i) => String(i))
       : id === "final-dialogue" ? course.tests.b.questions.map((_, i) => String(i))
@@ -210,42 +188,30 @@ export function createAppStore(deps: Deps) {
     grade: (cardId, grade, info, advance = true) => inQueue(async () => {
       const a = progress.active; if (!a) return;
       const step = currentStep(a, course);
-      if (step.k !== "card" || step.phase === "reask" || step.cardId !== cardId || reviewOf(a, cardId)) return;
+if (step.k !== "card" || step.phase === "reask" || step.cardId !== cardId || a.pending || stored(a, cardId)) return;
       const card = progress.cards.find((c) => c.id === cardId), entry = card && course.entries.find((e) => e.id === card.entryId);
       if (!card || !entry) return;
-      const at = iso();
-      const review: Review = {
-        id: reviewId(a, cardId), cardId, at, grade, ms: Math.max(0, Math.round(info.ms)), replays: info.replays, ...(info.typed === undefined ? {} : { typed: info.typed }),
-        day: a.day, gap: card.lastDay ? diffDays(card.lastDay, a.day) : null, first: !card.lastDay, sessionId: a.id,
-      };
+      const at = iso(), ms = Number.isFinite(info.ms) ? Math.max(0, Math.round(info.ms)) : 0;
+      const review = makeReview(card, { ...info, ms, grade, at, day: a.day, sessionId: a.id });
       const next = applyGrade(card, grade, a.day);
-      const cards = [next, ...unlockAfter(next, entry, review, put(progress.cards, [next]), at)];
-      if (advance) await saveActive(reduce(a, { e: "graded", cardId, grade }, course), { cards, reviews: [review] });
-      else await commit({ active: a, put: { cards, reviews: [review] } });
+      const cards = [next, ...unlockAfter(next, entry, review, progress.cards, at)];
+      await saveActive(reduce(a, { e: "graded", cardId, grade, advance }, course), { cards, reviews: [review] });
     }),
-    next: (cardId) => inQueue(async () => {
-      const a = progress.active, r = a && answered(a);
-      if (a && r?.cardId === cardId) await saveActive(reduce(a, { e: "graded", cardId, grade: r.grade }, course));
-    }),
+    next: (cardId) => actions.event({ e: "next", cardId }),
     event: (e: SessionEvent) => inQueue(async () => {
       const a = progress.active; if (!a) return;
-      let b = reduce(a, e, course);
+      const b = reduce(a, e, course);
       if (b === a) return;
-      if (e.e !== "tick") { await saveActive(b); return; }
-      const before = currentStep(a, course), changed = b.ended || b.block !== a.block || JSON.stringify(currentStep(b, course)) !== JSON.stringify(before);
-      if (changed && before.k !== "stay") {
-        // Time ran out while the learner was reading an answer: keep that answer's place in the session.
-        const r = answered(a);
-        if (r) b = reduce(reduce(a, { e: "graded", cardId: r.cardId, grade: r.grade }, course), e, course);
-        await saveActive(b);
-      } else if (deps.now().getTime() - savedTickAt >= TICK_SAVE_MS) await commit({ active: b });
+      const place = (x: ActiveSession) => { const { remainingMs: _r, ...rest } = currentStep(x, course) as Step & { remainingMs?: number }; return JSON.stringify([x.block, x.ended, rest]); };
+      // Time alone is written every few seconds. Anything that changes what is on screen is written at once.
+      if (e.e !== "tick" || place(a) !== place(b)) await saveActive(b);
+      else if (deps.now().getTime() - savedTickAt >= TICK_SAVE_MS) await commit({ active: b });
       else { progress = { ...progress, active: b }; emit(); }
     }),
     trial: (t) => inQueue(async () => { await commit({ put: { trials: [{ ...t, id: uid(), at: iso() }] } }); }),
     startAssessment: (id) => inQueue(async () => {
       await checkDay();
       const old = progress.assessments.find((x) => x.id === id);
-      if (old?.finishedAt) return;
       if (!old && !(await commit({ put: { assessments: [newAssessment(id)] } }))) return;
       assessmentId = id; route = "assessment"; emit();
     }),
@@ -292,7 +258,7 @@ export function createAppStore(deps: Deps) {
       try {
         // The storage promise belongs to this device, not to the file.
         await db.replaceAll({ cards, reviews, trials, sessions, assessments, issues, active, settings: { ...settings, persisted: progress.settings.persisted } });
-      } catch (e) { console.error("Restore failed", e); return { ok: false, message: "The backup could not be restored. Nothing was changed." }; }
+      } catch (e) { console.error("Restore failed", e); return { ok: false, message: plain(e, "The backup could not be restored. Nothing was changed.") }; }
       progress = await db.load(); problem = null; assessmentId = null;
       if (route === "session" || route === "assessment") route = "today";
       await reconcile(); await checkDay(); emit();
@@ -315,7 +281,7 @@ export function createAppStore(deps: Deps) {
       progress = await db.load();
     } catch (e) {
       console.error("Storage failed", e);
-      publish({ k: "fatal", title: "Your progress could not be opened", message: "Nothing was deleted. Close Mimi completely, open it again, and check that your iPhone has free space." }); return;
+      publish({ k: "fatal", title: "Your progress could not be opened", message: plain(e, "Nothing was deleted. Close Mimi completely, open it again, and check that your iPhone has free space.") }); return;
     }
     day = studyDay(deps.now());
     try { await inQueue(async () => { await checkDay(); await reconcile(); }); }

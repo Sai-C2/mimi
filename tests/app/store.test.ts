@@ -51,8 +51,12 @@ async function forward(r: Rig) {
   if (s.k === "card") await (s.phase === "reask" ? a.event({ e: "reasked", cardId: s.cardId }) : a.grade(s.cardId, "good", info));
   else if (s.k === "practice") await a.event(s.phase === "ear2" ? { e: "fillDone" } : { e: "practiceDone" });
   else if (s.k === "replay") await a.event({ e: "fillDone" });
-  else if (s.k === "dialogue") await a.event({ e: "dialogueStep" });
-  else if (s.k === "stay") { wait(60_000); await a.event({ e: "tick", ms: 60_000 }); }
+  else if (s.k === "dialogue") {
+    const d = r.app.course.dialogues.find((x) => x.id === s.dialogueId)!;
+    if (s.step === "questions") for (const [index, q] of d.questions.entries()) await a.event({ e: "answer", index, choice: q.answer });
+    if (s.step === "gaps") for (const [index, g] of d.gaps.entries()) await a.event({ e: "gap", index, choice: g.answer });
+    await a.event({ e: "dialogueStep", from: s.step });
+  } else if (s.k === "stay") { wait(60_000); await (s.remainingMs > 0 ? a.event({ e: "tick", ms: 60_000 }) : a.event({ e: "leaveDialogue" })); }
   else await a.event({ e: "finish" });
 }
 async function finish(r: Rig) { for (let i = 0; i < 400 && r.app.progress.active; i++) await forward(r); }
@@ -146,6 +150,7 @@ describe("reload in each block", () => {
       at(2, 20); rig = await reload(name, rig);
       await rig.app.actions.startSession(); await toBlock(rig, want);
       const before = rig.app.progress.active!, step = rig.app.step;
+      expect(step).not.toBeNull();
       const again = await reload(name, rig);
       expect(again.app.progress.active).toEqual(before);
       expect(again.app.today.k).toBe("resume");
