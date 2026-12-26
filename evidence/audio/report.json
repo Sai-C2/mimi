@@ -1,0 +1,2903 @@
+{
+ "passed": true,
+ "engine": "VOICEVOX Nemo Engine 0.26.0",
+ "heardByAPerson": false,
+ "clips": 879,
+ "files": 873,
+ "bytes": 8832000,
+ "kinds": {
+  "word": 200,
+  "example": 100,
+  "say": 1,
+  "line": 74,
+  "slow": 54,
+  "gap": 35,
+  "gram": 14,
+  "pair": 400,
+  "check": 1
+ },
+ "voices": {
+  "f1": {
+   "clips": 225,
+   "medianPitchHz": 232,
+   "medianLufs": -18
+  },
+  "f2": {
+   "clips": 201,
+   "medianPitchHz": 252,
+   "medianLufs": -18
+  },
+  "m1": {
+   "clips": 211,
+   "medianPitchHz": 144,
+   "medianLufs": -18
+  },
+  "m2": {
+   "clips": 142,
+   "medianPitchHz": 116,
+   "medianLufs": -18
+  },
+  "held": {
+   "clips": 80,
+   "medianPitchHz": 266,
+   "medianLufs": -18
+  },
+  "ta1": {
+   "clips": 8,
+   "medianPitchHz": 203,
+   "medianLufs": -18
+  },
+  "ta2": {
+   "clips": 6,
+   "medianPitchHz": 231,
+   "medianLufs": -18
+  },
+  "ta3": {
+   "clips": 6,
+   "medianPitchHz": 127,
+   "medianLufs": -18.1
+  }
+ },
+ "courseReferences": 478,
+ "loudness": {
+  "target": -18,
+  "min": -18.45,
+  "median": -18.01,
+  "max": -17.79,
+  "mean": -18.02,
+  "sd": 0.06
+ },
+ "truePeak": {
+  "min": -8.82,
+  "median": -3.23,
+  "max": -1.45
+ },
+ "leadMs": {
+  "min": 20,
+  "median": 53,
+  "max": 88
+ },
+ "tailMs": {
+  "min": 97,
+  "median": 131,
+  "max": 201
+ },
+ "questions": {
+  "clips": 93,
+  "questions": 96,
+  "riseSemitones": {
+   "min": 2.6,
+   "median": 5.8,
+   "max": 10
+  }
+ },
+ "slow": {
+  "clips": 54,
+  "timesLonger": {
+   "min": 1.29,
+   "median": 1.34,
+   "max": 1.36
+  }
+ },
+ "contrasts": {
+  "voicing": {
+   "measured": 40,
+   "what": "voicing starts earlier by",
+   "neededMs": 15,
+   "medianDifferenceMs": 67.5,
+   "smallestMs": 17.5,
+   "smallestIn": "voicing-7/f2",
+   "weak": [],
+   "medianMelodyGapSemitones": 0.6
+  },
+  "long": {
+   "measured": 40,
+   "what": "the end of the word comes later by",
+   "neededMs": 60,
+   "medianDifferenceMs": 95,
+   "smallestMs": 70,
+   "smallestIn": "long-1/f2",
+   "weak": [],
+   "medianMelodyGapSemitones": 0.6
+  },
+  "sokuon": {
+   "measured": 40,
+   "what": "silent closure",
+   "neededMs": 50,
+   "medianDifferenceMs": 131.3,
+   "smallestMs": 102.5,
+   "smallestIn": "sokuon-6/m1",
+   "weak": [],
+   "medianMelodyGapSemitones": 0.4
+  },
+  "nasal": {
+   "measured": 40,
+   "what": "the end of the word comes later by",
+   "neededMs": 40,
+   "medianDifferenceMs": 95,
+   "smallestMs": 57.5,
+   "smallestIn": "nasal-2/held",
+   "weak": [],
+   "medianMelodyGapSemitones": 0.6
+  },
+  "ra-na": {
+   "measured": 40,
+   "what": "murmur before the vowel",
+   "neededMs": 15,
+   "medianDifferenceMs": 36.3,
+   "smallestMs": 20,
+   "smallestIn": "ra-na-1/m2",
+   "weak": [],
+   "medianMelodyGapSemitones": 0.6
+  }
+ },
+ "corrections": {
+  "joubu": {
+   "kind": "reading",
+   "reason": "丈夫 alone was read じょうふ. The course teaches じょうぶ (flat).",
+   "clips": [
+    "word/w037/f1",
+    "word/w037/m2"
+   ]
+  },
+  "shizuka": {
+   "kind": "reading",
+   "reason": "静か alone was read しずかか.",
+   "clips": [
+    "word/w040/f2",
+    "word/w040/m1"
+   ]
+  },
+  "atm": {
+   "kind": "reading",
+   "reason": "ＡＴＭ is said エーティーエム with a long e.",
+   "clips": [
+    "word/w018/f2",
+    "word/w018/m1",
+    "example/w018",
+    "line/d2/0",
+    "slow/d2/0",
+    "gap/d2/0"
+   ]
+  },
+  "kirei": {
+   "kind": "reading",
+   "reason": "きれい is said with a long e in normal speech, like えいが, which the analyser already does.",
+   "clips": [
+    "word/w038/f2",
+    "word/w038/m1",
+    "example/w038",
+    "line/d3/4",
+    "slow/d3/4"
+   ]
+  },
+  "nanji": {
+   "kind": "accent",
+   "reason": "何時 drops after な. ん cannot carry the drop.",
+   "clips": [
+    "example/w005",
+    "example/w043",
+    "example/w044",
+    "line/d1/6",
+    "slow/d1/6",
+    "line/d4/1",
+    "slow/d4/1",
+    "line/d6/6",
+    "slow/d6/6",
+    "line/tb/2"
+   ]
+  },
+  "juuji": {
+   "kind": "accent",
+   "reason": "十時 drops after じゅ. The second half of a long vowel cannot carry the drop.",
+   "clips": [
+    "line/d1/7",
+    "slow/d1/7",
+    "gap/d1/4"
+   ]
+  },
+  "senen": {
+   "kind": "accent",
+   "reason": "八千円 and 三千円 drop after せ / ぜ. ん cannot carry the drop.",
+   "clips": [
+    "line/d3/1",
+    "slow/d3/1",
+    "line/d3/5",
+    "slow/d3/5"
+   ]
+  },
+  "sanjuppun": {
+   "kind": "accent",
+   "reason": "三十分 drops after じゅ. っ cannot carry the drop.",
+   "clips": [
+    "line/d4/6",
+    "slow/d4/6"
+   ]
+  },
+  "sannin": {
+   "kind": "accent",
+   "reason": "三人 drops after に.",
+   "clips": [
+    "line/tb/3"
+   ]
+  },
+  "juuichiji": {
+   "kind": "accent",
+   "reason": "十一時 is one word with one drop, after ち.",
+   "clips": [
+    "example/w008"
+   ]
+  },
+  "juuniji": {
+   "kind": "accent",
+   "reason": "十二時 is one word with one drop, after に.",
+   "clips": [
+    "line/d4/4",
+    "slow/d4/4"
+   ]
+  },
+  "hirugohan": {
+   "kind": "accent",
+   "reason": "昼ご飯 is one word with one drop, after ご.",
+   "clips": [
+    "word/w048/f2",
+    "word/w048/m1",
+    "example/w048",
+    "example/w054",
+    "line/d4/3",
+    "slow/d4/3",
+    "gap/d4/3"
+   ]
+  },
+  "mainichi": {
+   "kind": "accent",
+   "reason": "毎日 drops after ま. The analyser does this inside sentences but not for the word alone.",
+   "clips": [
+    "word/w094/f2",
+    "word/w094/m1"
+   ]
+  },
+  "mainichi-nihongo": {
+   "kind": "accent",
+   "reason": "毎日 and 日本語 are separate phrases.",
+   "clips": [
+    "example/w058"
+   ]
+  },
+  "mainichi-game": {
+   "kind": "accent",
+   "reason": "毎日 and ゲーム are separate phrases.",
+   "clips": [
+    "example/w094"
+   ]
+  },
+  "mainichi-renshuu": {
+   "kind": "accent",
+   "reason": "毎日 and 練習 are separate phrases, and 練習 is flat.",
+   "clips": [
+    "line/d7/3",
+    "slow/d7/3"
+   ]
+  },
+  "chizu": {
+   "kind": "accent",
+   "reason": "地図 lost its own drop when joined to ありません.",
+   "clips": [
+    "line/d2/5",
+    "slow/d2/5",
+    "gap/d2/3"
+   ]
+  },
+  "ano-kuroi": {
+   "kind": "accent",
+   "reason": "黒い drops after ろ.",
+   "clips": [
+    "gap/d3/0"
+   ]
+  },
+  "osake": {
+   "kind": "accent",
+   "reason": "お酒 is flat.",
+   "clips": [
+    "example/w093"
+   ]
+  },
+  "dete": {
+   "kind": "accent",
+   "reason": "出て drops after で.",
+   "clips": [
+    "line/ta/6",
+    "line/tb/6"
+   ]
+  },
+  "mai": {
+   "kind": "accent",
+   "reason": "The name Mai drops after ま.",
+   "clips": [
+    "line/d7/0",
+    "slow/d7/0"
+   ]
+  },
+  "yama": {
+   "kind": "accent",
+   "reason": "The restaurant's name must be heard as レストラン plus やま.",
+   "clips": [
+    "line/tb/0"
+   ]
+  },
+  "kotoba-nai": {
+   "kind": "accent",
+   "reason": "ない needs its own phrase so the question can rise on it.",
+   "clips": [
+    "line/d6/4",
+    "slow/d6/4"
+   ]
+  },
+  "noun-suru": {
+   "kind": "phrasing",
+   "reason": "Noun plus する is one phrase.",
+   "clips": [
+    "example/w058",
+    "example/w060",
+    "say/w060",
+    "example/w075",
+    "example/w095",
+    "example/w099",
+    "line/d7/3",
+    "slow/d7/3",
+    "line/d7/6",
+    "slow/d7/6",
+    "gap/d7/1",
+    "gap/d7/3",
+    "gram/d7/1",
+    "line/tb/1"
+   ]
+  },
+  "te-iru-flat": {
+   "kind": "phrasing",
+   "reason": "て-form plus いる is one phrase. After a flat verb it stays flat.",
+   "clips": [
+    "example/w090",
+    "example/w091",
+    "example/w094",
+    "example/w095",
+    "example/w096",
+    "example/w099",
+    "example/w100",
+    "line/d7/0",
+    "slow/d7/0",
+    "line/d7/1",
+    "slow/d7/1",
+    "line/d7/3",
+    "slow/d7/3",
+    "line/d7/6",
+    "slow/d7/6",
+    "gap/d7/0",
+    "gap/d7/1",
+    "gap/d7/3",
+    "gram/d7/1",
+    "line/tb/9"
+   ]
+  },
+  "te-iru-drop": {
+   "kind": "phrasing",
+   "reason": "て-form plus いる is one phrase. The verb's own drop is the only one.",
+   "clips": [
+    "example/w097",
+    "example/w098",
+    "line/d7/5",
+    "slow/d7/5",
+    "gap/d7/2",
+    "gap/d7/4",
+    "gram/d7/0",
+    "line/ta/9"
+   ]
+  },
+  "te-kudasai": {
+   "kind": "phrasing",
+   "reason": "A flat て-form plus ください is one phrase.",
+   "clips": [
+    "example/w061",
+    "example/w066",
+    "example/w068",
+    "example/w072",
+    "example/w075",
+    "line/d5/3",
+    "slow/d5/3",
+    "line/d5/6",
+    "slow/d5/6",
+    "gap/d5/4"
+   ]
+  },
+  "kono-ano": {
+   "kind": "phrasing",
+   "reason": "この and あの lean on the next word.",
+   "clips": [
+    "example/w029",
+    "example/w033",
+    "example/w046",
+    "example/w068",
+    "example/w073",
+    "example/w080",
+    "example/w086",
+    "line/d2/3",
+    "slow/d2/3",
+    "line/d3/0",
+    "slow/d3/0",
+    "line/d3/3",
+    "slow/d3/3",
+    "gap/d3/3",
+    "line/d5/2",
+    "slow/d5/2",
+    "line/d6/0",
+    "slow/d6/0"
+   ]
+  }
+ },
+ "pairLengths": {
+  "long": 0.1,
+  "sokuon": 0.12,
+  "nasal": 0.1,
+  "nasalOverOnset": 0.09,
+  "tapMax": 0.045,
+  "murmurMin": 0.075
+ },
+ "pairSounds": {
+  "voicing-1/b/f1": {
+   "seconds": 0.1,
+   "reason": "f1 said で with no hum before the release, almost like て. At this length it hums first."
+  },
+  "voicing-2/b/f1": {
+   "seconds": 0.1,
+   "reason": "f1 said だ with no hum before the release. At this length it hums first."
+  },
+  "voicing-6/a/f1": {
+   "seconds": 0.08,
+   "reason": "f1's パ had little breath after the release."
+  },
+  "voicing-7/a/f1": {
+   "seconds": 0.08,
+   "reason": "f1's た had little breath after the release."
+  },
+  "voicing-7/b/f1": {
+   "seconds": 0.1,
+   "reason": "f1 said だ with no hum before the release. At this length it hums first."
+  },
+  "voicing-7/a/f2": {
+   "seconds": 0.05,
+   "reason": "f2's た had little breath after the release at the engine's length."
+  },
+  "voicing-8/b/f1": {
+   "seconds": 0.06,
+   "reason": "f1 said で with no hum before the release. At this length it hums first."
+  },
+  "voicing-8/b/m2": {
+   "seconds": 0.06,
+   "reason": "m2 said で with no hum before the release. At this length it hums first."
+  },
+  "voicing-8/a/f1": {
+   "seconds": 0.06,
+   "reason": "f1's て had little breath after the release."
+  },
+  "long-1/b/held": {
+   "seconds": 0.14,
+   "reason": "The long あ came out shorter than in the other voices."
+  },
+  "long-4/b/m2": {
+   "seconds": 0.13,
+   "reason": "m2 lets word endings fade, which hid part of the long あ."
+  },
+  "long-7/b/f2": {
+   "seconds": 0.15,
+   "reason": "f2 stretched くろ, so くろう needed a clearer long お."
+  },
+  "long-7/a/m2": {
+   "seconds": 0.13,
+   "pitches": [
+    4.95,
+    4.75
+   ],
+   "reason": "m2 let くろ sink so low that its ending was barely voiced."
+  },
+  "long-7/b/m2": {
+   "seconds": 0.13,
+   "pitches": [
+    4.95,
+    4.75,
+    4.72
+   ],
+   "reason": "m2 let the long お sink so low that it was barely voiced, whatever its length."
+  },
+  "long-8/a/m2": {
+   "seconds": 0.12,
+   "reason": "m2 stretched ご on its own until it was as long as ごう."
+  },
+  "long-8/b/m2": {
+   "seconds": 0.2,
+   "pitches": [
+    4.78,
+    4.7
+   ],
+   "reason": "m2 said ごう so low that the second half was barely voiced."
+  },
+  "nasal-1/b/m2": {
+   "seconds": 0.21,
+   "reason": "m2 made ん here no longer than the に of あに."
+  },
+  "nasal-4/b/m2": {
+   "seconds": 0.13,
+   "reason": "m2's ん was short against the other voices."
+  },
+  "nasal-5/b/m2": {
+   "seconds": 0.2,
+   "reason": "m2's ん was short against the other voices."
+  },
+  "nasal-6/b/m2": {
+   "seconds": 0.15,
+   "reason": "m2's ん was too short to measure."
+  },
+  "nasal-8/b/m2": {
+   "seconds": 0.17,
+   "reason": "m2's ん was too short to measure."
+  },
+  "ra-na-3/b/m1": {
+   "seconds": 0.1,
+   "reason": "m1's な hummed no longer than its ら."
+  },
+  "ra-na-4/b/m1": {
+   "seconds": 0.1,
+   "reason": "m1's な hummed only a little longer than its ら."
+  },
+  "ra-na-6/b/f2": {
+   "seconds": 0.1,
+   "reason": "f2's な hummed only a little longer than its ら."
+  },
+  "ra-na-8/b/f2": {
+   "seconds": 0.14,
+   "reason": "f2 starts な softly, so the hum was too short to measure."
+  }
+ },
+ "pairs": [
+  {
+   "id": "voicing-1",
+   "contrast": "voicing",
+   "words": "てんき / でんき",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": -30,
+     "b": 65,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 95,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.2
+    },
+    "f2": {
+     "a": -55,
+     "b": -25,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 30,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "m1": {
+     "a": -30,
+     "b": 42.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 72.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    },
+    "m2": {
+     "a": -37.5,
+     "b": 30,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 67.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.1
+    },
+    "held": {
+     "a": -17.5,
+     "b": 50,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 67.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.4
+    }
+   }
+  },
+  {
+   "id": "voicing-2",
+   "contrast": "voicing",
+   "words": "たいがく / だいがく",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": -27.5,
+     "b": 10,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 37.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "f2": {
+     "a": -70,
+     "b": -15,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 55,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m1": {
+     "a": -17.5,
+     "b": 40,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 57.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.8
+    },
+    "m2": {
+     "a": -22.5,
+     "b": 35,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 57.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "held": {
+     "a": -17.5,
+     "b": 52.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 70,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1
+    }
+   }
+  },
+  {
+   "id": "voicing-3",
+   "contrast": "voicing",
+   "words": "きん / ぎん",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": -82.5,
+     "b": -27.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 55,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    },
+    "f2": {
+     "a": -137.5,
+     "b": -57.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 80,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "m1": {
+     "a": -60,
+     "b": 40,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 100,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.3
+    },
+    "m2": {
+     "a": -72.5,
+     "b": -22.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 50,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "held": {
+     "a": -77.5,
+     "b": 52.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 130,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.9
+    }
+   }
+  },
+  {
+   "id": "voicing-4",
+   "contrast": "voicing",
+   "words": "かん / がん",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": -52.5,
+     "b": -20,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 32.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "f2": {
+     "a": -102.5,
+     "b": -42.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 60,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "m1": {
+     "a": -52.5,
+     "b": 45,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 97.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.8
+    },
+    "m2": {
+     "a": -45,
+     "b": 25,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 70,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "held": {
+     "a": -67.5,
+     "b": 57.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 125,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.2
+    }
+   }
+  },
+  {
+   "id": "voicing-5",
+   "contrast": "voicing",
+   "words": "ふた / ぶた",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": -135,
+     "b": -25,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 110,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "f2": {
+     "a": -125,
+     "b": -30,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 95,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.1
+    },
+    "m1": {
+     "a": -75,
+     "b": 12.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 87.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "m2": {
+     "a": -70,
+     "b": 27.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 97.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.8
+    },
+    "held": {
+     "a": -117.5,
+     "b": 55,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 172.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.2
+    }
+   }
+  },
+  {
+   "id": "voicing-6",
+   "contrast": "voicing",
+   "words": "パス / バス",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": -47.5,
+     "b": -22.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 25,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    },
+    "f2": {
+     "a": -35,
+     "b": -12.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 22.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m1": {
+     "a": -20,
+     "b": 52.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 72.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m2": {
+     "a": -25,
+     "b": 35,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 60,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.8
+    },
+    "held": {
+     "a": -17.5,
+     "b": 57.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 75,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.2
+    }
+   }
+  },
+  {
+   "id": "voicing-7",
+   "contrast": "voicing",
+   "words": "たく / だく",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": -40,
+     "b": 0,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 40,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "f2": {
+     "a": -30,
+     "b": -12.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 17.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m1": {
+     "a": -25,
+     "b": 45,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 70,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.9
+    },
+    "m2": {
+     "a": -25,
+     "b": 27.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 52.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "held": {
+     "a": -12.5,
+     "b": 50,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 62.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    }
+   }
+  },
+  {
+   "id": "voicing-8",
+   "contrast": "voicing",
+   "words": "てんし / でんし",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": -40,
+     "b": 20,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 60,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "f2": {
+     "a": -52.5,
+     "b": -20,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 32.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "m1": {
+     "a": -30,
+     "b": 42.5,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 72.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 2
+    },
+    "m2": {
+     "a": -27.5,
+     "b": 55,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 82.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.1
+    },
+    "held": {
+     "a": -17.5,
+     "b": 50,
+     "unit": "ms",
+     "what": "voicing starts earlier by",
+     "difference": 67.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.2
+    }
+   }
+  },
+  {
+   "id": "long-1",
+   "contrast": "long",
+   "words": "おばさん / おばあさん",
+   "sameAccent": false,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 92.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 92.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 2
+    },
+    "f2": {
+     "a": 0,
+     "b": 70,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 70,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 1.9
+    },
+    "m1": {
+     "a": 0,
+     "b": 90,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 90,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 2
+    },
+    "m2": {
+     "a": 0,
+     "b": 75,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 75,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 1.1
+    },
+    "held": {
+     "a": 0,
+     "b": 90,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 90,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 2.1
+    }
+   }
+  },
+  {
+   "id": "long-2",
+   "contrast": "long",
+   "words": "ここ / こうこう",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 175,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 175,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "f2": {
+     "a": 0,
+     "b": 182.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 182.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m1": {
+     "a": 0,
+     "b": 165,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 165,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 1.9
+    },
+    "m2": {
+     "a": 0,
+     "b": 130,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 130,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 2.3
+    },
+    "held": {
+     "a": 0,
+     "b": 222.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 222.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    }
+   }
+  },
+  {
+   "id": "long-3",
+   "contrast": "long",
+   "words": "ビル / ビール",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 87.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 87.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "f2": {
+     "a": 0,
+     "b": 107.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 107.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.1
+    },
+    "m1": {
+     "a": 0,
+     "b": 97.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 97.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 1.6
+    },
+    "m2": {
+     "a": 0,
+     "b": 82.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 82.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 2.5
+    },
+    "held": {
+     "a": 0,
+     "b": 95,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 95,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    }
+   }
+  },
+  {
+   "id": "long-4",
+   "contrast": "long",
+   "words": "かど / カード",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 90,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 90,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "f2": {
+     "a": 0,
+     "b": 95,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 95,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "m1": {
+     "a": 0,
+     "b": 75,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 75,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "m2": {
+     "a": 0,
+     "b": 125,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 125,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "held": {
+     "a": 0,
+     "b": 95,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 95,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    }
+   }
+  },
+  {
+   "id": "long-5",
+   "contrast": "long",
+   "words": "とる / とおる",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 90,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 90,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "f2": {
+     "a": 0,
+     "b": 95,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 95,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m1": {
+     "a": 0,
+     "b": 97.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 97.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "m2": {
+     "a": 0,
+     "b": 87.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 87.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "held": {
+     "a": 0,
+     "b": 105,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 105,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    }
+   }
+  },
+  {
+   "id": "long-6",
+   "contrast": "long",
+   "words": "ちず / チーズ",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 92.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 92.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "f2": {
+     "a": 0,
+     "b": 105,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 105,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m1": {
+     "a": 0,
+     "b": 92.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 92.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "m2": {
+     "a": 0,
+     "b": 90,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 90,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "held": {
+     "a": 0,
+     "b": 97.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 97.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    }
+   }
+  },
+  {
+   "id": "long-7",
+   "contrast": "long",
+   "words": "くろ / くろう",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 95,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 95,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 1.2
+    },
+    "f2": {
+     "a": 0,
+     "b": 97.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 97.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "m1": {
+     "a": 0,
+     "b": 75,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 75,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 2.1
+    },
+    "m2": {
+     "a": 0,
+     "b": 125,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 125,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "held": {
+     "a": 0,
+     "b": 122.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 122.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.9
+    }
+   }
+  },
+  {
+   "id": "long-8",
+   "contrast": "long",
+   "words": "ご / ごう",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 142.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 142.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "f2": {
+     "a": 0,
+     "b": 110,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 110,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "m1": {
+     "a": 0,
+     "b": 75,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 75,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "m2": {
+     "a": 0,
+     "b": 212.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 212.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 1.5
+    },
+    "held": {
+     "a": 0,
+     "b": 182.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 182.5,
+     "needed": 60,
+     "ok": true,
+     "melodyGapSemitones": 2.2
+    }
+   }
+  },
+  {
+   "id": "sokuon-1",
+   "contrast": "sokuon",
+   "words": "きて / きって",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 80,
+     "b": 197.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 117.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.1
+    },
+    "f2": {
+     "a": 90,
+     "b": 242.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 152.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "m1": {
+     "a": 22.5,
+     "b": 167.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 145,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m2": {
+     "a": 42.5,
+     "b": 167.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 125,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 2.4
+    },
+    "held": {
+     "a": 87.5,
+     "b": 210,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 122.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    }
+   }
+  },
+  {
+   "id": "sokuon-2",
+   "contrast": "sokuon",
+   "words": "かた / かった",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 72.5,
+     "b": 185,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 112.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "f2": {
+     "a": 37.5,
+     "b": 297.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 260,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "m1": {
+     "a": 52.5,
+     "b": 162.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 110,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    },
+    "m2": {
+     "a": 42.5,
+     "b": 185,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 142.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "held": {
+     "a": 100,
+     "b": 237.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 137.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    }
+   }
+  },
+  {
+   "id": "sokuon-3",
+   "contrast": "sokuon",
+   "words": "かこ / かっこ",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 77.5,
+     "b": 185,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 107.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "f2": {
+     "a": 82.5,
+     "b": 272.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 190,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "m1": {
+     "a": 47.5,
+     "b": 175,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 127.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "m2": {
+     "a": 67.5,
+     "b": 190,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 122.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 1.1
+    },
+    "held": {
+     "a": 85,
+     "b": 217.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 132.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    }
+   }
+  },
+  {
+   "id": "sokuon-4",
+   "contrast": "sokuon",
+   "words": "せかい / せっかい",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 65,
+     "b": 182.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 117.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "f2": {
+     "a": 80,
+     "b": 212.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 132.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.1
+    },
+    "m1": {
+     "a": 32.5,
+     "b": 165,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 132.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 1.5
+    },
+    "m2": {
+     "a": 45,
+     "b": 200,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 155,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.8
+    },
+    "held": {
+     "a": 72.5,
+     "b": 210,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 137.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    }
+   }
+  },
+  {
+   "id": "sokuon-5",
+   "contrast": "sokuon",
+   "words": "いた / いった",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 80,
+     "b": 205,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 125,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "f2": {
+     "a": 105,
+     "b": 395,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 290,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "m1": {
+     "a": 45,
+     "b": 177.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 132.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    },
+    "m2": {
+     "a": 47.5,
+     "b": 205,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 157.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 2.6
+    },
+    "held": {
+     "a": 90,
+     "b": 260,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 170,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    }
+   }
+  },
+  {
+   "id": "sokuon-6",
+   "contrast": "sokuon",
+   "words": "きた / きった",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 72.5,
+     "b": 185,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 112.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.1
+    },
+    "f2": {
+     "a": 92.5,
+     "b": 245,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 152.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "m1": {
+     "a": 65,
+     "b": 167.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 102.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 3.7
+    },
+    "m2": {
+     "a": 35,
+     "b": 165,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 130,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 1.8
+    },
+    "held": {
+     "a": 90,
+     "b": 207.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 117.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    }
+   }
+  },
+  {
+   "id": "sokuon-7",
+   "contrast": "sokuon",
+   "words": "まて / まって",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 92.5,
+     "b": 210,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 117.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "f2": {
+     "a": 97.5,
+     "b": 282.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 185,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "m1": {
+     "a": 42.5,
+     "b": 177.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 135,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.9
+    },
+    "m2": {
+     "a": 87.5,
+     "b": 210,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 122.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "held": {
+     "a": 92.5,
+     "b": 227.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 135,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    }
+   }
+  },
+  {
+   "id": "sokuon-8",
+   "contrast": "sokuon",
+   "words": "しゅちょう / しゅっちょう",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 77.5,
+     "b": 182.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 105,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "f2": {
+     "a": 75,
+     "b": 190,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 115,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m1": {
+     "a": 37.5,
+     "b": 170,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 132.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "m2": {
+     "a": 65,
+     "b": 177.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 112.5,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "held": {
+     "a": 72.5,
+     "b": 192.5,
+     "unit": "ms",
+     "what": "silent closure",
+     "difference": 120,
+     "needed": 50,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    }
+   }
+  },
+  {
+   "id": "nasal-1",
+   "contrast": "nasal",
+   "words": "あに / あんい",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 82.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 82.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 1.2
+    },
+    "f2": {
+     "a": 0,
+     "b": 142.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 142.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    },
+    "m1": {
+     "a": 0,
+     "b": 87.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 87.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 2.4
+    },
+    "m2": {
+     "a": 0,
+     "b": 105,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 105,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 1.9
+    },
+    "held": {
+     "a": 0,
+     "b": 117.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 117.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 1.7
+    }
+   }
+  },
+  {
+   "id": "nasal-2",
+   "contrast": "nasal",
+   "words": "かじ / かんじ",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 90,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 90,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "f2": {
+     "a": 0,
+     "b": 107.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 107.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "m1": {
+     "a": 0,
+     "b": 85,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 85,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 1.1
+    },
+    "m2": {
+     "a": 0,
+     "b": 85,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 85,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 1.5
+    },
+    "held": {
+     "a": 0,
+     "b": 57.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 57.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    }
+   }
+  },
+  {
+   "id": "nasal-3",
+   "contrast": "nasal",
+   "words": "しどう / しんどう",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 100,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 100,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "f2": {
+     "a": 0,
+     "b": 127.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 127.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.8
+    },
+    "m1": {
+     "a": 0,
+     "b": 95,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 95,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    },
+    "m2": {
+     "a": 0,
+     "b": 85,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 85,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 1.3
+    },
+    "held": {
+     "a": 0,
+     "b": 107.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 107.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    }
+   }
+  },
+  {
+   "id": "nasal-4",
+   "contrast": "nasal",
+   "words": "たにん / たんにん",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 102.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 102.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.1
+    },
+    "f2": {
+     "a": 0,
+     "b": 102.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 102.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "m1": {
+     "a": 0,
+     "b": 92.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 92.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "m2": {
+     "a": 0,
+     "b": 115,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 115,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.9
+    },
+    "held": {
+     "a": 0,
+     "b": 95,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 95,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    }
+   }
+  },
+  {
+   "id": "nasal-5",
+   "contrast": "nasal",
+   "words": "きねん / きんえん",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 107.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 107.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "f2": {
+     "a": 0,
+     "b": 80,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 80,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "m1": {
+     "a": 0,
+     "b": 80,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 80,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "m2": {
+     "a": 0,
+     "b": 120,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 120,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 1.9
+    },
+    "held": {
+     "a": 0,
+     "b": 85,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 85,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    }
+   }
+  },
+  {
+   "id": "nasal-6",
+   "contrast": "nasal",
+   "words": "しかい / しんかい",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 95,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 95,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "f2": {
+     "a": 0,
+     "b": 162.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 162.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "m1": {
+     "a": 0,
+     "b": 95,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 95,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 1.2
+    },
+    "m2": {
+     "a": 0,
+     "b": 110,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 110,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 1.3
+    },
+    "held": {
+     "a": 0,
+     "b": 102.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 102.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    }
+   }
+  },
+  {
+   "id": "nasal-7",
+   "contrast": "nasal",
+   "words": "かだい / かんだい",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 92.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 92.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "f2": {
+     "a": 0,
+     "b": 105,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 105,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m1": {
+     "a": 0,
+     "b": 97.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 97.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "m2": {
+     "a": 0,
+     "b": 90,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 90,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.9
+    },
+    "held": {
+     "a": 0,
+     "b": 70,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 70,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    }
+   }
+  },
+  {
+   "id": "nasal-8",
+   "contrast": "nasal",
+   "words": "きこう / きんこう",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 95,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 95,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "f2": {
+     "a": 0,
+     "b": 90,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 90,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "m1": {
+     "a": 0,
+     "b": 87.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 87.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 1.2
+    },
+    "m2": {
+     "a": 0,
+     "b": 147.5,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 147.5,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 1.5
+    },
+    "held": {
+     "a": 0,
+     "b": 85,
+     "unit": "ms",
+     "what": "the end of the word comes later by",
+     "difference": 85,
+     "needed": 40,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    }
+   }
+  },
+  {
+   "id": "ra-na-1",
+   "contrast": "ra-na",
+   "words": "はら / はな",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 30,
+     "b": 87.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 57.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "f2": {
+     "a": 37.5,
+     "b": 85,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 47.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m1": {
+     "a": 0,
+     "b": 52.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 52.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    },
+    "m2": {
+     "a": 35,
+     "b": 55,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 20,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "held": {
+     "a": 17.5,
+     "b": 105,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 87.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    }
+   }
+  },
+  {
+   "id": "ra-na-2",
+   "contrast": "ra-na",
+   "words": "つら / つな",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 15,
+     "b": 80,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 65,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "f2": {
+     "a": 72.5,
+     "b": 105,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 32.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "m1": {
+     "a": 37.5,
+     "b": 70,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 32.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "m2": {
+     "a": 42.5,
+     "b": 80,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 37.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    },
+    "held": {
+     "a": 25,
+     "b": 97.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 72.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    }
+   }
+  },
+  {
+   "id": "ra-na-3",
+   "contrast": "ra-na",
+   "words": "ライス / ナイス",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 5,
+     "b": 45,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 40,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.9
+    },
+    "f2": {
+     "a": 2.5,
+     "b": 37.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 35,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "m1": {
+     "a": 40,
+     "b": 62.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 22.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.3
+    },
+    "m2": {
+     "a": 10,
+     "b": 37.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 27.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.3
+    },
+    "held": {
+     "a": 20,
+     "b": 67.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 47.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.1
+    }
+   }
+  },
+  {
+   "id": "ra-na-4",
+   "contrast": "ra-na",
+   "words": "ライフ / ナイフ",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 47.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 47.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.2
+    },
+    "f2": {
+     "a": 2.5,
+     "b": 45,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 42.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.1
+    },
+    "m1": {
+     "a": 30,
+     "b": 65,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 35,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.8
+    },
+    "m2": {
+     "a": 2.5,
+     "b": 35,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 32.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "held": {
+     "a": 12.5,
+     "b": 60,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 47.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    }
+   }
+  },
+  {
+   "id": "ra-na-5",
+   "contrast": "ra-na",
+   "words": "わら / わな",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 37.5,
+     "b": 82.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 45,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "f2": {
+     "a": 50,
+     "b": 70,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 20,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m1": {
+     "a": 5,
+     "b": 40,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 35,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "m2": {
+     "a": 20,
+     "b": 62.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 42.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.3
+    },
+    "held": {
+     "a": 30,
+     "b": 92.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 62.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    }
+   }
+  },
+  {
+   "id": "ra-na-6",
+   "contrast": "ra-na",
+   "words": "ライト / ナイト",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 2.5,
+     "b": 42.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 40,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.9
+    },
+    "f2": {
+     "a": 25,
+     "b": 52.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 27.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "m1": {
+     "a": 22.5,
+     "b": 42.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 20,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.2
+    },
+    "m2": {
+     "a": 17.5,
+     "b": 40,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 22.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.5
+    },
+    "held": {
+     "a": 12.5,
+     "b": 62.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 50,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 1.1
+    }
+   }
+  },
+  {
+   "id": "ra-na-7",
+   "contrast": "ra-na",
+   "words": "ラマ / なま",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 0,
+     "b": 55,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 55,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "f2": {
+     "a": 10,
+     "b": 30,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 20,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    },
+    "m1": {
+     "a": 10,
+     "b": 40,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 30,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.7
+    },
+    "m2": {
+     "a": 12.5,
+     "b": 37.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 25,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.6
+    },
+    "held": {
+     "a": 30,
+     "b": 65,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 35,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    }
+   }
+  },
+  {
+   "id": "ra-na-8",
+   "contrast": "ra-na",
+   "words": "らん / なん",
+   "sameAccent": true,
+   "voices": {
+    "f1": {
+     "a": 2.5,
+     "b": 47.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 45,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.4
+    },
+    "f2": {
+     "a": 17.5,
+     "b": 70,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 52.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.3
+    },
+    "m1": {
+     "a": 12.5,
+     "b": 40,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 27.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.8
+    },
+    "m2": {
+     "a": 10,
+     "b": 37.5,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 27.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.8
+    },
+    "held": {
+     "a": 32.5,
+     "b": 60,
+     "unit": "ms",
+     "what": "murmur before the vowel",
+     "difference": 27.5,
+     "needed": 15,
+     "ok": true,
+     "melodyGapSemitones": 0.5
+    }
+   }
+  }
+ ],
+ "failures": []
+}

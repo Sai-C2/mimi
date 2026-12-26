@@ -1,0 +1,148 @@
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { VOICES } from "../../content/source/voices.ts";
+import { readingsMatch } from "../../tools/content/reading.ts";
+import { allAudioItems } from "../../tools/content/sentences.ts";
+import { bounds, clippedRuns, limit, loudness, pitchTrack, trim, truePeak, median } from "../../tools/voice/dsp.ts";
+import { FIXES, PAUSE, spokenText } from "../../tools/voice/overrides.ts";
+import type { Phrase } from "../../tools/voice/engine.ts";
+import { alignPair, applyFixes, makeJobs, pairNotation, pauses, type Lock } from "../../tools/voice/plan.ts";
+import { endRise } from "../../tools/voice/question.ts";
+import { judge, voiceRule, type Facts } from "../../tools/voice/verify.ts";
+
+const RATE = 24000;
+const tone = (seconds: number, hz: number | ((t: number) => number), amp = 0.3) => {
+  let phase = 0;
+  return Float32Array.from({ length: Math.round(seconds * RATE) }, (_, i) => { phase += (2 * Math.PI * (typeof hz === "number" ? hz : hz(i / RATE))) / RATE; return amp * Math.sin(phase); });
+};
+const join = (...parts: Float32Array[]) => { const out = new Float32Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out; };
+const quiet = (seconds: number) => new Float32Array(Math.round(seconds * RATE));
+
+describe("speech instructions", () => {
+  it("writes pair words with the authored drop, long vowels as said and nothing devoiced", () => {
+    expect(pairNotation("おばあさん", 2)).toBe("オバ'アサン");
+    expect(pairNotation("ビール", 1)).toBe("ビ'イル");
+    expect(pairNotation("こうこう", 0)).toBe("コオコオ'");
+    expect(pairNotation("しゅっちょう", 0)).toBe("シュッチョオ'");
+    expect(() => pairNotation("ご", 2)).toThrow();
+  });
+  it("never lets a correction change what is said, apart from the two readings the analyser got wrong", () => {
+    const strip = (s: string) => s.replace(/[^ァ-ヺー]/g, "");
+    const wrong = ["ジョ'ウフ", "シ'ズカカ"];
+    const lock = JSON.parse(readFileSync(new URL("../../tools/voice/lock.json", import.meta.url), "utf8")) as Lock;
+    for (const n of Object.values(lock.analysed)) if (!wrong.includes(n)) expect(readingsMatch(strip(n), strip(applyFixes(n).notation))).toBe(true);
+    expect(applyFixes("ジョ'ウフ").notation).toBe("ジョオブ'");
+    expect(new Set(FIXES.map((f) => f.id)).size).toBe(FIXES.length);
+  });
+  it("makes ている one phrase and gives questions a rise", () => {
+    expect(applyFixes("ナ'ニオ/_シテ'/イル'？").notation).toBe("ナ'ニオ/_シテイル'？");
+    expect(applyFixes("ヤマ'オ/ハシ'ッテ/イルヨ'").notation).toBe("ヤマ'オ/ハシ'ッテイルヨ");
+    expect(spokenText("どこですか。はい。")).toBe("どこですか？はい。");
+  });
+  it("gives commas a short pause and sentence ends a longer one", () => {
+    expect(pauses("もしもし、まい？今、何をしている？")).toEqual([PAUSE.comma, PAUSE.sentence, PAUSE.comma]);
+  });
+  it("changes the key when the voice, text, accent or speed changes", () => {
+    const item = { id: "word/x/f1", voiceKey: "f1", text: "海", kana: "うみ", speed: 1 }, key = (o: object, n = "ウ'ミ") => { const i = { ...item, ...o }; return makeJobs([i], { [i.text]: n })[0]!.key; };
+    expect(new Set([key({}), key({ voiceKey: "f2" }), key({ text: "膿" }), key({ speed: 0.75 }), key({}, "ウミ'")]).size).toBe(5);
+    expect(key({ id: "word/y/f1" })).toBe(key({}));
+  });
+  it("gives both words of a pair the same timing apart from the trained sound", () => {
+    const phrase = (sounds: [string | null, number, string, number][]): Phrase[] => [{ accent: 1, pause_mora: null, is_interrogative: false, moras: sounds.map(([c, cl, v, vl]) => ({ text: "", consonant: c, consonant_length: c ? cl : null, vowel: v, vowel_length: vl, pitch: 5 })) }];
+    const total = (p: Phrase[]) => p[0]!.moras.reduce((t, m) => t + (m.consonant_length ?? 0) + m.vowel_length, 0);
+    const toru = phrase([["t", 0.06, "o", 0.1], ["r", 0.04, "u", 0.2]]), tooru = phrase([["t", 0.05, "o", 0.06], [null, 0, "o", 0.05], ["r", 0.03, "u", 0.1]]);
+    alignPair("long", toru, tooru, true);
+    expect(total(tooru) - total(toru)).toBeCloseTo(0.1, 5);
+    const kite = phrase([["k", 0.06, "i", 0.08], ["t", 0.05, "e", 0.15]]), kitte = phrase([["k", 0.06, "i", 0.06], [null, 0, "cl", 0.05], ["t", 0.05, "e", 0.1]]);
+    alignPair("sokuon", kite, kitte, true);
+    expect(total(kitte) - total(kite)).toBeCloseTo(0.12, 5);
+    const wara = phrase([["w", 0.05, "a", 0.05], ["r", 0.07, "a", 0.1]]), wana = phrase([["w", 0.05, "a", 0.05], ["n", 0.05, "a", 0.1]]);
+    alignPair("ra-na", wara, wana, true);
+    const low = phrase([["k", 0.06, "a", 0.1], ["t", 0.05, "a", 0.1]]), high = phrase([["k", 0.06, "a", 0.1], [null, 0, "cl", 0.1], ["t", 0.05, "a", 0.1]]);
+    high[0]!.moras[0]!.pitch = 5.3; high[0]!.moras[1]!.pitch = 0; low[0]!.moras[1]!.pitch = 4;
+    alignPair("sokuon", low, high, true);
+    expect(high[0]!.moras.map((m) => m.pitch)).toEqual([5.15, 0, 5]);
+    expect(low[0]!.moras.map((m) => m.pitch)).toEqual([5.15, 5]);
+    expect([wara[0]!.moras[1]!.consonant_length, wana[0]!.moras[1]!.consonant_length]).toEqual([0.045, 0.075]);
+  });
+});
+
+describe("the test wall", () => {
+  it("keeps the held-out and test voices away from practice in the real item list", () => {
+    for (const i of allAudioItems()) expect(voiceRule(i.id, i.voiceKey)).toBeNull();
+  });
+  it("notices a leak", () => {
+    expect(voiceRule("word/w001/held", "held")).toMatch(/held-out/);
+    expect(voiceRule("line/d1/0", "ta1")).toMatch(/wall/);
+    expect(voiceRule("line/ta/0", "f1")).toMatch(/wall/);
+  });
+  it("uses five different engine styles for the pairs", () => {
+    expect(new Set(["f1", "f2", "m1", "m2", "held"].map((v) => VOICES[v]!.style)).size).toBe(5);
+  });
+});
+
+describe("measurements", () => {
+  it("measures loudness, peak and pitch of a known tone", () => {
+    const x = tone(2, 997, 0.5);
+    // A 997 Hz sine at −6.02 dBFS reads −9.03 LUFS in one channel (BS.1770).
+    expect(loudness(x, RATE)).toBeCloseTo(-9.03, 1);
+    expect(truePeak(x)).toBeCloseTo(-6.02, 1);
+    expect(median(pitchTrack(tone(1, 180), RATE).map((p) => p.hz))).toBeCloseTo(180, 0);
+  });
+  it("finds a peak between two samples", () => {
+    const x = Float32Array.from({ length: 2400 }, (_, i) => Math.sin((Math.PI / 2) * i + Math.PI / 4));
+    expect(Math.max(...x)).toBeCloseTo(0.707, 2);
+    expect(truePeak(x)).toBeGreaterThan(-0.3);
+  });
+  it("limits peaks without clipping and leaves quiet parts alone", () => {
+    const x = join(tone(0.3, 200, 0.2), tone(0.05, 200, 0.95), tone(0.3, 200, 0.2)), y = limit(x, RATE, -6);
+    expect(Math.max(...y.map(Math.abs))).toBeLessThanOrEqual(10 ** (-6 / 20) + 1e-6);
+    expect(clippedRuns(y)).toBe(0);
+    expect(y[1000]).toBeCloseTo(x[1000]!, 6);
+  });
+  it("trims to fixed margins", () => {
+    const x = join(quiet(0.3), tone(0.2, 200), quiet(0.1), tone(0.2, 200), quiet(0.4)), { pcm, offset } = trim(x, RATE, 0.05, 0.12), b = bounds(pcm, RATE);
+    expect(offset).toBeCloseTo(0.25, 1);
+    expect(b.start / RATE).toBeCloseTo(0.05, 1);
+    expect((pcm.length - b.end) / RATE).toBeCloseTo(0.12, 1);
+  });
+  it("tells a rising end from a falling one", () => {
+    expect(endRise(tone(0.8, (t) => (t < 0.6 ? 200 : 200 + 400 * (t - 0.6))), RATE)).toBeGreaterThan(3);
+    expect(endRise(tone(0.8, (t) => 240 - 80 * t), RATE)).toBeLessThan(0.5);
+    // A rise that turns into a whisper before the sound ends does not count.
+    const breath = Float32Array.from({ length: 7200 }, (_, i) => 0.12 * Math.sin(i * i * 0.7131));
+    expect(endRise(join(tone(0.6, (t) => 200 + 100 * t), breath), RATE)).toBe(0);
+  });
+  it("sees samples stuck at full scale", () => {
+    expect(clippedRuns(Float32Array.from([0, 1, 1, 1, 0, 1, 0]))).toBe(1);
+  });
+});
+
+describe("the check fails on bad clips", () => {
+  const item = { id: "line/d6/0", voiceKey: "f1", text: "見る？", kana: "みる？", speed: 1 };
+  const good: Facts = { ms: 900, leadMs: 50, tailMs: 120, insideMs: 60, lufs: -18, peak: -3, clipped: 0, f0: 200 };
+  it("passes a good one", () => expect(judge(item, good, [5])).toEqual([]));
+  it.each<[string, Partial<Facts>]>([
+    ["late start", { leadMs: 300 }], ["long end", { tailMs: 900 }], ["long hole", { insideMs: 900 }], ["clipping", { clipped: 1 }],
+    ["hot peak", { peak: -0.2 }], ["too quiet", { lufs: -25 }],
+  ])("%s", (_, bad) => expect(judge(item, { ...good, ...bad }, [5])).toHaveLength(1));
+  it("flat or unmeasured questions", () => {
+    expect(judge(item, good, [0])).toHaveLength(1);
+    expect(judge(item, good, [])).toHaveLength(1);
+    expect(judge({ ...item, text: "どこですか。どこ？" }, good, [5, 0.3])).toHaveLength(1);
+    expect(judge({ ...item, text: "見る。" }, good)).toEqual([]);
+  });
+});
+
+describe.runIf(existsSync(new URL("../../public/audio-manifest.json", import.meta.url)))("shipped manifest", () => {
+  it("has exactly the clips the course needs, with the stored readings and voices", () => {
+    const m = JSON.parse(readFileSync(new URL("../../public/audio-manifest.json", import.meta.url), "utf8")), items = allAudioItems();
+    expect(Object.keys(m.items).sort()).toEqual(items.map((i) => i.id).sort());
+    for (const i of items) {
+      const got = m.items[i.id];
+      expect(got.voice).toBe(i.voiceKey);
+      expect(readingsMatch(i.kana, got.reading), `${i.id} ${got.reading}`).toBe(true);
+      expect(got.file).toBe(`a/${got.sha256.slice(0, 16)}.mp3`);
+    }
+  });
+});

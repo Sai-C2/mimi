@@ -1,0 +1,152 @@
+/**
+ * `npm run voice:verify` checks every committed clip without the speech engine and writes evidence/audio/report.json.
+ * Needs only ffmpeg for decoding. Exits 1 when anything fails.
+ */
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { VOICE_ENGINE, VOICES } from "../../content/source/voices.ts";
+import type { AudioManifest, Contrast } from "../../src/types.ts";
+import { readingsMatch } from "../content/reading.ts";
+import { allAudioItems, PAIR_VOICES, type AudioItem } from "../content/sentences.ts";
+import { pairRows } from "../content/source.ts";
+import { BITRATE, decodeMp3, mp3Header, pool } from "./codec.ts";
+import { measure, melodyGap, type Clip } from "./contrast.ts";
+import { bounds, clippedRuns, envelope, loudness, mean, median, pitchTrack, round, sd, truePeak } from "./dsp.ts";
+import { FIXES, PAIR_LENGTHS, PAIR_SOUND, spokenText } from "./overrides.ts";
+import { endRise } from "./question.ts";
+import { makeJobs, TARGET_LUFS, type Lock } from "./plan.ts";
+
+export const LIMIT = {
+  leadMs: [20, 110], tailMs: [60, 260], /** Quiet inside a clip, at normal speed. */ insideMs: 720, peakDb: -1, loudness: 1.5, loudnessSpread: 0.6,
+  /** Semitones a question must climb at its end. */ rise: 2, slow: [1.2, 1.45], totalBytes: 14e6,
+} as const;
+const RATE = 24000;
+
+export type Facts = { ms: number; leadMs: number; tailMs: number; insideMs: number; lufs: number; peak: number; clipped: number; f0: number };
+export function examine(pcm: Float32Array): Facts {
+  const { start } = bounds(pcm, RATE, 36), { end } = bounds(pcm, RATE), env = envelope(pcm.subarray(start, end), RATE, 5, 10), floor = Math.max(...env) - 45;
+  let quiet = 0, n = 0;
+  for (const v of env) { n = v < floor ? n + 1 : 0; quiet = Math.max(quiet, n); }
+  return {
+    ms: Math.round((pcm.length / RATE) * 1000), leadMs: Math.round((start / RATE) * 1000), tailMs: Math.round(((pcm.length - end) / RATE) * 1000), insideMs: quiet * 5,
+    lufs: round(loudness(pcm, RATE)), peak: round(truePeak(pcm)), clipped: clippedRuns(pcm), f0: round(median(pitchTrack(pcm, RATE).map((p) => p.hz)), 1),
+  };
+}
+/** How many questions a line holds. */
+export const questionCount = (item: AudioItem): number => (item.accent === undefined ? (spokenText(item.text).match(/？/g)?.length ?? 0) : 0);
+
+/** Everything about one clip that can be judged from its numbers. */
+export function judge(item: AudioItem, f: Facts, rises: number[] = []): string[] {
+  const bad: string[] = [];
+  if (f.leadMs < LIMIT.leadMs[0] || f.leadMs > LIMIT.leadMs[1]) bad.push(`starts after ${f.leadMs} ms`);
+  if (f.tailMs < LIMIT.tailMs[0] || f.tailMs > LIMIT.tailMs[1]) bad.push(`${f.tailMs} ms of silence at the end`);
+  if (f.insideMs * item.speed > LIMIT.insideMs) bad.push(`${f.insideMs} ms of silence inside`);
+  if (f.clipped) bad.push(`${f.clipped} clipped runs`);
+  if (f.peak > LIMIT.peakDb) bad.push(`true peak ${f.peak} dBFS`);
+  if (Math.abs(f.lufs - TARGET_LUFS) > LIMIT.loudness) bad.push(`loudness ${f.lufs} LUFS`);
+  if (rises.length !== questionCount(item)) bad.push(`${rises.length} questions measured, the text has ${questionCount(item)}`);
+  for (const r of rises) if (r < LIMIT.rise) bad.push(`question rises only ${r} semitones`);
+  return bad;
+}
+/** Voices kept for tests must never reach practice audio. */
+export function voiceRule(id: string, voice: string): string | null {
+  if (voice === "held" && !/^pair\/.+\/held$/.test(id)) return "the held-out voice is used outside its pair test";
+  if (/^ta[123]$/.test(voice) !== /^(line|slow|gap|gram)\/t[ab]\//.test(id)) return `voice ${voice} is on the wrong side of the test wall`;
+  return null;
+}
+
+async function main() {
+  const at = (p: string) => new URL(`../../${p}`, import.meta.url), json = (p: string) => JSON.parse(readFileSync(at(p), "utf8"));
+  const failures: { id: string; problem: string }[] = [], fail = (id: string, problem: string) => void failures.push({ id, problem });
+  const manifest: AudioManifest = json("public/audio-manifest.json"), lock: Lock = json("tools/voice/lock.json"), items = allAudioItems(), want = new Map(items.map((i) => [i.id, i]));
+
+  if (manifest.engine !== VOICE_ENGINE) fail("manifest", `made with ${manifest.engine}, expected ${VOICE_ENGINE}`);
+  for (const i of items) if (!manifest.items[i.id]) fail(i.id, "missing from the manifest");
+  for (const id of Object.keys(manifest.items)) if (!want.has(id)) fail(id, "in the manifest but not in the course");
+  const onDisk = new Set(readdirSync(at("public/a/"))), listed = new Set(Object.values(manifest.items).map((i) => i.file.slice(2)));
+  for (const f of onDisk) if (!listed.has(f)) fail(f, "file is not in the manifest");
+  let courseIds: number | null = null;
+  if (existsSync(at("public/course.json"))) {
+    const refs = new Set<string>();
+    const walk = (v: unknown): void => {
+      if (typeof v === "string") { if (/^(word|example|say|line|slow|gap|gram|pair|check)\/[\w/-]+$/.test(v)) refs.add(v); }
+      else if (v && typeof v === "object") Object.values(v).forEach(walk);
+    };
+    walk(json("public/course.json"));
+    courseIds = refs.size;
+    for (const r of refs) if (!manifest.items[r]) fail(r, "used by course.json but has no audio");
+  }
+
+  const facts = new Map<string, Facts>(), clips = new Map<string, Clip>(), files = new Map<string, { facts: Facts; pcm: Float32Array }>();
+  const rises = new Map<string, number[]>(), keys = new Map(makeJobs(items, lock.analysed).map((j) => [j.item.id, j.key]));
+  await pool(items.filter((i) => manifest.items[i.id]), 3, async (item) => {
+    const m = manifest.items[item.id]!, l = lock.items[item.id], path = at(`public/${m.file}`);
+    if (!existsSync(path)) return fail(item.id, `${m.file} does not exist`);
+    if (!files.has(m.file)) {
+      const mp3 = readFileSync(path), sha = createHash("sha256").update(mp3).digest("hex"), head = mp3Header(mp3);
+      if (sha !== m.sha256 || m.file !== `a/${sha.slice(0, 16)}.mp3`) fail(item.id, "file does not match its hash");
+      if (mp3.length !== m.bytes) fail(item.id, "wrong size in the manifest");
+      if (head?.rate !== RATE || head.channels !== 1 || head.kbps !== BITRATE) fail(item.id, `not a ${BITRATE} kbps mono 24 kHz MP3`);
+      const pcm = await decodeMp3(mp3);
+      files.set(m.file, { facts: examine(pcm), pcm });
+    }
+    const f = files.get(m.file)!;
+    facts.set(item.id, f.facts);
+    if (Math.abs(f.facts.ms - m.ms) > 2) fail(item.id, `decodes to ${f.facts.ms} ms, manifest says ${m.ms}`);
+    const rise = (l?.rise?.asks ?? []).map(([from, to]) => round(endRise(f.pcm, RATE, from, to), 1));
+    if (rise.length) rises.set(item.id, rise);
+    for (const p of judge(item, f.facts, rise)) fail(item.id, p);
+    if (m.voice !== item.voiceKey) fail(item.id, `voice ${m.voice}, expected ${item.voiceKey}`);
+    const rule = voiceRule(item.id, m.voice);
+    if (rule) fail(item.id, rule);
+    if (!readingsMatch(item.kana, m.reading)) fail(item.id, `reads ${m.reading}, stored ${item.kana}`);
+    if (!l || l.sha256 !== m.sha256 || l.reading !== m.reading || l.key !== keys.get(item.id)) fail(item.id, "out of date with the source text or corrections. Run npm run voice");
+    else if (l.phones) clips.set(item.id.slice(5), { pcm: f.pcm, rate: RATE, phones: l.phones });
+  });
+
+  const slowRatios: number[] = [];
+  for (const i of items) if (i.id.startsWith("slow/")) {
+    const fast = facts.get(i.id.replace("slow", "line")), slow = facts.get(i.id);
+    if (!fast || !slow) continue;
+    const ratio = (slow.ms - slow.leadMs - slow.tailMs) / (fast.ms - fast.leadMs - fast.tailMs);
+    slowRatios.push(ratio);
+    if (ratio < LIMIT.slow[0] || ratio > LIMIT.slow[1]) fail(i.id, `${round(ratio)} times the normal length`);
+  }
+
+  const pairs = pairRows().map((p) => ({
+    id: p.id, contrast: p.contrast, words: `${p.a.kana} / ${p.b.kana}`, sameAccent: p.a.accent === p.b.accent,
+    voices: Object.fromEntries(PAIR_VOICES.flatMap((v) => {
+      const a = clips.get(`${p.id}/a/${v}`), b = clips.get(`${p.id}/b/${v}`);
+      if (!a || !b) return [];
+      const m = measure(p.contrast, a, b);
+      if (!m.ok) fail(`pair/${p.id}/*/${v}`, `weak contrast: ${m.what} ${m.a} and ${m.b} ms, needs ${m.needed} ms apart`);
+      return [[v, { ...m, melodyGapSemitones: melodyGap(a, b) }]];
+    })),
+  }));
+  const contrasts = Object.fromEntries([...new Set(pairs.map((p) => p.contrast))].map((c: Contrast) => {
+    const all = pairs.filter((p) => p.contrast === c).flatMap((p) => Object.entries(p.voices).map(([v, m]) => ({ id: `${p.id}/${v}`, ...m }))), low = [...all].sort((x, y) => x.difference - y.difference)[0];
+    return [c, { measured: all.length, what: all[0]?.what, neededMs: all[0]?.needed, medianDifferenceMs: round(median(all.map((m) => m.difference)), 1), smallestMs: low?.difference, smallestIn: low?.id, weak: all.filter((m) => !m.ok).map((m) => m.id), medianMelodyGapSemitones: round(median(all.map((m) => m.melodyGapSemitones)), 1) }];
+  }));
+
+  const loud = [...facts.values()].map((f) => f.lufs), spread = sd(loud), sizes = new Map(Object.values(manifest.items).map((i) => [i.file, i.bytes])), total = [...sizes.values()].reduce((a, b) => a + b, 0);
+  if (spread > LIMIT.loudnessSpread) fail("all clips", `loudness varies by ${round(spread)} LU`);
+  if (total > LIMIT.totalBytes) fail("all clips", `${total} bytes in total`);
+  const questions = [...rises.values()].flat(), kinds: Record<string, number> = {};
+  for (const i of items) { const k = i.id.split("/")[0]!; kinds[k] = (kinds[k] ?? 0) + 1; }
+  const byVoice = Object.fromEntries(Object.keys(VOICES).map((v) => { const fs = items.filter((i) => i.voiceKey === v).flatMap((i) => facts.get(i.id) ?? []); return [v, { clips: fs.length, medianPitchHz: round(median(fs.map((f) => f.f0)), 0), medianLufs: round(median(fs.map((f) => f.lufs)), 1) }]; }));
+  const range = (xs: number[]) => ({ min: Math.min(...xs), median: round(median(xs)), max: Math.max(...xs) });
+  const fixed = Object.fromEntries(FIXES.map((f) => [f.id, { kind: f.kind, reason: f.reason, clips: Object.entries(lock.items).filter(([, l]) => l.fixes?.includes(f.id)).map(([id]) => id) }]));
+  writeFileSync(at("evidence/audio/report.json"), `${JSON.stringify({
+    passed: failures.length === 0, engine: manifest.engine, heardByAPerson: false,
+    clips: facts.size, files: sizes.size, bytes: total, kinds, voices: byVoice, courseReferences: courseIds,
+    loudness: { target: TARGET_LUFS, ...range(loud), mean: round(mean(loud)), sd: round(spread) }, truePeak: range([...facts.values()].map((f) => f.peak)),
+    leadMs: range([...facts.values()].map((f) => f.leadMs)), tailMs: range([...facts.values()].map((f) => f.tailMs)),
+    questions: { clips: rises.size, questions: questions.length, riseSemitones: range(questions) }, slow: { clips: slowRatios.length, timesLonger: range(slowRatios.map((r) => round(r))) },
+    contrasts, corrections: fixed, pairLengths: PAIR_LENGTHS, pairSounds: PAIR_SOUND, pairs, failures,
+  }, null, 1)}\n`);
+  for (const f of failures.slice(0, 80)) console.error(`FAIL ${f.id}: ${f.problem}`);
+  console.log(`${facts.size} clips in ${sizes.size} files, ${(total / 1e6).toFixed(2)} MB, ${failures.length} failures`);
+  process.exit(failures.length ? 1 : 0);
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
