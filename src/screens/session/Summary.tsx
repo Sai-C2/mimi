@@ -1,6 +1,9 @@
 import { addDays } from "../../lib/days.ts";
 import { workload } from "../../lib/scheduler.ts";
 import { cardRows, heardRow, pairRow } from "../../lib/tally.ts";
+import { Journey } from "../../ui/Journey.tsx";
+import { Party } from "../../ui/Party.tsx";
+import { completedCount } from "../../lib/journey.ts";
 import { Button, plural, useOnce } from "../../ui/ui.tsx";
 import { useFocusOn, useKit } from "./hooks.ts";
 import { Frame } from "./parts.tsx";
@@ -20,6 +23,7 @@ export function Summary() {
   const next = workload(p, course, addDays(app.day, 1));
   return (
     <Frame block="Finish" class="summary" footer={<Button onClick={() => void once(() => app.actions.event({ e: "finish" }))}>Done</Button>}>
+      <Party />
       <div class="stack g2">
         <h1 class="h1" tabIndex={-1} ref={head}>Session {a.n} is saved</h1>
         {d && <p class="muted">{a.dialogueDone ? (day === "A" ? `You met “${d.title}”. Next time you use it.` : `“${d.title}” is finished. A new dialogue comes next.`) : `“${d.title}” was not finished, so it comes back next session.`}</p>}
@@ -31,6 +35,7 @@ export function Summary() {
         <p class="lead num">{plural(next.due, "review")}, {plural(next.fresh, "new prompt")}</p>
         <p class="muted">About {plural(Math.max(1, Math.round(next.minutes)), "minute")} of cards. The dialogue and practice take the rest.</p>
       </section>
+      <Journey done={completedCount(p) + (a.dialogueDone ? 1 : 0)} />
       {d && <Roleplay dialogue={d} announce={announce} />}
     </Frame>
   );

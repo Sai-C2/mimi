@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { checkHeard } from "../../lib/answer.ts";
 import { audio } from "../../platform/audio.ts";
+import { WordPicture } from "../../ui/Picture.tsx";
 import { Icon } from "../../ui/icons.tsx";
 import { Button, Ja, PlayButton, useAudio, useOnce } from "../../ui/ui.tsx";
 import { keepKeyboard } from "../session/hooks.ts";
@@ -67,6 +68,7 @@ function Item({ app, id, n, total, leave, answer }: { app: TestProps["app"]; id:
           : <><h1 class="lead" style={{ fontWeight: 400 }}>Do you know what it means?</h1>{typed && <p class="small muted">You typed <span lang="ja" class="ink">{typed}</span></p>}</>}</div>}
         {open && (
           <div class="answer reveal">
+            <WordPicture id={entry.id} />
             <p class="h1" tabIndex={-1} ref={top}>{entry.meaning}</p>
             <p class="target"><Ja segs={entry.segs} view="ruby" /></p>
             {typed !== "" && <div class="correction">{check.correct ? <p class="verdict pine"><Icon name="check" /><span>You heard every sound.</span></p> : <><Moras marks={check.marks} typed={typed} /><p class="rust"><Mixed text={check.message} /></p></>}</div>}

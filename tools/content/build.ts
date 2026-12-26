@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { NAMES } from "../../content/source/notes.ts";
 import { ALSO_READ, CHINESE, NO_CANTONESE } from "../../content/source/words.ts";
 import type { Course, Dialogue, Entry, Gap, Line, Pair, Seg, Sentence, Token } from "../../src/types.ts";
+import { VOICE_ENGINE, VOICES } from "../../content/source/voices.ts";
 import { analyser, type Analyser } from "./analyse.ts";
 import { analyseSentence, type WordUse } from "./gate.ts";
 import { conjugate, hasGloss, isRareReading, kunStems, mandarinReadings, posLabel, readingsOf, sameKana, soundsInWord, writes } from "./jm.ts";
@@ -187,7 +188,8 @@ export async function buildCourse(verdicts: ReviewFile | undefined = loadReviews
     entries: rows.map((w) => entry(w, ctx)), dialogues: sources.dialogues.map((d) => dialogue(d, true, ctx)),
     tests: { a: tests[0]!, b: tests[1]! }, pairs,
     credits: [
-      { name: "VOICEVOX Nemo", use: "All voices in this app were made with VOICEVOX Nemo: 女声 1 to 5 and 男声 1 to 3. Anyone who uses the sounds elsewhere must follow the same terms and give the same credit.", licence: "VOICEVOX Nemo terms of use. Commercial and personal use allowed with the credit “VOICEVOX Nemo”", url: "https://voicevox.hiroshiba.jp/nemo/term/" },
+      { name: `VOICEVOX: ${Object.values(VOICES).map((v) => v.name).join(", ")}`, use: `All voices in this app are synthetic and were made with ${VOICE_ENGINE}. Each voice is credited in the form its owner asks for: ${Object.values(VOICES).map((v) => `“VOICEVOX:${v.name}”`).join(", ")}. Anyone who uses the sounds elsewhere must follow the terms of each voice and give the same credit.`, licence: "Terms of VOICEVOX and of each voice library. Personal use is allowed with the credit. A company must ask the owner of 青山龍星 first", url: "https://voicevox.hiroshiba.jp/term/" },
+      { name: "Fluent Emoji", use: "Pictures of the words and small pictures on the screens, made by Microsoft. The people, scenes and the journey were drawn for this app.", licence: "MIT", url: "https://github.com/microsoft/fluentui-emoji" },
       { name: "JMdict and KANJIDIC2", use: `Readings, meanings, parts of speech, loanword origins and kanji readings. Property of the Electronic Dictionary Research and Development Group, used under its licence. Excerpts ${meta.jmdict.version}. Dictionary data in this app is shared under the same licence.`, licence: "CC BY-SA 3.0", url: "https://www.edrdg.org/edrdg/licence.html" },
       { name: "CC-CEDICT", use: `Chinese words and Mandarin readings, converted to tone marks. ${meta.cedict.version}.`, licence: "CC BY-SA 4.0", url: "https://cc-cedict.org/" },
       { name: "Unihan Database", use: "Cantonese readings. Unicode 18.0.0.", licence: "Unicode License v3", url: "https://www.unicode.org/charts/unihan.html" },

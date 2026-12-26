@@ -7,6 +7,7 @@ import { PILOT_DAYS, pilotStart } from "../../lib/measures.ts";
 import { cardRows, heardRow, pairRow, type TallyRow } from "../../lib/tally.ts";
 import { audio } from "../../platform/audio.ts";
 import { Icon } from "../../ui/icons.tsx";
+import { Journey } from "../../ui/Journey.tsx";
 import { Button, Screen, plural, useOnce } from "../../ui/ui.tsx";
 import { PaperArt } from "../install/art.tsx";
 import { Roleplay } from "../session/Roleplay.tsx";
@@ -56,6 +57,7 @@ function Ready({ app, t }: { app: App; t: Of<"ready"> }) {
   return (
     <Page footer={<Button onClick={() => withSound(() => once(app.actions.startSession))}>Start session</Button>}>
       <Hero over={longDay(app.day)} title={`Session ${t.n}`} under={<p>{t.minutes.reduce((sum, m) => sum + m.minutes, 0)} minutes. Dialogue {t.dialogueNumber}{again ? " again" : ""}, {t.dialogueDay === "A" ? "first" : "second"} day.</p>} />
+      <Journey done={completedCount(app.progress)} />
       <div class="load">
         <p>{reviews} and {fresh} today.</p>
         {t.newPausedReason && <p class="small muted">{t.newPausedReason}</p>}
@@ -86,6 +88,7 @@ function Resume({ app, t }: { app: App; t: Of<"resume"> }) {
   return (
     <Page footer={<Button onClick={() => withSound(() => once(app.actions.startSession))}>Resume session</Button>}>
       <Hero over={longDay(app.day)} title={`Session ${t.active.n}`} under={<p>Paused with {plural(t.minutesLeft, "minute")} left.</p>} />
+      <Journey done={completedCount(app.progress)} />
       <div class="load">
         <p>Everything you answered is saved.</p>
         <p class="small muted">Resume before 4 a.m. After that this session closes and a new one opens.</p>
@@ -106,6 +109,7 @@ function Done({ app, t }: { app: App; t: Of<"done"> }) {
   return (
     <Page>
       <Hero over={longDay(app.day)} title={s.completed ? "Done" : "Saved"} under={<p>{s.completed ? `Session ${s.n} took ${plural(minutes, "minute")}.` : `Session ${s.n} ended early, after ${plural(minutes, "minute")}. Your answers count.`}</p>} />
+      <Journey done={completedCount(app.progress)} />
       <section class="sect" aria-labelledby="tm">
         <h2 class="sect-h" id="tm">Tomorrow</h2>
         {testsNext ? <p class="measure">The 14 days are over. Next comes the second set of tests, about 25 minutes. They open at 4 a.m.</p> : <><dl class="facts">
@@ -137,6 +141,7 @@ function Baseline({ app, t }: { app: App; t: Of<"baseline"> }) {
   return (
     <Page footer={<Button onClick={() => withSound(() => once(() => app.actions.startAssessment(id)))}>{next ? verb(app, next) : "Open the paper test"}</Button>}>
       <div class="page-title"><p class="small muted">Before session 1</p><h1 class="h1">Find your starting point</h1><p class="muted measure">You take matching tests after the pilot. Comparing the two shows what the sessions changed.</p></div>
+      <Journey done={0} />
       <section class="sect" aria-labelledby="inapp">
         <h2 class="h3" id="inapp">In the app</h2>
         <TestList ids={BASE_IN_APP} done={done} next={next} label="Tests in the app" />

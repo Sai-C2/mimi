@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { audio } from "../../platform/audio.ts";
 import type { Dialogue, Entry, Sentence, Token } from "../../types.ts";
 import { Icon } from "../../ui/icons.tsx";
+import { Avatar, WordPicture } from "../../ui/Picture.tsx";
 import { AiMark, Button, clock, IconButton, Ja, PlayButton, SayButton, Screen, Sheet, useAudio, useOnce, type JaView } from "../../ui/ui.tsx";
 import { press, useIntoView, useKit, type Clip, type Take } from "./hooks.ts";
 import type { Mark } from "../../lib/answer.ts";
@@ -85,6 +86,7 @@ export function Meaning({ entry, headRef }: { entry: Entry; headRef?: RefObject<
   return (
     <>
       <div class="answer">
+        <WordPicture id={entry.id} />
         <h1 class="gloss" tabIndex={-1} ref={headRef}>{entry.meaning}</h1>
         <p class="target"><Ja segs={entry.segs} view="ruby" /></p>
         <p class="small muted">{POS_NOTE(entry)}{entry.forms && <> · polite form <span lang="ja">{entry.forms.polite}</span></>}</p>
@@ -143,6 +145,7 @@ export function WordSheet({ token, onClose }: { token: Token; onClose(): void })
     <Sheet title={<span class="vh">Word</span>} onClose={onClose}>
       <div class="word-sheet">
         <div class="answer">
+          <WordPicture id={entry.id} />
           <p class="gloss">{entry.meaning}</p>
           <div class="row"><p class="target grow"><Ja segs={entry.segs} view="ruby" /></p><SayButton id={entry.audio.word[0]} label="Play the word" /></div>
           <p class="small muted">{POS_NOTE(entry)}</p>
@@ -183,6 +186,7 @@ export function Script({ d, view, english, current, onWord }: { d: Dialogue; vie
         const who = d.speakers[l.speaker]?.name ?? l.speaker;
         return (
           <li key={i} class="turn" data-side={l.speaker === first ? "a" : "b"} data-on={on} aria-current={on ? "true" : undefined}>
+            <Avatar who={who} />
             <div class="grow">
               <p class="who cap">{who}</p>
               <p class="ja-m">{onWord ? <Words s={l} view={view} onWord={onWord} /> : <Ja segs={l.segs} view={view} />}</p>

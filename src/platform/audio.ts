@@ -1,5 +1,5 @@
 import type { AudioManifest } from "../types.ts";
-import type { AudioEngine, AudioSnapshot } from "./audio.contract.ts";
+import type { AudioEngine, AudioSnapshot, Effect } from "./audio.contract.ts";
 import { takeChanged, sessionForPlayback } from "./audio-session.ts";
 
 /*
@@ -103,6 +103,31 @@ if (typeof document !== "undefined") {
   addEventListener("pageshow", back);
 }
 
+/* ───────── Sound effects ───────── */
+/** One struck note: pitch, start and ring in seconds, and level. */
+type Note = { hz: number; at: number; ring: number; level: number };
+const semis = (n: number) => 2 ** (n / 12);
+/** A run of right answers climbs this scale, five steps at most. */
+const CLIMB = [0, 2, 4, 7, 9];
+const EFFECTS: Record<Effect, (step: number) => { notes: Note[]; /** Speech waits this long, so an effect never covers a word. */ hold: number }> = {
+  right: (step) => { const k = 659.26 * semis(CLIMB[Math.min(step, CLIMB.length - 1)]!); return { notes: [{ hz: k, at: 0, ring: 0.22, level: 0.13 }, { hz: k * semis(7), at: 0.085, ring: 0.42, level: 0.14 }], hold: 0.34 }; },
+  wrong: () => ({ notes: [{ hz: 233.08, at: 0, ring: 0.2, level: 0.2 }, { hz: 174.61, at: 0.11, ring: 0.3, level: 0.2 }], hold: 0.34 }),
+  done: () => ({ notes: [523.25, 659.26, 783.99, 1046.5, 1318.51].map((hz, i) => ({ hz, at: i * 0.1, ring: i === 4 ? 1.1 : 0.5, level: 0.12 })), hold: 1 }),
+};
+/** Clock time until which speech waits. */
+let quiet: { c: AudioContext; until: number } | null = null;
+function strike(c: AudioContext, name: Effect, step: number) {
+  const { notes, hold } = EFFECTS[name](step), t = c.currentTime + 0.01;
+  for (const n of notes) for (const [partial, share] of [[1, 1], [3, 0.12]] as const) {
+    const o = c.createOscillator(), g = c.createGain(), from = t + n.at;
+    o.frequency.value = n.hz * partial;
+    g.gain.setValueAtTime(0.0001, from); g.gain.exponentialRampToValueAtTime(n.level * share, from + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, from + n.ring);
+    o.connect(g); g.connect(c.destination); o.onended = () => g.disconnect();
+    o.start(from); o.stop(from + n.ring + 0.02);
+  }
+  quiet = { c, until: t + hold };
+}
+
 /* ───────── Files ───────── */
 let manifest: Promise<AudioManifest> | null = null;
 const decoded = new Map<string, AudioBuffer>(), pending = new Map<string, Promise<AudioBuffer>>();
@@ -155,8 +180,10 @@ function sound(run: Run, id: string, buffer: AudioBuffer, rate: number): Promise
       c = ctx!; node = c.createBufferSource();
       node.buffer = buffer; node.playbackRate.value = rate; node.connect(c.destination);
       node.onended = () => end("ended");
-      startedAt = last = c.currentTime; stuck = 0;
-      node.start(0, offset);
+      last = c.currentTime; stuck = 0;
+      const wait = quiet?.c === c && quiet.until > last ? quiet.until : 0;
+      startedAt = wait || last;
+      node.start(wait, offset);
     };
     const drop = () => { if (!node) return; node.onended = null; try { node.stop(); } catch { /* never started */ } node.disconnect(); node = null; };
     const end = (r: Result) => { clearInterval(timer); drop(); run.silence = () => {}; done(r); };
@@ -172,11 +199,11 @@ function sound(run: Run, id: string, buffer: AudioBuffer, rate: number): Promise
       if (stuck === STUCK && c.state !== "running") void wake();
       else if (stuck === STUCK && !renewed) {
         // Says it runs, but nothing moves. Carry on from the same place in a new context.
-        renewed = true; offset += (last - startedAt) * rate; drop();
+        renewed = true; offset += Math.max(0, last - startedAt) * rate; drop();
         try { const n = renew(); void n.resume().catch(() => {}); start(); } catch { stuck = GIVE_UP; }
       }
       if (stuck >= GIVE_UP) { dead = true; end(fail(run, id, PAUSED)); }
-      else if (ctx !== c && node) { offset += (last - startedAt) * rate; drop(); try { start(); } catch { dead = true; end(fail(run, id, PAUSED)); } }
+      else if (ctx !== c && node) { offset += Math.max(0, last - startedAt) * rate; drop(); try { start(); } catch { dead = true; end(fail(run, id, PAUSED)); } }
     }, POLL_MS);
     run.silence = () => { clearInterval(timer); drop(); };
     try { start(); } catch { dead = true; end(fail(run, id, PAUSED)); }
@@ -249,6 +276,11 @@ export const audio: AudioEngine = {
       if (buffer) { await awake; return one(run, id, async () => buffer, 1); }
       return element(run, id, blob);
     })());
+  },
+
+  effect(name, step = 0) {
+    // Decoration only: if the sound is not ready at once, the moment has passed and it is left out.
+    try { if (ctx?.state === "running" && !dead) strike(ctx, name, step); else void wake(); } catch { /* never in the way of an answer */ }
   },
 
   stop() { finish(); if (snap.state !== "idle") emit({ state: "idle", id: null }); },

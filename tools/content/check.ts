@@ -97,7 +97,7 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
   need("check/hello", "こんにちは", TRAINING);
   checkAudio();
   if (!course.credits.length || course.credits.some((c) => !c.name || !c.licence || !/^https?:/.test(c.url))) errors.push("credits: every credit needs a name, a licence and a link");
-  for (const must of ["VOICEVOX Nemo", "JMdict", "CC-CEDICT", "Unihan", "N5", "Irodori", "ts-fsrs", "Preact", "idb", "WanaKana"]) if (!course.credits.some((c) => c.name.includes(must))) errors.push(`credits: ${must} is missing`);
+  for (const must of ["VOICEVOX", ...Object.values(VOICES).map((v) => v.name), "Fluent Emoji", "JMdict", "CC-CEDICT", "Unihan", "N5", "Irodori", "ts-fsrs", "Preact", "idb", "WanaKana"]) if (!course.credits.some((c) => c.name.includes(must))) errors.push(`credits: ${must} is missing`);
   const { contentVersion, ...rest } = course;
   if (contentVersion.slice(-8) !== createHash("sha256").update(JSON.stringify(rest)).digest("hex").slice(0, 8)) errors.push("course: contentVersion does not match the content. Run npm run content.");
   if (options.reviews) {

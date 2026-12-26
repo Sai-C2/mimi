@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AudioEngine, AudioSnapshot } from "../../src/platform/audio.contract.ts";
 
 /** A stand-in for the iPhone's audio hardware, with the ways it is known to misbehave. */
-const phone = { hangs: false, tap: true, session: { type: "auto" }, contexts: [] as FakeContext[], fetches: [] as string[], offline: false, seconds: 1, started: [] as { offset: number; rate: number }[] };
+const phone = { hangs: false, tap: true, session: { type: "auto" }, contexts: [] as FakeContext[], fetches: [] as string[], offline: false, seconds: 1, tones: [] as number[], started: [] as { offset: number; rate: number }[] };
 class FakeContext extends EventTarget {
   state = "suspended"; frozen = false; destination = {}; #t = 0; #from = Date.now();
   constructor() { super(); phone.contexts.push(this); }
@@ -13,13 +13,15 @@ class FakeContext extends EventTarget {
   resume() { if (phone.hangs || !phone.tap && this.state === "suspended") return new Promise<void>(() => {}); this.go("running"); return Promise.resolve(); }
   close() { this.go("closed"); return Promise.resolve(); }
   createBuffer() { return { duration: 0, silent: true }; }
+  createGain() { return { connect() {}, disconnect() {}, gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} } }; }
+  createOscillator() { return { connect() {}, frequency: { set value(hz: number) { phone.tones.push(Math.round(hz)); } }, onended: null, start() {}, stop() {} }; }
   createBufferSource() {
     const ctx = this;
     let timer: ReturnType<typeof setInterval>;
     return {
       buffer: null as null | { duration: number; silent?: boolean }, playbackRate: { value: 1 }, onended: null as null | (() => void), connect() {}, disconnect() {},
-      start(_w = 0, offset = 0) {
-        const b = this.buffer!, t0 = ctx.currentTime;
+      start(when = 0, offset = 0) {
+        const b = this.buffer!, t0 = Math.max(when, ctx.currentTime);
         if (b.silent) return;
         phone.started.push({ offset, rate: this.playbackRate.value });
         timer = setInterval(() => { if (ctx.currentTime - t0 >= (b.duration - offset) / this.playbackRate.value) { clearInterval(timer); this.onended?.(); } }, 10);
@@ -34,7 +36,7 @@ const page = () => Object.assign(new EventTarget(), { baseURI: "https://mimi.tes
 let doc = page();
 const ids = ["word/1/f1", "word/2/f2", "word/3/f1"];
 beforeEach(async () => {
-  Object.assign(phone, { hangs: false, tap: true, session: { type: "auto" }, contexts: [], fetches: [], offline: false, seconds: 1, started: [] });
+  Object.assign(phone, { hangs: false, tap: true, session: { type: "auto" }, contexts: [], fetches: [], offline: false, seconds: 1, started: [], tones: [] });
   doc = page();
   vi.useFakeTimers();
   vi.stubGlobal("document", doc);
@@ -172,6 +174,26 @@ describe("after the phone interrupts", () => {
     phone.tap = false;
     const o = outcome(audio.play(ids[0]));
     await wait(3000); expect(o.r).toBe("error");
+  });
+});
+
+describe("sound effects", () => {
+  it("rings before the next word, which waits for it", async () => {
+    void audio.play(ids[0]); await wait(1200);
+    audio.effect("right", 0);
+    expect(phone.tones.length).toBeGreaterThan(1);
+    const o = outcome(audio.play(ids[1]));
+    await wait(1200); expect(o.r).toBeUndefined();
+    await wait(300); expect(o.r).toBe("ended");
+  });
+  it("climbs with a run of right answers and stops climbing at the fifth", async () => {
+    void audio.play(ids[0]); await wait(1200);
+    const first = [0, 1, 4, 9].map((step) => { phone.tones.length = 0; audio.effect("right", step); return phone.tones[0]!; });
+    expect(first[1]).toBeGreaterThan(first[0]!); expect(first[2]).toBeGreaterThan(first[1]!); expect(first[3]).toBe(first[2]);
+  });
+  it("is left out, without an error, while the phone's sound is not awake", async () => {
+    audio.effect("wrong"); await wait(500);
+    expect(phone.tones).toEqual([]); expect(audio.snapshot().state).toBe("idle");
   });
 });
 

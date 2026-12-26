@@ -43,7 +43,7 @@ export function pauses(text: string): number[] {
   return [...inside.matchAll(/[、。？！]+/g)].map((m) => (/[。？！]/.test(m[0]) ? PAUSE.sentence : (COMMA_FOR[text] ?? PAUSE.comma)));
 }
 export type Job = {
-  item: AudioItem; style: number; notation: string; pauses: number[]; fixes: string[]; key: string;
+  item: AudioItem; style: number; /** Stretch of the melody. */ melody: number; notation: string; pauses: number[]; fixes: string[]; key: string;
   /** Minimal pairs: notation of the other word, and the length of the trained sound when set by hand. */ pair?: { side: "a" | "b"; contrast: string; other: string; sameAccent: boolean; sound?: number; pitches?: number[] };
 };
 
@@ -58,10 +58,10 @@ export function makeJobs(items: AudioItem[], analysed: Record<string, string>): 
       if (other?.accent === undefined) throw new Error(`${item.id}: the other word is missing`);
       const { seconds: sound, pitches } = PAIR_SOUND[`${id}/${side}/${v}`] ?? {}, notation = pairNotation(item.kana, item.accent);
       const pair = { side, contrast: id.replace(/-\d+$/, ""), other: pairNotation(other.kana, other.accent), sameAccent: other.accent === item.accent, ...(sound !== undefined && { sound }), ...(pitches && { pitches }) };
-      return { item, style: voice.style, notation, pauses: [], fixes: [], pair, key: hash([voice.style, notation, item.speed, pair, PAIR_LENGTHS]) };
+      return { item, style: voice.style, melody: 1, notation, pauses: [], fixes: [], pair, key: hash([voice.style, notation, item.speed, pair, PAIR_LENGTHS]) };
     }
     const { notation, fixes } = applyFixes(analysed[item.text] ?? ""), gaps = pauses(item.text);
-    return { item, style: voice.style, notation, pauses: gaps, fixes, key: hash([voice.style, item.text, notation, item.speed, gaps, notation.includes("？") ? [RISES, RISE_RANGE] : 0]) };
+    return { item, style: voice.style, melody: voice.melody, notation, pauses: gaps, fixes, key: hash([voice.style, voice.melody, item.text, notation, item.speed, gaps, notation.includes("？") ? [RISES, RISE_RANGE] : 0]) };
   });
 }
 const hash = (parts: unknown[]) => createHash("sha256").update(JSON.stringify([VOICE_ENGINE, RECIPE, TARGET_LUFS, MARGIN, ...parts])).digest("hex").slice(0, 24);

@@ -86,15 +86,19 @@ JMDICT_DB=… CEDICT_JSON=… UNIHAN_DB=… N5_CSV=… npm run refs
 
 ### Audio
 
-The sounds are made on a computer with VOICEVOX Nemo Engine 0.26.0, which must answer at `http://127.0.0.1:50121`. Install the engine, or use the official Docker image:
+The sounds are made on a computer with VOICEVOX Engine 0.27.0, which must answer at `http://127.0.0.1:50021`. Install the engine, or use the official Docker image:
 
 ```sh
-docker run --rm -p 127.0.0.1:50121:50121 voicevox/voicevox_nemo_engine:cpu-amd64-ubuntu24.04-0.26.0
+docker run --rm -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-ubuntu24.04-0.27.0
 npm run voice -- --plan    # lists what would be made
 npm run voice              # makes only what changed
 ```
 
-If the engine is elsewhere, set `VOICEVOX_URL`. Keep version 0.26.0. Another version sounds different, and the day 15 test must sound the same as day 0. `npx tsx tools/voice/voices.ts` measures the voices again and rewrites `evidence/audio/VOICES.md`. Listen to changed sounds yourself: the script cannot judge whether a voice sounds natural.
+If the engine is elsewhere, set `VOICEVOX_URL`. Several addresses with commas between them share the work. The voices are in `content/source/voices.ts`. Keep version 0.27.0. Another version sounds different, and the day 15 test must sound the same as day 0. `npx tsx tools/voice/voices.ts` measures the voices again and rewrites `evidence/audio/VOICES.md`. Listen to changed sounds yourself: the script cannot judge whether a voice sounds natural.
+
+### Pictures
+
+`npx tsx tools/pictures/build.ts <folder of the npm package @iconify-json/fluent-emoji-flat 1.2.6>` writes the pictures named in `src/ui/pictures.ts` to `public/p/`. Everything else is drawn in code: people in `src/ui/Person.tsx`, places in `Scene.tsx`, the 14-day path in `Journey.tsx`.
 
 ## Put it online
 
@@ -144,7 +148,8 @@ The credits page in the app (Settings, Credits and licences) lists every source.
 | Course data derived from them (`public/course.json`, `content/reference/`) | CC BY-SA 4.0 |
 | Unihan data | Unicode License v3 |
 | N5 word list | MIT. The list is a community estimate, not an official one |
-| Audio | VOICEVOX Nemo terms. Credit "VOICEVOX Nemo" is required |
+| Audio | Terms of VOICEVOX and of each voice library. The credit "VOICEVOX:" with the name of each voice is required. A company must ask the owner of 青山龍星 before using that voice |
+| Pictures (`public/p/`) | Fluent Emoji by Microsoft, MIT. People, scenes and the journey were drawn for Mimi |
 | Irodori (Japan Foundation) | Cited by page only. No text is copied |
 | ts-fsrs, Preact, WanaKana, idb | MIT, MIT, MIT, ISC |
 

@@ -6,6 +6,8 @@ import { blockRemaining } from "../../lib/session.ts";
 import { audio } from "../../platform/audio.ts";
 import type { Card, Entry, Grade, Step } from "../../types.ts";
 import { Icon } from "../../ui/icons.tsx";
+import { feedback } from "../../ui/feedback.ts";
+import { WordPicture } from "../../ui/Picture.tsx";
 import { AiMark, Button, Ja, PlayButton, useOnce } from "../../ui/ui.tsx";
 import { keepKeyboard, press, useClip, useFocusOn, useGlide, useKit, useTake, type Clip } from "./hooks.ts";
 import { KanaField } from "./KanaField.tsx";
@@ -44,7 +46,7 @@ function useCard({ step, card }: P) {
     frame: { block: BLOCK[step.phase], sub: <>{BY_CARD[card.type]} · {step.index + 1} of {step.total}</>, left: active ? blockRemaining(active) : null },
     /** One grade per showing. A repeat at the end of the session changes no schedule. */
     grade: (g: Grade, info: { ms: number; replays: number; typed?: string }) => once(async () => {
-      setBusy(true); ahead();
+      setBusy(true); ahead(); feedback.answer(g === "good", true);
       try { await (again ? app.actions.event({ e: "reasked", cardId: card.id }) : app.actions.grade(card.id, g, info)); } finally { setBusy(false); }
     }),
     skip: () => once(() => app.actions.event(again ? { e: "reasked", cardId: card.id } : { e: "cardGone", cardId: card.id })),
@@ -78,7 +80,7 @@ function EarCard(p: P) {
   const skip = clip.failed && !ready && <Button variant="secondary" block onClick={() => void c.skip()}>Skip this one without a grade</Button>;
 
   /** Shows what was said and plays it again, so the correction is heard and not only read. */
-  const compare = (r: ReturnType<typeof checkHeard> | null) => { setHeard(r); setHint(""); setAt("recall"); announce(r ? r.message : `It was ${reading}.`); void clip.play(); };
+  const compare = (r: ReturnType<typeof checkHeard> | null) => { setHeard(r); setHint(""); setAt("recall"); announce(r ? r.message : `It was ${reading}.`); if (r) feedback.answer(r.correct); void clip.play(); };
   const submit = (raw: string) => {
     const text = finalKana(raw);
     if (!ready) return setHint("Listen to the word first.");
@@ -144,7 +146,7 @@ function EyeCard(p: P) {
     // Only the first answer is graded. Later tries are practice. If it was not stored it does not count, so nothing is shown and it can be sent again.
     if (tries === 0 && !c.again && !(await app.actions.grade(card.id, r.correct ? "good" : "again", { ms: performance.now() - t0.current, replays: 0, typed }, false))) return false;
     setResult(r); setTries((n) => n + 1);
-    announce(r.message);
+    announce(r.message); feedback.answer(r.correct);
     void clip.play();
     if (r.correct) setDone(true);
     return true;
@@ -199,6 +201,7 @@ function SayCard(p: P) {
     <Frame {...c.frame} class="saying" footer={<Button aria-disabled={take.state === "asking"} onClick={async () => { await take.stop(); setSaid(true); void clip.play(); }}>I’ve said it</Button>}>
       {c.again && <OnceMore />}
       <div class="stack g3 situation">
+        <WordPicture id={entry.id} />
         <p class="cap faint">Say it aloud in Japanese</p>
         <h1 class="h1" tabIndex={-1} ref={head}>{entry.context}</h1>
         <p class="muted">Use the word for <b class="ink">{entry.meaning}</b>.</p>

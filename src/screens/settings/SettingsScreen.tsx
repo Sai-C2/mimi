@@ -2,6 +2,7 @@ import { useRef, useState } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
 import { diffDays, studyDay } from "../../lib/days.ts";
 import { audio } from "../../platform/audio.ts";
+import { feedback, setEffects } from "../../ui/feedback.ts";
 import { Icon } from "../../ui/icons.tsx";
 import { Button, Meter, Screen, Sheet, plural, useOnce } from "../../ui/ui.tsx";
 import { useSoundCheck } from "../install/SoundCheck.tsx";
@@ -77,11 +78,14 @@ function Offline({ app }: { app: App }) {
 }
 
 function Sound({ app }: { app: App }) {
+  const effects = app.progress.settings.effects !== false;
   const [open, setOpen] = useState(false);
   return (
     <section class="sect" aria-labelledby="s-s">
       <h2 class="sect-h" id="s-s">Sound</h2>
-      <div class="rows"><button type="button" class="act" onClick={() => setOpen(true)}><Icon name="wave" /><span class="grow">Check the sound</span><Icon name="chevron" /></button></div>
+      <div class="rows"><button type="button" class="act" onClick={() => setOpen(true)}><Icon name="wave" /><span class="grow">Check the sound</span><Icon name="chevron" /></button>
+        <div class="row between"><div class="grow" id="fx-l"><p>Sound effects</p><p class="small muted">A chime for a right answer, a low tone for a wrong one. The day 0 and day 15 tests never tell.</p></div><button type="button" class="switch" role="switch" aria-checked={effects} aria-labelledby="fx-l" onClick={() => { void audio.unlock(); setEffects(!effects); if (!effects) feedback.done(); void app.actions.saveSettings({ effects: !effects }); }} /></div>
+      </div>
       {open && <SoundSheet app={app} onClose={() => { audio.stop(); setOpen(false); }} />}
     </section>
   );

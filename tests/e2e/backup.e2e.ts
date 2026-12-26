@@ -14,11 +14,15 @@ export default async function backup() {
     // Chrome on Linux has no share sheet, so the app falls back to a download.
     await r.page.getByRole("button", { name: "Progress" }).click(); await r.page.getByRole("heading", { level: 1 }).waitFor(); await accessible(r.page, "progress"); await r.shot("progress");
     await r.page.getByRole("button", { name: "Settings" }).click(); await r.page.getByRole("heading", { level: 1 }).waitFor(); await r.shot("settings"); await accessible(r.page, "settings"); await focusOrder(r.page, "settings");
+    const fx = r.page.getByRole("switch", { name: /Sound effects/ });
+    equal(await fx.getAttribute("aria-checked"), "true", "Sound effects start switched on");
+    await fx.click(); await r.page.locator('[role="switch"][aria-checked="false"]').waitFor();
     const download = r.page.waitForEvent("download");
     await press(r.page, /(save|export|make).*backup|back up/i);
     const file = join(mkdtempSync(join(tmpdir(), "mimi-")), "backup.json"); await (await download).saveAs(file);
     const text = readFileSync(file, "utf8"), before = await stored(r.page);
     equal(JSON.parse(text).cards.length, before.cards.length, "The file holds every card");
+    equal(JSON.parse(text).settings.effects, false, "The file holds the sound effects switch");
 
     const empty = await openWith("backup-restore", { ...(await played(course, [])) }, { at: "2027-01-15T20:30:00" });
     try {
@@ -35,6 +39,7 @@ export default async function backup() {
       const after = await stored(empty.page);
       for (const k of ["cards", "reviews", "trials", "sessions", "assessments", "issues"] as const) equal(after[k], before[k], `${k} are identical after the restore`);
       ok(after.cards.some((c) => c.dueDay), "Due dates came along");
+      equal(await empty.page.getByRole("switch", { name: /Sound effects/ }).getAttribute("aria-checked"), "false", "The sound effects switch is restored");
       await empty.reopen(); await empty.page.getByRole("heading", { name: "Session 5" }).waitFor(); await empty.shot("restored");
       equal(empty.errors, [], "Page errors and accessibility findings");
     } catch (e) { await failure(empty, e); } finally { await close(empty); }

@@ -1,33 +1,32 @@
 # Voices
 
-**No human has listened to these voices yet.** Everything below was measured by `tools/voice/voices.ts` from VOICEVOX Nemo Engine 0.26.0 (reported version 0.26.0, voice library 0.17.0). Numbers can show that voices differ. They cannot show that a voice sounds natural or pleasant.
+**Nobody has listened to the sounds of the app yet.** The owner heard one short sample of two of the voices. Everything below was measured by `tools/voice/voices.ts` from VOICEVOX Engine 0.27.0 (reported version 0.27.0, eight voice libraries). The owner picked this bright manner from that sample of `f1` and `m1` in a dialogue; the other six were chosen to match and were not in the sample. Numbers can show that voices differ. They cannot show that a voice sounds natural or pleasant.
 
 ## Result
 
 Five separate speakers are available for the minimal pairs. Four train the ear (`f1`, `f2`, `m1`, `m2`). The fifth (`held`) is used only for the day 0 and day 15 pair tests. Three more speak only in the two unseen dialogues.
 
-| Key | Engine name | Style id | Speaker uuid | Median pitch (Hz) | Pitch spread (semitones, SD) | Speed (morae/s, pauses out) | Raw loudness (LUFS) | Use |
-|---|---|---:|---|---:|---:|---:|---:|---|
-| `f1` | 女声1 (female) | 10005 | `abccafa5-174f-44d8-b70c-c41eebb3061c` | 219 | 2.7 | 8.1 | -21.7 | training |
-| `f2` | 女声2 (female) | 10007 | `a601bf4a-d986-468d-a394-345f4e1e7ae1` | 247 | 1.8 | 6.8 | -23.3 | training |
-| `held` | 女声3 (female) | 10004 | `be15f40d-a95a-4fb3-b298-a59fdd727af1` | 247 | 3.1 | 7.4 | -23.8 | held-out test voice |
-| `ta1` | 女声4 (female) | 10003 | `3f98f123-fa9a-4ad0-96ba-2a1bae922433` | 195 | 4.2 | 6.9 | -22.2 | test dialogues only |
-| `ta2` | 女声5 (female) | 10008 | `69f71ba4-1c36-406d-a693-8091d60fa952` | 228 | 2.9 | 7.5 | -23.7 | test dialogues only |
-| `-` | 女声6 (female) | 10006 | `3490c392-30be-44c2-8379-b77df27fa65e` | 233 | 2.9 | 7.8 | -24.5 | not used |
-| `m1` | 男声1 (male) | 10001 | `2171909e-d2d1-4bbb-aa45-442c12732665` | 150 | 3.1 | 9.9 | -22.9 | training |
-| `m2` | 男声2 (male) | 10000 | `7ecc7a17-1465-4b22-a3b5-842a110ff55e` | 121 | 3.8 | 8 | -23.6 | training |
-| `ta3` | 男声3 (male) | 10002 | `627b3e92-32c5-4c2f-860a-a5553d3d6662` | 129 | 3.3 | 8.7 | -22.7 | test dialogues only |
+| Key | Engine name | Style id | Speaker uuid | Median pitch (Hz) | Pitch spread (semitones, SD) | Speed (morae/s, pauses out) | Raw loudness (LUFS) | Melody | Use |
+|---|---|---:|---|---:|---:|---:|---:|---:|---|
+| `f1` | 春日部つむぎ, ノーマル (female) | 8 | `35b2c544-660e-401e-b503-0e14c635303a` | 363 | 3.2 | 8.2 | -22.2 | 1.15 | training |
+| `f2` | 猫使アル, うきうき (female) | 57 | `00a5c10c-d3bd-459f-83fd-43180b521a44` | 263 | 3.9 | 8.4 | -22.5 | 1 | training |
+| `m1` | 玄野武宏, 喜び (male) | 39 | `c30dc15a-0992-4f8d-8bb8-ad3b314e6a6f` | 206 | 3.2 | 9.6 | -24.2 | 1.15 | training |
+| `m2` | 青山龍星, 喜び (male) | 83 | `4f51116a-d9ee-4516-925d-21f183e2afad` | 97 | 5.1 | 8.1 | -23.3 | 1 | training |
+| `held` | 夜語トバリ, 明るい (female) | 119 | `d3be2066-205b-47f6-8818-1d93a9ca9cef` | 246 | 3.4 | 7.7 | -22.7 | 1 | held-out test voice |
+| `ta1` | 東北ずん子, ノーマル (female) | 107 | `80802b2d-8c75-4429-978b-515105017010` | 340 | 2.9 | 7.3 | -23 | 1.15 | test dialogues only |
+| `ta2` | WhiteCUL, たのしい (female) | 24 | `67d5d8da-acd7-4207-bb10-b5542d3a663b` | 338 | 2.7 | 7.6 | -23.7 | 1.15 | test dialogues only |
+| `ta3` | 白上虎太郎, ふつう (male) | 12 | `e5020595-5c5d-4e87-b849-270a518d0dcf` | 169 | 3.6 | 7.6 | -23.2 | 1 | test dialogues only |
 
-Same 6 sentences for every voice, engine defaults, before level matching. Shipped clips are all brought to about −18 LUFS.
+Same 6 sentences for every voice, engine defaults, before level matching. Melody is how much Mimi stretches the rise and fall of sentences; the words of the pair tests keep the engine's own. Shipped clips are all brought to about −18 LUFS.
 
 ## Are the five different enough?
 
-- 9 speakers, 9 different speaker uuids. The five pair voices are five separate voice libraries, not styles of one. VOICEVOX Nemo does not name the people behind them.
-- Pitch of the five: f1 219 Hz, f2 247 Hz, held 247 Hz, m1 150 Hz, m2 121 Hz.
-- Closest neighbour by pitch: f1 and f2 2.1 semitones; f2 and held 0 semitones; held and f2 0 semitones; m1 and m2 3.8 semitones; m2 and m1 3.8 semitones.
-- `f2` and `held` have almost the same pitch, so pitch alone does not separate them. Voice colour does: average spectrum shape (18 bands, 200–8000 Hz, level removed) differs by 3.7 dB between them. One voice compared with itself on other sentences differs by 1.1–2.6 dB.
-- All pairs by voice colour, closest first: m1 / m2 2.9, f1 / held 3.4, f2 / held 3.7, f1 / m2 4.1, held / m2 4.1, f1 / f2 4.1, f1 / m1 4.1, f2 / m2 4.7, held / m1 4.8, f2 / m1 5.4 dB.
-- `m1` is the fastest voice at 9.9 morae per second. It speaks Li's lines in every dialogue. Clips stay at the natural 1.0 speed, and each dialogue line also has a 0.75 version.
+- 8 speakers, 8 different speaker uuids. The five pair voices are five separate voice libraries, not styles of one.
+- Pitch of the five: f1 363 Hz, f2 263 Hz, m1 206 Hz, m2 97 Hz, held 246 Hz.
+- Closest neighbour by pitch: f1 and f2 5.6 semitones; f2 and held 1.1 semitones; m1 and held 3.1 semitones; m2 and m1 13 semitones; held and f2 1.1 semitones.
+- One voice compared with itself on other sentences differs in voice colour (average spectrum shape, 18 bands, 200–8000 Hz, level removed) by 1.7–2.6 dB.
+- All pairs by voice colour, closest first: m1 / m2 3.6, f2 / m2 4.5, m2 / held 4.5, m1 / held 5.1, f2 / held 5.1, f2 / m1 5.9, f1 / m1 7.3, f1 / held 7.6, f1 / m2 8.3, f1 / f2 8.4 dB.
+- Speed runs from 7.3 to 9.6 morae per second. `m1` speaks Li's lines in every dialogue, at 9.6. Clips stay at the natural 1.0 speed, and each dialogue line also has a 0.75 version.
 - `held` is a female voice. The held-out test therefore checks a new speaker, not a new gender.
 
 ## Still open

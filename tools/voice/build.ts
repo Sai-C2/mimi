@@ -1,5 +1,5 @@
 /**
- * `npm run voice` builds every clip with VOICEVOX Nemo. Incremental: a clip is made again only when its instructions change.
+ * `npm run voice` builds every clip with VOICEVOX. Incremental: a clip is made again only when its instructions change.
  * `npm run voice -- --only=pair/` makes just those clips and leaves the manifest alone.
  * `npm run voice -- --plan` prints what would be made. The engine is needed only when something is missing.
  */
@@ -16,8 +16,8 @@ import { endRise, questionSpans } from "./question.ts";
 import { alignPair, makeJobs, MARGIN, RECIPE, TARGET_LUFS, type Job, type Lock, type LockItem } from "./plan.ts";
 
 const at = (p: string) => new URL(`../../${p}`, import.meta.url);
-const LOCK = at("tools/voice/lock.json"), MANIFEST = at("public/audio-manifest.json"), DIR = at("public/a/"), WORKERS = 3;
-const NEUTRAL = 10005;
+const LOCK = at("tools/voice/lock.json"), MANIFEST = at("public/audio-manifest.json"), DIR = at("public/a/"), WORKERS = Math.max(3, (process.env.VOICEVOX_URL ?? "").split(",").length);
+const NEUTRAL = 8;
 
 const save = (to: URL, text: string) => { const tmp = new URL(`${to.href}.tmp`); writeFileSync(tmp, text); renameSync(tmp, to); };
 const table = (rows: Record<string, unknown>) => `{\n${Object.entries(rows).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n")}\n}`;
@@ -32,7 +32,7 @@ let checked = false;
 /** Clips from another engine version must never be mixed in silently. */
 async function needEngine() {
   if (checked) return;
-  const version = await engineVersion().catch(() => { throw new Error("VOICEVOX Nemo Engine is not answering. Start it, or set VOICEVOX_URL."); });
+  const version = await engineVersion().catch(() => { throw new Error("VOICEVOX Engine is not answering. Start it, or set VOICEVOX_URL."); });
   if (!VOICE_ENGINE.endsWith(` ${version}`)) throw new Error(`expected ${VOICE_ENGINE}, the running engine is ${version}`);
   checked = true;
 }
@@ -82,7 +82,7 @@ async function make(job: Job): Promise<LockItem> {
     if (job.pair.sound !== undefined) trained[job.pair.side]!.set(job.pair.sound);
     job.pair.pitches?.forEach((p, i) => { q.accent_phrases.flatMap((x) => x.moras)[i]!.pitch = p; });
       }
-  Object.assign(q, { speedScale: item.speed, prePhonemeLength: 0.12, postPhonemeLength: 0.2, volumeScale: 1, outputSamplingRate: RATE, outputStereo: false });
+  Object.assign(q, { speedScale: item.speed, intonationScale: job.melody, prePhonemeLength: 0.12, postPhonemeLength: 0.2, volumeScale: 1, outputSamplingRate: RATE, outputStereo: false });
   const say = async (query: Query) => { const t = timeline(query); return trim(readWav(await synthesize(query, style)).pcm, RATE, MARGIN.lead, MARGIN.tail, t[0]!.start, t.at(-1)!.end); };
 
   let cut: Awaited<ReturnType<typeof say>>, rise: LockItem["rise"], said = q;

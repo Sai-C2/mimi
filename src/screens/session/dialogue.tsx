@@ -2,6 +2,8 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { blockRemaining } from "../../lib/session.ts";
 import type { Dialogue, Gap, GrammarNote, Step, Token } from "../../types.ts";
+import { feedback } from "../../ui/feedback.ts";
+import { Scene } from "../../ui/Scene.tsx";
 import { Button, Choice, clock, Ja, PlayButton, SayButton, useOnce, AiMark, type JaView, type Tone } from "../../ui/ui.tsx";
 import { press, useClip, useFocusOn, useKit } from "./hooks.ts";
 import { AudioTrouble, Dock, Frame, Mixed, Script, Toggle, Turns, Verdict, WordSheet, WrongButton } from "./parts.tsx";
@@ -44,6 +46,7 @@ function Listening({ d, left, next, nth, of }: P & { nth: number; of: number }) 
       footer={clip.failed && !heard ? <Button variant="secondary" block onClick={() => void next()}>Go on without this listen</Button>
         : last ? <Button aria-disabled={!heard} class={heard ? "" : "waiting"} onClick={() => heard && void next()}>{of === 1 ? "Fill the gaps" : `Answer ${d.questions.length} questions`}</Button>
         : <p class="small muted foot-note">No text yet. Two listens, then {d.questions.length} questions.</p>}>
+      <Scene id={d.id} />
       {of > 1 && <p class="count" aria-label={`Listen ${nth} of ${of}`}>{Array.from({ length: of }, (_, i) => <span key={i} data-on={i < nth - 1 || heard} data-now={i === nth - 1}>{i + 1}</span>)}</p>}
       <div class="ear-stage"><PlayButton state={clip.state} played={heard || clip.starts > 0} onPress={press(clip)} /></div>
       <div class="stack g3 prompt">
@@ -73,6 +76,7 @@ function Questions({ d, left, next }: P) {
   const head = useFocusOn<HTMLHeadingElement>(one.at), go = useRef<HTMLDivElement>(null);
   const picked = one.answer;
   const choose = (choice: number) => {
+    feedback.answer(choice === q.answer);
     announce(choice === q.answer ? "Correct." : `Not this one. The answer is ${q.options[q.answer]}.`);
     void app.actions.event({ e: "answer", index: one.at, choice });
   };
@@ -104,6 +108,7 @@ function Reading({ d, left, next, step }: P & { step: "kana" | "listen3" | "kanj
     : <Dock clip={clip} right={<Button onClick={() => void next()}>Finish the dialogue</Button>} />;
   return (
     <Frame block="Dialogue" over="Extra time" sub={step === "kana" ? "Kana" : step === "listen3" ? "Listen with kana" : "Kanji and notes"} left={left} footer={footer}>
+      <Scene id={d.id} small />
       <div class="row top text-head">
         <div class="stack g1 grow">
           <h1 class="h2" tabIndex={-1} ref={head}>{step === "kana" ? "What they said" : step === "listen3" ? "Follow along" : "Now with kanji"}</h1>
@@ -139,7 +144,7 @@ function Gaps({ d, left, next }: P) {
   const head = useFocusOn<HTMLHeadingElement>(one.at), go = useRef<HTMLDivElement>(null);
   const choose = (choice: number) => {
     announce(choice === g.answer ? "Correct." : `Not this one. The answer is ${g.options[g.answer]}.`);
-    press(clip)();
+    feedback.answer(choice === g.answer); press(clip)();
     void app.actions.event({ e: "gap", index: one.at, choice });
   };
   useEffect(() => { if (picked !== null) go.current?.querySelector<HTMLElement>(".btn")?.focus({ preventScroll: true }); }, [picked === null]);

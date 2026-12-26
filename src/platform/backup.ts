@@ -58,7 +58,7 @@ const ROWS: Record<(typeof DATA_STORES)[number], Check> = {
   }),
   issues: shape({ id: text, at: iso, ref: str, label: str, note: str, cardId: opt(text), resolved: bool }),
 };
-const SETTINGS = shape({ installedAt: nul(iso), onboarded: bool, audioChecked: bool, persisted: nul(bool), lastBackupAt: nul(iso), backupSnoozedAt: nul(iso), micAsked: bool, contentVersion: str });
+const SETTINGS = shape({ installedAt: nul(iso), onboarded: bool, audioChecked: bool, persisted: nul(bool), lastBackupAt: nul(iso), backupSnoozedAt: nul(iso), micAsked: bool, contentVersion: str, effects: opt(bool) });
 const ACTIVE = nul(shape({
   id: text, day, n: count, startedAt: iso, dialogueId: text, dialogueDay: of("A", "B"), block, ms: shape({ reviews: num, new: num, dialogue: num, practice: num, finish: num }),
   reviews: list(text), reviewPos: count, fill: of("none", "ear2", "replay", "done"), ear2: practice, replayId: nul(text), fresh: list(text), freshPos: count, newLimit: count, newPausedReason: opt(str),

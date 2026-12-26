@@ -105,7 +105,7 @@ for (const [state, ref] of [["pairs", /^pair\/[a-z-]+-\d+$/], ["questions", /^qu
   await p.locator(".choice").first().waitFor(); if (state === "pairs") await play(p);
   assert.equal(await p.getByRole("button", { name: "This looks wrong" }).count(), 0, "not before the answer");
   await p.waitForFunction(() => !document.querySelector('.choice[aria-disabled="true"]')); const top = () => p.locator(".choice").first().evaluate((e) => Math.round(e.getBoundingClientRect().top)), was = await top();
-  await p.locator(".choice").first().click(); await btn(p, "This looks wrong").waitFor(); assert.equal(await top(), was, "the answers do not move");
+  await p.locator(".choice").first().click(); await btn(p, "This looks wrong").waitFor(); await p.waitForTimeout(500); assert.equal(await top(), was, "the answers do not move");
   assert.match(await reported(p), ref);
 });
 /* ───────── Whole sessions with the real store and rules ───────── */

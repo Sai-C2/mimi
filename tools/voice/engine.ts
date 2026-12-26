@@ -1,6 +1,6 @@
-/** Thin client for the local VOICEVOX Nemo Engine (HTTP). Build time only. */
+/** Thin client for the local VOICEVOX Engine (HTTP). Build time only. */
 /** One engine serves one request at a time. Give several addresses, separated by commas, to build faster. */
-const ENGINES = (process.env.VOICEVOX_URL ?? "http://127.0.0.1:50121").split(",");
+const ENGINES = (process.env.VOICEVOX_URL ?? "http://127.0.0.1:50021").split(",");
 let turn = 0;
 export const RATE = 24000;
 /** The engine places phonemes on frames of 256 samples (93.75 per second). */

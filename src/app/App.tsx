@@ -9,6 +9,7 @@ import { SessionScreen } from "../screens/session/SessionScreen.tsx";
 import { SettingsScreen } from "../screens/settings/SettingsScreen.tsx";
 import { TodayScreen } from "../screens/today/TodayScreen.tsx";
 import { Icon, Mark } from "../ui/icons.tsx";
+import { setEffects } from "../ui/feedback.ts";
 import { TabBar } from "../ui/TabBar.tsx";
 import { Button, IconButton, Screen } from "../ui/ui.tsx";
 import type { AppStore, View } from "./store.ts";
@@ -25,6 +26,8 @@ function Main({ store }: { store: AppStore }) {
     set(store.view());
     return off;
   }, [store]);
+  const effects = view.k !== "ready" || view.app.progress.settings.effects !== false;
+  useEffect(() => setEffects(effects), [effects]);
   const where = view.k !== "ready" ? view.k : !view.app.progress.settings.onboarded ? "welcome" : view.app.route === "assessment" ? `assessment ${view.app.assessmentId}` : view.app.route;
   const box = useRef<HTMLDivElement>(null);
   useFocusOnChange(box, where);

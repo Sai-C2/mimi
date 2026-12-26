@@ -132,6 +132,7 @@ export type Issue = { id: string; at: string; ref: string; label: string; note: 
 export type Settings = {
   installedAt: string | null; onboarded: boolean; audioChecked: boolean; persisted: boolean | null;
   lastBackupAt: string | null; backupSnoozedAt: string | null; micAsked: boolean; contentVersion: string;
+  /** Sound effects. Unset means on. */ effects?: boolean;
 };
 /** Everything stored about the learner. */
 export type Progress = {

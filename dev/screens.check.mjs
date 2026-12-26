@@ -10,7 +10,7 @@ async function test(name, state, fn, { qs = "", clock = false } = {}) {
   p.on("pageerror", (e) => errors.push(e.message)); p.on("console", (m) => { const t = m.text(); if (m.type() === "error" && !/404/.test(t)) errors.push(t); if (t.startsWith("action ")) actions.push(t); });
   p.setDefaultTimeout(8000);
   // The gallery sits one folder below the site root, the sound files do not.
-  for (const part of ["audio-manifest.json", "a/*"]) await p.route(`**/dev/${part}`, async (r) => r.fulfill({ response: await r.fetch({ url: r.request().url().replace("/dev/", "/") }) }));
+  for (const part of ["audio-manifest.json", "a/*", "p/*"]) await p.route(`**/dev/${part}`, async (r) => r.fulfill({ response: await r.fetch({ url: r.request().url().replace("/dev/", "/") }) }));
   try {
     if (clock) await p.clock.install();
     await p.goto(`${BASE}?s=${state}${qs}`); await p.waitForSelector(".screen");

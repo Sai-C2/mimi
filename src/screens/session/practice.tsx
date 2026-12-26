@@ -6,6 +6,7 @@ import { blockRemaining, dictationPool } from "../../lib/session.ts";
 import { audio } from "../../platform/audio.ts";
 import { pairAudio, type Contrast, type Pair, type Sentence, type Step } from "../../types.ts";
 import { Icon } from "../../ui/icons.tsx";
+import { feedback } from "../../ui/feedback.ts";
 import { AiMark, Button, Choice, Ja, Meter, PlayButton, useAudio, useOnce, type Tone } from "../../ui/ui.tsx";
 import { keepKeyboard, press, useClip, useFocusOn, useKit } from "./hooks.ts";
 import { KanaField } from "./KanaField.tsx";
@@ -52,7 +53,7 @@ function PairTrial({ block, left, pair, side, voice, n, total, preload, onNext }
   useEffect(() => { if (answered) go.current?.querySelector("button")?.focus({ preventScroll: true }); }, [answered]);
   const choose = (s: "a" | "b") => {
     if (!ready || answered) return;
-    setPicked(s);
+    setPicked(s); feedback.answer(s === side);
     announce(s === side ? "Correct." : `Not this one. You heard ${pair[side].kana}.`);
     void app.actions.trial({ contrast: pair.contrast, pairId: pair.id, voice, side, correct: s === side, heldOut: false, ms: Math.max(0, Math.round(performance.now() - clip.firstEnd.current!)), task: "practice" });
   };
@@ -113,7 +114,7 @@ function DictationItem({ block, left, s, n, total, preload, onNext }: { block: s
     if (!text) return setHint("Type what you heard. Part of it is fine.");
     if (hasKanji(text)) return setHint("Use kana, not kanji.");
     const r = checkDictation(text, s.kana);
-    setHint(""); setTyped(text); setResult(r); announce(r.message);
+    setHint(""); setTyped(text); setResult(r); announce(r.message); feedback.answer(r.correct);
     void clip.play();
   };
   const frame = { block, sub: `Dictation · ${n} of ${total}`, left };

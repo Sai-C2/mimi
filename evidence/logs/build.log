@@ -13,18 +13,18 @@
   Tests A and B: 10/10 lines, 182/191 morae, 25 of 48 (52.1%) and 22 of 45 (48.9%) words from the 100, taught grammar: plain non-past, plain past, question without か, あります, い + noun, て, ている, てください, で, な + noun, に
   Tests, assumed grammar found in one only: A none; B いいですね, から
   Pairs: 39 of 40 have the same pitch pattern. Not the same: おばさん/おばあさん
-  Audio: 879 sounds needed, 879 in the manifest (VOICEVOX Nemo Engine 0.26.0)
+  Audio: 879 sounds needed, 879 in the manifest (VOICEVOX Engine 0.27.0)
   Native speaker review: not done
 
 Content check passed.
 vite v8.4.6 building client environment for production...
 transforming...
-✓ 71 modules transformed.
+✓ 79 modules transformed.
 rendering chunks...
 computing gzip size...
 dist/index.html                   1.41 kB │ gzip:  0.60 kB
-dist/assets/index-CjuFuW5L.css   30.62 kB │ gzip:  7.34 kB
-dist/assets/index-_W9PmRXo.js   214.41 kB │ gzip: 73.00 kB
+dist/assets/index-B-fkt8M0.css   35.87 kB │ gzip:  8.66 kB
+dist/assets/index-CkXiDr8z.js   232.47 kB │ gzip: 80.61 kB
 
-✓ built in 306ms
-sw.js: version 62b039335580, 884 files, 9.6 MB offline
+✓ built in 521ms
+sw.js: version 36c8e2ae8584, 1001 files, 9.5 MB offline

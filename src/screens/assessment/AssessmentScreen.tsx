@@ -3,6 +3,7 @@ import { useEffect, useMemo } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
 import { audio } from "../../platform/audio.ts";
 import type { Assessment, AssessmentId } from "../../types.ts";
+import { Party } from "../../ui/Party.tsx";
 import { Button, IconButton, Meter, Screen, plural, useOnce } from "../../ui/ui.tsx";
 import { BASE_IN_APP, FINAL_TESTS, TESTS, finished } from "../today/shared.tsx";
 import { TestList } from "../today/TestList.tsx";
@@ -68,6 +69,7 @@ function Finished({ app, a, leave }: TestProps) {
     <Screen footer={next
       ? <><Button onClick={() => { void audio.unlock(); void once(() => app.actions.startAssessment(next)); }}>Next: {TESTS[next].name.toLowerCase()}</Button><Button variant="quiet" block onClick={leave}>Back to Today</Button></>
       : <><Button onClick={leave}>Back to Today</Button>{final && <Button variant="quiet" block onClick={() => app.actions.go("progress")}>See all results</Button>}</>}>
+      <Party />
       <div class="page-title">
         <p class="small muted">{TESTS[a.id].name}</p>
         <h1 class="h1">{final || next ? "Finished and saved" : "The tests in the app are finished"}</h1>

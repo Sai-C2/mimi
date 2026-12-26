@@ -160,7 +160,7 @@ Course content (read-only files) and progress (IndexedDB) are separate. Updating
 ## 7. Platform, offline and recovery
 
 - Static web app: Vite and TypeScript, IndexedDB, service worker, hosted on GitHub Pages or Cloudflare Pages, opened from the Home Screen.
-- Audio is generated at build time on the PC with VOICEVOX Nemo and credited in the app. Play it by decoding the cached file with Web Audio, unlocked by the first tap.
+- Audio is generated at build time on the PC with VOICEVOX and credited in the app. Play it by decoding the cached file with Web Audio, unlocked by the first tap.
 - **Updates:** download the new version completely, verify it, then switch on the next launch. If the download breaks, the old version keeps running.
 - **Schema changes:** save an automatic snapshot first, migrate inside one transaction, and restore the snapshot on failure.
 - **Backup:** one JSON file through the share sheet to Files or iCloud, with a reminder every 7 days. Restore checks the checksum first and replaces everything or nothing.
