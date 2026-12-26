@@ -9,6 +9,8 @@ export type Learner = {
   /** Seconds per dialogue step. */ dialogueStep?: number; /** Seconds per practice item. */ practiceItem?: number; practiceItems?: number;
   /** Stop here, as if the learner closed the app for good that day. */ quitAt?(step: Step): boolean;
 };
+/** Length of one clock event. The app sends shorter ones; the reducer splits any length at the exact limits. */
+const TICK = 4000;
 export type Shown = { card: Card; phase: "review" | "new"; review: Review };
 export type Played = { progress: Progress; session: Session; shown: Shown[]; steps: Step[] };
 
@@ -20,7 +22,7 @@ export function playSession(start: Progress, course: Course, day: string, now: D
   const reviews: Review[] = [], shown: Shown[] = [], steps: Step[] = [];
   let clock = now.getTime();
   const send = (e: SessionEvent) => { a = reduce(a, e, course); if (e.e === "tick") clock += e.ms; };
-  const wait = (seconds: number) => { for (let left = seconds * 1000; left > 0 && !a.ended; left -= 1000) send({ e: "tick", ms: Math.min(1000, left) }); };
+  const wait = (seconds: number) => { for (let left = seconds * 1000; left > 0 && !a.ended; left -= TICK) send({ e: "tick", ms: Math.min(TICK, left) }); };
   const same = (s: Step) => JSON.stringify(currentStep(a, course)) === JSON.stringify(s);
   for (let guard = 0; !a.ended; guard += 1) {
     if (guard > 5000) throw new Error("The session does not end.");

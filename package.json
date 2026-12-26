@@ -12,6 +12,10 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "icons": "tsx tools/icons/build.ts",
+    "voice": "tsx tools/voice/build.ts",
+    "voice:verify": "tsx tools/voice/verify.ts",
+    "test": "vitest run",
+    "test:sim": "tsx tests/sim/report.ts",
     "e2e": "tsx tests/e2e/run.ts"
   },
   "dependencies": {
