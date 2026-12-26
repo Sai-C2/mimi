@@ -1,0 +1,8 @@
+/* Only what the frame around the screens needs. */
+.problem { position: fixed; z-index: 60; inset: calc(var(--safe-t) + var(--s2)) var(--s3) auto; max-width: 536px; margin: 0 auto; background: var(--rust-tint); color: var(--ink); border: 1.5px solid var(--rust); border-radius: var(--radius); padding: var(--s3) var(--s2) var(--s3) var(--s4); display: flex; align-items: flex-start; gap: var(--s2); }
+.problem p { padding-block: 11px; }
+.problem .icon:first-child { margin-top: 10px; color: var(--rust); }
+.launch { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: var(--s4); color: var(--pine); }
+.launch p { color: var(--ink-2); }
+/* The words appear only when opening is slow, so a normal launch does not flash. */
+.launch p { animation: fade 200ms 700ms both; }
