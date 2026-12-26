@@ -17,7 +17,7 @@ export default async function baseline() {
     await p.getByRole("heading", { level: 1, name: "Hear Japanese before you read it" }).waitFor();
     await accessible(p, "welcome"); await r.shot("welcome-download");
     const next = p.getByRole("button", { name: "Continue to the sound check" });
-    await p.getByText("Ready for offline use").waitFor({ timeout: 60_000 });
+    await p.getByText("Ready for offline use", { exact: true }).waitFor({ timeout: 60_000 });
     await r.shot("welcome-ready"); await next.click();
     ok(await p.getByRole("button", { name: "I heard it" }).isDisabled(), "Sound must play before it can be confirmed");
     await p.getByRole("button", { name: "Play", exact: true }).click();

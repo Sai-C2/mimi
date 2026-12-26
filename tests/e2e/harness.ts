@@ -49,15 +49,17 @@ export async function failure(r: Rig, e: unknown): Promise<never> {
   await r.page.screenshot({ path, timeout: 3000 }).catch(() => {});
   throw new Error(`${e instanceof Error ? e.message : e}\n  on screen: ${text.replace(/\s+/g, " ").slice(0, 300)}\n  picture: ${path}\n  page errors: ${r.errors.join(" | ") || "none"}`, { cause: e });
 }
-export type Options = { standalone?: boolean; width?: number; height?: number; /** Local start time. Installs a clock that runs normally and can be moved. */ at?: string; storage?: Rig };
+export type Options = { standalone?: boolean; /** Local start time. Installs a clock that runs normally and can be moved. */ at?: string; storage?: Rig };
 export const START = "2027-01-11T20:00:00";
 
 export async function rig(name: string, o: Options = {}): Promise<Rig> {
   mkdirSync(SHOTS, { recursive: true });
+  // E2E_SIZE=375x667 runs the same scripts on another screen size. Pictures of it get the size in their name.
+  const [width, height] = (process.env.E2E_SIZE ?? "390x844").split("x").map(Number), size = process.env.E2E_SIZE ? `-${process.env.E2E_SIZE}` : "";
   const site = await serve();
   const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--mute-audio"] });
   const context = await browser.newContext({
-    viewport: { width: o.width ?? 390, height: o.height ?? 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, permissions: ["microphone"], timezoneId: "Asia/Hong_Kong", locale: "en-GB",
+    viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, permissions: ["microphone"], timezoneId: "Asia/Hong_Kong", locale: "en-GB",
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1",
   });
   await context.addInitScript("globalThis.__name = (f) => f"); // tsx wraps functions that are sent to the page
@@ -72,7 +74,7 @@ export async function rig(name: string, o: Options = {}): Promise<Rig> {
   };
   const r: Rig = {
     site, browser, context, errors, page: await context.newPage(),
-    shot: async (s) => { await r.page.screenshot({ path: join(SHOTS, `${name}-${s}.png`) }); },
+    shot: async (s) => { await r.page.screenshot({ path: join(SHOTS, `${name}-${s}${size}.png`) }); },
     reopen: async () => { await r.page.close(); r.page = await context.newPage(); watch(r.page); await r.page.goto(site.url); return r.page; },
   };
   watch(r.page);

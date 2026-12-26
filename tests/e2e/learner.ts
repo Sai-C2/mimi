@@ -9,7 +9,7 @@ import { rows } from "./progress.ts";
 export async function openWith(name: string, p: Progress, o: Options = {}): Promise<Rig> {
   const r = await rig(name, o);
   await r.page.goto(r.site.url);
-  await r.page.getByText("Ready for offline use").waitFor({ timeout: 60_000 });
+  await r.page.getByText("Ready for offline use", { exact: true }).waitFor({ timeout: 60_000 });
   await seed(r.page, rows(p) as never);
   await r.reopen();
   return r;
