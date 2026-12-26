@@ -1,6 +1,7 @@
-import type { ActiveSession, BlockName, Card, Course, Day, Dialogue, DialogueStep, DialogueStepA, DialogueStepB, PracticeKind, Progress, SessionEvent, Step } from "../types.ts";
+import type { ActiveSession, BlockName, Card, Course, Day, Dialogue, DialogueStep, DialogueStepA, DialogueStepB, PracticeKind, Progress, Sentence, SessionEvent, Step } from "../types.ts";
 import { completedCount, nextDialogue } from "./journey.ts";
-import { dueList, planNew } from "./scheduler.ts";
+import { rng, shuffle } from "./rng.ts";
+import { dueList, heardOnDayZero, planNew } from "./scheduler.ts";
 
 export { closeSession, nextDialogue } from "./journey.ts";
 
@@ -233,7 +234,7 @@ export function currentStep(a: ActiveSession, _course: Course): Step {
       return { k: "card", phase: review ? "review" : "new", cardId: card, index: review ? a.reviewPos : a.freshPos, total: review ? a.reviews.length : a.fresh.length, ...(a.pending === card ? { graded: true } : {}) };
     }
     if (a.fill === "replay" && a.replayId) return { k: "replay", dialogueId: a.replayId };
-    // An earlier dialogue when there is one. Today's has not been heard yet, so its lines must not be used here.
+    // An earlier dialogue when there is one. Today's has not been heard yet, so its lines must not be used here (see dictationPool).
     return { k: "practice", phase: "ear2", kind: a.ear2, dialogueId: a.replayId ?? id };
   }
   if (a.block === "dialogue") {
@@ -244,4 +245,22 @@ export function currentStep(a: ActiveSession, _course: Course): Step {
   if (a.block === "practice") return { k: "practice", phase: "practice", kind: a.practice, dialogueId: id };
   const miss = currentCard(a);
   return miss ? { k: "card", phase: "reask", cardId: miss, index: a.reaskPos, total: a.misses.length } : { k: "summary" };
+}
+
+/**
+ * Sentences for the dictation task. After the dialogue block it uses today's dialogue. Before it, today's dialogue
+ * must stay unheard, so it uses an earlier dialogue, or in the first sessions the example sentences of words the
+ * learner already heard correctly or has met, then of words that are not coming up today.
+ */
+export function dictationPool(a: ActiveSession, progress: Progress, course: Course, phase: "ear2" | "practice"): Sentence[] {
+  const id = phase === "practice" ? a.dialogueId : a.replayId;
+  const dialogue = id ? dialogueOf(course, id) : undefined;
+  if (dialogue) return dialogue.lines;
+  const fresh = new Set(a.fresh.map((c) => c.slice(0, c.lastIndexOf(":"))));
+  const heard = heardOnDayZero(progress);
+  for (const c of progress.cards) if (c.introducedDay !== null) heard.add(c.entryId);
+  const lines = new Set(dialogueOf(course, a.dialogueId)?.lines.map((l) => l.kana));
+  const usable = course.entries.filter((e) => !fresh.has(e.id) && !lines.has(e.example.kana));
+  const random = rng(a.id);
+  return [...shuffle(usable.filter((e) => heard.has(e.id)), random), ...shuffle(usable.filter((e) => !heard.has(e.id)), random)].slice(0, 8).map((e) => e.example);
 }

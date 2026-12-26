@@ -176,12 +176,10 @@ export function planNew(progress: Progress, course: Course, day: Day, dialogueId
     if (!used.has(c.entryId)) { cards.push(c); used.add(c.entryId); }
   }
   const nowIso = noonUtc(day).toISOString();
-  for (const e of words) {
-    if (cards.length >= limit) break;
-    if (used.has(e.id)) continue;
-    used.add(e.id);
-    cards.push(progress.cards.find((c) => c.id === cardId(e.id, "ear")) ?? newCard(e, "ear", day, nowIso));
-  }
+  const fresh = words.slice(0, limit - cards.length).map((e) => progress.cards.find((c) => c.id === cardId(e.id, "ear")) ?? newCard(e, "ear", day, nowIso));
+  // Unlocked cards have priority, but the first new word goes second, so the three minute stop cannot cut it off.
+  if (fresh.length > 0) cards.splice(1, 0, fresh.shift()!);
+  cards.push(...fresh);
   return { cards, limit, ...(words.length === 0 ? { reason: "No unseen words are left in this course." } : {}) };
 }
 /** "Known" is a pass after a gap of 14 days or more. A single right answer is not enough. */
