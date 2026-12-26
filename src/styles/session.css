@@ -1,0 +1,116 @@
+/* The study session. Everything is scoped to .session (or a sheet opened from it). */
+.contents { display: contents; }
+.session .where { text-align: center; line-height: 1.25; }
+/* like iOS bars, the header stops growing before it crowds itself */
+.session .where-block { font-size: min(var(--f-small), 20px); font-weight: 650; }
+.session .where-sub { font-size: min(var(--f-cap), 16px); color: var(--ink-3); }
+.session .time { white-space: nowrap; font-size: min(var(--f-small), 20px); font-weight: 600; color: var(--ink-2); padding-right: var(--s3); }
+.session .prompt { text-wrap: balance; }
+.session .muted { text-wrap: pretty; }
+/* Japanese breaks between phrases, never inside a word */
+.session :lang(ja), .session :lang(zh), .word-sheet :lang(ja), .word-sheet :lang(zh) { word-break: keep-all; overflow-wrap: anywhere; }
+/* An action that waits for the sound: same place and size, clearly not ready. */
+.btn.waiting[aria-disabled="true"], .btn.waiting { opacity: 1; background: var(--paper-sunk); color: var(--ink-3); transform: none; cursor: default; }
+
+/* ── Listening: one control, one line ── */
+.listening .screen-body { gap: var(--s7); padding-bottom: 0; }
+.listening .ear-stage { margin-block: var(--s2) var(--s2); }
+.listening .prompt { max-width: 19rem; }
+.foot-note { text-align: center; padding-block: var(--s4); }
+.count { display: flex; gap: var(--s3); justify-content: center; }
+.count span { width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; font-size: var(--f-small); font-weight: 650; color: var(--ink-3); border: 1.5px solid var(--line-strong); }
+.count span[data-now="true"] { color: var(--pine); border-color: var(--pine); } .count span[data-on="true"] { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
+/* one short stroke per turn, high or low by speaker */
+.turns { display: flex; justify-content: center; align-items: center; gap: 6px; height: 28px; }
+.turns i { width: 18px; height: 4px; border-radius: 2px; background: var(--line); transform: translateY(-6px); transition: background-color 160ms; }
+.turns i[data-side="b"] { transform: translateY(6px); } .turns i[data-past="true"] { background: var(--line-strong); } .turns i[data-on="true"] { background: var(--pine); }
+
+/* ── Dock: replay stays under the thumb after the answer appears ── */
+.dock { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--s3); }
+.dock.two { grid-template-columns: 1fr 1fr; }
+.dock.three { grid-template-columns: 1fr auto 1fr; }
+.dock .play { --d: 60px; width: calc(var(--d) * 1.576); } .dock .play-label { display: none; }
+.dock .btn { font-size: min(var(--f-body), 24px); } .dock .grade { min-height: 60px; padding-inline: 6px; white-space: nowrap; background: var(--paper-raised); }
+.session:has(.dock) .screen-foot { border-top: 1px solid var(--line); background: var(--paper); padding-top: var(--s3); }
+
+/* ── The answer page ── */
+/* the meaning arrives where the sound was, a little above the middle; long answers simply fill the page */
+.revealed .screen-body { padding-bottom: var(--s5); } .reveal-page { flex: 1; } .reveal-page::before { content: ""; flex: 1 0 0; margin-bottom: calc(var(--s6) * -1); animation: none; } .reveal-page::after { content: ""; flex: 1.7 0 0; margin-top: calc(var(--s6) * -1); animation: none; }
+.reveal-page { display: flex; flex-direction: column; gap: var(--s6); }
+.answer { display: flex; flex-direction: column; gap: var(--s2); }
+.gloss { font-size: var(--f-h1); line-height: 1.2; font-weight: 680; letter-spacing: -0.015em; text-wrap: balance; }
+.answer .target { line-height: 1.35; } .answer .target .has-ruby { line-height: 1.75; } .answer .target:has(.has-ruby) { margin-block: 0 -0.12em; }
+.ja-xl { font-size: min(var(--f-h1), 11.5vw); line-height: 1.6; font-weight: 500; } .ja-xl .has-ruby, .ja-xl.has-ruby { line-height: 2; }
+.example { border-top: 1px solid var(--line); padding-top: var(--s4); display: flex; flex-direction: column; gap: var(--s1); }
+.example .ai-mark { margin-top: var(--s2); }
+.chinese { border-top: 1px solid var(--line); padding-top: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.chinese-head { display: flex; justify-content: space-between; gap: var(--s3); color: var(--ink-3); } .chinese-head .rel { font-weight: 650; color: var(--pine); } .chinese-head .rel.false-friend { color: var(--rust); }
+.zh { display: grid; gap: var(--s1); } .zh p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); } .zh .han { min-width: 4.2rem; } .zh .rd { flex: 1; } .zh .han { font-size: var(--f-h2); }
+.wrong-btn { align-self: flex-start; margin-left: -12px; color: var(--ink-3); font-weight: 500; }
+.wrong-btn .icon { width: 18px; height: 18px; }
+.once-more { color: var(--ink-2); background: var(--paper-sunk); border-radius: var(--radius-s); padding: 6px 12px; align-self: flex-start; } .center .once-more { align-self: center; }
+.verdict { display: flex; align-items: center; gap: var(--s2); }
+
+/* ── Typing ── */
+.typing .screen-body { gap: var(--s5); padding-top: var(--s5); }
+.eye-word { text-align: center; } .target.big { font-size: clamp(3rem, 17vw, 4.2rem); line-height: 1.25; }
+.kana-form { display: flex; flex-direction: column; gap: var(--s2); } .kana-form label { text-align: center; } .kana-form .btn { margin-top: var(--s1); } .field-hint { text-align: center; } .field-hint:empty { display: none; }
+.kana-form textarea.field { text-align: center; }
+.correction { text-align: center; display: flex; flex-direction: column; gap: var(--s2); } .correction.plain { text-align: left; } .correction.plain .mora.missing { border: 0; border-bottom: 2.5px dashed var(--rust); border-radius: 0; padding: 0; margin: 0; font-weight: 500; }
+.moras { font-family: var(--ja); font-size: var(--f-h1); line-height: 1.35; } .beat { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; } .beat .fix { font-size: 0.62em; line-height: 1.5; color: var(--pine); font-weight: 650; }
+.beat.spelling .fix { color: var(--ink-3); font-weight: 500; }
+
+/* keyboard open: same order, less air */
+.kb .screen-body { gap: var(--s3); padding-top: var(--s1); padding-bottom: calc(var(--kb, 0px) + var(--s5)); }
+.kb .target.big { font-size: clamp(2.6rem, 13vw, 3.2rem); } .kb .field { min-height: 52px; } .kb .kana-form .btn { min-height: 48px; } .kb .correction { gap: 2px; } .kb .correction + .kana-form label { position: absolute; clip-path: inset(50%); }
+.kb .pair-play .play { --d: 60px; width: calc(var(--d) * 1.576); } .kb .pair-play .play-label { display: none; } .kb .once-more { display: none; }
+
+/* ── Speaking ── */
+.saying .say-stage { display: flex; justify-content: center; margin-block: auto; }
+.situation { padding-top: var(--s4); } .ink { color: var(--ink); font-weight: 600; }
+.rec-wrap { display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
+.rec { appearance: none; width: 88px; height: 88px; border-radius: 50%; border: 2px solid var(--pine); background: transparent; color: var(--pine); display: grid; place-items: center; cursor: pointer; transition: background-color 120ms; } .rec svg { width: 32px; height: 32px; }
+.rec:active { background: var(--pine-tint); } .rec[data-on="true"] { background: var(--rust); border-color: var(--rust); color: #fff; } .rec.mine[data-state="playing"] { background: var(--pine-tint); }
+.rec-wrap .play-label { text-align: center; } .rec-note { text-align: center; max-width: 9.5rem; text-wrap: balance; } .say-stage .rec-note { max-width: 14rem; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); padding-top: var(--s2); } .side { display: flex; flex-direction: column; align-items: center; gap: var(--s3); } .side-name { font-weight: 650; color: var(--ink-3); }
+.side + .side { border-left: 1px solid var(--line); }
+.chip { appearance: none; min-height: 44px; padding: 8px 16px; border-radius: 22px; border: 1.5px solid var(--line-strong); background: transparent; display: inline-flex; align-items: center; gap: 6px; font-size: var(--f-small); font-weight: 600; color: var(--ink-2); cursor: pointer; } .chip[aria-pressed="true"] { background: var(--pine-tint); border-color: var(--pine); color: var(--pine); }
+.icon.i20 { width: 20px; height: 20px; }
+.chips { gap: var(--s2); }
+
+.shadowing .shadow-text { margin-block: auto; } .shadowing .shadow-text .who { color: var(--pine); font-weight: 600; } .shadowing .chips { justify-content: center; } .shadowing .compare { padding-top: 0; }
+
+/* ── Transcript ── */
+.script { display: flex; flex-direction: column; } .turn { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s3); margin-inline: calc(var(--s3) * -1); border-radius: var(--radius); transition: background-color 160ms; scroll-margin: 120px; }
+.turn[data-side="b"] { padding-left: calc(var(--s3) + 28px); }
+.turn .who { color: var(--ink-3); font-weight: 600; } .turn[data-side="a"] .who { color: var(--pine); }
+.turn[data-on="true"] { background: var(--pine-tint); }
+.turn .ja-m { line-height: 1.65; } .turn .has-ruby { line-height: 2; }
+.script { container-type: inline-size; }
+/* large text: the play button moves up beside the name and the line gets the full width */
+@container (max-width: 17.5rem) {
+  .turn, .turn[data-side="b"] { position: relative; padding-left: var(--s3); } .turn .say-btn { position: absolute; top: 4px; right: var(--s3); }
+  .turn .who { min-height: 44px; display: flex; align-items: center; padding-right: 52px; } .turn .ja-m { overflow-wrap: anywhere; }
+}
+.grammar { border-top: 1px solid var(--line); padding-top: var(--s6); display: flex; flex-direction: column; gap: var(--s5); } .src { color: var(--ink-2); }
+.word-sheet { display: flex; flex-direction: column; gap: var(--s5); } .word-sheet .answer { margin-top: -44px; } .word-sheet .gloss { padding-right: 52px; }
+.word { cursor: pointer; } .word:active { background: var(--pine-tint); } .extra-word { border-bottom: 1.5px dotted var(--line-strong); }
+.text-head .chip { flex: none; }
+.small-gloss { font-size: var(--f-lead); line-height: 1.35; font-weight: 600; letter-spacing: 0; }
+mark.gap { background: var(--pine-tint); color: var(--pine); font-weight: 700; border-radius: 6px; padding: 0 4px; } .gap.empty { display: inline-block; width: 2.4em; height: 1.3em; border-bottom: 2.5px solid var(--pine); vertical-align: baseline; margin-inline: 4px; }
+
+/* ── Pairs: the two words stay in the same place before and after the answer ── */
+.pair-play { display: flex; justify-content: center; } .pairs h1 { text-align: center; }
+.pairs .screen-body { padding-bottom: 0; } .pairs .pair-play { margin-block: auto; }
+.pair-note { min-height: 5.6rem; display: flex; align-items: flex-end; } .pair-note .note { width: 100%; }
+.pairs .choices.two .choice { min-height: 128px; padding-block: 30px 12px; } .pairs .choice .grow { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pair-more { font-size: var(--f-small); line-height: 1.35; color: var(--ink-2); } .pair-more:empty { min-height: 1.35em; } .pair-icon { position: absolute; inset: 8px auto auto 8px; height: 24px; color: var(--pine); } .pair-icon[data-on="true"] .icon { stroke-width: 3; }
+.pairs .choices.two .choice .mark { position: absolute; inset: 8px 8px auto auto; margin: 0; } .pairs .choice .mark, .pair-icon { display: flex; line-height: 0; } .pairs .choice { position: relative; }
+.pair-kana { font-size: min(var(--f-h1), calc((min(100vw, 560px) / 2 - 52px) / var(--n))); white-space: nowrap; }
+.pair-tip { text-align: center; min-height: 1.4em; margin-top: calc(var(--s3) * -1); }
+
+/* ── Summary ── */
+.sec { padding-bottom: var(--s2); } .tally { border-top: 1px solid var(--line); } .tally > div { display: flex; justify-content: space-between; gap: var(--s4); align-items: baseline; padding: var(--s3) 0; border-bottom: 1px solid var(--line); } .tally dd { text-align: right; }
+.after-hours { border-top: 1px solid var(--line); padding-top: var(--s5); }
+.report-note { font-family: var(--ui); font-size: var(--f-body) !important; line-height: 1.45 !important; } .prompt-text { font-family: var(--ui); font-size: var(--f-small) !important; }
+.seen { scroll-margin-block: 90px 130px; }

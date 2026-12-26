@@ -1,0 +1,153 @@
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { checkDictation } from "../../lib/answer.ts";
+import { finalKana, hasKanji } from "../../lib/kana.ts";
+import { trialPlan } from "../../lib/pairs.ts";
+import { blockRemaining, dictationPool } from "../../lib/session.ts";
+import { audio } from "../../platform/audio.ts";
+import { pairAudio, type Contrast, type Pair, type Sentence, type Step } from "../../types.ts";
+import { Icon } from "../../ui/icons.tsx";
+import { AiMark, Button, Choice, Ja, Meter, PlayButton, useAudio, useOnce, type Tone } from "../../ui/ui.tsx";
+import { press, useClip, useFocusOn, useKit } from "./hooks.ts";
+import { KanaField } from "./KanaField.tsx";
+import { AudioTrouble, Dock, Frame, Mixed, Moras, WrongButton } from "./parts.tsx";
+import { Shadowing } from "./shadowing.tsx";
+
+type PStep = Extract<Step, { k: "practice" }>;
+export function PracticeView({ step }: { step: PStep }) {
+  const { app } = useKit(), active = app.progress.active!, once = useOnce();
+  const done = () => once(() => app.actions.event(step.phase === "ear2" ? { e: "fillDone" } : { e: "practiceDone" }));
+  const p: TaskProps = { block: step.phase === "ear2" ? "Reviews" : "Practice", left: blockRemaining(active), dialogueId: step.dialogueId, done, phase: step.phase };
+  if (step.kind === "pairs") return <Pairs {...p} />;
+  if (step.kind === "dictation") return <Dictation {...p} />;
+  return <PracticeShadow {...p} />;
+}
+type TaskProps = { block: string; left: number; dialogueId: string; done(): Promise<void>; phase: PStep["phase"] };
+/* ───────── Minimal pairs ───────── */
+const CONTRAST: Record<Contrast, { name: string; hint: string }> = {
+  voicing: { name: "Voicing", hint: "As in か and が. Listen to the first moment of the sound." },
+  long: { name: "Long vowels", hint: "A long vowel is held for a full extra beat." },
+  sokuon: { name: "Small っ", hint: "A silent beat before the next sound." },
+  nasal: { name: "The ん beat", hint: "ん takes a full beat of its own." },
+  "ra-na": { name: "ら and な", hint: "ら taps the tongue once. な goes through the nose." },
+};
+function Pairs({ block, left, done, phase }: TaskProps) {
+  const { app } = useKit(), active = app.progress.active!;
+  // Planned from the trials before this session, so answering does not reshuffle what is left.
+  const plan = useMemo(() => trialPlan(app.progress.trials.filter((t) => t.at < active.startedAt), app.course, `${active.id}.${phase}`), []);
+  const at = Math.min(active.practicePos, plan.length);
+  useEffect(() => { if (at >= plan.length) void done(); }, [at >= plan.length]);
+  const t = plan[at], pair = t && app.course.pairs.find((p) => p.id === t.pairId);
+  if (!t || !pair) return null;
+  const soon = plan[at + 1];
+  return <PairTrial key={at} {...{ block, left, pair }} side={t.side as "a" | "b"} voice={t.voice} n={at + 1} total={plan.length}
+    preload={soon ? pairAudio(soon.pairId, soon.side, soon.voice) : undefined} onNext={() => (at + 1 >= plan.length ? done() : app.actions.event({ e: "practicePos", pos: at + 1 }))} />;
+}
+function PairTrial({ block, left, pair, side, voice, n, total, preload, onNext }: { block: string; left: number; pair: Pair; side: "a" | "b"; voice: Parameters<typeof pairAudio>[2]; n: number; total: number; preload?: string; onNext(): Promise<void> }) {
+  const { app, announce } = useKit(), once = useOnce(), { stateOf } = useAudio();
+  const clip = useClip([pairAudio(pair.id, side, voice)], { auto: true });
+  const [picked, setPicked] = useState<"a" | "b" | null>(null);
+  const head = useFocusOn<HTMLHeadingElement>(n), go = useRef<HTMLDivElement>(null);
+  const ready = clip.heard > 0, answered = picked !== null, correct = picked === side;
+  useEffect(() => { if (preload) audio.preload([preload]); }, []);
+  useEffect(() => { if (answered) go.current?.querySelector("button")?.focus({ preventScroll: true }); }, [answered]);
+  const choose = (s: "a" | "b") => {
+    if (!ready || answered) return;
+    setPicked(s);
+    announce(s === side ? "Correct." : `Not this one. You heard ${pair[side].kana}.`);
+    void app.actions.trial({ contrast: pair.contrast, pairId: pair.id, voice, side, correct: s === side, heldOut: false, ms: Math.max(0, Math.round(performance.now() - clip.firstEnd.current!)), task: "practice" });
+  };
+  const tone = (s: "a" | "b"): Tone => (!answered ? undefined : s === side ? "right" : s === picked ? "wrong" : "dim");
+  return (
+    <Frame block={block} sub={`Minimal pairs · ${n} of ${total}`} left={left} class="pairs"
+      footer={clip.failed && !ready ? <Button variant="secondary" block onClick={() => void once(onNext)}>Skip this one</Button>
+        : <div ref={go}><Button aria-disabled={!answered} class={answered ? "" : "waiting"} onClick={() => { if (answered) void once(onNext); }}>{n === total ? "Finish" : "Next"}</Button></div>}>
+      <Meter value={(n - (answered ? 0 : 1)) / total} label={`${n - (answered ? 0 : 1)} of ${total} answered`} />
+      <h1 class="h2 prompt" tabIndex={-1} ref={head}>Which one did you hear?</h1>
+      <div class="pair-play"><PlayButton size="md" state={clip.state} played={clip.starts > 0} onPress={press(clip)} /></div>
+      {clip.failed && <AudioTrouble error={clip.error} />}
+      <div class="pair-note">
+        {answered && (
+          <div class={`note ${correct ? "good" : "warn"} reveal`}>
+            <p class="h3">{correct ? "Yes. " : "Not this time. "}<Mixed text={CONTRAST[pair.contrast].name} /></p>
+            <p class="small"><Mixed text={CONTRAST[pair.contrast].hint} />{!pair.samePitch && " The melody of these two also differs."}</p>
+          </div>
+        )}
+      </div>
+      <div class="choices two">
+        {(["a", "b"] as const).map((s) => {
+          const id = pairAudio(pair.id, s, voice), w = pair[s];
+          // Once answered, each side plays its own word.
+          return (
+            <Choice key={s} tone={tone(s)} disabled={!ready} label={answered ? `Play ${w.kana}, ${w.meaning}. ${s === side ? "This is what you heard." : "The other word."}` : undefined} onPress={() => (answered ? void audio.play(id) : choose(s))}>
+              <span lang="ja" class="pair-kana" style={{ "--n": [...w.kana].length }}>{w.kana}</span>
+              <span class="pair-more">{answered && <>{w.written !== w.kana && <span lang="ja">{w.written} </span>}{w.meaning}</>}</span>
+              <span class="pair-icon" data-on={stateOf(id) === "playing"}>{answered && <Icon name="wave" />}</span>
+            </Choice>
+          );
+        })}
+      </div>
+      <p class="cap faint pair-tip">{answered ? "Tap either word to hear it again." : ""}</p>
+    </Frame>
+  );
+}
+
+/* ───────── Dictation ───────── */
+function Dictation({ block, left, done, phase }: TaskProps) {
+  const { app } = useKit(), active = app.progress.active!;
+  const plan = useMemo(() => dictationPool(active, app.progress, app.course, phase), []);
+  const at = Math.min(active.practicePos, plan.length);
+  useEffect(() => { if (at >= plan.length) void done(); }, [at >= plan.length]);
+  const s = plan[at];
+  if (!s) return null;
+  return <DictationItem key={at} block={block} left={left} s={s} n={at + 1} total={plan.length} preload={plan[at + 1]?.audio}
+    onNext={() => (at + 1 >= plan.length ? done() : app.actions.event({ e: "practicePos", pos: at + 1 }))} />;
+}
+function DictationItem({ block, left, s, n, total, preload, onNext }: { block: string; left: number; s: Sentence; n: number; total: number; preload?: string; onNext(): Promise<void> }) {
+  const { announce } = useKit(), once = useOnce();
+  const clip = useClip([s.audio], { auto: true });
+  const [result, setResult] = useState<ReturnType<typeof checkDictation> | null>(null), [typed, setTyped] = useState(""), [hint, setHint] = useState("");
+  const head = useFocusOn<HTMLHeadingElement>(!!result);
+  useEffect(() => { if (preload) audio.preload([preload]); }, []);
+  const submit = (raw: string) => {
+    const text = finalKana(raw);
+    if (!text) return setHint("Type what you heard. Part of it is fine.");
+    if (hasKanji(text)) return setHint("Use kana, not kanji.");
+    const r = checkDictation(text, s.kana);
+    setHint(""); setTyped(text); setResult(r); announce(r.message);
+    void clip.play();
+  };
+  const frame = { block, sub: `Dictation · ${n} of ${total}`, left };
+  if (!result) return (
+    <Frame {...frame} class="typing dictation" footer={clip.failed ? <Button variant="secondary" block onClick={() => void once(onNext)}>Skip this one</Button> : undefined}>
+      <h1 class="vh" tabIndex={-1} ref={head}>Type what you hear</h1>
+      <div class="pair-play"><PlayButton size="md" state={clip.state} played={clip.starts > 0} onPress={press(clip)} /></div>
+      {clip.failed && <AudioTrouble error={clip.error} />}
+      <KanaField label="Type what you hear" hint={hint} resetKey={0} multiline submitLabel="Check" onSubmit={submit} />
+    </Frame>
+  );
+  return (
+    <Frame {...frame} class="revealed" footer={<Dock clip={clip} right={<Button onClick={() => void once(onNext)}>{n === total ? "Finish" : "Next sentence"}</Button>} />}>
+      <div class="reveal-page reveal">
+        <div class="stack g3">
+          <h1 class="h2" tabIndex={-1} ref={head}>{result.correct ? "Every sound is right" : <><span class="num">{result.right} of {result.total}</span> sounds right</>}</h1>
+          <div class="correction plain"><Moras marks={result.marks} typed={typed} />{!result.correct && <p><Mixed text={result.message} /></p>}{result.correct && result.marks.some((m) => m.kind === "spelling") && <p class="small muted"><Mixed text={result.message} /></p>}</div>
+        </div>
+        <hr class="rule" />
+        <div class="answer">
+          <p class="gloss small-gloss">{s.en}</p>
+          <p class="ja-xl"><Ja segs={s.segs} view="ruby" /></p>
+          <AiMark origin={s.origin} />
+        </div>
+        <WrongButton target={{ ref: s.audio, label: s.ja, after: () => void once(onNext) }} />
+      </div>
+    </Frame>
+  );
+}
+
+/* ───────── Shadowing as practice ───────── */
+function PracticeShadow({ block, left, done, dialogueId }: TaskProps) {
+  const { app } = useKit(), d = app.course.dialogues.find((x) => x.id === dialogueId);
+  if (!d) return null;
+  return <Shadowing block={block} sub="Shadowing" left={left} lines={d.lines} dialogue={d} at={app.progress.active!.shadowLine} doneLabel="Finish practice"
+    onLine={(index) => void app.actions.event({ e: "shadowLine", index })} onDone={() => void done()} />;
+}
