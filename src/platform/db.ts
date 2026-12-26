@@ -143,7 +143,7 @@ export async function openStore(name = "mimi", options: SchemaOptions = {}): Pro
   async function connect(): Promise<IDBPDatabase> {
     const found = await storedVersion(name);
     if (found > target) throw new StoreError("newer", "Your progress was saved by a newer version of Mimi. It is safe and was not changed. Close Mimi and open it again to use the newer version.");
-    let snap: Snapshot | null = null, failure: unknown;
+    let snap: Snapshot | null = null, failure: unknown, timer: ReturnType<typeof setTimeout> | undefined;
     if (found && found < target) snap = await saveSnapshot(name, "migration", found - 1, await readWhole(name, found));
 
     let opened: IDBPDatabase | null = null, gaveUp = false;
@@ -161,15 +161,14 @@ export async function openStore(name = "mimi", options: SchemaOptions = {}): Pro
       blocking() { opened?.close(); if (db === opened) db = null; },
       terminated() { if (db === opened) db = null; },
     });
-    const blocked = new Promise<never>((_, reject) => setTimeout(() => { gaveUp = true; reject(new StoreError("blocked", "Mimi is still open somewhere else. Close its other windows, then try again.")); }, 10_000));
-    blocked.catch(() => {});
+    const blocked = new Promise<never>((_, reject) => { timer = setTimeout(() => { gaveUp = true; reject(new StoreError("blocked", "Mimi is still open somewhere else. Close its other windows, then try again.")); }, 10_000); });
     void opening.then((d) => { if (gaveUp) d.close(); }, () => {});
     try { opened = await Promise.race([opening, blocked]); }
     catch (e) {
       if (!snap || gaveUp) throw e;
       await ensureRestored(name, found, snap);
       throw new StoreError("migration", "Your progress could not be moved to this version of Mimi. It was put back exactly as it was, and a safety copy was kept.", { cause: failure ?? e });
-    }
+    } finally { clearTimeout(timer); }
     return opened;
   }
   const connection = async () => (db ??= await connect());

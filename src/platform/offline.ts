@@ -1,0 +1,135 @@
+import type { OfflineState } from "../app/contract.ts";
+import type { Problem, SwRequest, SwStatus } from "../sw/protocol.ts";
+
+/*
+ * Registers the service worker and reports what it does. "ready" means the worker looked in its cache and found every file.
+ * `error` can also be set while `status` is "downloading" (files went missing and are coming back) or "ready"
+ * (this version works offline, but a newer one could not be downloaded).
+ */
+const WHY: Record<Problem, string> = {
+  network: "The connection was lost during the download.",
+  corrupt: "Some files arrived damaged and were not kept.",
+  space: "The files could not be saved. Check that your iPhone has free space.",
+};
+const EVICTED = "Your iPhone removed some offline files to save space. They are being downloaded again. Your progress is separate.";
+const UPDATE_FAILED = "A newer version could not be downloaded yet. This version still works offline, and Mimi will try again.";
+const NO_WORKER = "Offline use could not be started. Check your connection, then try again.";
+
+const WAITS = [15_000, 60_000, 300_000], UPDATE_EVERY = 3_600_000;
+/** Remembers that everything was stored once, so a total loss can be told apart from a first launch. */
+const FLAG = "mimi-offline";
+const flag = { get: () => { try { return localStorage.getItem(FLAG) === "1"; } catch { return false; } }, set: () => { try { localStorage.setItem(FLAG, "1"); } catch { /* only a nicer message is lost */ } } };
+
+export function startOffline(cb: (s: OfflineState) => void): { retry(): void } {
+  let state: OfflineState = { status: "starting", done: 0, total: 0, bytesDone: 0, bytesTotal: 0, updateReady: false, version: "" };
+  const set = (p: Partial<OfflineState>) => { state = { ...state, ...p }; cb(state); };
+  // The dev server has no service worker.
+  if (import.meta.env.DEV || !("serviceWorker" in navigator) || typeof caches === "undefined") { set({ status: "unsupported" }); return { retry() {} }; }
+
+  const sw = navigator.serviceWorker;
+  let reg: ServiceWorkerRegistration | undefined, running = false, fails = 0, timer: ReturnType<typeof setTimeout> | undefined, updatedAt = 0, evicted = false;
+  let problem: Problem | null = null;
+  const watched = new WeakSet<ServiceWorker>();
+
+  const counts = (s: SwStatus) => ({ done: s.done, total: s.total, bytesDone: s.bytesDone, bytesTotal: s.bytesTotal });
+  function ask(worker: ServiceWorker, mimi: SwRequest["mimi"], ms?: number): Promise<SwStatus | null> {
+    return new Promise((resolve) => {
+      const { port1, port2 } = new MessageChannel(), t = ms && setTimeout(() => resolve(null), ms);
+      port1.onmessage = (e) => { clearTimeout(t || undefined); port1.close(); resolve(e.data as SwStatus); };
+      worker.postMessage({ mimi } satisfies SwRequest, [port2]);
+    });
+  }
+
+  /** Starts a repair and waits for its end. iOS may stop the worker halfway, and then no answer ever comes, so keep checking. */
+  async function repair(w: ServiceWorker): Promise<SwStatus | null> {
+    let answer: SwStatus | null = null;
+    const reply = ask(w, "repair").then((s) => { answer = s; });
+    for (let silent = 0; silent < 5; ) {
+      await Promise.race([reply, new Promise((r) => setTimeout(r, 5000))]);
+      if (answer) return answer;
+      const s = await ask(w, "status", 5000);
+      if (s && !s.task) return answer ?? s;
+      silent = s ? 0 : silent + 1;
+    }
+    return null;
+  }
+
+  /** News from a worker that is filling its cache. */
+  function news(s: SwStatus) {
+    if (s.problem) problem = s.problem;
+    // A newer version downloads quietly while the current one keeps working.
+    if (s.task === "install" || s.task === "repair") { if (!s.problem) set({ status: "downloading", version: s.version, ...counts(s) }); }
+  }
+  sw.addEventListener("message", (e) => { if ((e.data as SwStatus | null)?.mimi === "status") news(e.data as SwStatus); });
+  sw.startMessages?.();
+
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(() => void run(), WAITS[Math.min(fails++, WAITS.length - 1)]); };
+  function failed(message: string) {
+    if (state.status === "ready") set({ error: UPDATE_FAILED });
+    else set({ status: "error", error: message });
+    schedule();
+  }
+
+  /** Follows a new worker until it is installed or gives up. */
+  function follow(w: ServiceWorker | null) {
+    if (!w || watched.has(w)) return;
+    watched.add(w);
+    problem = null;
+    let installed = false;
+    // Some browsers drop messages to a page that is not controlled yet, so ask as well.
+    const poll = setInterval(() => { if (w.state === "installing") void ask(w, "status", 900).then((s) => { if (s?.task && w.state === "installing") news(s); }); }, 1000);
+    const change = () => {
+      if (w.state !== "installing") clearInterval(poll);
+      if (w.state === "installed" || w.state === "activated") installed = true;
+      if (w.state === "installed" && reg?.active && reg.active !== w) { fails = 0; set({ updateReady: true, ...(state.status === "ready" ? { error: undefined } : {}) }); }
+      if (w.state === "activated") void look(w);
+      if (w.state === "redundant" && !installed) failed(WHY[problem ?? "network"]);
+    };
+    w.addEventListener("statechange", change);
+    change();
+  }
+
+  /** Asks the running version whether every file is there, and repairs it if not. */
+  async function look(w: ServiceWorker) {
+    let s = (await ask(w, "status", 5000)) ?? (await ask(w, "status", 10_000));
+    if (!s) return failed(NO_WORKER);
+    if (s.done < s.total) {
+      evicted = true;
+      set({ status: "downloading", version: s.version, ...counts(s), error: EVICTED });
+      s = await repair(w);
+      if (!s) return failed(NO_WORKER);
+    }
+    if (s.done < s.total) { set(counts(s)); return failed(WHY[s.problem ?? problem ?? "network"]); }
+    fails = 0; evicted = false; clearTimeout(timer); flag.set();
+    set({ status: "ready", version: s.version, ...counts(s), error: undefined });
+  }
+
+  async function run() {
+    if (running) return;
+    running = true; clearTimeout(timer);
+    try {
+      const known = reg ?? (await sw.getRegistration().catch(() => undefined));
+      if (!known?.active && flag.get()) evicted = true;
+      if (state.status === "error" || evicted) set({ status: state.status === "error" ? "downloading" : state.status, error: evicted ? EVICTED : undefined });
+      try { reg = await sw.register("sw.js", { updateViaCache: "none" }); } catch { return failed(navigator.onLine === false ? WHY.network : NO_WORKER); }
+      reg.onupdatefound = () => follow(reg!.installing);
+      follow(reg.installing);
+      if (reg.waiting) set({ updateReady: true });
+      if (!reg.active) { if (state.status !== "error") set({ status: "downloading" }); return; }
+      await look(reg.active);
+      updatedAt = Date.now();
+      void reg.update().catch(() => {}); // Offline. A download that fails later is reported by `follow`.
+    } finally { running = false; }
+  }
+
+  const again = () => {
+    if (document.visibilityState !== "visible") return;
+    if (state.error && state.status !== "downloading") void run();
+    else if (state.status === "ready" && !state.updateReady && Date.now() - updatedAt > UPDATE_EVERY) void run();
+  };
+  addEventListener("online", again);
+  document.addEventListener("visibilitychange", again);
+
+  void run();
+  return { retry() { fails = 0; void run(); } };
+}
