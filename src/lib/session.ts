@@ -260,7 +260,8 @@ export function dictationPool(a: ActiveSession, progress: Progress, course: Cour
   const heard = heardOnDayZero(progress);
   for (const c of progress.cards) if (c.introducedDay !== null) heard.add(c.entryId);
   const lines = new Set(dialogueOf(course, a.dialogueId)?.lines.map((l) => l.kana));
-  const usable = course.entries.filter((e) => !fresh.has(e.id) && !lines.has(e.example.kana));
+  // A sentence that contains one of today's new words would give that word away before its card.
+  const usable = course.entries.filter((e) => !fresh.has(e.id) && !lines.has(e.example.kana) && !e.example.tokens.some((t) => t.word && fresh.has(t.word)));
   const random = rng(a.id);
   return [...shuffle(usable.filter((e) => heard.has(e.id)), random), ...shuffle(usable.filter((e) => !heard.has(e.id)), random)].slice(0, 8).map((e) => e.example);
 }

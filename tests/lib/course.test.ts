@@ -35,6 +35,9 @@ describe.skipIf(!existsSync(file))("the built course", () => {
     const pool = dictationPool(active, p, course, "ear2");
     expect(pool).toHaveLength(8);
     expect(pool.some((s) => lines.has(s.kana))).toBe(false);
+    const fresh = new Set(newCards.map((c) => c.entryId));
+    expect(course.entries.some((e) => !fresh.has(e.id) && e.example.tokens.some((t) => t.word && fresh.has(t.word)))).toBe(true); // the rule matters in the real course
+    expect(pool.flatMap((s) => s.tokens).filter((t) => t.word && fresh.has(t.word))).toEqual([]);
     expect(nextDialogue(p, course)).toMatchObject({ dialogueId: "d1", day: "A" });
     expect(new Set(testPlan(course, 1)).size).toBe(160);
   });

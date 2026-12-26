@@ -199,6 +199,12 @@ describe("across sessions", () => {
     expect(startSession(p, course, D, now).active).toMatchObject({ n: 2, practice: "dictation", dialogueId: "d1", dialogueDay: "B" });
     expect(() => startSession(emptyProgress({ sessions: [session(D)] }), course, D, now)).toThrow();
   });
+  it("never dictates a sentence that contains one of today's new words", () => {
+    const p = withDue(2), a = startSession(p, course, D, now).active, fresh = a.fresh[0]!.split(":")[0]!;
+    const used = dictationPool(a, p, course, "ear2")[0]!;
+    const with_ = { ...course, entries: course.entries.map((e) => (e.example === used ? { ...e, example: { ...used, tokens: [...used.tokens, { segs: [], word: fresh }] } } : e)) };
+    expect(dictationPool(a, p, with_, "ear2").map((s) => s.audio)).not.toContain(used.audio);
+  });
   it("never uses today's unheard dialogue for early dictation", () => {
     const p = withDue(2), a = startSession(p, course, D, now).active;
     const today = new Set(course.dialogues[0]!.lines.map((l) => l.audio));

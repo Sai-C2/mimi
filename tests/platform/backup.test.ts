@@ -113,10 +113,17 @@ describe("shareBackup", () => {
     nav(async () => { throw new DOMException("x", "AbortError"); });
     expect((await shareBackup(await made())).ok).toBe(false);
   });
-  it.each([["there is no share sheet", false], ["the share sheet fails to open", true]])("downloads when %s", async (_w, can) => {
-    const a = page(), b = await made();
-    nav(async () => { throw new DOMException("x", "NotAllowedError"); }, can as boolean);
+  it("asks to try again when the share sheet does not open, and downloads nothing", async () => {
+    const a = page();
+    nav(async () => { throw new DOMException("x", "NotAllowedError"); });
+    expect(await shareBackup(await made())).toEqual({ ok: false, message: expect.stringMatching(/not saved\. Try again/) });
+    expect(a.click).not.toHaveBeenCalled();
+  });
+  it("downloads where files cannot be shared", async () => {
+    const a = page(), b = await made(), share = vi.fn(async () => {});
+    nav(share, false);
     expect((await shareBackup(b)).ok).toBe(true);
+    expect(share).not.toHaveBeenCalled();
     expect(a.click).toHaveBeenCalledOnce();
     expect(a.download).toBe(backupName(b));
   });

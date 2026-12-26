@@ -3,13 +3,13 @@ import type { App } from "../../app/contract.ts";
 import { diffDays, studyDay } from "../../lib/days.ts";
 import { Button, useOnce } from "../../ui/ui.tsx";
 
-/** Due when the last backup is more than 7 days old, or never made after two sessions. "Later" hides it until the next study day. */
+/** Due when the last backup is 7 or more days old, or never made after two sessions. "Later" hides it until the next study day. */
 export function backupDue(app: App): string | null {
   const { lastBackupAt, backupSnoozedAt } = app.progress.settings;
   if (backupSnoozedAt && studyDay(new Date(backupSnoozedAt)) === app.day) return null;
   if (!lastBackupAt) return app.progress.sessions.length >= 2 ? "Your progress has no backup yet." : null;
   const age = diffDays(studyDay(new Date(lastBackupAt)), app.day);
-  return age > 7 ? `Your last backup was ${age} days ago.` : null;
+  return age >= 7 ? `Your last backup was ${age} days ago.` : null;
 }
 export function BackupNudge({ app }: { app: App }) {
   const once = useOnce();
