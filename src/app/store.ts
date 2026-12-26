@@ -199,7 +199,7 @@ if (step.k !== "card" || step.phase === "reask" || step.cardId !== cardId || a.p
       const place = (x: ActiveSession) => { const { remainingMs: _r, ...rest } = currentStep(x, course) as Step & { remainingMs?: number }; return JSON.stringify([x.block, x.ended, rest]); };
       // Time alone is written every few seconds. Anything that changes what is on screen is written at once.
       if (e.e !== "tick" || place(a) !== place(b)) await saveActive(b);
-      else if (deps.now().getTime() - savedTickAt >= TICK_SAVE_MS) await commit({ active: b });
+      else if (Math.abs(deps.now().getTime() - savedTickAt) >= TICK_SAVE_MS) await commit({ active: b });
       else { progress = { ...progress, active: b }; emit(); }
     }),
     trial: (t) => inQueue(async () => { await commit({ put: { trials: [{ ...t, id: uid(), at: iso() }] } }); }),
