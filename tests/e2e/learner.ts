@@ -1,7 +1,7 @@
 /** Plays the session screen the way a learner would, checking each screen on the way. */
 import type { Locator, Page } from "playwright-core";
 import { dictationPool } from "../../src/lib/session.ts";
-import type { ActiveSession, Card, Course, Entry, Progress } from "../../src/types.ts";
+import type { ActiveSession, Assessment, Card, Course, Entry, Progress } from "../../src/types.ts";
 import { accessible, disk, noAnswer, noKanji, ok, rig, seed, type Options, type Rig } from "./harness.ts";
 import { rows } from "./progress.ts";
 
@@ -16,6 +16,14 @@ export async function openWith(name: string, p: Progress, o: Options = {}): Prom
 }
 export const stored = async (page: Page) => { const d = (await disk(page))!; return { ...d, active: d.meta.active as ActiveSession | null }; };
 export const asProgress = (d: Awaited<ReturnType<typeof stored>>): Progress => ({ ...d, settings: d.meta.settings, active: d.active }) as unknown as Progress;
+
+/** One stored test. */
+export const assessment = async (r: Rig, id: string): Promise<Assessment> => (await disk(r.page))!.assessments.find((a) => a.id === id);
+/** Finishes all but the last `left` items directly in the database, so the run stays short. The screens still do the first and last ones. Reopen the app afterwards. */
+export async function skipAhead(r: Rig, id: string, left: number, o: { choice?: number; /** Whether the n-th skipped item was right. */ right?(n: number): boolean } = {}) {
+  const a = await assessment(r, id), todo = a.order.filter((x) => !(x in a.results)).slice(0, -left);
+  await seed(r.page, { assessments: [{ ...a, results: { ...a.results, ...Object.fromEntries(todo.map((x, n) => [x, o.right?.(n) ?? false])) }, ...(o.choice === undefined ? {} : { choices: { ...a.choices, ...Object.fromEntries(todo.map((x) => [x, o.choice!])) } }) }] });
+}
 
 const header = async (p: Page) => ((await p.locator(".where").first().textContent({ timeout: 8000 })) ?? "").trim();
 const main = (p: Page): Locator => p.locator(".screen-foot");
@@ -32,7 +40,8 @@ export async function runOut(p: Page): Promise<void> {
   const [m, s] = /(\d+):(\d\d)/.exec((await p.locator(".time, .screen-foot").allTextContents()).join(" "))!.slice(1).map(Number), skip = m * 60 + s - 3;
   if (skip <= 0) return;
   const goal = Object.values((await stored(p)).active!.ms).reduce((x, y) => x + y, 0) + skip * 1000 - 6000; // time is written every five seconds
-  await p.clock.runFor(skip * 1000);
+  // In short pieces with a real pause after each. The database answers in real time, and Mimi gives up on one that stays silent for ten seconds.
+  for (let left = skip; left > 0; left -= 4) { await p.clock.runFor(Math.min(left, 4) * 1000); await p.waitForTimeout(15); }
   for (let i = 0; ; i++) {
     const a = (await stored(p)).active;
     if (!a || Object.values(a.ms).reduce((x, y) => x + y, 0) >= goal) return;

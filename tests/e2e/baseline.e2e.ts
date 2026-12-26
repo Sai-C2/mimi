@@ -1,13 +1,7 @@
 /** First launch from the Home Screen: download, sound check, then the baseline with interruptions. */
 import type { Course } from "../../src/types.ts";
-import { accessible, close, disk, equal, failure, focusOrder, noAnswer, noKanji, ok, type Rig, rig, seed } from "./harness.ts";
-
-const row = async (r: Rig, id: string) => (await disk(r.page))!.assessments.find((a) => a.id === id);
-/** Finishes all but the last `left` items directly in the database, so the run stays short. The screens still do the first and last ones. */
-async function skipAhead(r: Rig, id: string, left: number, choice?: number) {
-  const a = await row(r, id), todo = a.order.filter((x: string) => !(x in a.results)).slice(0, -left);
-  await seed(r.page, { assessments: [{ ...a, results: { ...a.results, ...Object.fromEntries(todo.map((x: string) => [x, false])) }, ...(choice === undefined ? {} : { choices: { ...a.choices, ...Object.fromEntries(todo.map((x: string) => [x, choice])) } }) }] });
-}
+import { accessible, close, disk, equal, failure, focusOrder, noAnswer, noKanji, ok, rig, seed } from "./harness.ts";
+import { assessment as row, skipAhead } from "./learner.ts";
 
 export default async function baseline() {
   const r = await rig("baseline");
@@ -45,7 +39,7 @@ export default async function baseline() {
     equal(Object.keys((await row(r, "base-audio")).results).length, 1, "A double tap on Reveal grades nothing");
     await p.getByRole("button", { name: "Got it" }).click();
     await p.getByText(`3 of ${words.length}`).waitFor();
-    await skipAhead(r, "base-audio", 1, 0);
+    await skipAhead(r, "base-audio", 1, { choice: 0 });
     p = await r.reopen();
     await p.getByRole("button", { name: /^Resume/ }).first().click();
     await p.getByRole("button", { name: `Resume at word ${words.length}` }).click();

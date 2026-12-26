@@ -11,7 +11,8 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 
 export const ROOT = new URL("../../", import.meta.url).pathname;
 export const DIST = process.env.E2E_DIST ?? join(ROOT, "dist");
-export const SHOTS = join(ROOT, "evidence/screens/e2e");
+/** E2E_SHOTS=/tmp/x keeps the pictures of a trial run away from the ones in the repository. */
+export const SHOTS = process.env.E2E_SHOTS ?? join(ROOT, "evidence/screens/e2e");
 export const BASE = "/mimi/";
 /** The browser context uses the same zone, so study days agree on both sides. */
 process.env.TZ = "Asia/Hong_Kong";
