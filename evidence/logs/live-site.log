@@ -1,6 +1,3 @@
-2026-12-26 https://sai-c2.github.io/mimi/ (gh-pages 3ca57a6, build 8379f73e7334)
+2026-12-26 https://sai-c2.github.io/mimi/ (gh-pages 9b39903, build 7671263edbb1)
 885 files, 0 bad []
-Chrome, 390 x 844:
-ok a normal tab shows only the install page
-ok in Home Screen mode the download ends at 884 of 884 files, "Ready for offline use", no console errors
-ok reopened with the network off, the same screen loads
+Chrome, 390 x 844: a tab shows only the install page; Home Screen mode downloads 884 of 884 files and reopens offline
