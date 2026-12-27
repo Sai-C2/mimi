@@ -23,6 +23,8 @@ const P = {
   copy: "M9 9h10.5v10.5H9zM15 9V4.5H4.5V15H9",
   info: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 11v5M12 8v.2",
   warn: "M12 4.5L3.5 19h17zM12 10v4.2M12 16.6v.2",
+  erase: "M9 6h11v12H9l-5.5-6zM11.5 9.5l5 5M16.5 9.5l-5 5",
+  keys: "M3.5 6.5h17v11h-17zM7 10h.2M10.3 10h.2M13.6 10h.2M16.9 10h.2M8 14h8",
   plane: "M4 13l16-8-6 15-3-6z",
 } as const;
 export type IconName = keyof typeof P;

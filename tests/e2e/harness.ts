@@ -129,7 +129,8 @@ export async function accessible(page: Page, where: string): Promise<void> {
       if (!label.trim()) out.push(`no name: ${id}`);
       // A word inside running text is exempt, as in WCAG 2.5.8; so is a control wrapped by a larger label.
       const b = (e.closest("label") ?? e).getBoundingClientRect();
-      if (!e.matches(".tok, .word") && (b.width < 43.5 || b.height < 43.5)) out.push(`target ${Math.round(b.width)}×${Math.round(b.height)}: ${id}`);
+      // Letter keys are as wide as the phone's own: ten have to fit in a row.
+      if (e.matches(".key") ? b.width < 32 || b.height < 43.5 : !e.matches(".tok, .word") && (b.width < 43.5 || b.height < 43.5)) out.push(`target ${Math.round(b.width)}×${Math.round(b.height)}: ${id}`);
       if (e.tabIndex > 0) out.push(`positive tabindex: ${id}`);
     }
     if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`scrolls sideways: ${document.documentElement.scrollWidth} > ${innerWidth}`);

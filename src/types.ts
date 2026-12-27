@@ -133,6 +133,7 @@ export type Settings = {
   installedAt: string | null; onboarded: boolean; audioChecked: boolean; persisted: boolean | null;
   lastBackupAt: string | null; backupSnoozedAt: string | null; micAsked: boolean; contentVersion: string;
   /** Sound effects. Unset means on. */ effects?: boolean;
+  /** Mimi's own Japanese keyboard. Unset means on. */ keys?: boolean;
 };
 /** Everything stored about the learner. */
 export type Progress = {

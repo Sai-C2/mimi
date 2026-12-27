@@ -17,6 +17,7 @@ export function SettingsScreen({ app }: { app: App }) {
       <Backup app={app} />
       <Offline app={app} />
       <Sound app={app} />
+      <Typing app={app} />
       <Reports app={app} />
       <Recordings />
       <About app={app} />
@@ -87,6 +88,15 @@ function Sound({ app }: { app: App }) {
         <div class="row between"><div class="grow" id="fx-l"><p>Sound effects</p><p class="small muted">A chime for a right answer, a low tone for a wrong one. The day 0 and day 15 tests never tell.</p></div><button type="button" class="switch" role="switch" aria-checked={effects} aria-labelledby="fx-l" onClick={() => { void audio.unlock(); setEffects(!effects); if (!effects) feedback.done(); void app.actions.saveSettings({ effects: !effects }); }} /></div>
       </div>
       {open && <SoundSheet app={app} onClose={() => { audio.stop(); setOpen(false); }} />}
+    </section>
+  );
+}
+function Typing({ app }: { app: App }) {
+  const on = app.progress.settings.keys !== false;
+  return (
+    <section class="sect" aria-labelledby="s-t">
+      <h2 class="sect-h" id="s-t">Typing</h2>
+      <div class="rows"><div class="row between"><div class="grow" id="kb-l"><p>Mimi's keyboard</p><p class="small muted">Romaji keys that turn into kana, with suggestions. Switch it off to type with your iPhone's keyboard.</p></div><button type="button" class="switch" role="switch" aria-checked={on} aria-labelledby="kb-l" onClick={() => void app.actions.saveSettings({ keys: !on })} /></div></div>
     </section>
   );
 }

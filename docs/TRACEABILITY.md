@@ -171,6 +171,7 @@ Row numbers refer to [IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md). "Works on iP
 |---|---|---|
 | Design: colours, type sizes, icon, play button | `src/styles/app.css`. Contrast recalculated in this audit: 4.8:1 for the lightest text on paper, 6.2:1 or more for the rest | seen in screenshots |
 | Owner's wish: sound and animation for right and wrong, more pictures | `src/ui/feedback.ts`, `platform/audio`, `src/ui/Picture`, `Person`, `Scene`, `Journey`, `Party` | `audio`, `tests/ui/pictures`, `backup.e2e` (the switch), automated, seen in screenshots. How it sounds and feels needs iPhone (row 12a) |
+| Owner's wish: own keyboard with suggestions | `src/lib/composer`, `screens/session/Keyboard`, `KanaField` | `composer`, `keyboard.e2e`, automated, seen in screenshots. The feel of the keys needs iPhone (rows 5 and 15) |
 | 44 px targets, names, headings, focus order, no sideways scroll | `accessible` and `focusOrder` in the browser tests | automated |
 | VoiceOver, large text, reduced motion | `session/*-t135`, `session/*-t200`, `other/390-text135`. Reduced motion is in the CSS, no test found | needs iPhone (rows 10, 20) |
 | 1 Install and readiness | `gate.e2e`, `baseline.e2e`, `e2e/gate-*`, `e2e/baseline-*` | automated, seen in screenshots |

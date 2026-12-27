@@ -63,6 +63,7 @@ describe("backup", () => {
       "bad grade": (b) => { (b.reviews[0] as { grade: string }).grade = "easy"; }, "bad due date": (b) => { b.cards[0].dueDay = "soon"; },
       "repeated review": (b) => { b.reviews.push(b.reviews[0]); }, "bad settings": (b) => { (b.settings as { onboarded: unknown }).onboarded = "yes"; },
       "bad effects switch": (b) => { (b.settings as { effects: unknown }).effects = "off"; },
+      "bad keyboard switch": (b) => { (b.settings as { keys: unknown }).keys = "phone"; },
       "bad fsrs": (b) => { (b.cards[0].fsrs as { stability: unknown }).stability = null; }, "bad active": (b) => { b.active!.reviewPos = -1; },
     };
     for (const [what, edit] of Object.entries(edits)) expect((await readBackup(await resigned(edit))).ok, what).toBe(false);

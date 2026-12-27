@@ -1,3 +1,4 @@
+import { ownKeys } from "../../ui/keys.ts";
 import { createContext, type RefObject } from "preact";
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
@@ -40,26 +41,26 @@ export function useFocusOn<T extends HTMLElement>(key: unknown): RefObject<T | n
 }
 
 /**
- * iPhone slides the keyboard over the page without resizing it. While it is open the page tightens up and the
- * submit button (the last element of `form`) is kept above the keyboard.
+ * Room for the keyboard. Mimi's own is pinned to the bottom and part of `form`. The phone's slides over the page without resizing it,
+ * so the submit button (the last element of `form`) is moved above it. The page tightens up in both cases.
  */
-export function useKeyboardRoom(form: RefObject<HTMLFormElement | null>, change: unknown) {
+export function useKeyboardRoom(form: RefObject<HTMLFormElement | null>, own: boolean, change: unknown) {
   useEffect(() => {
-    const vv = window.visualViewport, screen = form.current?.closest<HTMLElement>(".screen");
-    if (!vv || !screen) return;
+    const vv = window.visualViewport, screen = form.current?.closest<HTMLElement>(".screen"), keys = form.current?.querySelector<HTMLElement>(".keys");
+    if (!screen) return;
     const fit = () => {
-      const open = vv.height < 560;
-      screen.classList.toggle("kb", open);
-      screen.style.setProperty("--kb", `${Math.max(0, Math.round(window.innerHeight - vv.height))}px`);
-      const b = form.current?.querySelector<HTMLElement>("button[type=submit]")?.getBoundingClientRect();
+      const open = own || !!vv && vv.height < 560;
+      screen.classList.toggle("kb", open); screen.classList.toggle("own", own);
+      screen.style.setProperty("--kb", `${own ? keys?.offsetHeight ?? 0 : Math.max(0, Math.round(window.innerHeight - (vv?.height ?? 0)))}px`);
+      const b = form.current?.querySelector<HTMLElement>(own ? ".field" : "button[type=submit]")?.getBoundingClientRect();
       if (!open || !b) return;
-      const below = b.bottom - vv.offsetTop - vv.height + 12;
+      const below = b.bottom + 12 - (own ? keys?.getBoundingClientRect().top ?? 0 : vv!.offsetTop + vv!.height);
       if (below > 0) window.scrollBy(0, below);
     };
     fit();
-    vv.addEventListener("resize", fit);
-    return () => { vv.removeEventListener("resize", fit); screen.classList.remove("kb"); };
-  }, [change]);
+    vv?.addEventListener("resize", fit);
+    return () => { vv?.removeEventListener("resize", fit); screen.classList.remove("kb", "own"); };
+  }, [change, own]);
 }
 
 /**
@@ -67,6 +68,7 @@ export function useKeyboardRoom(form: RefObject<HTMLFormElement | null>, change:
  * a hidden field takes the keyboard and hands it over as soon as the real one appears. If none does, the keyboard closes again.
  */
 export function keepKeyboard() {
+  if (ownKeys.get()) return; // nothing to keep open
   let f = document.getElementById("kb-hold") as HTMLInputElement | null;
   if (!f) {
     f = Object.assign(document.createElement("input"), { id: "kb-hold", type: "text", tabIndex: -1, autocomplete: "off" });

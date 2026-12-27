@@ -1,3 +1,4 @@
+import { lexicon, type Lexicon } from "../../lib/composer.ts";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { checkDictation } from "../../lib/answer.ts";
 import { finalKana, hasKanji } from "../../lib/kana.ts";
@@ -96,14 +97,16 @@ function PairTrial({ block, left, pair, side, voice, n, total, preload, onNext }
 function Dictation({ block, left, done, phase }: TaskProps) {
   const { app } = useKit(), active = app.progress.active!;
   const plan = useMemo(() => dictationPool(active, app.progress, app.course, phase), []);
+  // Kanji are suggested only for a dialogue that was already read in kanji. In other sentences they would give a meaning away.
+  const read = phase === "ear2" ? !!active.replayId : active.dialogueDone || active.dialogueDay === "B", words = useMemo(() => (read ? lexicon(app.course) : undefined), [read]);
   const at = Math.min(active.practicePos, plan.length);
   useEffect(() => { if (at >= plan.length) void done(); }, [at >= plan.length]);
   const s = plan[at];
   if (!s) return null;
-  return <DictationItem key={at} block={block} left={left} s={s} n={at + 1} total={plan.length} preload={plan[at + 1]?.audio}
+  return <DictationItem key={at} block={block} left={left} s={s} words={words} n={at + 1} total={plan.length} preload={plan[at + 1]?.audio}
     onNext={() => (at + 1 >= plan.length ? done() : app.actions.event({ e: "practicePos", pos: at + 1 }))} />;
 }
-function DictationItem({ block, left, s, n, total, preload, onNext }: { block: string; left: number; s: Sentence; n: number; total: number; preload?: string; onNext(): Promise<void> }) {
+function DictationItem({ block, left, s, words, n, total, preload, onNext }: { block: string; left: number; s: Sentence; words?: Lexicon; n: number; total: number; preload?: string; onNext(): Promise<void> }) {
   const { announce } = useKit(), once = useOnce();
   const clip = useClip([s.audio], { auto: true });
   const [result, setResult] = useState<ReturnType<typeof checkDictation> | null>(null), [typed, setTyped] = useState(""), [hint, setHint] = useState("");
@@ -123,7 +126,7 @@ function DictationItem({ block, left, s, n, total, preload, onNext }: { block: s
       <h1 class="vh" tabIndex={-1} ref={head}>Type what you hear</h1>
       <div class="pair-play"><PlayButton size="md" state={clip.state} played={clip.starts > 0} onPress={press(clip)} /></div>
       {clip.failed && <AudioTrouble error={clip.error} />}
-      <KanaField label="Type what you hear" hint={hint} resetKey={0} multiline submitLabel="Check" onSubmit={submit} />
+      <KanaField label="Type what you hear" hint={hint} resetKey={0} multiline words={words} submitLabel="Check" onSubmit={submit} />
     </Frame>
   );
   return (

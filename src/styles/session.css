@@ -119,3 +119,23 @@ mark.gap { background: var(--pine-tint); color: var(--pine); font-weight: 700; b
 .after-hours { border-top: 1px solid var(--line); padding-top: var(--s5); }
 .report-note { font-family: var(--ui); font-size: var(--f-body) !important; line-height: 1.45 !important; } .prompt-text { font-family: var(--ui); font-size: var(--f-small) !important; }
 .seen { scroll-margin-block: 90px 130px; }
+
+/* ── Mimi's keyboard ── */
+.keys { position: fixed; inset: auto 0 0; z-index: 8; background: var(--paper-sunk); border-top: 1px solid var(--line); padding: 0 max(3px, calc((100vw - 560px) / 2)) calc(var(--safe-b) + 6px); display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; animation: keys-in 200ms var(--ease); }
+@keyframes keys-in { from { transform: translateY(24px); opacity: 0; } }
+.suggestions { display: flex; align-items: center; min-height: 50px; padding: 3px 4px; overflow-x: auto; scrollbar-width: none; } .suggestions::-webkit-scrollbar { display: none; } .suggestions p { margin: auto; }
+.suggestion { flex: 1 0 auto; min-width: 72px; max-width: 72vw; height: 44px; border: 0; background: none; padding: 0 14px; font-size: var(--f-lead); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; border-radius: var(--radius-s); } .suggestion + .suggestion { box-shadow: -1px 0 0 var(--line); }
+.suggestion[aria-pressed="true"] { background: var(--paper-raised); color: var(--pine); font-weight: 650; box-shadow: 0 1px 2px rgb(25 37 33 / 0.18); } .suggestion:active { background: var(--pine-tint); }
+/* Two thumbs at once must never count as a pinch. */
+.key-row, .key { touch-action: none; } .suggestions, .suggestion { touch-action: pan-x; }
+.key-row { display: flex; justify-content: center; } .key-row.last { gap: 6px; padding: 4px 4px 0; align-items: stretch; }
+.key { flex: 1 1 0; min-width: 0; max-width: 56px; height: 48px; padding: 3px 2.5px; border: 0; background: none; } .key > span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 7px; background: var(--paper-raised); box-shadow: 0 1px 0 rgb(25 37 33 / 0.28); font-size: 1.24rem; line-height: 1; }
+.key:active > span { background: var(--pine); color: var(--on-pine); } .key.wide { flex-grow: 1.5; max-width: 84px; } .key.wide > span, .key.phone > span, .key.space > span { background: #dedacb; } .key.own-n > span { font-size: 1.06rem; }
+.key.phone { flex: 0 0 52px; padding: 0; } .key.space { flex: 1 1 0; max-width: none; padding: 0; } .key.space > span { font-size: var(--f-small); } .key .icon { width: 24px; height: 24px; }
+.keys .btn, .kb .keys .btn { flex: 2.2 1 0; margin: 0; min-height: 48px; width: auto; }
+.keys .btn.waiting { background: #dedacb; color: var(--ink-2); }
+.screen.own { padding-bottom: var(--kb); } .own .screen-body { padding-bottom: var(--s3); } .own .screen-foot { bottom: var(--kb); padding-block: var(--s2); }
+.own.typing .screen-body { justify-content: center; }
+.use-own { align-self: center; }
+@media (max-height: 700px) { .key { height: 44px; padding-block: 2px; } .suggestions { min-height: 46px; padding-block: 1px; } .keys .btn, .kb .keys .btn { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .keys { animation: none; } }

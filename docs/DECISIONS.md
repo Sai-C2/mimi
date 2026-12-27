@@ -110,6 +110,17 @@ Defaults chosen where the spec was silent, unclear or contradicts itself. One li
 | The 14-day path counts finished sessions, not right answers, and nothing is lost by missing a day. | Points and streaks would reward easy answers. |
 | Effects can be switched off in Settings. "Reduce Motion" on the phone removes the movement. | Not everyone wants them, or can bear them. |
 
+## Mimi's keyboard
+
+| Decision | Reason |
+|---|---|
+| Mimi has its own romaji keyboard with a row of suggestions. The iPhone's keyboard is one key or one switch in Settings away. | The owner asked for it on 2026-12-27, with Duolingo as the model. |
+| While a word is tested, the row shows only what was typed, in hiragana and katakana. | The learner reads Chinese. 予約 in the row would give away the meaning on a listening card and confirm the reading on a reading card. |
+| Kanji are suggested only in dictation, and only for a dialogue that was already read in kanji. | There they give nothing away. The answer is still checked by the kana that were typed. |
+| A suggestion never adds a long vowel, a small っ or a better spelling. | It would say what was misheard. |
+| The kanji come from the words and sentences of the course, not from a dictionary. | A phone's dictionary is large, and the learner only types course words. A missing suggestion can hint at a mistake in dictation. That is accepted, because dictation is practice and never graded. |
+| Deleting a kanji that was just chosen first turns it back into kana. | Half a word has no reading to check. |
+
 ## App and data
 
 | Decision | Reason |

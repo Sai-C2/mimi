@@ -21,7 +21,8 @@ const btn = (p, name) => p.getByRole("button", { name, exact: typeof name === "s
 const play = async (p) => { await p.locator("button.play").first().click(); await p.waitForTimeout(150); };
 /** Everything in the document: text, attributes, field values and the accessibility tree. */
 const all = async (p) => (await p.evaluate(() => { const o = [document.title]; for (const e of document.getElementById("app").querySelectorAll("*")) { for (const a of e.attributes) o.push(a.value); if ("value" in e) o.push(e.value); } o.push(document.getElementById("app").textContent); return o.join("\n"); })) + (await p.locator("body").ariaSnapshot());
-const JA = /[\u3040-\u30ff\u3400-\u9fff]/;
+/** ー alone is a key of the keyboard and always there. */
+const JA = /[\u3040-\u30fb\u30fd-\u30ff\u3400-\u9fff]/;
 const yoyaku = course.entries.find((e) => e.written === "予約"), d5 = course.dialogues.find((d) => d.id === "d5");
 async function hidden(p, words) { const t = await all(p); assert.ok(!JA.test(t), `Japanese before the answer: ${t.match(JA)}`); for (const w of words) assert.ok(!t.toLowerCase().includes(w.toLowerCase()), `“${w}” is on the page`); }
 
@@ -53,6 +54,16 @@ await test("eye: romaji turns into kana, only the first answer is graded, meanin
   await f.pressSequentially("yoyaku"); await btn(p, "Check again").click(); await p.getByRole("heading", { name: yoyaku.meaning }).waitFor();
   const g = await events(p, "grade"); assert.equal(g.length, 1); assert.deepEqual([g[0][2], g[0][3].typed, g[0][4]], ["again", "よやっく", false]);
   await btn(p, "Continue").click(); assert.equal((await events(p, "next")).length, 1);
+});
+await test("keyboard: two thumbs at once, no zoom, holding delete repeats, VoiceOver's click works", "eye", async (p) => {
+  const cdp = await p.context().newCDPSession(p), field = p.locator(".field"), key = (name) => p.locator(".keys").getByRole("button", { name, exact: true });
+  const at = async (name, id = 0) => { const b = await key(name).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, id }; }, touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await p.waitForTimeout(300); const y = await at("y", 0), o = await at("o", 1), del = await at("Delete");
+  await touch("touchStart", [y]); await touch("touchStart", [y, o]); await touch("touchEnd", []); assert.equal(await field.inputValue(), "よ"); assert.equal(await p.evaluate(() => visualViewport.scale), 1);
+  await p.waitForTimeout(700); assert.equal(await field.inputValue(), "よ", "the click after a touch adds nothing");
+  for (const k of "yaku") { const a = await at(k); await touch("touchStart", [a]); await touch("touchEnd", []); } assert.equal(await field.inputValue(), "よやく");
+  await touch("touchStart", [del]); await p.waitForTimeout(800); await touch("touchEnd", []); assert.equal(await field.inputValue(), "");
+  await p.waitForTimeout(700); await key("k").evaluate((e) => e.click()); assert.equal(await field.inputValue(), "k");
 });
 await test("eye: composition is left alone, kanji gets a hint and no grade", "eye", async (p) => {
   const cdp = await p.context().newCDPSession(p), f = p.getByRole("textbox"); await f.focus();

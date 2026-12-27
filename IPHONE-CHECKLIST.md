@@ -13,7 +13,7 @@ First: iPhone Settings, Display & Brightness, Auto-Lock, **5 minutes**. iPhone m
 | 2 | Tap Share, Add to Home Screen. Leave "Open as Web App" on. Open Mimi from its icon. | Mimi opens without Safari's bars. | ☐ |
 | 3 | Stay on Wi-Fi until the download ends. | The percentage climbs, then "Ready for offline use". | ☐ |
 | 4 | **Audio.** Turn the mute switch **on** and the volume up. Tap Play on the sound check once. | A Japanese greeting on the **first** tap, although muted. | ☐ |
-| 5 | Start the word check. Type what you hear, in kana or romaji, and tap Continue. | You hear a word. The field and "Continue" stay above the keyboard. No text gives the word away before "Reveal". | ☐ |
+| 5 | Start the word check. Type what you hear with Mimi's keyboard and tap Continue. Type fast once, and hold the delete key. | You hear a word. Only Mimi's keyboard opens, not the iPhone's. No key is missed or doubled. The row suggests hiragana and katakana, never kanji. No text gives the word away before "Reveal". | ☐ |
 | 6 | **Audio.** Lock the phone during a word, wait 10 seconds, unlock, tap Replay. | Same word, with sound. Nothing on the lock screen. | ☐ |
 | 7 | **Audio.** Use another app for a minute, come back, tap Replay. | Same word, with sound. | ☐ |
 | 8 | Get a phone call, or use Siri, while a word plays. Then tap Replay. | The sound works again. | ☐ |
@@ -25,7 +25,7 @@ First: iPhone Settings, Display & Brightness, Auto-Lock, **5 minutes**. iPhone m
 | | **Day 2** | | |
 | 13 | **Recording.** Start session 2. When you repeat the lines, tap Record, allow the microphone, speak, tap Stop, play it back. | You hear yourself. The model is still loud. | ☐ |
 | 14 | Block the microphone in iPhone Settings (Apps, Safari, Microphone). Force-close and open Mimi. Tap Record. Allow it again later. | "The microphone is blocked." You can still go on. | ☐ |
-| 15 | In the dictation, type once in kana and once in romaji. | The field and "Check" stay above the keyboard. | ☐ |
+| 15 | In the dictation, choose a kanji suggestion once. Then tap the small keyboard key and type one sentence with the iPhone's keyboard. Go back with "Use Mimi's keyboard". | The kanji goes in and counts as its sounds. With the iPhone's keyboard, the field and "Check" stay above it. | ☐ |
 | 16 | **Recovery, part 1.** Finish the session. Settings, Save a backup file, Save to Files. Look in the Files app. | A file named `mimi-backup-` and the date. | ☐ |
 | 17 | **Recovery, part 2. Only after row 16.** Take screenshots of Today and Progress. Delete the Mimi icon. Install again. Settings, Restore from a backup, pick the file, Continue, Replace my progress. | Same numbers as in your screenshots. | ☐ |
 | 18 | **Interrupted update.** Ask for the test update described in the README. Open Mimi on Wi-Fi. After 3 seconds: airplane mode on, Wi-Fi off, force-close. Open it. | Old App version in Settings. Progress is there. Sounds play. | ☐ |

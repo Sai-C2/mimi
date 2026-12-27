@@ -71,6 +71,8 @@ Simulated under these rules (without the 3-minute cap on new prompts, which may 
 
 **Effects and pictures** (owner's wish, 26 December 2026). A right answer rings and gets a flower mark, a wrong one gets a low tone. The tests of day 0 and day 15 never tell. Every word has a picture, shown only with its meaning.
 
+**Keyboard** (owner's wish, 27 December 2026). Typing uses Mimi's own romaji keyboard with suggestions in hiragana and katakana. Kanji are suggested only in dictation of a dialogue that was already read. The iPhone's keyboard stays available.
+
 ## 4. Ear training
 
 - Minimal pairs with a two-button answer and instant feedback, 40 trials a task, weakest contrast first.
