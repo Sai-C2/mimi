@@ -137,7 +137,7 @@ Updated after the final test run. The numbers are kept, because the tables refer
 | Static app that also works in a sub-folder | `vite.config.ts` | `gate.e2e` | automated |
 | Hosted | | GitHub Pages, `evidence/logs/live-site.log` | automated |
 | Audio made at build time and credited | `tools/voice`, Settings | `evidence/audio/report.json` | automated |
-| Web Audio, unlocked by the first tap | `platform/audio` | `audio` with a stand-in for the phone | needs iPhone |
+| Sound from the cached file, unlocked by the first tap (an audio element instead of Web Audio, see DECISIONS) | `platform/audio` | `audio` with a stand-in for the phone | needs iPhone |
 | Update complete, checked, used on next launch | `src/sw`, `platform/offline` | `update.mjs` | automated |
 | Schema change: snapshot, one transaction, restore | `platform/db`, `platform/migrations` | `db` (schema changes) | automated |
 | One backup file by the share sheet | `platform/backup` | `backup`, `backup.e2e` | needs iPhone |

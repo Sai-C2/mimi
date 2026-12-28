@@ -4,9 +4,9 @@ export type AudioSnapshot = { state: PlayState; id: string | null; error?: strin
 export type Effect = "right" | "wrong" | "done";
 /** Implemented by src/platform/audio.ts as `export const audio: AudioEngine`. One sound at a time. */
 export interface AudioEngine {
-  /** Call inside a user gesture. Creates/resumes the AudioContext. Safe to call repeatedly. */
+  /** Call inside a user gesture. Lets the players start by themselves from then on. Safe to call repeatedly. */
   unlock(): Promise<void>;
-  /** Fetches, decodes and plays. Resolves "ended", "stopped" (replaced or stopped) or "error". Never rejects. */
+  /** Fetches, opens and plays. Resolves "ended", "stopped" (replaced or stopped) or "error". Never rejects. */
   play(id: string, opts?: { rate?: number }): Promise<"ended" | "stopped" | "error">;
   /** Plays a list with a pause between items. onItem runs as each starts. */
   playAll(ids: string[], opts?: { gapMs?: number; onItem?: (index: number) => void }): Promise<"ended" | "stopped" | "error">;

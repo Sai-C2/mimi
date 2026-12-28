@@ -1,13 +1,13 @@
 # QA report
 
-Build `26579054e1ee` (the App version in Settings), content `2026-12-26-677d423c`, tested on 2026-12-28. Compared with build `80d063850254`, every answer is now marked by the app, also in the tests of day 0 and day 15. Meanings are chosen among four, a speaking card is marked by its missing word, characters ask and react, and the keyboard is laid out like the iPhone's. The owner asked for all of it. Content and sounds are the same. Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
+Build `eb2ef70f5315` (the App version in Settings), content `2026-12-26-677d423c`, tested on 2026-12-28. Compared with build `26579054e1ee`, only the way sounds are played changed: an ordinary audio element replaces live Web Audio, because the owner heard gravelly words after the first few on the iPhone. The fault could not be reproduced here, so **only the owner can confirm the cure**. Content, sound files and screens are the same. Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
 
 ## Verdict
 
 **M1 is not complete.** The app is built and every automatic check passes. It is online at <https://sai-c2.github.io/mimi/>. These release gates are open, and only the owner can close them:
 
 1. None of the nine iPhone rows of section 8 has been run ([IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md)).
-2. No person has listened to the 879 sounds, which are all new. They were only measured. The owner heard one short sample with two of the eight voices.
+2. No person has listened to all 879 sounds. They were only measured. The owner heard a sample with two of the eight voices and the first words of the word check, and reported gravelly sound there.
 
 No native speaker has checked the Japanese. The spec allows that for the pilot if the sentences are marked, and they are.
 
@@ -16,16 +16,18 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | Check | Command | Result | Log |
 |---|---|---|---|
 | Content check, type check, build | `npm run build` | passed, 0 review items waiting | `evidence/logs/build.log` |
-| Unit and simulation, with 365 days | `npm test` | 411 of 411 | `evidence/logs/vitest.log` |
+| Unit and simulation, with 365 days | `npm test` | 416 of 416 | `evidence/logs/vitest.log` |
 | Sound files | `npm run voice:verify` | 879 clips in 873 files, 0 failures. At first 15 word pairs were too alike in one voice each; one sound in each was lengthened | `evidence/logs/voice-verify.log` |
 | Browser, 390 × 844 | `npm run e2e`, in two runs | 9 of 9 scripts | `evidence/logs/e2e-390x844.log` |
 | Browser, 375 × 667 | day 0, day 15, keyboard | 3 of 3 | `evidence/logs/e2e-375x667.log` |
 | Browser, 430 × 932 | day 0 | 1 of 1 | `evidence/logs/e2e-430x932.log` |
+| What leaves the app over many words, old way | recording of 12 words, each played twice, in Chrome | all 24 match their files (at least 34 dB above the difference), the last as well as the first. The fault is not in the app's own signal | not kept |
+| The same, new way | 30 words, 60 plays | 58 match (at least 33 dB). Two had one slip of 128 samples in one of their two plays, exactly one slice of the live recorder that the test itself adds. No live sound path is opened by the app | not kept |
 | Offline and update, this build | `update.mjs --dist dist` | 9 of 9 steps | `evidence/logs/update-dist.log` |
 | Offline and update, sample site with two versions | `update.mjs` | 13 of 13 steps | `evidence/offline-update-fixture.log` |
-| Update from build `80d063850254`, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-80d063850254.log` |
-| The same update in the middle of the day 0 word check, with five answers | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, nothing lost. Also from build `4f973f9ac248`, 3 of 3 | `evidence/logs/upgrade-word-check.log` |
-| Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | all passed | not kept |
+| Update from build `26579054e1ee`, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-26579054e1ee.log` |
+| The same update in the middle of the day 0 word check, with five answers | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, nothing lost | `evidence/logs/upgrade-word-check.log` |
+| Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | all passed on build `26579054e1ee`. The screens did not change since | not kept |
 | Live address, 2026-12-28 | hash of every file, then install gate, download and offline reload in Chrome | 1002 of 1002 files identical, 1001 of 1001 stored, opens offline | `evidence/logs/live-site.log` |
 
 The browser scripts use a clock that can be moved forward and a fake microphone. They show that the steps work, not how a session feels.

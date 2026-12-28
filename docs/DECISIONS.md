@@ -102,6 +102,9 @@ Defaults chosen where the spec was silent, unclear or contradicts itself. One li
 | The slow version is made by the engine for each line, 0.75×. | Slowing down a recording makes it sound worse. |
 | Day 0 and day 15 use the same 160 trials in the same order. | The comparison is then fair. |
 | Sound effects are made in the phone, not played from files. The next word waits about a third of a second for them. | Nothing to download, and no effect ever covers a word. |
+| Sounds play through an ordinary audio element, not live through Web Audio as the master prompt says. | On 2026-12-28 the owner heard every word turn gravelly after the first few, on the iPhone's own speaker. A recording of what the app handed over was clean for 24 plays in a row, so the fault is most likely in the phone's live sound path, which asks for sound in slices of under 3 ms. This was not reproduced on an iPhone. An element gets the whole sound in advance. |
+| Each sound starts with a tenth of a second of silence. | A speaker that has to wake up must not swallow the first consonant. |
+| A sound pauses when the phone locks, and an idle player is emptied. | The lock screen may show "Mimi", but never a word. |
 | Sound plays although the mute switch is on. | Without sound there is no lesson. |
 
 ## Pictures and effects

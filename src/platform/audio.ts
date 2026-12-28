@@ -1,20 +1,25 @@
 import type { AudioManifest } from "../types.ts";
 import type { AudioEngine, AudioSnapshot, Effect } from "./audio.contract.ts";
-import { takeChanged, sessionForPlayback } from "./audio-session.ts";
+import { sessionForPlayback } from "./audio-session.ts";
 
 /*
- * One sound at a time through Web Audio. Nothing here sets media titles, so the lock screen can never show an answer.
- * iOS suspends or "interrupts" the audio context when the phone locks, a call comes in or another app takes over, and
- * sometimes a resume never finishes or the clock stands still while the state says "running". Each case is handled below.
+ * One sound at a time through an ordinary audio element, the way iOS plays any other recording.
+ * Until 28 December 2026 this was live Web Audio. On the owner's iPhone that turned gravelly after a few words, although
+ * what the app handed over was clean: iOS then asks the page for sound in slices of under 3 ms and has no reserve when one is late.
+ * An element gets the whole sound in advance. Nothing here sets media titles, so the lock screen can never show an answer.
+ * iOS pauses the element when the phone locks, a call comes in or another app takes over, and it only lets an element
+ * play by itself once a tap has started it. Each case is handled below.
  */
 type Result = "ended" | "stopped" | "error";
-type Run = { live: boolean; /** Silences whatever is sounding now. */ silence(): void; end(): void; ended: Promise<"stopped"> };
+type Run = { live: boolean; /** What the speech player holds. */ sounding: Sound | null; /** Silences whatever is sounding now. */ silence(): void; /** Carries on after a pause that the phone made. */ again(): void; end(): void; ended: Promise<"stopped"> };
 
-const RESUME_MS = 700, LOAD_MS = 15_000, POLL_MS = 250, STUCK = 3, GIVE_UP = 9;
-/** Matches iPhone hardware, so playback needs no second resampling. */
-const RATE = 48_000;
-/** About three minutes of decoded speech. */
-const MAX_DECODED = 36e6;
+const LOAD_MS = 15_000, POLL_MS = 250, STUCK = 3, GIVE_UP = 9;
+/** The clips are made at this rate, so opening them changes nothing. Recordings and effects use the iPhone's own rate. */
+const CLIP_RATE = 24_000, FULL_RATE = 48_000;
+/** Silence before every sound, so a speaker or headphones that need a moment to wake never swallow the first consonant. */
+const LEAD = 0.1;
+/** About six minutes of opened clips. */
+const MAX_READY = 18e6;
 const MISSING = "This sound is not on your iPhone yet. Connect to the internet, then try again.";
 const DAMAGED = "This sound file could not be opened. Try again.";
 const PAUSED = "Your iPhone paused the sound. Try again.";
@@ -36,7 +41,7 @@ function begin(): Run {
   finish();
   let end!: () => void;
   const ended = new Promise<"stopped">((r) => { end = () => r("stopped"); });
-  return (current = { live: true, silence() {}, end, ended });
+  return (current = { live: true, sounding: null, silence() {}, again() {}, end, ended });
 }
 /** Ends the current run as "stopped". Its promise settles even if it was still loading. */
 function finish() {
@@ -45,62 +50,55 @@ function finish() {
   if (r) { r.live = false; r.silence(); r.end(); }
 }
 
-/* ───────── Context ───────── */
-let ctx: AudioContext | null = null;
-/** The context stopped answering. The next tap makes a new one. */
+/* ───────── Players ───────── */
+/** A finished sound in memory. */
+type Sound = { url: string; seconds: number; bytes: number };
+function wav(samples: Float32Array, rate: number, lead = LEAD): Sound {
+  const skip = Math.round(lead * rate), n = skip + samples.length, v = new DataView(new ArrayBuffer(44 + n * 2));
+  const text = (at: number, t: string) => { for (let i = 0; i < t.length; i++) v.setUint8(at + i, t.charCodeAt(i)); };
+  text(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); text(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); text(36, "data"); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < samples.length; i++) v.setInt16(44 + (skip + i) * 2, Math.round(Math.max(-1, Math.min(1, samples[i]!)) * 32_767), true);
+  return { url: URL.createObjectURL(new Blob([v.buffer], { type: "audio/wav" })), seconds: n / rate, bytes: v.byteLength };
+}
+
+type Player = { el: HTMLAudioElement; /** A tap has started it, so iOS lets it play by itself from then on. */ open: boolean };
+let speech: Player | null = null, chime: Player | null = null;
+let hush: Sound | null = null;
+/** The speech player stopped answering. The next tap makes a new one. */
 let dead = false;
-let waking: Promise<boolean> | null = null;
 
 const isTap = () => navigator.userActivation?.isActive ?? true;
+const quietly = (el: HTMLAudioElement) => { try { void el.play()?.catch(() => {}); } catch { /* the caller watches the clock */ } };
+const player = (): Player => ({ el: new Audio(), open: false });
 
-function renew(): AudioContext {
-  const old = ctx;
-  ctx = new AudioContext();
-  dead = false; waking = null;
-  if (old && old.state !== "closed") void old.close().catch(() => {});
-  // iOS only counts a context as unlocked once something has played in it.
-  const s = ctx.createBufferSource();
-  s.buffer = ctx.createBuffer(1, 1, 22_050); s.connect(ctx.destination); s.start();
-  return ctx;
-}
-
-/** True once the context runs. Asks again, because a resume on iOS may never settle. */
-function resume(c: AudioContext): Promise<boolean> {
-  return new Promise((done) => {
-    const check = () => { if (c.state === "running") end(true); };
-    const end = (ok: boolean) => { clearTimeout(t); clearInterval(p); c.removeEventListener("statechange", check); done(ok); };
-    const t = setTimeout(() => end(c.state === "running"), RESUME_MS), p = setInterval(check, 50);
-    c.addEventListener("statechange", check);
-    c.resume().then(check, () => {});
-    check();
-  });
-}
-
-/** Must run synchronously inside a tap to count as one. Without a tap it only tries, and leaves the rest to the next tap. */
-async function wake(): Promise<boolean> {
+/** Must run synchronously inside a tap to count as one. Without a tap it only makes the players, and leaves the rest to the next tap. */
+function wake() {
   sessionForPlayback();
   const tap = isTap();
-  if (!ctx || ctx.state === "closed" || (tap && (dead || takeChanged()))) {
-    try { renew(); } catch { return false; }
+  if (dead && tap && !current?.sounding) { speech = null; dead = false; }
+  speech ??= player(); chime ??= player();
+  if (!tap) return;
+  for (const p of [speech, chime]) {
+    if (p.open) continue;
+    p.open = true;
+    if (!p.el.paused) continue;
+    hush ??= wav(new Float32Array(0), CLIP_RATE);
+    p.el.src = hush.url;
+    // A real sound may replace this one at once. Only a plain refusal means the tap did not count.
+    p.el.play()?.catch((e: unknown) => { if ((e as Error | null)?.name === "NotAllowedError") p.open = false; });
   }
-  const c = ctx!;
-  if (c.state === "running" && !dead) return true;
-  if (tap && waking) void c.resume().catch(() => {});
-  const job = (waking ??= resume(c));
-  const ok = await job;
-  if (waking === job) waking = null;
-  if (ok) return true;
-  if (ctx !== c) return wake();
-  dead = true;
-  // The resume hung. A tap still counts for a moment, so try a fresh context right away.
-  if (!tap) return false;
-  try { return (dead = !(await resume(renew()))) === false; } catch { return false; }
 }
 
 if (typeof document !== "undefined") {
-  const back = () => { if (document.visibilityState === "visible" && ctx && ctx.state !== "running") void wake(); };
-  document.addEventListener("visibilitychange", back);
-  addEventListener("pageshow", back);
+  const turn = () => {
+    if (document.visibilityState === "visible") return current?.again();
+    // Nothing plays behind a locked screen, and an idle player keeps no sound that could be started from there.
+    if (current?.sounding) speech?.el.pause();
+    else for (const p of [speech, chime]) if (p?.el.paused) { p.el.removeAttribute("src"); p.el.load(); }
+  };
+  document.addEventListener("visibilitychange", turn);
+  addEventListener("pageshow", turn);
 }
 
 /* ───────── Sound effects ───────── */
@@ -110,29 +108,30 @@ const semis = (n: number) => 2 ** (n / 12);
 /** A run of right answers climbs this scale, five steps at most. */
 const CLIMB = [0, 2, 4, 7, 9];
 const EFFECTS: Record<Effect, (step: number) => { notes: Note[]; /** Speech waits this long, so an effect never covers a word. */ hold: number }> = {
-  right: (step) => { const k = 659.26 * semis(CLIMB[Math.min(step, CLIMB.length - 1)]!); return { notes: [{ hz: k, at: 0, ring: 0.22, level: 0.13 }, { hz: k * semis(7), at: 0.085, ring: 0.42, level: 0.14 }], hold: 0.34 }; },
+  right: (step) => { const k = 659.26 * semis(CLIMB[step]!); return { notes: [{ hz: k, at: 0, ring: 0.22, level: 0.13 }, { hz: k * semis(7), at: 0.085, ring: 0.42, level: 0.14 }], hold: 0.34 }; },
   wrong: () => ({ notes: [{ hz: 233.08, at: 0, ring: 0.2, level: 0.2 }, { hz: 174.61, at: 0.11, ring: 0.3, level: 0.2 }], hold: 0.34 }),
   done: () => ({ notes: [523.25, 659.26, 783.99, 1046.5, 1318.51].map((hz, i) => ({ hz, at: i * 0.1, ring: i === 4 ? 1.1 : 0.5, level: 0.12 })), hold: 1 }),
 };
-/** Clock time until which speech waits. */
-let quiet: { c: AudioContext; until: number } | null = null;
-function strike(c: AudioContext, name: Effect, step: number) {
-  const { notes, hold } = EFFECTS[name](step), t = c.currentTime + 0.01;
+/** Each note rises in 8 ms and dies away, with a little of its third partial. */
+export function strike(notes: Note[], rate = FULL_RATE): Float32Array {
+  const out = new Float32Array(Math.ceil(Math.max(...notes.map((n) => n.at + n.ring)) * rate)), rise = 0.008, floor = 0.0001;
   for (const n of notes) for (const [partial, share] of [[1, 1], [3, 0.12]] as const) {
-    const o = c.createOscillator(), g = c.createGain(), from = t + n.at;
-    o.frequency.value = n.hz * partial;
-    g.gain.setValueAtTime(0.0001, from); g.gain.exponentialRampToValueAtTime(n.level * share, from + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, from + n.ring);
-    o.connect(g); g.connect(c.destination); o.onended = () => g.disconnect();
-    o.start(from); o.stop(from + n.ring + 0.02);
+    const top = n.level * share, from = Math.round(n.at * rate), w = 2 * Math.PI * n.hz * partial;
+    for (let i = 0; i < n.ring * rate && from + i < out.length; i++) {
+      const t = i / rate, level = t < rise ? floor * (top / floor) ** (t / rise) : top * (floor / top) ** ((t - rise) / (n.ring - rise));
+      out[from + i]! += Math.sin(w * t) * level;
+    }
   }
-  quiet = { c, until: t + hold };
+  return out;
 }
+const struck = new Map<string, Sound>();
+/** Time until which speech waits. */
+let quiet = 0;
 
 /* ───────── Files ───────── */
 let manifest: Promise<AudioManifest> | null = null;
-const decoded = new Map<string, AudioBuffer>(), pending = new Map<string, Promise<AudioBuffer>>();
-let decodedBytes = 0;
-const sizeOf = (b: AudioBuffer) => b.length * b.numberOfChannels * 4;
+const ready = new Map<string, Sound>(), pending = new Map<string, Promise<Sound>>();
+let readyBytes = 0;
 
 async function get(url: string): Promise<Response> {
   const r = await fetch(url).catch(() => null);
@@ -140,25 +139,30 @@ async function get(url: string): Promise<Response> {
   return r;
 }
 const readManifest = () => (manifest ??= get(baseUrl("audio-manifest.json")).then((r) => r.json() as Promise<AudioManifest>).catch((e) => { manifest = null; throw e instanceof SoundError ? e : new SoundError(MISSING); }));
-const decode = (bytes: ArrayBuffer) => new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes).catch(() => { throw new SoundError(DAMAGED); });
+/** Opens a whole file at once, away from the live sound path, so damage shows before anything is played. */
+const open = async (bytes: ArrayBuffer, rate: number): Promise<Sound> => {
+  const b = await new OfflineAudioContext(1, 1, rate).decodeAudioData(bytes).catch(() => { throw new SoundError(DAMAGED); });
+  return wav(b.getChannelData(0), b.sampleRate);
+};
 
-function remember(id: string, b: AudioBuffer) {
-  decoded.set(id, b); decodedBytes += sizeOf(b);
-  for (const [old, buf] of decoded) {
-    if (decodedBytes <= MAX_DECODED || old === id) break;
-    decoded.delete(old); decodedBytes -= sizeOf(buf);
+function remember(id: string, s: Sound) {
+  ready.set(id, s); readyBytes += s.bytes;
+  for (const [old, x] of ready) {
+    if (readyBytes <= MAX_READY || old === id) break;
+    if (current?.sounding === x) continue;
+    ready.delete(old); readyBytes -= x.bytes; URL.revokeObjectURL(x.url);
   }
 }
-function load(id: string): Promise<AudioBuffer> {
-  const ready = decoded.get(id);
-  if (ready) { decoded.delete(id); decoded.set(id, ready); return Promise.resolve(ready); }
+function load(id: string): Promise<Sound> {
+  const have = ready.get(id);
+  if (have) { ready.delete(id); ready.set(id, have); return Promise.resolve(have); }
   let job = pending.get(id);
   if (!job) {
     job = within((async () => {
       const item = (await readManifest()).items[id];
       if (!item) throw new SoundError(MISSING);
-      return decode(await (await get(baseUrl(item.file))).arrayBuffer());
-    })(), LOAD_MS, MISSING).then((b) => { remember(id, b); return b; }).finally(() => pending.delete(id));
+      return open(await (await get(baseUrl(item.file))).arrayBuffer(), CLIP_RATE);
+    })(), LOAD_MS, MISSING).then((s) => { remember(id, s); return s; }).finally(() => pending.delete(id));
     pending.set(id, job);
   }
   return job;
@@ -172,56 +176,48 @@ const fail = (run: Run, id: string, error: string): Result => {
   return "error";
 };
 
-/** Plays one decoded buffer to its end and watches that the clock really moves. */
-function sound(run: Run, id: string, buffer: AudioBuffer, rate: number): Promise<Result> {
+/** Plays one sound to its end and watches that it really moves. */
+function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED): Promise<Result> {
   return new Promise((done) => {
-    let c!: AudioContext, node: AudioBufferSourceNode | null = null, startedAt = 0, offset = 0, last = 0, stuck = 0, renewed = false;
-    const start = () => {
-      c = ctx!; node = c.createBufferSource();
-      node.buffer = buffer; node.playbackRate.value = rate; node.connect(c.destination);
-      node.onended = () => end("ended");
-      last = c.currentTime; stuck = 0;
-      const wait = quiet?.c === c && quiet.until > last ? quiet.until : 0;
-      startedAt = wait || last;
-      node.start(wait, offset);
+    const { el } = speech!;
+    let last = 0, stuck = 0, wait: ReturnType<typeof setTimeout> | undefined, over = false;
+    const drop = () => {
+      if (over) return;
+      over = true; clearInterval(timer); clearTimeout(wait); el.onended = el.onerror = null;
+      if (!el.ended) el.pause();
+      run.silence = run.again = () => {}; run.sounding = null;
     };
-    const drop = () => { if (!node) return; node.onended = null; try { node.stop(); } catch { /* never started */ } node.disconnect(); node = null; };
-    const end = (r: Result) => { clearInterval(timer); drop(); run.silence = () => {}; done(r); };
+    const end = (r: Result) => { drop(); done(r); };
+    const load = (at: number) => { el.src = s.url; el.defaultPlaybackRate = el.playbackRate = rate; if (at) el.currentTime = at; };
+    const go = () => { wait = undefined; if (document.visibilityState !== "hidden") quietly(el); };
     const timer = setInterval(() => {
-      const now = c.currentTime;
-      if (now !== last) {
-        last = now; stuck = 0;
-        if (now > startedAt + (buffer.duration - offset) / rate + 0.5) end("ended"); // the event was lost
-        return;
-      }
-      if (document.visibilityState === "hidden") { stuck = 0; return; }
+      if (wait !== undefined) return;
+      if (el.ended) return end("ended"); // the event was lost
+      if (el.currentTime !== last || document.visibilityState === "hidden") { last = el.currentTime; stuck = 0; return; }
       stuck++;
-      if (stuck === STUCK && c.state !== "running") void wake();
-      else if (stuck === STUCK && !renewed) {
-        // Says it runs, but nothing moves. Carry on from the same place in a new context.
-        renewed = true; offset += Math.max(0, last - startedAt) * rate; drop();
-        try { const n = renew(); void n.resume().catch(() => {}); start(); } catch { stuck = GIVE_UP; }
-      }
-      if (stuck >= GIVE_UP) { dead = true; end(fail(run, id, PAUSED)); }
-      else if (ctx !== c && node) { offset += Math.max(0, last - startedAt) * rate; drop(); try { start(); } catch { dead = true; end(fail(run, id, PAUSED)); } }
+      if (stuck === STUCK) go();
+      // Still nothing moves. Carry on from the same place with the sound handed over again.
+      else if (stuck === STUCK * 2) { load(last); go(); }
+      else if (stuck >= GIVE_UP) { dead = true; end(fail(run, id, PAUSED)); }
     }, POLL_MS);
-    run.silence = () => { clearInterval(timer); drop(); };
-    try { start(); } catch { dead = true; end(fail(run, id, PAUSED)); }
+    run.sounding = s; run.silence = drop; run.again = () => { stuck = 0; if (wait === undefined && el.paused && !el.ended) go(); };
+    el.onended = () => end("ended"); el.onerror = () => end(fail(run, id, broken));
+    load(0);
+    const hold = quiet - performance.now();
+    if (hold > 0) wait = setTimeout(go, hold); else go();
   });
 }
 
 /** `quiet` skips the loading state between the lines of a list when the next line is ready. */
-async function one(run: Run, id: string, get: () => Promise<AudioBuffer>, rate: number, quiet = false, onStart?: () => void): Promise<Result> {
-  if (!quiet || !decoded.has(id)) emit({ state: "loading", id });
-  const awake = wake();
-  let buffer: AudioBuffer;
-  try { buffer = await get(); } catch (e) { return fail(run, id, e instanceof SoundError ? e.message : DAMAGED); }
-  if (!run.live) return "stopped";
-  if (!(await awake) && !(await wake())) return fail(run, id, PAUSED);
+async function one(run: Run, id: string, get: () => Promise<Sound>, rate: number, quiet = false, onStart?: () => void): Promise<Result> {
+  if (!quiet || !ready.has(id)) emit({ state: "loading", id });
+  wake();
+  let s: Sound;
+  try { s = await get(); } catch (e) { return fail(run, id, e instanceof SoundError ? e.message : DAMAGED); }
   if (!run.live) return "stopped";
   emit({ state: "playing", id });
   onStart?.();
-  return run.live ? sound(run, id, buffer, rate) : "stopped";
+  return run.live ? sound(run, id, s, rate) : "stopped";
 }
 
 /** Resolves as "stopped" as soon as the run is replaced, whatever it was waiting for. */
@@ -231,21 +227,8 @@ async function settle(run: Run, work: Promise<Result>): Promise<Result> {
   return r;
 }
 
-/** Last resort for a recording that Web Audio cannot open. */
-function element(run: Run, id: string, blob: Blob): Promise<Result> {
-  return new Promise((done) => {
-    const url = URL.createObjectURL(blob), el = new Audio(url);
-    const end = (r: Result) => { el.onended = el.onerror = null; el.pause(); URL.revokeObjectURL(url); run.silence = () => {}; done(r); };
-    run.silence = () => end("stopped");
-    el.onended = () => end("ended");
-    const broken = () => { if (run.live) end(fail(run, id, "Your recording could not be played. Record it again.")); };
-    el.onerror = broken;
-    el.play().then(() => { if (run.live) emit({ state: "playing", id }); }, broken);
-  });
-}
-
 export const audio: AudioEngine = {
-  async unlock() { await wake(); },
+  async unlock() { wake(); },
 
   play(id, opts) {
     const run = begin();
@@ -271,16 +254,27 @@ export const audio: AudioEngine = {
     const run = begin();
     return settle(run, (async (): Promise<Result> => {
       emit({ state: "loading", id });
-      const awake = wake(), buffer = await blob.arrayBuffer().then(decode).catch(() => null);
-      if (!run.live) return "stopped";
-      if (buffer) { await awake; return one(run, id, async () => buffer, 1); }
-      return element(run, id, blob);
+      wake();
+      // A recording that cannot be opened in one piece may still play as it is.
+      const s = await blob.arrayBuffer().then((b) => open(b, FULL_RATE)).catch((): Sound => ({ url: URL.createObjectURL(blob), seconds: 0, bytes: 0 }));
+      const free = () => URL.revokeObjectURL(s.url);
+      if (!run.live) { free(); return "stopped"; }
+      emit({ state: "playing", id });
+      return sound(run, id, s, 1, "Your recording could not be played. Record it again.").finally(free);
     })());
   },
 
   effect(name, step = 0) {
-    // Decoration only: if the sound is not ready at once, the moment has passed and it is left out.
-    try { if (ctx?.state === "running" && !dead) strike(ctx, name, step); else void wake(); } catch { /* never in the way of an answer */ }
+    // Decoration only, and never in the way of an answer.
+    try {
+      const n = name === "right" ? Math.min(step, CLIMB.length - 1) : 0, key = name + n, { notes, hold } = EFFECTS[name](n);
+      let s = struck.get(key);
+      if (!s) struck.set(key, (s = wav(strike(notes), FULL_RATE, 0.01)));
+      wake();
+      if (!chime!.open) return;
+      chime!.el.src = s.url; quietly(chime!.el);
+      quiet = performance.now() + hold * 1000;
+    } catch { /* left out */ }
   },
 
   stop() { finish(); if (snap.state !== "idle") emit({ state: "idle", id: null }); },
