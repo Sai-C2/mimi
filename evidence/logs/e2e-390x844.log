@@ -1,13 +1,13 @@
-✓ backup (12.3 s)
-✓ gate (1.0 s)
-✓ keyboard (50.9 s)
-✓ baseline (152.0 s)
+✓ backup (14.2 s)
+✓ gate (1.3 s)
+✓ keyboard (55.1 s)
+✓ baseline (154.5 s)
 
-All passed in 152.0 s
-✓ say (29.3 s)
-✓ session-a (109.9 s)
-✓ final (141.9 s)
-✓ typed (13.8 s)
-✓ session-b (74.3 s)
+All passed in 154.5 s
+✓ say (32.2 s)
+✓ session-a (111.0 s)
+✓ final (143.7 s)
+✓ typed (15.1 s)
+✓ session-b (77.1 s)
 
-All passed in 213.6 s
+All passed in 220.3 s

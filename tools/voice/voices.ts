@@ -71,7 +71,7 @@ Same ${TEXTS.length} sentences for every voice, engine defaults, before level ma
 - Closest neighbour by pitch: ${gaps.map(({ a, near }) => `${a.role[0]} and ${near.role[0]} ${round(Math.abs(12 * Math.log2(a.f0 / near.f0)), 1)} semitones`).join("; ")}.
 - One voice compared with itself on other sentences differs in voice colour (average spectrum shape, 18 bands, 200–8000 Hz, level removed) by ${round(Math.min(...self), 1)}–${round(Math.max(...self), 1)} dB.
 - All pairs by voice colour, closest first: ${colours.map((c) => `${c.pair} ${round(c.d, 1)}`).join(", ")} dB.
-- Speed runs from ${round(Math.min(...rows.map((r) => r.rate)), 1)} to ${round(Math.max(...rows.map((r) => r.rate)), 1)} morae per second. \`m1\` speaks Li's lines in every dialogue, at ${round(rows.find((r) => r.role[0] === "m1")!.rate, 1)}. Clips stay at the natural 1.0 speed, and each dialogue line also has a 0.75 version.
+- Speed runs from ${round(Math.min(...rows.map((r) => r.rate)), 1)} to ${round(Math.max(...rows.map((r) => r.rate)), 1)} morae per second. \`m1\` speaks Li's lines in every dialogue, at ${round(rows.find((r) => r.role[0] === "m1")!.rate, 1)}. Sentences stay at the natural 1.0 speed, single words are said at 0.70 to 0.82, and each dialogue line also has a 0.75 version.
 - \`held\` is a female voice. The held-out test therefore checks a new speaker, not a new gender.
 
 ## Still open

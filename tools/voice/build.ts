@@ -82,7 +82,7 @@ async function make(job: Job): Promise<LockItem> {
     if (job.pair.sound !== undefined) trained[job.pair.side]!.set(job.pair.sound);
     job.pair.pitches?.forEach((p, i) => { q.accent_phrases.flatMap((x) => x.moras)[i]!.pitch = p; });
       }
-  Object.assign(q, { speedScale: item.speed, intonationScale: job.melody, prePhonemeLength: 0.12, postPhonemeLength: 0.2, volumeScale: 1, outputSamplingRate: RATE, outputStereo: false });
+  Object.assign(q, { speedScale: item.speed * (job.take?.speed ?? 1), pitchScale: job.take?.pitch ?? 0, intonationScale: job.melody, prePhonemeLength: 0.12, postPhonemeLength: 0.2, volumeScale: 1, outputSamplingRate: RATE, outputStereo: false });
   const say = async (query: Query) => { const t = timeline(query); return trim(readWav(await synthesize(query, style)).pcm, RATE, MARGIN.lead, MARGIN.tail, t[0]!.start, t.at(-1)!.end); };
 
   let cut: Awaited<ReturnType<typeof say>>, rise: LockItem["rise"], said = q;

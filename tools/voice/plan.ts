@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { VOICE_ENGINE, VOICES } from "../../content/source/voices.ts";
 import type { AudioItem } from "../content/sentences.ts";
 import type { Mora, Phrase } from "./engine.ts";
+import TAKES from "./takes.json" with { type: "json" };
 import { COMMA_FOR, FIXES, PAIR_LENGTHS, PAIR_SOUND, PAUSE, RISE_RANGE, RISES } from "./overrides.ts";
 
 /** Bump when trimming, levelling or encoding changes, so every clip is rebuilt. */
@@ -43,7 +44,7 @@ export function pauses(text: string): number[] {
   return [...inside.matchAll(/[、。？！]+/g)].map((m) => (/[。？！]/.test(m[0]) ? PAUSE.sentence : (COMMA_FOR[text] ?? PAUSE.comma)));
 }
 export type Job = {
-  item: AudioItem; style: number; /** Stretch of the melody. */ melody: number; notation: string; pauses: number[]; fixes: string[]; key: string;
+  item: AudioItem; style: number; /** Stretch of the melody. */ melody: number; /** Lone words are said more calmly, and in the smoothest of several takes. See takes.py. */ take?: { speed: number; pitch: number }; notation: string; pauses: number[]; fixes: string[]; key: string;
   /** Minimal pairs: notation of the other word, and the length of the trained sound when set by hand. */ pair?: { side: "a" | "b"; contrast: string; other: string; sameAccent: boolean; sound?: number; pitches?: number[] };
 };
 
@@ -61,7 +62,8 @@ export function makeJobs(items: AudioItem[], analysed: Record<string, string>): 
       return { item, style: voice.style, melody: 1, notation, pauses: [], fixes: [], pair, key: hash([voice.style, notation, item.speed, pair, PAIR_LENGTHS]) };
     }
     const { notation, fixes } = applyFixes(analysed[item.text] ?? ""), gaps = pauses(item.text);
-    return { item, style: voice.style, melody: voice.melody, notation, pauses: gaps, fixes, key: hash([voice.style, voice.melody, item.text, notation, item.speed, gaps, notation.includes("？") ? [RISES, RISE_RANGE] : 0]) };
+    const chosen = (TAKES as Record<string, { speed: number; pitch: number }>)[item.id], take = chosen && { speed: chosen.speed, pitch: chosen.pitch };
+    return { item, style: voice.style, melody: voice.melody, ...(take && { take }), notation, pauses: gaps, fixes, key: hash([voice.style, voice.melody, item.text, notation, item.speed, gaps, notation.includes("？") ? [RISES, RISE_RANGE] : 0, ...(take ? [take] : [])]) };
   });
 }
 const hash = (parts: unknown[]) => createHash("sha256").update(JSON.stringify([VOICE_ENGINE, RECIPE, TARGET_LUFS, MARGIN, ...parts])).digest("hex").slice(0, 24);

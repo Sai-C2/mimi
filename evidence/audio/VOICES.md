@@ -26,7 +26,7 @@ Same 6 sentences for every voice, engine defaults, before level matching. Melody
 - Closest neighbour by pitch: f1 and f2 5.6 semitones; f2 and held 1.1 semitones; m1 and held 3.1 semitones; m2 and m1 13 semitones; held and f2 1.1 semitones.
 - One voice compared with itself on other sentences differs in voice colour (average spectrum shape, 18 bands, 200–8000 Hz, level removed) by 1.7–2.6 dB.
 - All pairs by voice colour, closest first: m1 / m2 3.6, f2 / m2 4.5, m2 / held 4.5, m1 / held 5.1, f2 / held 5.1, f2 / m1 5.9, f1 / m1 7.3, f1 / held 7.6, f1 / m2 8.3, f1 / f2 8.4 dB.
-- Speed runs from 7.3 to 9.6 morae per second. `m1` speaks Li's lines in every dialogue, at 9.6. Clips stay at the natural 1.0 speed, and each dialogue line also has a 0.75 version.
+- Speed runs from 7.3 to 9.6 morae per second. `m1` speaks Li's lines in every dialogue, at 9.6. Sentences stay at the natural 1.0 speed, single words are said at 0.70 to 0.82, and each dialogue line also has a 0.75 version.
 - `held` is a female voice. The held-out test therefore checks a new speaker, not a new gender.
 
 ## Still open

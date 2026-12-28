@@ -4,7 +4,7 @@
  "heardByAPerson": false,
  "clips": 879,
  "files": 873,
- "bytes": 8538816,
+ "bytes": 8745792,
  "kinds": {
   "word": 200,
   "example": 100,
@@ -19,12 +19,12 @@
  "voices": {
   "f1": {
    "clips": 225,
-   "medianPitchHz": 348,
+   "medianPitchHz": 343,
    "medianLufs": -18
   },
   "f2": {
    "clips": 201,
-   "medianPitchHz": 265,
+   "medianPitchHz": 264,
    "medianLufs": -18
   },
   "m1": {
@@ -61,19 +61,19 @@
  "courseReferences": 478,
  "loudness": {
   "target": -18,
-  "min": -18.35,
+  "min": -18.28,
   "median": -18.01,
   "max": -17.82,
   "mean": -18.02,
-  "sd": 0.07
+  "sd": 0.06
  },
  "truePeak": {
   "min": -9.58,
-  "median": -3.58,
+  "median": -3.63,
   "max": -1.23
  },
  "leadMs": {
-  "min": 43,
+  "min": 45,
   "median": 50,
   "max": 88
  },
