@@ -3,7 +3,6 @@ import { audio } from "../platform/audio.ts";
 /**
  * What the learner hears and sees when an answer is right or wrong: a chime and a flower mark (花丸, how Japanese teachers mark good work),
  * or a low tone and one ring. It floats over the page, takes no taps, says nothing to VoiceOver (the words do that) and never delays an answer.
- * The tests of day 0 and day 15 never use right or wrong, because that would change the second result.
  */
 let sounds = true, streak = 0;
 export const setEffects = (on: boolean) => { sounds = on; };
@@ -29,10 +28,12 @@ const flower = `<path class="petal-line" pathLength="1" d="${Array.from({ length
 }).join("")}"/><path class="spiral" pathLength="1" d="M50 50c3-4 8 0 6 5s-11 6-15 0-1-15 8-16 18 6 17 16-9 17-18 16-18-8-18-19 7-19 16-21"/>`;
 export const HANAMARU = `<svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round">${flower}</svg>`;
 
-/** Just above a corrected word, across from a word's picture, or at the end of the chosen answer, so that the mark never hides what the learner has to read. */
+/** On the corner of the bubble that says it, beside a corrected word, across from a word's picture, or at the end of the chosen answer, so that the mark never hides what the learner has to read. */
 function beside(): { x: number; y: number } | null {
+  const bubble = document.querySelector(".talk[data-right] .bubble:not(:has(.say-it))")?.getBoundingClientRect();
+  if (bubble?.height && bubble.top > 0) return { x: bubble.right - 34, y: bubble.top + 74 };
   const word = document.querySelector(".correction")?.getBoundingClientRect(), choice = document.querySelector('.choice[data-tone="right"], .choice[data-tone="wrong"]')?.getBoundingClientRect();
-  if (word?.height && word.top > 110) return { x: word.x + word.width / 2, y: word.top + 8 };
+  if (word?.height && word.top > 0) return { x: window.innerWidth - 58, y: word.top + 30 + 74 };
   const picture = document.querySelector(".screen-body .word-pic")?.getBoundingClientRect();
   if (picture?.height && picture.top > 0) return { x: window.innerWidth - 74, y: picture.top + picture.height / 2 + 74 };
   if (!choice?.height) return null;

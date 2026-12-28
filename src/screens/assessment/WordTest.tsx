@@ -1,80 +1,86 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { checkHeard } from "../../lib/answer.ts";
+import { meaningOptions } from "../../lib/choices.ts";
 import { audio } from "../../platform/audio.ts";
-import { WordPicture } from "../../ui/Picture.tsx";
+import type { Entry } from "../../types.ts";
+import { speaker, Talk, verdict } from "../../ui/Buddy.tsx";
+import { feedback } from "../../ui/feedback.ts";
 import { Icon } from "../../ui/icons.tsx";
-import { Button, Ja, PlayButton, useAudio, useOnce } from "../../ui/ui.tsx";
+import { Picture } from "../../ui/Picture.tsx";
+import { WORD_PICTURES } from "../../ui/pictures.ts";
+import { Button, PlayButton, useAudio, useOnce } from "../../ui/ui.tsx";
 import { keepKeyboard } from "../session/hooks.ts";
-import { Mixed, Moras } from "../session/parts.tsx";
+import { Meanings } from "../session/parts.tsx";
 import { HearAndType } from "./HearAndType.tsx";
-import { TestFrame, Intro, type TestProps } from "./AssessmentScreen.tsx";
+import { Intro, LastStep, TestFrame, useItems, type TestProps } from "./AssessmentScreen.tsx";
 import { FinishEmpty } from "./FinishEmpty.tsx";
 
-/** Type the word as heard, then recall its meaning. Only the meaning is the result. `typed` is kept beside it.
- *  choices: 0 "I don't know it", 1 missed after the reveal, 2 got it. */
-export function WordTest({ app, a, save, finish, leave }: TestProps) {
+/** Type the word as heard, then choose its meaning. Mimi marks both. Only the meaning is the result. `typed` is kept beside it.
+ *  A missed word is marked, but its meaning is not shown: it will be taught later, or counts again on day 15.
+ *  choices: 0 "I don't know", 1 another meaning, 2 the right one. Before 28 December 2026 the learner marked 1 and 2 after a reveal. */
+export function WordTest(props: TestProps) {
+  const { app, a, finish, leave } = props, items = useItems(props);
   const [on, setOn] = useState(false);
-  const total = a.order.length, done = a.order.filter((x) => x in a.results).length;
+  const total = a.order.length, id = items.key;
   if (!total) return <FinishEmpty title="No words to check" text="No words were met in sessions 1 to 7, so this part has nothing to test." finish={() => finish()} leave={leave} />;
+  if (items.over || !id) return <LastStep finish={finish} leave={leave} />;
   if (!on) return (
-    <Intro a={a} title="Word check" unit="word" resume={done} leave={leave} onStart={() => { keepKeyboard(); setOn(true); }} rules={[
-      "You hear one word at a time. Nothing is written on the screen.",
-      "Type what you hear, in kana or romaji. Then decide if you know the meaning.",
-      "If you do, press Reveal and check yourself honestly. You also see which sounds you missed.",
-      <>If you don't, press “I don't know it”. The answer stays hidden, because you will learn the word later.</>,
+    <Intro a={a} title="Word check" unit="word" resume={items.done} leave={leave} onStart={() => { keepKeyboard(); setOn(true); }} rules={[
+      "You hear one word at a time. Type what you hear, in kana or romaji.",
+      "Then choose what it means. If you don't know, say so. That is better than a guess.",
+      a.id === "base-audio" ? "When you miss a word, its meaning stays hidden. You will learn it in a session." : "When you miss a word, its meaning stays hidden. The word stays in your reviews.",
     ]} />
   );
-  const id = a.order.find((x) => !(x in a.results));
-  if (!id) return null;
-  return <Item key={id} app={app} id={id} n={done} total={total} leave={leave} answer={(code, typed) => {
-    const patch = { results: { ...a.results, [id]: code === 2 }, choices: { ...a.choices, [id]: code }, ...(typed === null ? {} : { typed: { ...a.typed, [id]: typed } }) };
-    return done + 1 === total ? finish(patch) : save(patch);
-  }} />;
+  return <Item key={id} app={app} id={id} n={items.done} total={total} first={a.id === "base-audio"} leave={leave} next={() => items.next()}
+    answer={(code, typed) => items.keep(id, { results: { ...a.results, [id]: code === 2 }, choices: { ...a.choices, [id]: code }, ...(typed === null ? {} : { typed: { ...a.typed, [id]: typed } }) })} />;
 }
 
-function Item({ app, id, n, total, leave, answer }: { app: TestProps["app"]; id: string; n: number; total: number; leave(): void; answer(code: 0 | 1 | 2, typed: string | null): Promise<boolean> }) {
+function Item({ app, id, n, total, first, leave, answer, next }: { app: TestProps["app"]; id: string; n: number; total: number; /** Day 0: the words are taught afterwards. */ first: boolean; leave(): void; answer(code: 0 | 1 | 2, typed: string | null): Promise<boolean>; next(): Promise<void> }) {
   const entry = app.course.entries.find((e) => e.id === id);
-  const sound = entry?.audio.word[0] ?? "";
+  const sound = entry?.audio.word[0] ?? "", who = speaker(sound);
   const { snap, stateOf } = useAudio();
   const [heard, setHeard] = useState(false);
-  const [open, setOpen] = useState(false);
   /** null until something was typed. "" means "I can't tell". */
   const [typed, setTyped] = useState<string | null>(null);
-  const once = useOnce();
-  const openedAt = useRef(0);
-  /** Reveal and Got it share a place, so a double tap on Reveal must not grade. */
-  const mark = (code: 1 | 2) => { if (performance.now() - openedAt.current > 350) { if (n + 1 < total) keepKeyboard(); void once(() => answer(code, typed)); } };
-  const top = useRef<HTMLParagraphElement>(null);
+  const [options] = useState(() => (entry ? meaningOptions(app.course, entry, first ? "day0" : "day15") : []));
+  /** undefined until chosen, null for "I don't know". */
+  const [picked, setPicked] = useState<Entry | null | undefined>(undefined);
+  const once = useOnce(), top = useRef<HTMLDivElement>(null), go = useRef<HTMLDivElement>(null);
   const play = () => { void audio.unlock(); void audio.play(sound).then((r) => r === "ended" && setHeard(true)); };
   useEffect(() => { if (entry) play(); }, []);
-  useEffect(() => { if (open) top.current?.focus({ preventScroll: true }); }, [open]);
+  useEffect(() => { if (typed !== null) top.current?.focus({ preventScroll: true }); }, [typed === null]);
+  useEffect(() => { if (picked !== undefined) go.current?.querySelector("button")?.focus({ preventScroll: true }); }, [picked === undefined]);
   const state = stateOf(sound);
   // A word removed by a content update cannot be tested. It counts as nothing learned, never as correct.
-  if (!entry) return <FinishEmpty title="This word was removed" text="It is no longer part of the course. Go on to the next one." finish={() => answer(0, null)} leave={leave} />;
+  if (!entry) return <FinishEmpty title="This word was removed" text="It is no longer part of the course. Go on to the next one." finish={async () => { if (await answer(0, null)) await next(); }} leave={leave} />;
+  const check = typed ? checkHeard(typed, entry.readings[0]!) : null;
   if (typed === null) return (
     <TestFrame class="typing by-ear" title="Word check" count={`${n + 1} of ${total}`} done={n} total={total} leave={leave}>
-      <HearAndType state={state} heard={heard} error={snap.error} onPlay={play} onType={(text) => { setTyped(text); void audio.play(sound); }} />
+      <HearAndType state={state} heard={heard} error={snap.error} who={who} onPlay={play} onType={(text) => { setTyped(text); if (text) feedback.answer(checkHeard(text, entry.readings[0]!).correct); void audio.play(sound); }} />
     </TestFrame>
   );
-  const check = checkHeard(typed, entry.readings[0]!);
+  const done = picked !== undefined, right = picked?.id === id;
+  const choose = (e: Entry | null) => once(async () => {
+    if (done) return;
+    // Not stored: nothing is shown, and the word can be answered again.
+    if (!(await answer(e === null ? 0 : e.id === id ? 2 : 1, typed))) return;
+    setPicked(e);
+    if (e) feedback.answer(e.id === id);
+  });
   return (
-    <TestFrame title="Word check" count={`${n + 1} of ${total}`} done={n} total={total} leave={leave} footer={open
-      ? <div class="grade-row"><Button variant="secondary" onClick={() => mark(1)}>Missed</Button><Button onClick={() => mark(2)}>Got it</Button></div>
-      : <div class="grade-row"><Button variant="secondary" disabled={!heard} onClick={() => { if (n + 1 < total) keepKeyboard(); void once(() => answer(0, typed)); }}>I don't know it</Button><Button disabled={!heard} onClick={() => { openedAt.current = performance.now(); setOpen(true); }}>Reveal</Button></div>}>
-      <div class="stage">
-        <PlayButton size={open ? "md" : "lg"} state={state} played={heard} onPress={play} />
-        {!open && <div class="ask">{state === "error"
-          ? <p class="small rust" role="alert">The sound could not be played. {snap.error ?? "Try again."} Nothing was marked.</p>
-          : <><h1 class="lead" style={{ fontWeight: 400 }}>Do you know what it means?</h1>{typed && <p class="small muted">You typed <span lang="ja" class="ink">{typed}</span></p>}</>}</div>}
-        {open && (
-          <div class="answer reveal">
-            <WordPicture id={entry.id} />
-            <p class="h1" tabIndex={-1} ref={top}>{entry.meaning}</p>
-            <p class="target"><Ja segs={entry.segs} view="ruby" /></p>
-            {typed !== "" && <div class="correction">{check.correct ? <p class="verdict pine"><Icon name="check" /><span>You heard every sound.</span></p> : <><Moras marks={check.marks} typed={typed} /><p class="rust"><Mixed text={check.message} /></p></>}</div>}
-          </div>
-        )}
-      </div>
+    <TestFrame class="meaning-step" title="Word check" count={`${n + 1} of ${total}`} done={n + (done ? 1 : 0)} total={total} leave={leave}
+      footer={done && <div ref={go}><Button onClick={() => { if (n + 1 < total) keepKeyboard(); void once(next); }}>{n + 1 === total ? "See the result" : "Next word"}</Button></div>}>
+      <p class={`typed-mark ${check ? (check.correct ? "pine" : "rust") : "muted"}`}>
+        {check ? <><Icon name={check.correct ? "check" : "cross"} /><span>You typed <b lang="ja">{typed}</b>. {check.correct ? "That's what was said." : "That's not quite what was said."}</span></> : <span>You couldn't tell the sounds.</span>}
+      </p>
+      <Talk who={who} busy={state === "playing"} right={picked ? right : undefined} mood={picked ? undefined : done ? "calm" : "ask"}>
+        <div class="say-it" tabIndex={-1} ref={top}><PlayButton size="md" state={state} played={heard} onPress={play} />
+          <div class="grow" role="status"><h1 class="h2">{!done ? "What does it mean?" : picked ? verdict(right, n, false) : "No problem."}</h1>
+            {done && !right && <p class="small">{first ? "You'll learn this word in a session." : "This word stays in your reviews."}</p>}</div>
+          {done && right && WORD_PICTURES[id] && <Picture name={WORD_PICTURES[id]} size={48} />}</div>
+      </Talk>
+      {state === "error" && <p class="small rust" role="alert">The sound could not be played. {snap.error ?? "Try again."}</p>}
+      <Meanings options={options} picked={picked} right={right} onPick={(e) => void choose(e)} />
     </TestFrame>
   );
 }

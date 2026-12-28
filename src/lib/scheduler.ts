@@ -34,7 +34,7 @@ function toFsrs(s: FsrsState): FsrsCard {
     learning_steps: 0, reps: s.reps, lapses: s.lapses, state: s.state as State, last_review: s.last_review ? new Date(s.last_review) : undefined,
   };
 }
-/** Missed = Again, Got it = Good. Those are the only two grades. */
+/** Wrong = Again, right = Good. Those are the only two grades, and Mimi gives them. */
 export function applyGrade(card: Card, grade: Grade, day: Day): Card {
   // Flying west can put the phone a study day behind the last review. Time never runs backwards for a card.
   const on = later(day, card.lastDay);

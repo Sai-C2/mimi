@@ -25,14 +25,16 @@ function wordStart(d: Draft): number {
   while (i > d.floor && /[\u3041-\u3096ーa-z']/.test(d.text[i - 1]!)) i -= 1;
   return i;
 }
+const finalEnd = (s: string) => s.replace(/んn$|n$/, "ん");
 const settled = (d: Draft, text: string, caret: number): Draft => ({ ...d, text, caret, floor: Math.min(d.floor, caret), picked: null });
 
-/** One key: a letter, ー, a space, or ん. */
+/** One key: a letter, ん, ー or a space. */
 export function type(d: Draft, key: string): Draft {
   const base = d.picked ? { ...d, floor: d.caret } : d;
   // "n" and then the ん key means one ん, not two.
   const before = key === "ん" && base.text[base.caret - 1] === "n" ? base.text.slice(0, base.caret - 1) : base.text.slice(0, base.caret);
-  const done = liveKana(before + key);
+  // A space ends the word, so an n before it is ん.
+  const done = key === " " ? finalEnd(before) + key : liveKana(before + key);
   return settled(base, done + base.text.slice(base.caret), done.length);
 }
 /** Removes one character. A kanji just chosen turns back into its kana first, because half a word has no reading. */

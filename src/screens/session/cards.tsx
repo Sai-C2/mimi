@@ -1,17 +1,21 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { meaningOptions } from "../../lib/choices.ts";
 import { checkEntry, checkHeard, type checkReading } from "../../lib/answer.ts";
 import { finalKana, hasKanji } from "../../lib/kana.ts";
+import { checkMissing, missingWord } from "../../lib/missing.ts";
 import { blockRemaining } from "../../lib/session.ts";
 import { audio } from "../../platform/audio.ts";
-import type { Card, Entry, Grade, Step } from "../../types.ts";
+import type { Card, Entry, Step } from "../../types.ts";
+import { someone, speaker, Talk, verdict } from "../../ui/Buddy.tsx";
 import { Icon } from "../../ui/icons.tsx";
 import { feedback } from "../../ui/feedback.ts";
+import type { Mood } from "../../ui/Person.tsx";
 import { WordPicture } from "../../ui/Picture.tsx";
 import { AiMark, Button, Ja, PlayButton, useOnce } from "../../ui/ui.tsx";
-import { keepKeyboard, press, useClip, useFocusOn, useGlide, useKit, useTake, type Clip } from "./hooks.ts";
+import { keepKeyboard, press, useClip, useFocusOn, useKit, useTake, type Clip } from "./hooks.ts";
 import { KanaField } from "./KanaField.tsx";
-import { AudioTrouble, Dock, Frame, Meaning, MicTrouble, Mixed, Moras, RecordButton, WrongButton } from "./parts.tsx";
+import { AudioTrouble, Dock, Frame, Meaning, Meanings, MicTrouble, Mixed, Moras, RecordButton, WrongButton } from "./parts.tsx";
 import { Compare } from "./shadowing.tsx";
 
 type CardStep = Extract<Step, { k: "card" }>;
@@ -34,22 +38,21 @@ export function CardStepView({ step }: { step: CardStep }) {
 function useCard({ step, card }: P) {
   const { app } = useKit();
   const once = useOnce(), again = step.phase === "reask";
-  const [busy, setBusy] = useState(false);
   const active = app.progress.active;
   /** Called in the tap that leaves this card. The next one may start with a field. */
   const ahead = () => {
     const [list, at] = step.phase === "review" ? [active?.reviews, active?.reviewPos] : step.phase === "new" ? [active?.fresh, active?.freshPos] : [];
     if (list && at !== undefined && /:(ear|eye)$/.test(list[at + 1] ?? "")) keepKeyboard();
   };
+  const reasked = () => app.actions.event({ e: "reasked", cardId: card.id });
   return {
-    again, busy, ahead,
+    again,
+    /** How the answer before a reload was marked. The card comes back answered. */ before: step.graded ? app.progress.reviews.findLast((r) => r.cardId === card.id)?.grade === "good" : null,
     frame: { block: BLOCK[step.phase], sub: <>{BY_CARD[card.type]} · {step.index + 1} of {step.total}</>, left: active ? blockRemaining(active) : null },
-    /** One grade per showing. A repeat at the end of the session changes no schedule. */
-    grade: (g: Grade, info: { ms: number; replays: number; typed?: string }) => once(async () => {
-      setBusy(true); ahead(); feedback.answer(g === "good", true);
-      try { await (again ? app.actions.event({ e: "reasked", cardId: card.id }) : app.actions.grade(card.id, g, info)); } finally { setBusy(false); }
-    }),
-    skip: () => once(() => app.actions.event(again ? { e: "reasked", cardId: card.id } : { e: "cardGone", cardId: card.id })),
+    /** Mimi marks the answer, once per showing, and the card stays on screen. A repeat at the end of the session changes no schedule. Resolves to false when nothing was stored: then nothing may be shown. */
+    mark: async (right: boolean, info: { ms: number; replays: number; typed?: string }) => again || app.actions.grade(card.id, right ? "good" : "again", info, false),
+    next: () => once(() => (ahead(), again ? reasked() : app.actions.next(card.id))),
+    skip: () => once(() => (again ? reasked() : app.actions.event({ e: "cardGone", cardId: card.id }))),
   };
 }
 /** Alternates between the two recorded voices, so the word is learned and not one recording of it. */
@@ -58,23 +61,18 @@ const useWordAudio = (entry: Entry, cardId: string) => {
   return useState(() => { const v = entry.audio.word; return v[app.progress.reviews.filter((r) => r.cardId === cardId).length % Math.max(1, v.length)] ?? ""; })[0];
 };
 const OnceMore = () => <p class="once-more cap">Once more. This does not change the schedule.</p>;
-const Grades = ({ onGrade, busy, children }: { onGrade(g: Grade): void; busy: boolean; children?: ComponentChildren }) => (
-  <div class={`dock ${children ? "three" : "two"}`}>
-    <Button variant="secondary" class="grade" aria-disabled={busy} onClick={() => onGrade("again")}>Missed</Button>
-    {children}
-    <Button variant="secondary" class="grade" aria-disabled={busy} onClick={() => onGrade("good")}>Got it</Button>
-  </div>
-);
 const target = (entry: Entry, card: Card) => ({ ref: `entry/${entry.id}`, label: `${entry.written} (${card.type})`, cardId: card.id });
 
 /* ───────── Ear: a sound, typed as heard, then its meaning ───────── */
-/** Typing trains and checks the ear. Only the meaning is graded. A repeat at the end of the session goes straight to the meaning. */
+/** Typing trains and checks the ear. Only the chosen meaning counts for the schedule. A repeat at the end of the session goes straight to the meaning. */
 function EarCard(p: P) {
-  const { entry, card } = p, c = useCard(p), { announce } = useKit(), reading = entry.readings[0]!;
-  const clip = useClip([useWordAudio(entry, card.id)], { auto: true });
-  const [at, setAt] = useState<"type" | "recall" | "shown">(c.again ? "recall" : "type");
+  const { entry, card, step } = p, c = useCard(p), { app, announce } = useKit(), reading = entry.readings[0]!, once = useOnce();
+  const sound = useWordAudio(entry, card.id), clip = useClip([sound], { auto: !step.graded }), who = speaker(sound);
+  const [at, setAt] = useState<"type" | "recall" | "shown">(step.graded ? "shown" : c.again ? "recall" : "type");
   /** null when the learner could not tell. */ const [heard, setHeard] = useState<ReturnType<typeof checkHeard> | null>(null), [hint, setHint] = useState("");
-  const glide = useGlide(), stage = useRef<HTMLDivElement>(null), head = useFocusOn<HTMLHeadingElement>(at);
+  const [options] = useState(() => meaningOptions(app.course, entry, `${card.id}.${app.progress.reviews.length}`));
+  const [answer, setAnswer] = useState<{ right: boolean; chosen?: string; /** "I don't know". */ gaveUp?: boolean } | null>(c.before === null ? null : { right: c.before });
+  const head = useFocusOn<HTMLHeadingElement>(at);
   const ready = clip.heard > 0;
   const info = () => ({ ms: clip.firstEnd.current ? performance.now() - clip.firstEnd.current : 0, replays: Math.max(0, clip.starts - (c.again ? 1 : 2)), ...(c.again ? {} : { typed: heard?.typed ?? "" }) });
   const skip = clip.failed && !ready && <Button variant="secondary" block onClick={() => void c.skip()}>Skip this one without a grade</Button>;
@@ -88,19 +86,25 @@ function EarCard(p: P) {
     if (hasKanji(text)) return setHint("Use kana, not kanji. Type how the word sounds.");
     compare(checkHeard(text, reading));
   };
+  const choose = (e: Entry | null) => once(async () => {
+    if (!ready) return;
+    const right = e?.id === entry.id;
+    if (!(await c.mark(right, info()))) return;
+    setAnswer({ right, chosen: e?.meaning, gaveUp: !e }); setAt("shown");
+    announce(right ? "Right." : `Not this time. It means ${entry.meaning}.`); feedback.answer(right); void clip.play();
+  });
 
   if (at === "type") return (
     <Frame {...c.frame} class="typing by-ear" footer={skip || undefined}>
       <h1 class="vh" tabIndex={-1}>What did you hear?</h1>
-      <div class="pair-play"><PlayStage clip={clip} small /></div>
+      <SoundTalk clip={clip} who={who}><p class="lead">Type what you hear.</p></SoundTalk>
       {clip.failed && <AudioTrouble error={clip.error} />}
-      <KanaField label="Type what you hear" hint={hint} resetKey={0} submitLabel="Check" onSubmit={submit} />
+      <KanaField label="Type what you hear" asked hint={hint} resetKey={0} submitLabel="Check" onSubmit={submit} />
       <Button variant="quiet" small class="cant" aria-disabled={!ready} onClick={() => { if (ready) compare(null); }}>I can’t tell</Button>
     </Frame>
   );
   if (at === "recall") return (
-    <Frame {...c.frame} center class="listening"
-      footer={skip || <Button aria-disabled={!ready} class={ready ? "" : "waiting"} onClick={() => { if (!ready) return; glide.leave(stage.current); setAt("shown"); }}>Reveal meaning</Button>}>
+    <Frame {...c.frame} class="meaning-step" footer={skip || undefined}>
       {c.again ? <OnceMore /> : (
         <div class="correction reveal">
           {heard ? <Moras marks={heard.marks} typed={heard.typed} /> : <p class="moras"><span lang="ja">{reading}</span></p>}
@@ -109,28 +113,31 @@ function EarCard(p: P) {
             : <p class={heard.correct ? "small muted" : "rust"}><Mixed text={heard.message} /></p>}
         </div>
       )}
-      <div class="ear-stage" ref={stage}><PlayStage clip={clip} /></div>
-      <h1 class="h2 prompt" tabIndex={-1} ref={head}>What does it mean?</h1>
+      <SoundTalk clip={clip} who={who} mood={heard && !heard.correct ? "wrong" : "ask"}><h1 class="h2" tabIndex={-1} ref={head}>What does it mean?</h1></SoundTalk>
       {clip.failed && <AudioTrouble error={clip.error} />}
+      <Meanings options={options} disabled={!ready} onPick={(e) => void choose(e)} />
     </Frame>
   );
   return (
-    <Frame {...c.frame} class="revealed"
-      footer={<Grades busy={c.busy} onGrade={(g) => void c.grade(g, info())}><div class="dock-play" ref={glide.to}><PlayStage clip={clip} small /></div></Grades>}>
+    <Frame {...c.frame} class="revealed" footer={<Dock clip={clip} right={<Button onClick={() => void c.next()}>Continue</Button>} />}>
       <div class="reveal-page reveal">
         {c.again && <OnceMore />}
+        {answer && <Talk who={who} right={answer.right} title={answer.gaveUp ? "Here’s what it means." : verdict(answer.right, step.index, false)}>{!answer.right && <p class="small">{answer.chosen ? <>You chose “{answer.chosen}”.</> : "It comes back soon."}</p>}</Talk>}
         <Meaning entry={entry} headRef={head} />
         <WrongButton target={target(entry, card)} />
       </div>
     </Frame>
   );
 }
-const PlayStage = ({ clip, small }: { clip: Clip; small?: boolean }) => <PlayButton size={small ? "md" : "lg"} state={clip.state} played={clip.starts > 0} onPress={press(clip)} />;
+/** Somebody says the word. The control is in the bubble, with a question beside it if there is one. */
+export function SoundTalk({ clip, who, mood, children }: { clip: Clip; who: string; mood?: Mood; children?: ComponentChildren }) {
+  return <Talk who={who} mood={mood} busy={clip.state === "playing"}><div class="say-it"><PlayButton size="md" state={clip.state} played={clip.starts > 0} onPress={press(clip)} />{children}</div></Talk>;
+}
 
 /* ───────── Eye: a word in kanji, typed in kana ───────── */
 function EyeCard(p: P) {
-  const { entry, card } = p, c = useCard(p), { app, announce } = useKit();
-  const clip = useClip([useWordAudio(entry, card.id)]);
+  const { entry, card } = p, c = useCard(p), { announce } = useKit();
+  const clip = useClip([useWordAudio(entry, card.id)]), who = someone(p.step.index);
   const [result, setResult] = useState<ReturnType<typeof checkReading> | null>(null);
   const [tries, setTries] = useState(0), [hint, setHint] = useState(""), [done, setDone] = useState(!!p.step.graded);
   const t0 = useRef(performance.now()), once = useOnce();
@@ -144,22 +151,19 @@ function EyeCard(p: P) {
     const r = checkEntry(typed, entry);
     setHint("");
     // Only the first answer is graded. Later tries are practice. If it was not stored it does not count, so nothing is shown and it can be sent again.
-    if (tries === 0 && !c.again && !(await app.actions.grade(card.id, r.correct ? "good" : "again", { ms: performance.now() - t0.current, replays: 0, typed }, false))) return false;
+    if (tries === 0 && !(await c.mark(r.correct, { ms: performance.now() - t0.current, replays: 0, typed }))) return false;
     setResult(r); setTries((n) => n + 1);
     announce(r.message); feedback.answer(r.correct);
     void clip.play();
     if (r.correct) setDone(true);
     return true;
   });
-  const next = () => once(() => (c.ahead(), c.again ? app.actions.event({ e: "reasked", cardId: card.id }) : app.actions.next(card.id)));
 
   if (!done) return (
     <Frame {...c.frame} class="typing">
       {c.again && <OnceMore />}
-      <div class="eye-word">
-        <h1 class="vh" tabIndex={-1}>Type the reading</h1>
-        <p class="target big"><span lang="ja">{entry.written}</span></p>
-      </div>
+      <h1 class="vh" tabIndex={-1}>Type the reading</h1>
+      <Talk who={who} mood={result ? "wrong" : "ask"}><p class="eye-word target big"><span lang="ja">{entry.written}</span></p></Talk>
       {result && (
         <div class="correction">
           <Moras marks={result.marks} typed={result.typed} />
@@ -177,10 +181,11 @@ function EyeCard(p: P) {
     </Frame>
   );
   return (
-    <Frame {...c.frame} class="revealed" footer={<Dock clip={clip} right={<Button onClick={() => void next()}>Continue</Button>} />}>
+    <Frame {...c.frame} class="revealed" footer={<Dock clip={clip} right={<Button onClick={() => void c.next()}>Continue</Button>} />}>
       <div class="reveal-page reveal">
         {c.again && <OnceMore />}
-        {result?.correct && <p class="verdict pine"><Icon name="check" /><span><b lang="ja">{result.typed}</b>{tries > 1 ? " is right this time." : " is right."}</span></p>}
+        {result?.correct ? <Talk who={who} right title={tries > 1 ? "Right this time." : verdict(true, p.step.index, false)}><p class="small"><b lang="ja">{result.typed}</b> is how it sounds.</p></Talk>
+          : (result || c.before !== null) && <Talk who={who} right={c.before ?? false} title={verdict(c.before ?? false, p.step.index)}>{!c.before && <p class="small">It comes back soon.</p>}</Talk>}
         <Meaning entry={entry} headRef={head} />
         <WrongButton target={target(entry, card)} />
       </div>
@@ -188,42 +193,65 @@ function EyeCard(p: P) {
   );
 }
 
-/* ───────── Say: a situation, said aloud, then the model ───────── */
+/* ───────── Say: a situation, said aloud, then its word typed into the model sentence ───────── */
+/** A phone without a connection cannot judge speech. So the learner says it, and what Mimi marks is the word itself, typed where it belongs. */
 function SayCard(p: P) {
-  const { entry, card } = p, c = useCard(p), { app } = useKit();
-  const model = entry.say ?? entry.example;
+  const { entry, card, step } = p, c = useCard(p), { app, announce } = useKit(), once = useOnce();
+  const model = entry.say ?? entry.example, gap = missingWord(entry, model), who = someone(step.index);
   const clip = useClip([model.audio]), take = useTake(app);
-  const [said, setSaid] = useState(false);
-  const t0 = useRef(performance.now()), head = useFocusOn<HTMLHeadingElement>(said);
-  const info = () => ({ ms: performance.now() - t0.current, replays: Math.max(0, clip.starts - 1) });
+  const [at, setAt] = useState<"say" | "type" | "shown">(step.graded ? "shown" : "say"), [hint, setHint] = useState("");
+  const [answer, setAnswer] = useState<{ right: boolean; typed?: string; note?: string } | null>(c.before === null ? null : { right: c.before });
+  const t0 = useRef(performance.now()), head = useFocusOn<HTMLHeadingElement>(at);
+  const send = (typed: string) => once(async () => {
+    const r = checkMissing(typed, entry, gap.sound);
+    if (!(await c.mark(r.correct, { ms: performance.now() - t0.current, replays: 0, typed: r.typed }))) return;
+    setAnswer({ right: r.correct, typed: r.typed, note: r.correct && !r.form ? undefined : typed ? r.message : undefined }); setAt("shown");
+    announce(r.correct ? r.message : `Not this time. The word is ${gap.sound}.`); feedback.answer(r.correct); void clip.play();
+  });
+  const submit = (raw: string) => {
+    const text = finalKana(raw);
+    if (!text) return setHint("Type the missing word, in kana or romaji.");
+    if (hasKanji(text)) return setHint("Use kana, not kanji. Type how the word sounds.");
+    return send(text);
+  };
 
-  if (!said) return (
-    <Frame {...c.frame} class="saying" footer={<Button aria-disabled={take.state === "asking"} onClick={async () => { await take.stop(); setSaid(true); void clip.play(); }}>I’ve said it</Button>}>
+  if (at === "say") return (
+    <Frame {...c.frame} class="saying" footer={<Button aria-disabled={take.state === "asking"} onClick={async () => { keepKeyboard(); await take.stop(); setAt("type"); }}>I’ve said it</Button>}>
       {c.again && <OnceMore />}
       <div class="stack g3 situation">
-        <WordPicture id={entry.id} />
         <p class="cap faint">Say it aloud in Japanese</p>
-        <h1 class="h1" tabIndex={-1} ref={head}>{entry.context}</h1>
-        <p class="muted">Use the word for <b class="ink">{entry.meaning}</b>.</p>
+        <Talk who={who} mood="ask"><h1 class="h2" tabIndex={-1} ref={head}>{entry.context}</h1></Talk>
+        <p class="row muted"><WordPicture id={entry.id} /><span>Use the word for <b class="ink">{entry.meaning}</b>.</span></p>
       </div>
       <div class="say-stage"><RecordButton take={take} label="Record yourself (optional)" /></div>
       <MicTrouble take={take} />
     </Frame>
   );
+  if (at === "type") return (
+    <Frame {...c.frame} class="typing by-ear">
+      {c.again && <OnceMore />}
+      <Talk who={who} mood="ask">
+        <h1 class="vh" tabIndex={-1}>Type the missing word</h1>
+        <p class="ja-m gap-line"><Ja segs={gap.before} view="ruby" /><span class="gap empty"><span class="vh">gap</span></span><Ja segs={gap.after} view="ruby" /></p>
+        <p class="small muted">{model.en}</p>
+      </Talk>
+      <KanaField label="Which word did you use here?" hint={hint} resetKey={0} submitLabel="Check" onSubmit={submit} />
+      <Button variant="quiet" small class="cant" onClick={() => void send("")}>I don't know</Button>
+    </Frame>
+  );
   return (
-    <Frame {...c.frame} class="revealed"
-      footer={<Grades busy={c.busy} onGrade={(g) => void c.grade(g, info())} />}>
+    <Frame {...c.frame} class="revealed" footer={<Button onClick={() => void c.next()}>Continue</Button>}>
       <div class="reveal-page reveal">
         {c.again && <OnceMore />}
+        {answer && <Talk who={who} right={answer.right} title={answer.typed === "" ? "Here’s the word." : verdict(answer.right, step.index, false)}>{answer.note ? <p class="small">{!answer.right && <>You typed <span lang="ja">{answer.typed}</span>. </>}<Mixed text={answer.note} /></p> : !answer.right && <p class="small">It comes back soon.</p>}</Talk>}
         <div class="answer">
           <p class="muted">{model.en}</p>
-          <h1 class="ja-xl" tabIndex={-1} ref={head}><Ja segs={model.segs} view="ruby" /></h1>
+          <h1 class="ja-xl" tabIndex={-1} ref={head}><Ja segs={gap.before} view="ruby" /><mark class="gap"><Ja segs={gap.word} view="ruby" /></mark><Ja segs={gap.after} view="ruby" /></h1>
           <AiMark origin={model.origin} />
         </div>
         {clip.failed && <AudioTrouble error={clip.error} />}
         <Compare clip={clip} take={take} />
         <MicTrouble take={take} />
-        <p class="small muted">Got it means you said it without help, close enough to be understood.</p>
         <WrongButton target={target(entry, card)} />
       </div>
     </Frame>

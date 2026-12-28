@@ -12,7 +12,7 @@ const put = (dir: string) => { for (const f of readdirSync(www)) rmSync(join(www
 const version = (dir: string) => /\b[0-9a-f]{12}\b/.exec(readFileSync(join(dir, "sw.js"), "utf8"))![0];
 put(from);
 process.env.E2E_DIST = www;
-const { loadCourse } = await import("../e2e/progress.ts"), { emptyProgress } = await import("../lib/fixtures.ts"), { openWith, press, stored } = await import("../e2e/learner.ts"), h = await import("../e2e/harness.ts");
+const { loadCourse } = await import("../e2e/progress.ts"), { emptyProgress } = await import("../lib/fixtures.ts"), { openWith, pickMeaning, press, stored, verdict } = await import("../e2e/learner.ts"), h = await import("../e2e/harness.ts");
 const { close, equal, failure } = h, ok: (cond: unknown, message: string) => void = h.ok;
 
 console.log(`old ${version(from)}, new ${version(to)}`);
@@ -24,11 +24,14 @@ try {
   await r.page.getByRole("button", { name: /^(Start|Resume|Next)/ }).first().click(); await r.page.getByRole("heading", { name: "Word check" }).waitFor();
   await press(r.page, "Start");
   await r.page.getByText("1 of 100").waitFor(); const start = await check(), typing = await r.page.getByRole("textbox").count() > 0;
+  /** Builds before 28 December 2026 asked the learner to mark the meaning. */ let marks = true;
   for (let i = 0; i < 5; i++) {
     await r.page.getByText(`${i + 1} of 100`).waitFor();
     const word = course.entries.find((e) => e.id === start.order[i])!;
     // Builds before 62b039335580 had no typing in the word check.
-    if (typing) { await r.page.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor(); await r.page.getByRole("textbox").fill(word.readings[0]!); await press(r.page, "Continue"); }
+    if (typing) { await r.page.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor(); await r.page.getByRole("textbox").fill(word.readings[0]!); await press(r.page, /^(Continue|Check)$/); }
+    if (typing && !i) { await r.page.locator(".meanings").or(r.page.getByRole("button", { name: "Reveal" })).first().waitFor(); marks = !(await r.page.locator(".meanings").count()); }
+    if (!marks) { await pickMeaning(r.page, word, !i); await press(r.page, "Next word"); continue; }
     if (!typing && i % 2) await press(r.page, "I don't know it"); else { await press(r.page, "Reveal"); await r.page.waitForTimeout(500); await press(r.page, i ? "Missed" : "Got it"); }
   }
   await r.page.getByText("6 of 100").waitFor(); const old = await check();
@@ -45,10 +48,10 @@ try {
   equal(await check(), old, "Nothing changed in the word check");
   console.log("ok 2 the new version opens offline at word 6 with the five answers as they were");
   const id = old.order[5]!, word = course.entries.find((e) => e.id === id)!;
-  await r.page.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor(); await r.page.getByRole("textbox").fill(word.readings[0]!); await press(r.page, "Continue");
-  await press(r.page, "Reveal"); await r.page.waitForTimeout(500); await press(r.page, "Got it"); await r.page.getByText("7 of 100").waitFor();
+  await r.page.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor(); await r.page.getByRole("textbox").fill(word.readings[0]!); await press(r.page, "Check");
+  await pickMeaning(r.page, word); equal(await verdict(r.page), true, "The meaning is marked"); await press(r.page, "Next word"); await r.page.getByText("7 of 100").waitFor();
   const now = await check();
   equal([now.results, now.typed, now.order], [{ ...old.results, [id]: true }, { ...old.typed, [id]: word.readings[0] }, old.order], "Word 6 is added to the old answers");
-  console.log("ok 3 word 6 is typed and stored beside the old answers");
+  console.log("ok 3 word 6 is typed, marked and stored beside the old answers");
   equal(r.errors, [], "Page errors"); console.log("PASS 3 steps");
 } catch (e) { await failure(r, e); } finally { await close(r); rmSync(www, { recursive: true }); }

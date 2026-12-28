@@ -2,8 +2,8 @@
  RUN  v5.1.2 /home/user/mimi
 
 
- Test Files  25 passed (25)
-      Tests  404 passed (404)
-   Start at  11:24:29
-   Duration  18.94s (tests 97%, import 2%, transform 1%)
+ Test Files  26 passed (26)
+      Tests  411 passed (411)
+   Start at  15:13:00
+   Duration  22.37s (tests 97%, import 2%, transform 1%)
 

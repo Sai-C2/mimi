@@ -37,7 +37,7 @@
 .choice[data-tone="wrong"], .correction:has(.rust) .moras { animation: shake 380ms ease-in-out; } @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
 /* ── The end of a session or a test ── */
-.party { position: relative; display: flex; justify-content: center; padding-block: var(--s3) var(--s2); }
+.party { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 14px; padding-block: var(--s3) var(--s2); }
 .party .flower { width: 132px; height: 132px; animation: settle-in 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both; } .party .flower svg { width: 100%; height: 100%; stroke: var(--coral); stroke-width: 5; overflow: visible; } .party .spiral { animation-duration: 520ms; } .party .petal-line { animation-duration: 700ms; animation-delay: 420ms; }
 @keyframes settle-in { from { transform: scale(0.7) rotate(-20deg); } }
 .party i { position: absolute; top: -12px; left: var(--x); width: 11px; height: 11px; border-radius: 60% 0; background: #f3b3b0; opacity: 0; animation: fall var(--t) ease-in var(--w) both; } .party i:nth-of-type(3n) { background: var(--marigold); } .party i:nth-of-type(3n + 1) { background: #f7cfcb; }
@@ -51,3 +51,27 @@
 .switch { appearance: none; border: 0; padding: 0; width: 52px; height: 44px; background: none; position: relative; flex: none; cursor: pointer; }
 .switch::before { content: ""; position: absolute; inset: 6px 0; border-radius: 16px; background: var(--line-strong); transition: background-color 160ms; } .switch::after { content: ""; position: absolute; left: 3px; top: 9px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 180ms var(--ease); }
 .switch[aria-checked="true"]::before { background: var(--pine); } .switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+/* ── Characters ── */
+.buddy { position: relative; flex: none; display: block; width: 84px; height: 105px; overflow: hidden; border-radius: 0 0 26px 26px; } .buddy.small { width: 64px; height: 80px; border-radius: 0 0 20px 20px; }
+.buddy::before { content: ""; position: absolute; inset: 24% 0 0; border-radius: 26px; background: #f8e5c4; transition: background-color 200ms; } .buddy.small::before { border-radius: 20px; } .buddy[data-who="mimi"]::before { background: #cfe5da; }
+.buddy[data-mood="right"]::before { background: #ffd98a; } .buddy[data-mood="wrong"]::before { background: #ecd9cf; }
+.buddy svg { position: relative; display: block; width: 100%; height: 100%; }
+.buddy .eyes { animation: blink 4.6s linear infinite; transform-origin: 32px 28.5px; } @keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.1); } }
+.buddy[data-busy] .mouth { animation: chatter 340ms ease-in-out infinite; transform-origin: 32px 35px; } @keyframes chatter { 50% { transform: scaleY(2.1); } }
+.buddy[data-busy] svg { animation: talk 900ms ease-in-out infinite; }
+.buddy[data-mood="right"] svg { animation: cheer 620ms cubic-bezier(0.3, 1.3, 0.5, 1) 60ms 2; } @keyframes cheer { 35% { transform: translateY(-9px) rotate(-4deg); } 70% { transform: translateY(0) rotate(3deg); } }
+.buddy[data-mood="wrong"] svg { animation: sigh 700ms ease-out both; } @keyframes sigh { 0% { transform: none; } 45% { transform: translateX(-3px) rotate(-3deg); } 100% { transform: translateY(3px) rotate(-2deg); } }
+.rabbit-ear { transition: transform 320ms var(--ease); } .rabbit-ear.left { transform-origin: 25px 13px; transform: rotate(-9deg); } .rabbit-ear.right { transform-origin: 39px 13px; transform: rotate(9deg); }
+.buddy[data-busy] .rabbit-ear, .buddy[data-mood="right"] .rabbit-ear { transform: none; } .buddy[data-mood="ask"] .rabbit-ear.right { transform: rotate(34deg); }
+.buddy[data-mood="wrong"] .rabbit-ear.left { transform: rotate(-118deg) scale(0.86); } .buddy[data-mood="wrong"] .rabbit-ear.right { transform: rotate(118deg) scale(0.86); }
+
+.talk { display: flex; align-items: flex-end; gap: 14px; text-align: left; width: 100%; max-width: 460px; align-self: center; }
+.bubble { position: relative; flex: 1; min-width: 0; background: var(--paper-raised); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; margin-bottom: 14px; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 60px; }
+.bubble::before { content: ""; position: absolute; left: -8px; bottom: 16px; width: 13px; height: 13px; background: inherit; border: inherit; border-width: 0 0 1.5px 1.5px; transform: rotate(45deg); border-radius: 0 0 0 4px; }
+.bubble .said { display: flex; gap: 8px; align-items: flex-start; font-size: var(--f-lead); line-height: 1.3; } .bubble .said .icon { margin-top: 1px; }
+.talk[data-right="true"] .bubble { background: var(--pine-tint); border-color: var(--pine); } .talk[data-right="true"] .said { color: var(--pine); }
+.talk[data-right="false"] .bubble { background: var(--rust-tint); border-color: var(--rust); } .talk[data-right="false"] .said { color: var(--rust); }
+.talk[data-right] .bubble { animation: pop 340ms cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.bubble h1 { font: inherit; letter-spacing: inherit; text-align: left; } .bubble h1.h2 { font: 650 1.22rem/1.28 var(--ui); } .bubble .play.md { --d: 54px; } .bubble .play-label { display: none; }
+@media (max-height: 700px) { .buddy { width: 68px; height: 85px; } .bubble { padding: 9px 12px; margin-bottom: 10px; } }

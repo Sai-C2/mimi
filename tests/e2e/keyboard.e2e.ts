@@ -4,7 +4,7 @@ import { toRomaji } from "wanakana";
 import { toKatakana } from "../../src/lib/composer.ts";
 import { dictationPool } from "../../src/lib/session.ts";
 import { loadCourse, played } from "./progress.ts";
-import { asProgress, openWith, press, stored, study } from "./learner.ts";
+import { asProgress, openWith, pickMeaning, press, stored, study } from "./learner.ts";
 import { accessible, close, equal, failure, noAnswer, noKanji, ok } from "./harness.ts";
 
 const HAN = /\p{Script=Han}/u;
@@ -27,12 +27,14 @@ export default async function keyboard() {
     await p.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor(); await noAnswer(p, "the keyboard before typing"); await accessible(p, "keyboard");
     equal([await field().getAttribute("inputmode"), await row(p)], ["none", []], "The phone's keyboard stays closed and nothing is suggested yet");
     const a = (await stored(p)).active!, id = (a.block === "reviews" ? a.reviews[a.reviewPos] : a.fresh[a.freshPos])!, word = course.entries.find((e) => id.startsWith(`${e.id}:`))!, kana = word.readings[0]!;
+    equal(await p.locator(".key-row").allInnerTexts().then((x) => x.slice(0, 3).map((y) => y.replace(/\s/g, ""))), ["qwertyuiop", "asdfghjkl", "zxcvbnm"], "The letters stand where a phone has them");
+    const wide = await p.locator(".key-row:not(.last) .key:not(.wide)").evaluateAll((k) => k.map((x) => x.getBoundingClientRect().width)); ok(Math.max(...wide) - Math.min(...wide) < 1, `Every letter key is equally wide: ${wide}`);
     await tapKana(p, kana); equal(await field().inputValue(), kana, "The keys write kana");
     equal(await row(p), [kana.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)), toKatakana(kana)], "Both kana are suggested"); await noKanji(p, "suggestions on a listening card"); await accessible(p, "suggestions"); await r.shot("word");
     await tapKana(p, "か"); await press(p, "Delete"); equal(await field().inputValue(), kana, "Delete removes one kana");
     await p.locator(".suggestion").nth(1).click(); equal(await field().inputValue(), toKatakana(kana), "Katakana is put in");
     await press(p, "Check"); await p.getByText("You heard every sound.").waitFor(); ok(!(await p.locator(".keys").count()), "The keyboard is gone after the answer");
-    await press(p, "Reveal meaning"); await press(p, "Got it"); await p.waitForTimeout(800);
+    await pickMeaning(p, word); await press(p, "Continue"); await p.waitForTimeout(800);
 
     // The second session practises dictation with a dialogue that was read before.
     await study(r, course, { at: async (w) => (/Dictation · /.test(w) && (await stored(r.page)).active!.block === "practice" ? "stop" : undefined) });

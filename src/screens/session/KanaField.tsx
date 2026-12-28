@@ -10,7 +10,7 @@ import { Keyboard } from "./Keyboard.tsx";
  * One field that turns romaji into kana while typing, with Mimi's keyboard or the phone's. Keys of a real keyboard work with both.
  * During IME composition nothing is touched. `words` adds kanji to the suggestions: only where kanji cannot give the answer away.
  */
-export function KanaField({ label, hint, submitLabel, resetKey, multiline, words, onSubmit }: { label: string; hint?: string; submitLabel: string; /** A new value clears the field. */ resetKey: number; multiline?: boolean; words?: Lexicon; onSubmit(text: string): unknown }) {
+export function KanaField({ label, asked, hint, submitLabel, resetKey, multiline, words, onSubmit }: { label: string; /** The page already asks this beside the field. */ asked?: boolean; hint?: string; submitLabel: string; /** A new value clears the field. */ resetKey: number; multiline?: boolean; words?: Lexicon; onSubmit(text: string): unknown }) {
   const el = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null), draft = useRef<Draft>(EMPTY);
   const [now, setNow] = useState<Draft>(EMPTY), own = useOwnKeys();
   const id = useId(), form = useRef<HTMLFormElement>(null), empty = !now.text.trim();
@@ -64,11 +64,11 @@ export function KanaField({ label, hint, submitLabel, resetKey, multiline, words
   const list = own ? suggest(now, words) : [], picked = list.find((s) => (now.picked ? s.kind === now.picked.kind && now.picked.text.endsWith(s.text) : s.kind === "hiragana"));
   return (
     <form class="kana-form" noValidate ref={form} onSubmit={(e) => { e.preventDefault(); void send(); }}>
-      <label class="small muted" for={id}>{label}</label>
+      <label class={asked ? "vh" : "small muted"} for={id}>{label}</label>
       {multiline ? <textarea {...(attrs as object)} ref={(x) => { el.current = x; }} rows={2} /> : <input {...(attrs as object)} ref={(x) => { el.current = x; }} type="text" />}
       <p class="small rust field-hint" id={`${id}-hint`} role="alert">{hint}</p>
       {own
-        ? <Keyboard suggestions={list} picked={picked} space={multiline} onKey={(k) => edit((d) => type(d, k))} onErase={() => edit(erase)} onPick={(s) => edit((d) => choose(d, s))} onPhone={() => swap(false)}>{button}</Keyboard>
+        ? <Keyboard suggestions={list} picked={picked} onKey={(k) => edit((d) => type(d, k))} onErase={() => edit(erase)} onPick={(s) => edit((d) => choose(d, s))} onPhone={() => swap(false)}>{button}</Keyboard>
         : <>{button}<Button variant="quiet" small class="use-own" onClick={() => swap(true)}>Use Mimi's keyboard</Button></>}
     </form>
   );

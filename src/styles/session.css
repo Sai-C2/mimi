@@ -130,12 +130,29 @@ mark.gap { background: var(--pine-tint); color: var(--pine); font-weight: 700; b
 .key-row, .key { touch-action: none; } .suggestions, .suggestion { touch-action: pan-x; }
 .key-row { display: flex; justify-content: center; } .key-row.last { gap: 6px; padding: 4px 4px 0; align-items: stretch; }
 .key { flex: 1 1 0; min-width: 0; max-width: 56px; height: 48px; padding: 3px 2.5px; border: 0; background: none; } .key > span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 7px; background: var(--paper-raised); box-shadow: 0 1px 0 rgb(25 37 33 / 0.28); font-size: 1.24rem; line-height: 1; }
-.key:active > span { background: var(--pine); color: var(--on-pine); } .key.wide { flex-grow: 1.5; max-width: 84px; } .key.wide > span, .key.phone > span, .key.space > span { background: #dedacb; } .key.own-n > span { font-size: 1.06rem; }
-.key.phone { flex: 0 0 52px; padding: 0; } .key.space { flex: 1 1 0; max-width: none; padding: 0; } .key.space > span { font-size: var(--f-small); } .key .icon { width: 24px; height: 24px; }
-.keys .btn, .kb .keys .btn { flex: 2.2 1 0; margin: 0; min-height: 48px; width: auto; }
+.key:active > span { background: var(--pine); color: var(--on-pine); } .key.wide > span, .key.phone > span, .key.space > span { background: #dedacb; }
+.key.phone { flex: 0 0 42px; padding: 0; } .key.space { flex: 1 1 0; max-width: none; padding: 0; } .key.space > span { font-size: var(--f-small); } .key .icon { width: 24px; height: 24px; }
+/* The ten keys of the top row set the width, as on the phone: the second row is centred, the third has Delete at its end. */
+.key-row { --k: min(56px, 10%); } .key-row:not(.last) .key { flex: 0 0 var(--k); } .key-row.r2::before { content: ""; flex: 0 0 calc(var(--k) * 1.5); } .key-row.r2 .key.wide { flex: 0 0 calc(var(--k) * 1.35); max-width: none; margin-left: calc(var(--k) * 0.15); }
+.keys .btn, .kb .keys .btn { flex: 1.25 1 0; padding-inline: 6px; white-space: nowrap; margin: 0; min-height: 48px; width: auto; }
 .keys .btn.waiting { background: #dedacb; color: var(--ink-2); }
 .screen.own { padding-bottom: var(--kb); } .own .screen-body { padding-bottom: var(--s3); } .own .screen-foot { bottom: var(--kb); padding-block: var(--s2); }
 .own.typing .screen-body { justify-content: center; }
 .use-own { align-self: center; }
 @media (max-height: 700px) { .key { height: 44px; padding-block: 2px; } .suggestions { min-height: 46px; padding-block: 1px; } .keys .btn, .kb .keys .btn { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .keys { animation: none; } }
+
+/* ── Characters in a session ── */
+.say-it { display: flex; align-items: center; gap: var(--s3); outline: none; } .say-it > .stack { flex: none; } .say-it h1, .say-it .lead { text-wrap: balance; } .say-it .play { margin: 0 -8px 0 -22px; }
+.meanings { display: flex; flex-direction: column; gap: var(--s2); } .meanings .choices { gap: 10px; } .meanings .cant { align-self: center; } .meanings .choice { min-height: 52px; padding-block: 9px; }
+.meaning-step .screen-body { gap: var(--s4); } .typed-mark { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 30px; }
+.talk .eye-word.target.big { text-align: center; font-size: clamp(2.4rem, 13vw, 3.2rem); overflow-wrap: normal; word-break: keep-all; }
+.pairs .talk { min-height: 142px; } .stage .talk { min-height: 105px; }
+.situation .word-pic { width: 52px; height: 52px; margin: 0; }
+.kb .talk .buddy { width: 68px; height: 85px; } .kb .bubble { margin-bottom: 8px; padding: 8px 12px; }
+@media (max-height: 700px) { .meanings .choice { min-height: 46px; padding-block: 6px; } .meanings .choices { gap: 7px; } .meaning-step .screen-body { gap: var(--s3); } .meaning-step .moras { font-size: var(--f-h2); } }
+.correction .verdict { justify-content: center; }
+@media (max-width: 350px) { .bubble .play.md { --d: 44px !important; width: 78px; } .say-it { gap: var(--s2); } .keys .btn { font-size: 0.94rem; } .key.phone { flex-basis: 36px; } }
+/* Keys have a fixed size, so their letters stop growing where they would no longer fit. The suggestions above them keep growing. */
+.key > span { font-size: min(1.24rem, 25px); } .key.space > span { font-size: min(var(--f-small), 17px); } .keys .btn, .kb .keys .btn { font-size: min(1.0625rem, 19px); } .key.phone, .keys .btn { flex-shrink: 0; }
+@media (max-width: 350px) { .keys .btn, .kb .keys .btn { font-size: min(0.94rem, 15px); } }

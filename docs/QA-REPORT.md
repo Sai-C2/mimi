@@ -1,6 +1,6 @@
 # QA report
 
-Build `80d063850254` (the App version in Settings), content `2026-12-26-677d423c`, tested on 2026-12-27. Compared with build `4f973f9ac248` it adds Mimi's own romaji keyboard with suggestions, which the owner asked for. Content and sounds are the same. Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
+Build `26579054e1ee` (the App version in Settings), content `2026-12-26-677d423c`, tested on 2026-12-28. Compared with build `80d063850254`, every answer is now marked by the app, also in the tests of day 0 and day 15. Meanings are chosen among four, a speaking card is marked by its missing word, characters ask and react, and the keyboard is laid out like the iPhone's. The owner asked for all of it. Content and sounds are the same. Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
 
 ## Verdict
 
@@ -16,17 +16,17 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | Check | Command | Result | Log |
 |---|---|---|---|
 | Content check, type check, build | `npm run build` | passed, 0 review items waiting | `evidence/logs/build.log` |
-| Unit and simulation, with 365 days | `npm test` | 404 of 404 | `evidence/logs/vitest.log` |
+| Unit and simulation, with 365 days | `npm test` | 411 of 411 | `evidence/logs/vitest.log` |
 | Sound files | `npm run voice:verify` | 879 clips in 873 files, 0 failures. At first 15 word pairs were too alike in one voice each; one sound in each was lengthened | `evidence/logs/voice-verify.log` |
 | Browser, 390 × 844 | `npm run e2e`, in two runs | 9 of 9 scripts | `evidence/logs/e2e-390x844.log` |
 | Browser, 375 × 667 | day 0, day 15, keyboard | 3 of 3 | `evidence/logs/e2e-375x667.log` |
 | Browser, 430 × 932 | day 0 | 1 of 1 | `evidence/logs/e2e-430x932.log` |
 | Offline and update, this build | `update.mjs --dist dist` | 9 of 9 steps | `evidence/logs/update-dist.log` |
 | Offline and update, sample site with two versions | `update.mjs` | 13 of 13 steps | `evidence/offline-update-fixture.log` |
-| Update from build `4f973f9ac248`, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-4f973f9ac248.log` |
-| The same update in the middle of the day 0 word check, with five answers | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, nothing lost. Also from builds `62b039335580` and `7671263edbb1`, 3 of 3 each | `evidence/logs/upgrade-word-check.log` |
+| Update from build `80d063850254`, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-80d063850254.log` |
+| The same update in the middle of the day 0 word check, with five answers | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, nothing lost. Also from build `4f973f9ac248`, 3 of 3 | `evidence/logs/upgrade-word-check.log` |
 | Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | all passed | not kept |
-| Live address, 2026-12-27 | hash of every file, then install gate, download and offline reload in Chrome | 1002 of 1002 files identical, 1001 of 1001 stored, opens offline | `evidence/logs/live-site.log` |
+| Live address, 2026-12-28 | hash of every file, then install gate, download and offline reload in Chrome | LIVE | `evidence/logs/live-site.log` |
 
 The browser scripts use a clock that can be moved forward and a fake microphone. They show that the steps work, not how a session feels.
 
@@ -41,10 +41,11 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 | Point | Difference |
 |---|---|
 | Block limits | A card that is already open gets up to one more minute, so reviews can last 10 minutes instead of 9 and new prompts 4 instead of 3. The 30-minute stop holds. |
-| Listening cards | The word is typed before the meaning is recalled. The owner asked for it. Only the meaning is graded. |
-| Tests of day 0 and day 15 | Words and dialogue lines are typed as well. Results still count understanding only. The pair test keeps its two choices. Day 0 takes about 15 minutes longer by our estimate. |
-| Design | The master prompt asks for a restrained design. The owner asked for sound effects, animations and more pictures, so there are now many. The tests still never tell right from wrong. |
-| Keyboard | Mimi has its own keyboard. Kanji are suggested only in dictation of a dialogue that was already read, because elsewhere they would give the answer away. |
+| Listening cards | The word is typed, then its meaning is chosen among four. The app marks both, and only the meaning is graded. A guess is right one time in four, so some words will pass that recalling would have failed. |
+| Speaking cards | The app cannot judge speech. After speaking, the learner types the missing word into the model sentence, and that is graded. |
+| Tests of day 0 and day 15 | Words and dialogue lines are typed as well. Results still count understanding only. The pair test keeps its two choices. **The tests now say right or wrong**, without the right answer after a miss. Marks on day 0 are some practice, and day 15 repeats the pair trials, so a small gain there can come from the test itself. |
+| Design | The master prompt asks for a restrained design. The owner asked for sound effects, animations, pictures and characters, so there are now many. |
+| Keyboard | Mimi has its own keyboard with the iPhone's letter layout. Kanji are suggested only in dictation of a dialogue that was already read, because elsewhere they would give the answer away. |
 | New words in the pilot | About 22 to 23 in our simulation, if typing makes a review 14 to 18 seconds and a new prompt 40 to 45. Without typing it was 32 to 34, and the spec expected about 36. Slower reviews lower the number of new prompts by the spec's own rule. The real time on a phone is not known yet. |
 | A missed week | Cleared in 2 to 3 study days early on, but 5 to 21 late in a year. The spec says 3. |
 | Word list | 予約, ＡＴＭ, アニメ, ゲーム and お願いします are not on the open N5 list. The spec itself requires them. |
@@ -56,7 +57,7 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 - In dictation a missing kanji suggestion can hint at a mistake. Dictation is not graded.
 - The session length in Progress comes from the app's own clock, which stops when the app is not on screen. Only row 12 of the checklist tests the real time.
 - Test voice `held` and training voice `f2` have nearly the same pitch (246 and 263 Hz).
-- The owner began the day 0 word check before this build, so its first words were heard with the old voices and the rest with the new ones.
+- The owner began the day 0 word check with earlier builds. Its first words were heard with the old voices and marked by the owner, the rest are chosen among four and marked by the app.
 - How loud the effects are next to the voices was not judged by ear.
 - The pictures were chosen by Claude. Abstract words have a loose match, such as a bullseye for "practice".
 - A word heard correctly on day 0 gets no cards at all, so its reading and speaking are never trained.
@@ -69,4 +70,4 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 
 ## Best screenshots
 
-In `evidence/screens/e2e/`: `baseline-word-type`, `baseline-word-revealed`, `baseline-dialogue-type`, `a-today`, `a-ear-type`, `a-ear-wrong`, `a-ear-revealed`, `a-pairs-answer`, `typed-corrected`, `b-recorded`, `b-summary`, `final-progress-tests`. The numbers in them come from the test scripts, not from a learner.
+In `evidence/screens/e2e/`: `baseline-word-type`, `baseline-word-meanings`, `baseline-word-right`, `baseline-word-wrong`, `baseline-dialogue-type`, `a-today`, `a-ear-type`, `a-ear-wrong`, `a-ear-good`, `say-missing`, `a-pairs-answer`, `typed-corrected`, `b-recorded`, `b-summary`, `final-progress-tests`. The numbers in them come from the test scripts, not from a learner.

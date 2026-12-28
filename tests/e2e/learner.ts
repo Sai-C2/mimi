@@ -50,9 +50,18 @@ export async function runOut(p: Page): Promise<void> {
   }
 }
 
+/** Chooses among the four meanings: the right one, or the first of the others. */
+export async function pickMeaning(p: Page, entry: Entry, right = true) {
+  const all = p.locator(".meanings .choice"); await p.waitForFunction(() => document.querySelector('.meanings .choice:not([aria-disabled="true"])'), null, { timeout: 60_000 });
+  const texts = (await all.allInnerTexts()).map((x) => x.trim()), at = texts.indexOf(entry.meaning);
+  equal([texts.length, new Set(texts).size, at >= 0], [4, 4, true], `Four different meanings with ${entry.meaning} among them: ${texts}`);
+  await all.nth(right ? at : at === 0 ? 1 : 0).click();
+}
+/** What the character says about the answer. */
+export const verdict = async (p: Page): Promise<boolean> => { const t = p.locator(".talk[data-right]"); await t.waitFor(); return (await t.getAttribute("data-right")) === "true"; };
 export type Seen = { steps: string[]; checked: Set<string> };
 export type Play = {
-  /** Grade for ear and say cards. */ grade?(e: Entry, c: Card): "Missed" | "Got it";
+  /** Whether ear and say cards are answered right. */ grade?(e: Entry, c: Card): boolean;
   /** Called once per screen, before anything is pressed. Return "stop" to hand control back. */ at?(where: string): Promise<"stop" | void> | "stop" | void;
   shots?: boolean; pairs?: number;
 };
@@ -75,7 +84,6 @@ export async function study(r: Rig, course: Course, o: Play = {}): Promise<Seen>
       const id = a.block === "finish" ? a.misses[a.reaskPos] : a.block === "reviews" ? a.reviews[a.reviewPos] : a.fresh[a.freshPos];
       const card = d.cards.find((c) => c.id === id) as Card, entry = course.entries.find((e) => e.id === card.entryId)!;
       if (kind === "Listen") {
-        await noAnswer(p, `ear card ${where}`, [entry.meaning]);
         // A repeat at the end of the session goes straight to the meaning.
         if (a.block !== "finish") {
           const n = checked.has("ear-wrong") ? (checked.has("ear-right") ? 2 : 1) : 0, sound = entry.readings[0];
@@ -83,23 +91,25 @@ export async function study(r: Rig, course: Course, o: Play = {}): Promise<Seen>
           await noAnswer(p, `ear card before typing ${where}`, [entry.meaning]); await once("ear-type");
           if (n === 2) await press(p, "I can’t tell"); else { await p.getByRole("textbox").fill(n === 0 ? `${sound}ん` : sound); await press(p, "Check"); }
           await p.getByRole("heading", { name: "What does it mean?" }).waitFor();
-          await noKanji(p, `ear card after typing ${where}`); ok(!(await p.locator("body").innerText()).includes(entry.meaning), "Typing does not give the meaning away");
+          equal(await p.locator(".choice[data-tone]").count(), 0, "Typing does not point to the meaning");
           ok((await stored(p)).reviews.length === d.reviews.length, "Typing grades nothing");
           await once(["ear-wrong", "ear-right", "ear-cant"][n]);
           if (n === 0) equal(await p.locator(".mora.extra").allTextContents(), ["ん"], "The extra sound is marked");
         }
-        const reveal = p.getByRole("button", { name: "Reveal meaning", disabled: false }); await reveal.waitFor({ timeout: 60_000 });
-        await reveal.dblclick();
-        await p.getByRole("heading", { name: entry.meaning }).waitFor(); await once("ear-revealed"); await p.waitForTimeout(450);
-        ok((await stored(p)).reviews.length === d.reviews.length, "A double tap on Reveal grades nothing");
-        await press(p, o.grade?.(entry, card) ?? "Got it");
+        await p.locator(".meanings").waitFor({ timeout: 60_000 }); await noKanji(p, `ear card, choosing ${where}`); await once("ear-meanings");
+        const right = o.grade?.(entry, card) ?? true; await pickMeaning(p, entry, right);
+        await p.getByRole("heading", { name: entry.meaning, exact: true }).waitFor(); equal(await verdict(p), right, `Mimi marks “${entry.meaning}”`); await once(right ? "ear-good" : "ear-missed");
+        equal((await stored(p)).reviews.length - d.reviews.length, a.block === "finish" ? 0 : 1, "One answer is one grade, and a repeat is none"); await p.waitForTimeout(450);
+        await press(p, "Continue");
       } else if (kind === "Read") {
         ok((await p.locator(".eye-word").textContent())!.includes(entry.written), "The word is shown in kanji"); await once("eye");
-        await p.getByRole("textbox").fill(entry.readings[0]); await press(p, "Check"); await press(p, "Continue");
+        await p.getByRole("textbox").fill(entry.readings[0]); await press(p, "Check"); equal(await verdict(p), true, "A right reading is marked"); await press(p, "Continue");
       } else {
         const model = entry.say ?? entry.example;
         await noAnswer(p, `say card ${where}`); ok(!(await p.locator("body").innerText()).includes(model.ja), "The model stays hidden until the attempt"); await once("say");
-        await press(p, "I’ve said it"); await once("say-model"); await press(p, o.grade?.(entry, card) ?? "Got it");
+        await press(p, "I’ve said it"); await p.getByRole("textbox").waitFor(); ok(!(await p.locator("body").innerText()).includes(model.ja), "The word is still missing"); await once("say-type");
+        const right = o.grade?.(entry, card) ?? true; if (right) { await p.getByRole("textbox").fill(entry.readings[0]); await press(p, "Check"); } else await press(p, "I don't know");
+        equal(await verdict(p), right, "The missing word is marked"); await once("say-model"); await press(p, "Continue");
       }
       await same();
     } else if (/Minimal pairs · (\d+)/.test(where)) {
@@ -107,7 +117,7 @@ export async function study(r: Rig, course: Course, o: Play = {}): Promise<Seen>
       if (n > (o.pairs ?? 2)) { await runOut(p); await same(); continue; }
       await p.waitForFunction(() => document.querySelector('.choice:not([aria-disabled="true"])'), null, { timeout: 30_000 });
       await noKanji(p, "pair trial"); await once("pairs");
-      await p.locator(".choice").first().click(); await once("pairs-answer"); await press(p, "Next"); await same();
+      await p.locator(".choice").first().click(); await verdict(p); await once("pairs-answer"); await press(p, "Next"); await same();
     } else if (/Dictation · (\d+)/.test(where)) {
       const n = Number(/· (\d+)/.exec(where)![1]), phase = a.block === "reviews" ? "ear2" : "practice";
       if (n > 2) { await runOut(p); await same(); continue; }

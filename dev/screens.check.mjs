@@ -37,14 +37,14 @@ await test("today: a finished day counts reviews by skill, and new prompts as me
   const rows = await p.locator(".tally").innerText(); assert.match(rows, /Listening reviews/); assert.match(rows, /New prompts\n6 of 6 met/); assert.equal(await p.getByText("Right", { exact: true }).count(), 0);
 });
 for (const [state, open, answer] of [
-  ["words-resume", /^Resume/, async (p) => { await p.getByRole("button", { name: "I can’t tell", disabled: false }).click(); await p.getByRole("button", { name: "I don't know it", disabled: false }).click(); }],
+  ["words-resume", /^Resume/, async (p) => { await p.getByRole("button", { name: "I can’t tell", disabled: false }).click(); await p.getByRole("button", { name: "I don't know", exact: true, disabled: false }).click(); }],
   ["pairs-resume", /^Resume/, async (p) => { await p.waitForFunction(() => document.querySelector('.choice[aria-disabled="false"]')); await p.locator(".choice").first().click(); }],
-  ["dialogue-questions", /^Resume/, async (p) => { await p.locator(".choice").first().click(); await p.getByRole("button", { name: "Next question" }).click(); }],
+  ["dialogue-questions", /^Resume/, async (p) => { await p.locator(".choice").first().click(); }],
 ]) await test(`${state}: an answer that was not stored leaves the test where it was`, state, async (p) => {
   await btn(p, open).click(); await p.waitForTimeout(400);
   const place = () => p.locator("body").innerText().then((t) => t.match(/\d+ of \d+/)?.[0]);
   const at = await place(); assert.ok(at, "a place is shown");
-  await answer(p); await p.waitForTimeout(500); assert.equal(await place(), at);
+  await answer(p); await p.waitForTimeout(500); assert.equal(await place(), at); assert.equal(await p.locator("[data-right], .choice[data-tone]").count(), 0, "no verdict");
 }, { qs: SAVE });
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll passed"); process.exit(failed ? 1 : 0);

@@ -6,6 +6,7 @@ import { trialPlan } from "../../lib/pairs.ts";
 import { blockRemaining, dictationPool } from "../../lib/session.ts";
 import { audio } from "../../platform/audio.ts";
 import { pairAudio, type Contrast, type Pair, type Sentence, type Step } from "../../types.ts";
+import { someone, speaker, Talk, verdict } from "../../ui/Buddy.tsx";
 import { Icon } from "../../ui/icons.tsx";
 import { feedback } from "../../ui/feedback.ts";
 import { AiMark, Button, Choice, Ja, Meter, PlayButton, useAudio, useOnce, type Tone } from "../../ui/ui.tsx";
@@ -46,7 +47,7 @@ function Pairs({ block, left, done, phase }: TaskProps) {
 }
 function PairTrial({ block, left, pair, side, voice, n, total, preload, onNext }: { block: string; left: number; pair: Pair; side: "a" | "b"; voice: Parameters<typeof pairAudio>[2]; n: number; total: number; preload?: string; onNext(): Promise<void> }) {
   const { app, announce } = useKit(), once = useOnce(), { stateOf } = useAudio();
-  const clip = useClip([pairAudio(pair.id, side, voice)], { auto: true });
+  const clip = useClip([pairAudio(pair.id, side, voice)], { auto: true }), who = speaker(voice);
   const [picked, setPicked] = useState<"a" | "b" | null>(null);
   const head = useFocusOn<HTMLHeadingElement>(n), go = useRef<HTMLDivElement>(null);
   const ready = clip.heard > 0, answered = picked !== null, correct = picked === side;
@@ -64,17 +65,11 @@ function PairTrial({ block, left, pair, side, voice, n, total, preload, onNext }
       footer={clip.failed && !ready ? <Button variant="secondary" block onClick={() => void once(onNext)}>Skip this one</Button>
         : <div ref={go}><Button aria-disabled={!answered} class={answered ? "" : "waiting"} onClick={() => { if (answered) void once(onNext); }}>{n === total ? "Finish" : "Next"}</Button></div>}>
       <Meter value={(n - (answered ? 0 : 1)) / total} label={`${n - (answered ? 0 : 1)} of ${total} answered`} />
-      <h1 class="h2 prompt" tabIndex={-1} ref={head}>Which one did you hear?</h1>
+      <Talk who={who} busy={clip.state === "playing"} right={answered ? correct : undefined} mood={answered ? undefined : "ask"} title={<h1 tabIndex={-1} ref={head}>{answered ? verdict(correct, n) : "Which one did you hear?"}</h1>}>
+        {answered && <p class="small"><b><Mixed text={CONTRAST[pair.contrast].name} />.</b> <Mixed text={CONTRAST[pair.contrast].hint} />{!pair.samePitch && " The melody of these two also differs."}</p>}
+      </Talk>
       <div class="pair-play"><PlayButton size="md" state={clip.state} played={clip.starts > 0} onPress={press(clip)} /></div>
       {clip.failed && <AudioTrouble error={clip.error} />}
-      <div class="pair-note">
-        {answered && (
-          <div class={`note ${correct ? "good" : "warn"} reveal`}>
-            <p class="h3">{correct ? "Yes. " : "Not this time. "}<Mixed text={CONTRAST[pair.contrast].name} /></p>
-            <p class="small"><Mixed text={CONTRAST[pair.contrast].hint} />{!pair.samePitch && " The melody of these two also differs."}</p>
-          </div>
-        )}
-      </div>
       <div class="choices two">
         {(["a", "b"] as const).map((s) => {
           const id = pairAudio(pair.id, s, voice), w = pair[s];
@@ -107,7 +102,7 @@ function Dictation({ block, left, done, phase }: TaskProps) {
     onNext={() => (at + 1 >= plan.length ? done() : app.actions.event({ e: "practicePos", pos: at + 1 }))} />;
 }
 function DictationItem({ block, left, s, words, n, total, preload, onNext }: { block: string; left: number; s: Sentence; words?: Lexicon; n: number; total: number; preload?: string; onNext(): Promise<void> }) {
-  const { announce } = useKit(), once = useOnce();
+  const { announce } = useKit(), once = useOnce(), who = someone(n);
   const clip = useClip([s.audio], { auto: true });
   const [result, setResult] = useState<ReturnType<typeof checkDictation> | null>(null), [typed, setTyped] = useState(""), [hint, setHint] = useState("");
   const head = useFocusOn<HTMLHeadingElement>(!!result);
@@ -124,16 +119,16 @@ function DictationItem({ block, left, s, words, n, total, preload, onNext }: { b
   if (!result) return (
     <Frame {...frame} class="typing dictation" footer={clip.failed ? <Button variant="secondary" block onClick={() => void once(onNext)}>Skip this one</Button> : undefined}>
       <h1 class="vh" tabIndex={-1} ref={head}>Type what you hear</h1>
-      <div class="pair-play"><PlayButton size="md" state={clip.state} played={clip.starts > 0} onPress={press(clip)} /></div>
+      <Talk who={who} busy={clip.state === "playing"}><div class="say-it"><PlayButton size="md" state={clip.state} played={clip.starts > 0} onPress={press(clip)} /><p class="lead">Type what you hear.</p></div></Talk>
       {clip.failed && <AudioTrouble error={clip.error} />}
-      <KanaField label="Type what you hear" hint={hint} resetKey={0} multiline words={words} submitLabel="Check" onSubmit={submit} />
+      <KanaField label="Type what you hear" asked hint={hint} resetKey={0} multiline words={words} submitLabel="Check" onSubmit={submit} />
     </Frame>
   );
   return (
     <Frame {...frame} class="revealed" footer={<Dock clip={clip} right={<Button onClick={() => { if (n < total) keepKeyboard(); void once(onNext); }}>{n === total ? "Finish" : "Next sentence"}</Button>} />}>
       <div class="reveal-page reveal">
         <div class="stack g3">
-          <h1 class="h2" tabIndex={-1} ref={head}>{result.correct ? "Every sound is right" : <><span class="num">{result.right} of {result.total}</span> sounds right</>}</h1>
+          <Talk who={who} right={result.correct} title={<h1 tabIndex={-1} ref={head}>{result.correct ? "Every sound is right" : <><span class="num">{result.right} of {result.total}</span> sounds right</>}</h1>} />
           <div class="correction plain"><Moras marks={result.marks} typed={typed} />{!result.correct && <p><Mixed text={result.message} /></p>}{result.correct && result.marks.some((m) => m.kind === "spelling") && <p class="small muted"><Mixed text={result.message} /></p>}</div>
         </div>
         <hr class="rule" />

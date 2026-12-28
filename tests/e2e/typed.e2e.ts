@@ -1,6 +1,6 @@
 /** 予約 on its reading day: a wrong answer is corrected mora by mora, retried without a second grade, then a speaking card. */
 import { loadCourse, played } from "./progress.ts";
-import { openWith, press, stored, study } from "./learner.ts";
+import { openWith, pickMeaning, press, stored, study, verdict } from "./learner.ts";
 import { accessible, close, equal, failure, ok } from "./harness.ts";
 
 export default async function typed() {
@@ -26,14 +26,15 @@ export default async function typed() {
     const mine = (await stored(r.page)).reviews.filter((x) => x.cardId === `${word.id}:eye`);
     equal(mine.map((x) => [x.grade, x.typed]), [["again", "よやっく"]], "Only the first answer is graded");
 
-    // Reporting a card suspends it without a grade.
+    // Reporting a card suspends it.
     await study(r, course, { at: (w) => (/(Listen|Read|Say) · /.test(w) ? "stop" : undefined) });
     const was = (await stored(r.page)).reviews.length;
-    await press(r.page, "I can’t tell"); await r.page.getByRole("button", { name: "Reveal meaning", disabled: false }).click();
+    const now = (await stored(r.page)).active!, cardId = (now.block === "reviews" ? now.reviews[now.reviewPos] : now.fresh[now.freshPos])!;
+    await press(r.page, "I can’t tell"); await pickMeaning(r.page, course.entries.find((e) => cardId.startsWith(`${e.id}:`))!); await verdict(r.page);
     await press(r.page, "This looks wrong"); await accessible(r.page, "report sheet"); await r.page.getByRole("textbox").fill("The pitch sounds odd"); await r.page.waitForTimeout(300); await r.shot("report");
     await r.page.getByRole("dialog").getByRole("button").last().click(); await r.page.getByRole("dialog").waitFor({ state: "detached" });
     const d = await stored(r.page);
-    equal([d.reviews.length, d.issues.length, d.issues[0].note], [was, 1, "The pitch sounds odd"], "The report is logged without a grade");
+    equal([d.reviews.length, d.issues.length, d.issues[0].note], [was + 1, 1, "The pitch sounds odd"], "The report is logged and adds no grade of its own");
     ok(d.cards.find((c) => c.id === d.issues[0].cardId).suspended, "The reported card is suspended");
     equal(r.errors, [], "Page errors and accessibility findings");
   } catch (e) { await failure(r, e); } finally { await close(r); }

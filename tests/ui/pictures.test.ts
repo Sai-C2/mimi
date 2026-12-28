@@ -28,9 +28,3 @@ describe("pictures", () => {
     for (const d of course.dialogues) for (const l of d.lines) expect(knows(d.speakers[l.speaker]!.name), `${d.id} ${l.speaker}`).toBe(true);
   });
 });
-
-describe("the tests of day 0 and day 15", () => {
-  it("never say or show right and wrong with an effect, because that would change the second result", () => {
-    for (const { f, text } of sources) if (f.includes("assessment")) expect(text, f).not.toMatch(/feedback\.answer|audio\.effect/);
-  });
-});

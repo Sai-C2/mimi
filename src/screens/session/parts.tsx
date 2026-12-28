@@ -4,7 +4,8 @@ import { audio } from "../../platform/audio.ts";
 import type { Dialogue, Entry, Sentence, Token } from "../../types.ts";
 import { Icon } from "../../ui/icons.tsx";
 import { Avatar, WordPicture } from "../../ui/Picture.tsx";
-import { AiMark, Button, clock, IconButton, Ja, PlayButton, SayButton, Screen, Sheet, useAudio, useOnce, type JaView } from "../../ui/ui.tsx";
+import { Talk, verdict } from "../../ui/Buddy.tsx";
+import { AiMark, Button, Choice, clock, IconButton, Ja, PlayButton, SayButton, Screen, Sheet, useAudio, useOnce, type JaView } from "../../ui/ui.tsx";
 import { press, useIntoView, useKit, type Clip, type Take } from "./hooks.ts";
 import type { Mark } from "../../lib/answer.ts";
 
@@ -37,9 +38,21 @@ export function AudioTrouble({ error }: { error?: string }) {
   return <p class="small trouble seen" role="alert" ref={useIntoView<HTMLParagraphElement>()}><b>The audio did not play.</b> {error ?? "Try again. If it keeps failing, close Mimi and open it again."}</p>;
 }
 
-/** Right or not, and why. The words carry it, the colour only supports. */
-export function Verdict({ right, children }: { right: boolean; children: ComponentChildren }) {
-  return <div class={`note seen ${right ? "good" : "warn"} reveal`} ref={useIntoView<HTMLDivElement>()}><p class="h3">{right ? "Yes." : "Not this time."}</p>{children}</div>;
+/** Right or not, and why. The words carry it, the colour and the face only support. */
+export function Verdict({ right, who, n = 0, children }: { right: boolean; /** Said by a character. Without one it is a plain note. */ who?: string; /** Changes the wording from item to item. */ n?: number; children?: ComponentChildren }) {
+  const box = useIntoView<HTMLDivElement>();
+  if (!who) return <div class={`note seen ${right ? "good" : "warn"} reveal`} ref={box}><p class="h3">{verdict(right, n, false)}</p>{children}</div>;
+  return <div class="seen" ref={box}><Talk who={who} right={right} title={verdict(right, n, false)}>{children && <div class="small">{children}</div>}</Talk></div>;
+}
+/** Four meanings, marked by Mimi. "I don't know" counts as missed, so guessing is never needed. `picked` is set where the answer stays on this screen. */
+export function Meanings({ options, picked, right, disabled, onPick }: { options: Entry[]; /** null for "I don't know". */ picked?: Entry | null; right?: boolean; disabled?: boolean; onPick(e: Entry | null): void }) {
+  const done = picked !== undefined;
+  return (
+    <div class="meanings">
+      <div class="choices" role="group" aria-label="What does it mean?">{options.map((o) => <Choice key={o.id} disabled={disabled || done} tone={!done ? undefined : o === picked ? (right ? "right" : "wrong") : "dim"} onPress={() => onPick(o)}>{o.meaning}</Choice>)}</div>
+      {!done && <Button variant="quiet" small class="cant" aria-disabled={disabled} onClick={() => { if (!disabled) onPick(null); }}>I don't know</Button>}
+    </div>
+  );
 }
 
 /* ───────── Text ───────── */
@@ -127,7 +140,7 @@ export function ReportSheet({ label, cardId, onClose, onSend }: { label: string;
   const note = useRef<HTMLTextAreaElement>(null), once = useOnce();
   return (
     <Sheet title="This looks wrong" onClose={onClose}>
-      <p class="muted">{cardId ? "This card stops appearing until you have checked it in Settings. It does not count against you." : "This is saved to your list in Settings, so it can be checked."}</p>
+      <p class="muted">{cardId ? "This card stops appearing until you have checked it in Settings." : "This is saved to your list in Settings, so it can be checked."}</p>
       <div class="stack g2">
         <label class="small" for="report-note">What looks wrong? Optional.</label>
         <textarea id="report-note" ref={note} class="field report-note" rows={3} placeholder="Reading, meaning, audio…" />

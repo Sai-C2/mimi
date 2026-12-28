@@ -13,12 +13,12 @@ First: iPhone Settings, Display & Brightness, Auto-Lock, **5 minutes**. iPhone m
 | 2 | Tap Share, Add to Home Screen. Leave "Open as Web App" on. Open Mimi from its icon. | Mimi opens without Safari's bars. | ☐ |
 | 3 | Stay on Wi-Fi until the download ends. | The percentage climbs, then "Ready for offline use". | ☐ |
 | 4 | **Audio.** Turn the mute switch **on** and the volume up. Tap Play on the sound check once. | A Japanese greeting on the **first** tap, although muted. | ☐ |
-| 5 | Start the word check. Type what you hear with Mimi's keyboard and tap Continue. Type fast once, and hold the delete key. | You hear a word. Only Mimi's keyboard opens, not the iPhone's. No key is missed or doubled. The row suggests hiragana and katakana, never kanji. No text gives the word away before "Reveal". | ☐ |
+| 5 | Start the word check. Type what you hear with Mimi's keyboard, tap Check and choose a meaning. Type fast once, and hold the delete key. | You hear a word. Only Mimi's keyboard opens, not the iPhone's. No key is missed or doubled. The row suggests hiragana and katakana, never kanji. No text gives the word away. Mimi says if you were right. | ☐ |
 | 6 | **Audio.** Lock the phone during a word, wait 10 seconds, unlock, tap Replay. | Same word, with sound. Nothing on the lock screen. | ☐ |
 | 7 | **Audio.** Use another app for a minute, come back, tap Replay. | Same word, with sound. | ☐ |
 | 8 | Get a phone call, or use Siri, while a word plays. Then tap Replay. | The sound works again. | ☐ |
 | 9 | Connect headphones and play. Remove them and play. | Sound in the headphones, then from the phone. | ☐ |
-| 10 | Turn on VoiceOver and swipe through one word. Turn it off. | Buttons have names. The answer is not read out before "Reveal". | ☐ |
+| 10 | Turn on VoiceOver and swipe through one word. Turn it off. | Buttons have names. The word is not read out as text before you answer. | ☐ |
 | 11 | **Offline.** Finish the baseline. Airplane mode on, Wi-Fi off. Force-close Mimi, open it, do **all of session 1**. | Every sound plays. It ends with "Session 1 is saved". | ☐ |
 | 12 | **Session length.** Time session 1 with a clock, without leaving the app. | 30 minutes or less. Write it down: ____ | ☐ |
 | 12a | In session 1, answer one item right and one wrong. | A chime and a flower mark, then a low tone. Neither covers the next word. Nothing stutters. Settings, Sound switches them off. | ☐ |

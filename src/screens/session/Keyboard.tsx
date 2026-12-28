@@ -3,7 +3,8 @@ import { useEffect, useRef } from "preact/hooks";
 import type { Suggestion } from "../../lib/composer.ts";
 import { Icon } from "../../ui/icons.tsx";
 
-const ROWS = ["qwertyuiop", "asdfghjklー", "zxcvbnm"];
+/** The letters of a phone's QWERTY keyboard, each where the thumbs expect it. */
+const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 /** Acts when the finger lands, like the phone's keyboard. A click without a finger (VoiceOver, a switch, a mouse key) works too. */
 function useTouch(act: () => void, repeat = false) {
   const touched = useRef(-Infinity), timer = useRef<ReturnType<typeof setTimeout>>(undefined), run = useRef(act);
@@ -32,8 +33,8 @@ function Choice({ s, on, onPick }: { s: Suggestion; on: boolean; onPick(): void 
 }
 
 /** Mimi's keyboard: romaji keys, a row of suggestions above them and the button that sends the answer below. */
-export function Keyboard({ suggestions, picked, space, onKey, onErase, onPick, onPhone, children }: {
-  suggestions: Suggestion[]; /** The suggestion that is in the field now. */ picked: Suggestion | undefined; /** A sentence needs a space bar. */ space?: boolean;
+export function Keyboard({ suggestions, picked, onKey, onErase, onPick, onPhone, children }: {
+  suggestions: Suggestion[]; /** The suggestion that is in the field now. */ picked: Suggestion | undefined;
   onKey(k: string): void; onErase(): void; onPick(s: Suggestion): void; onPhone(): void; children: ComponentChildren;
 }) {
   return (
@@ -42,14 +43,16 @@ export function Keyboard({ suggestions, picked, space, onKey, onErase, onPick, o
         {suggestions.length ? suggestions.map((s) => <Choice key={`${s.kind}${s.text}`} s={s} on={s === picked} onPick={() => onPick(s)} />) : <p class="cap muted">Type in romaji. Suggestions appear here.</p>}
       </div>
       {ROWS.map((row, i) => (
-        <div key={i} class="key-row">
-          {[...row].map((k) => <Key key={k} name={k === "ー" ? "long sound mark" : k} onKey={() => onKey(k)}>{k}</Key>)}
-          {i === 2 && <><Key name="n as its own sound" class="own-n" onKey={() => onKey("ん")}>nn</Key><Key name="Delete" class="wide" repeat onKey={onErase}><Icon name="erase" /></Key></>}
+        <div key={i} class={`key-row r${i}`}>
+          {[...row].map((k) => <Key key={k} name={k} onKey={() => onKey(k)}>{k}</Key>)}
+          {i === 2 && <Key name="Delete" class="wide" repeat onKey={onErase}><Icon name="erase" /></Key>}
         </div>
       ))}
       <div class="key-row last">
         <Key name="Use the phone's keyboard" class="phone" onKey={onPhone}><Icon name="keys" /></Key>
-        {space && <Key name="space" class="space" onKey={() => onKey(" ")}>space</Key>}
+        <Key name="n as its own sound" class="phone" onKey={() => onKey("ん")}>nn</Key>
+        <Key name="long sound mark" class="phone" onKey={() => onKey("ー")}>ー</Key>
+        <Key name="space" class="space" onKey={() => onKey(" ")}>space</Key>
         {children}
       </div>
     </div>

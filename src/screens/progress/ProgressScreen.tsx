@@ -24,7 +24,7 @@ export function ProgressScreen({ app }: { app: App }) {
     <Screen class="with-tabs">
       <div class="page-title"><h1 class="h1">Progress</h1><p class="muted">{when} Listening and reading are counted apart.</p></div>
       <Journey done={completedCount(app.progress)} />
-      <Skill id="p-l" title="Listening" how="You hear a word and recall its meaning." s={e.listening} empty="No words yet. They appear here after your first session." />
+      <Skill id="p-l" title="Listening" how="You hear a word and choose its meaning." s={e.listening} empty="No words yet. They appear here after your first session." />
       <Skill id="p-r" title="Reading" how="You see a word in kanji and type how it sounds." s={e.reading} empty="No words yet. A reading prompt opens after you recognise the word by ear on a later day." />
       <ByEar heard={e.heard} />
       <Contrasts rows={e.contrasts} />
@@ -55,7 +55,7 @@ function ByEar({ heard }: { heard: ReturnType<typeof evidence>["heard"] }) {
   return (
     <section class="sect" aria-labelledby="p-e">
       <div class="sect-head"><Picture name="keyboard" size={40} /><div><h2 class="sect-h" id="p-e">Typed by ear</h2><p class="small muted">What you typed on listening cards. It never changes when a card comes back.</p></div></div>
-      {!heard ? <p class="empty muted measure">Nothing typed yet. You type each word you hear before you recall its meaning.</p> : (
+      {!heard ? <p class="empty muted measure">Nothing typed yet. You type each word you hear before you choose its meaning.</p> : (
         <dl class="facts">
           <div class="fact"><dt>Words typed right</dt><dd class="val"><Num r={heard.ratio} /></dd><dd class="wide"><Meter value={heard.ratio.right / heard.ratio.of} label="Words typed right by ear" /></dd></div>
           {heard.slips.map(({ slip, words }) => (

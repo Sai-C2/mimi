@@ -67,9 +67,9 @@ Updated after the final test run. The numbers are kept, because the tables refer
 
 | Requirement | Where | Evidence | State |
 |---|---|---|---|
-| Listening card: audio only, typed as heard, meaning self-marked | `screens/session/cards` | `session-a.e2e`, `e2e/a-ear-type` | automated |
+| Listening card: audio only, typed as heard, meaning chosen among four and marked by the app | `screens/session/cards`, `lib/choices` | `choices`, `session-a.e2e`, `e2e/a-ear-type` | automated |
 | Reading card: kanji, typed, exact match | `screens/session/cards`, `lib/answer` | `typed`, `typed.e2e` | automated |
-| Speaking card: meaning and situation, model after the attempt | `screens/session/cards` | `dev/session.check.mjs`, `session/say-*` | seen in screenshots |
+| Speaking card: meaning and situation, model and mark after the attempt | `screens/session/cards`, `lib/missing` | `say.e2e`, `choices` (the missing word), `dev/session.check.mjs` | automated, seen in screenshots |
 | Unlock rules, kanji and `active` | `lib/scheduler` | `scheduler` (unlocking), `store` | automated |
 | `ts-fsrs` 5.4.2, 0.9, no short term, two grades | `package.json`, `lib/scheduler` | `scheduler` (1, 3, 8, 22 days) | automated |
 | Study day from 4 a.m., dates only | `lib/days` | `days`, `store` (time) | automated |
@@ -118,7 +118,7 @@ Updated after the final test run. The numbers are kept, because the tables refer
 | Grammar note names a published page | `content/source/dialogues` (Irodori) | `check` tests that a source is there, not that the page says so | automated |
 | Taught grammar and listed words only | `tools/content/gate.ts` | `check` | automated |
 | Reviewed by a second model | `content/reviews`, `tools/content/review.ts` | `tests/content/review.test.ts`. The check fails while a verdict is missing or old | automated |
-| Mark "not checked by a native speaker" | `ui/ui.tsx` | `e2e/a-ear-revealed`, `e2e/a-dictation-wrong` | seen in screenshots on cards and dictation, gap 9 for the tests |
+| Mark "not checked by a native speaker" | `ui/ui.tsx` | `e2e/a-ear-good`, `e2e/a-dictation-wrong` | seen in screenshots on cards and dictation, gap 9 for the tests |
 | "This looks wrong" suspends and logs, on every card | `screens/session/parts`, `app/store` | `store` (reports), `typed.e2e`, `e2e/typed-report` | automated, gap 10 |
 | Corrections table | `content/source` | 易, 便宜, 心中, 書ぐ in `check`. The other examples are not in the course | automated |
 
@@ -172,12 +172,13 @@ Row numbers refer to [IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md). "Works on iP
 | Design: colours, type sizes, icon, play button | `src/styles/app.css`. Contrast recalculated in this audit: 4.8:1 for the lightest text on paper, 6.2:1 or more for the rest | seen in screenshots |
 | Owner's wish: sound and animation for right and wrong, more pictures | `src/ui/feedback.ts`, `platform/audio`, `src/ui/Picture`, `Person`, `Scene`, `Journey`, `Party` | `audio`, `tests/ui/pictures`, `backup.e2e` (the switch), automated, seen in screenshots. How it sounds and feels needs iPhone (row 12a) |
 | Owner's wish: own keyboard with suggestions | `src/lib/composer`, `screens/session/Keyboard`, `KanaField` | `composer`, `keyboard.e2e`, automated, seen in screenshots. The feel of the keys needs iPhone (rows 5 and 15) |
+| Owner's wish: right or wrong in every test, meanings by choice, characters | `screens/assessment`, `lib/choices`, `ui/Buddy` | `choices`, `baseline.e2e`, `final.e2e`, `upgrade-test` (old answers stay), automated, seen in screenshots |
 | 44 px targets, names, headings, focus order, no sideways scroll | `accessible` and `focusOrder` in the browser tests | automated |
 | VoiceOver, large text, reduced motion | `session/*-t135`, `session/*-t200`, `other/390-text135`. Reduced motion is in the CSS, no test found | needs iPhone (rows 10, 20) |
 | 1 Install and readiness | `gate.e2e`, `baseline.e2e`, `e2e/gate-*`, `e2e/baseline-*` | automated, seen in screenshots |
 | 2 Today, all states | `evidence` (Today), `e2e/a-today`, `e2e/b-resume-dialogue`, `other/390/today-*` | automated, seen in screenshots |
 | 3 Listening, retry without a grade, no media titles | `session-a.e2e`, `audio`, `other/390/sound-error` | automated, seen in screenshots |
-| 4 Reveal and recall | `typed.e2e`, `session` (one grade), `e2e/typed-corrected`, `session/say-*` | automated, seen in screenshots |
+| 4 Answer and meaning | `typed.e2e`, `session` (one grade), `e2e/typed-corrected`, `session/say-*` | automated, seen in screenshots |
 | 5 Dialogue and practice, microphone denied | `session-a.e2e`, `session-b.e2e`, `recorder`, `session/dlg-b3-denied` | automated, seen in screenshots |
 | 6 Finish and progress, no combined score | `evidence`, `other/390/progress-*`, `e2e/a-summary`. Speaking not shown | seen in screenshots, gap 15 |
 | 7 Settings and recovery | `backup.e2e`, `other/390/settings-*`, `other/390/restore*` | automated, gap 12 |

@@ -5,7 +5,10 @@ const BASE = process.env.BASE ?? "http://localhost:5181/dev/session.html";
 const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--autoplay-policy=no-user-gesture-required"] });
 const course = await (await fetch(new URL("../course.json", BASE))).json();
 let failed = 0;
-async function test(name, state, fn, qs = "") {
+/** Four at a time. Lines are printed as tests finish. */
+const running = new Set();
+async function test(...a) { while (running.size >= 4) await Promise.race(running); const t = run(...a).finally(() => running.delete(t)); running.add(t); }
+async function run(name, state, fn, qs = "") {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
   const p = await ctx.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(e.message)); p.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errors.push(m.text()); });
@@ -23,6 +26,7 @@ const play = async (p) => { await p.locator("button.play").first().click(); awai
 const all = async (p) => (await p.evaluate(() => { const o = [document.title]; for (const e of document.getElementById("app").querySelectorAll("*")) { for (const a of e.attributes) o.push(a.value); if ("value" in e) o.push(e.value); } o.push(document.getElementById("app").textContent); return o.join("\n"); })) + (await p.locator("body").ariaSnapshot());
 /** ー alone is a key of the keyboard and always there. */
 const JA = /[\u3040-\u30fb\u30fd-\u30ff\u3400-\u9fff]/;
+const pick = async (p, meaning, clickCount = 1) => p.locator(".meanings .choice").filter({ has: p.getByText(meaning, { exact: true }) }).first().click({ clickCount });
 const yoyaku = course.entries.find((e) => e.written === "予約"), d5 = course.dialogues.find((d) => d.id === "d5");
 async function hidden(p, words) { const t = await all(p); assert.ok(!JA.test(t), `Japanese before the answer: ${t.match(JA)}`); for (const w of words) assert.ok(!t.toLowerCase().includes(w.toLowerCase()), `“${w}” is on the page`); }
 
@@ -35,17 +39,17 @@ await test("ear: nothing leaks before, while or after playing", "ear", async (p)
 await test("ear: time runs from the first playback end, replays are counted, focus moves to the meaning", "ear", async (p) => {
   await play(p); await play(p); await play(p); await p.waitForTimeout(500);
   await p.getByRole("textbox").pressSequentially("yoyakku"); await btn(p, "Check").click(); assert.equal((await events(p, "grade")).length, 0, "typing grades nothing");
-  assert.deepEqual(await p.locator(".mora.extra").allTextContents(), ["っ"]); assert.ok(!(await all(p)).includes(yoyaku.meaning) && !(await all(p)).includes("予約"));
-  await btn(p, "Reveal meaning").click(); assert.equal(await p.evaluate(() => document.activeElement.textContent), yoyaku.meaning, "focus is on the meaning");
-  await btn(p, "Got it").dblclick(); await p.waitForTimeout(100);
-  const g = await events(p, "grade"); assert.ok(g.length >= 1); const [, id, grade, info] = g[0];
+  assert.deepEqual(await p.locator(".mora.extra").allTextContents(), ["っ"]); assert.ok(!(await all(p)).includes("予約")); assert.equal(await p.locator(".meanings [data-tone]").count(), 0);
+  await pick(p, yoyaku.meaning, 2); assert.equal(await p.evaluate(() => document.activeElement.textContent), yoyaku.meaning, "focus is on the meaning");
+  await btn(p, "Continue").click(); await p.waitForTimeout(100);
+  const g = await events(p, "grade"); assert.equal(g.length, 1, "a double tap is one answer"); const [, id, grade, info] = g[0];
   assert.deepEqual([id, grade, info.replays, info.typed], [`${yoyaku.id}:ear`, "good", 2, "よやっく"]); assert.ok(info.ms > 700 && info.ms < 4000, `ms ${info.ms}`);
 });
 await test("ear: audio error offers retry and a skip without a grade", "ear", async (p) => {
   await mode(p, "fail"); await play(p); assert.equal(await p.locator(".trouble").count(), 1); await hidden(p, [yoyaku.meaning]);
   await btn(p, /without a grade/).click(); assert.equal((await events(p, "grade")).length, 0); assert.equal((await events(p, "event")).filter((e) => e[1].e === "cardGone").length, 1);
 });
-await test("ear, once more: no grade is written", "ear-reask", async (p) => { await play(p); await btn(p, "Reveal meaning").click(); await btn(p, "Missed").click(); assert.equal((await events(p, "grade")).length, 0); assert.equal((await events(p, "event")).filter((e) => e[1].e === "reasked").length, 1); });
+await test("ear, once more: no grade is written", "ear-reask", async (p) => { await play(p); await btn(p, "I don't know").click(); await btn(p, "Continue").click(); assert.equal((await events(p, "grade")).length, 0); assert.equal((await events(p, "event")).filter((e) => e[1].e === "reasked").length, 1); });
 await test("eye: romaji turns into kana, only the first answer is graded, meaning comes after", "eye", async (p) => {
   const f = p.getByRole("textbox"); const a = await f.evaluate((e) => [e.getAttribute("autocorrect"), e.getAttribute("autocapitalize"), e.getAttribute("autocomplete"), e.getAttribute("spellcheck")]); assert.deepEqual(a, ["off", "none", "off", "false"]);
   let t = await all(p); assert.ok(!t.includes("よやく") && !t.includes("reservation"));
@@ -73,9 +77,10 @@ await test("eye: composition is left alone, kanji gets a hint and no grade", "ey
 });
 await test("say: the model stays hidden until the attempt", "say", async (p) => {
   await hidden(p, [(yoyaku.say ?? yoyaku.example).en]); await btn(p, "I’ve said it").click(); await p.waitForTimeout(100);
-  assert.ok((await all(p)).includes("しました")); assert.ok((await p.evaluate(() => window.__audio.ids)).length === 1);
+  assert.ok(!(await all(p)).includes("予約") && !(await all(p)).includes("よやく")); await btn(p, "I don't know").click(); await p.locator('.talk[data-right="false"]').waitFor(); await p.waitForTimeout(100);
+  assert.ok((await all(p)).includes("しました")); assert.equal((await events(p, "grade"))[0][2], "again"); assert.ok((await p.evaluate(() => window.__audio.ids)).length === 1);
 });
-await test("say: a blocked microphone never blocks the card", "say", async (p) => { await btn(p, /^Record/).click(); assert.match(await p.locator(".note.warn").textContent(), /microphone is blocked/); await btn(p, "I’ve said it").click(); await btn(p, "Got it").click(); assert.equal((await events(p, "grade")).length, 1); }, "&mic=denied");
+await test("say: a blocked microphone never blocks the card", "say", async (p) => { await btn(p, /^Record/).click(); assert.match(await p.locator(".note.warn").textContent(), /microphone is blocked/); await btn(p, "I’ve said it").click(); await p.getByRole("textbox").pressSequentially("yoyaku"); await btn(p, "Check").click(); await btn(p, "Continue").click(); assert.equal((await events(p, "grade"))[0][2], "good"); assert.equal((await events(p, "grade")).length, 1); }, "&mic=denied");
 await test("dialogue A: no text through both listens, then questions, kana, follow, kanji", "listen1", async (p) => {
   const secret = [d5.title, ...d5.lines.map((l) => l.en)];
   await hidden(p, secret); await play(p); await hidden(p, secret); await p.waitForFunction(() => /Listen 2 of 2/.test(document.querySelector(".where").textContent)); await hidden(p, secret);
@@ -99,7 +104,7 @@ await test("clock: real time while visible, capped after a sleep", "ear", async 
   const max = Math.max(...(await events(p, "event")).filter((e) => e[1].e === "tick").map((e) => e[1].ms)); assert.ok(max <= 5000, `longest tick ${max}`);
 });
 await test("report: card id and note, focus returns", "ear", async (p) => {
-  await play(p); await btn(p, "I can’t tell").click(); await btn(p, "Reveal meaning").click(); await btn(p, "This looks wrong").click(); await p.getByRole("dialog").getByRole("textbox").fill("Odd pitch"); await btn(p, "Report and move on").click();
+  await play(p); await btn(p, "I can’t tell").click(); await btn(p, "I don't know").click(); await btn(p, "This looks wrong").click(); await p.getByRole("dialog").getByRole("textbox").fill("Odd pitch"); await btn(p, "Report and move on").click();
   const r = await events(p, "report"); assert.equal(r.length, 1); assert.equal(r[0][3], "Odd pitch"); assert.equal(r[0][4], `${yoyaku.id}:ear`); await p.getByRole("dialog").waitFor({ state: "detached" });
 });
 await test("eye: an answer that could not be stored shows nothing and can be sent again", "eye", async (p) => {
@@ -132,9 +137,9 @@ await test("live: sessions 1 to 6 run from the first card to Done", "ear", async
       if (route !== "session" || !step) break;
       const where = await p.locator(".where").textContent(), key = JSON.stringify([step, a.answers, a.gapAnswers, a.shadowLine, a.practicePos]);
       seen.add(step.k === "card" ? `${step.phase}.${where.match(/Listen|Read|Say/)?.[0]}` : step.k === "practice" ? `${step.phase}.${step.kind}` : step.k === "dialogue" ? `${step.day}.${step.step}` : step.k);
-      if (step.k === "card" && /Listen/.test(where)) { if (step.phase !== "reask") { const no = p.locator('.cant'); await no.waitFor(); if ((await no.getAttribute("aria-disabled")) === "true") await play(p); await no.click(); } await p.locator(".screen-foot .btn").first().waitFor(); if (!(await go.count())) await play(p); await go.click(); await btn(p, guard % 3 ? "Got it" : "Missed").click(); }
+      if (step.k === "card" && /Listen/.test(where)) { if (step.phase !== "reask") { const no = p.locator('.cant'); await no.waitFor(); if ((await no.getAttribute("aria-disabled")) === "true") await play(p); await no.click(); } await p.locator(".meanings").waitFor(); if (await p.locator('.meanings .choice[aria-disabled="true"]').count()) await play(p); if (guard % 3) await pick(p, course.entries.find((e) => step.cardId.startsWith(`${e.id}:`)).meaning); else await btn(p, "I don't know").click(); await btn(p, "Continue").click(); }
       else if (step.k === "card" && /Read/.test(where)) { const id = step.cardId.split(":")[0]; await p.getByRole("textbox").fill(course.entries.find((e) => e.id === id).readings[0]); await btn(p, "Check").click(); await btn(p, "Continue").click(); }
-      else if (step.k === "card") { await btn(p, "I’ve said it").click(); await btn(p, "Got it").click(); }
+      else if (step.k === "card") { await btn(p, "I’ve said it").click(); await btn(p, "I don't know").click(); await btn(p, "Continue").click(); }
       else if (step.k === "practice" && step.kind === "pairs") { if (a.practicePos > 2) await skip(6 * 60000); else { await p.waitForFunction(() => document.querySelector('.choice:not([aria-disabled="true"])')); await p.locator(".choice").first().click(); await go.click(); } }
       else if (step.k === "practice" && step.kind === "dictation") { if (a.practicePos > 1) await skip(6 * 60000); else { await p.getByRole("textbox").fill("はい"); await btn(p, "Check").click(); await go.click(); } }
       else if (step.k === "dialogue" && step.step.startsWith("listen") && step.step !== "listen3") { await play(p); await p.waitForFunction((w) => document.querySelector(".where").textContent !== w || document.querySelector('.screen-foot .btn:not([aria-disabled="true"])'), where); if ((await p.locator(".where").textContent()) === where) await go.click(); }
@@ -150,5 +155,5 @@ await test("live: sessions 1 to 6 run from the first card to Done", "ear", async
   }
   console.log("  seen:", [...seen].sort().join(" "));
 }, "&live=1");
-await browser.close();
+await Promise.all(running); await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll passed"); process.exit(failed ? 1 : 0);

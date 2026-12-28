@@ -3,7 +3,7 @@ import { testPlan } from "../../src/lib/pairs.ts";
 import { PAIR_TEST_SEED } from "../../src/app/store.ts";
 import type { Assessment, Course } from "../../src/types.ts";
 import { loadCourse, played } from "./progress.ts";
-import { assessment, openWith, press, skipAhead, stored } from "./learner.ts";
+import { assessment, openWith, pickMeaning, press, skipAhead, stored, verdict } from "./learner.ts";
 import { accessible, close, equal, failure, noAnswer, noKanji, ok } from "./harness.ts";
 
 const DAY = (n: number) => `2027-01-${10 + n}`;
@@ -41,8 +41,7 @@ export default async function final() {
     const plan = (await assessment(r, "final-pairs")).order;
     equal(plan, base("base-pairs").order, "The second test has the same trials in the same order");
     await p.getByText("1 of 160").waitFor(); await ready(); await noKanji(p, "final pairs"); await accessible(p, "final pairs"); await r.shot("pairs");
-    await choices().nth(side(plan[0])).click(); await p.getByText("2 of 160").waitFor();
-    ok(!/right|wrong|correct/i.test(await p.locator("body").innerText()), "The test gives no feedback");
+    await choices().nth(side(plan[0])).click(); equal(await verdict(p), true, "The answer is marked"); await p.getByText("2 of 160").waitFor();
     await skipAhead(r, "final-pairs", 1, { right: (n) => n % 5 !== 0 });
     p = await r.reopen(); await begin(); await p.getByRole("button", { name: "Resume at trial 160" }).click(); await ready();
     await choices().nth(1 - side(plan[159])).click();
@@ -64,7 +63,7 @@ export default async function final() {
     }
     for (const [i, l] of course.tests.b.lines.entries()) {
       await p.getByText(`${i + 1} of ${course.tests.b.lines.length}`).waitFor(); await p.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor({ timeout: 30_000 }); await noAnswer(p, "final line", course.tests.b.lines.map((x) => x.en));
-      await p.getByRole("textbox").fill(l.kana); await p.getByRole("button", { name: "Continue" }).click();
+      await p.getByRole("textbox").fill(l.kana); await p.getByRole("button", { name: "Check" }).click(); equal(await verdict(p), true, "The line is marked"); await p.getByRole("button", { name: /^(Next line|See the result)$/ }).click();
     }
     const talk = await results("final-dialogue", 4, 10); equal(right(talk), 8, "The dialogue score is saved");
     ok(!/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(await p.locator("body").innerText()), "No transcript appears after the test");
@@ -76,12 +75,12 @@ export default async function final() {
     equal([...words].sort(), [...met].sort(), "The words met in sessions 1 to 7 are asked");
     const meaning = (id: string) => course.entries.find((e) => e.id === id)!.meaning;
     await p.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor(); await noAnswer(p, "final word check", [meaning(words[0])]); await accessible(p, "final word check");
-    await p.getByRole("textbox").fill(course.entries.find((e) => e.id === words[0])!.readings[0]); await p.getByRole("button", { name: "Continue" }).click(); await p.getByRole("button", { name: "Reveal", disabled: false }).waitFor();
-    await p.getByRole("button", { name: "Reveal" }).click(); await p.getByText(meaning(words[0]), { exact: true }).first().waitFor(); await p.waitForTimeout(500); await p.getByRole("button", { name: "Got it" }).click();
+    await p.getByRole("textbox").fill(course.entries.find((e) => e.id === words[0])!.readings[0]); await p.getByRole("button", { name: "Check" }).click(); await p.getByText("That's what was said.").waitFor();
+    await pickMeaning(p, course.entries.find((e) => e.id === words[0])!); equal(await verdict(p), true, "The meaning is marked"); await p.getByRole("button", { name: "Next word" }).click();
     await p.getByText(`2 of ${words.length}`).waitFor();
     await skipAhead(r, "final-audio", 1, { choice: 2, right: () => true });
     p = await r.reopen(); await begin(); await p.getByRole("button", { name: `Resume at word ${words.length}` }).click();
-    await p.getByRole("button", { name: "I can’t tell", disabled: false }).click(); await p.getByRole("button", { name: "I don't know it", disabled: false }).click();
+    await p.getByRole("button", { name: "I can’t tell", disabled: false }).click(); await p.getByRole("button", { name: "I don't know", exact: true, disabled: false }).click(); await p.getByRole("button", { name: "See the result" }).click();
     await p.getByRole("heading", { name: "Finished and saved" }).waitFor(); await accessible(p, "final words finished"); await r.shot("words-finished");
     ok((await p.locator("body").innerText()).replace(/\s+/g, " ").includes(`${words.length - 1} of ${words.length}`), "The word score is shown");
 

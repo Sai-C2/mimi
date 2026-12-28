@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { adopt, choose, EMPTY, erase, lexicon, spoken, suggest, toKatakana, type, type Draft, type Lexicon } from "../../src/lib/composer.ts";
-import { hasKanji, liveKana } from "../../src/lib/kana.ts";
+import { finalKana, hasKanji, liveKana } from "../../src/lib/kana.ts";
 import type { Course } from "../../src/types.ts";
 
 const course = JSON.parse(readFileSync(new URL("../../public/course.json", import.meta.url), "utf8")) as Course;
@@ -18,6 +18,9 @@ describe("typing", () => {
   it("has a key for ん, also after an n, and before a vowel", () => {
     expect(keys("kin").text).toBe("きn"); expect(type(keys("kin"), "ん").text).toBe("きん");
     expect(keys("en", type(keys("ki"), "ん")).text).toBe("きんえn");
+  });
+  it("turns one n into ん before another sound, a space or the end", () => {
+    expect(keys("kinka").text).toBe("きんか"); expect(keys("kin ka").text).toBe("きん か"); expect(finalKana(keys("kin").text)).toBe("きん");
   });
   it("types and deletes in the middle and keeps the rest", () => {
     const d = adopt(keys("yoku"), "よく", 1), e = keys("ya", d);

@@ -34,11 +34,11 @@ A **prompt** is one card with its own independent schedule. A word can have up t
 
 | Card | Shows | Learner does | Marked by | Unlocks |
 |---|---|---|---|---|
-| `ear` | Audio only | Types the word as heard, the app marks each sound. Then recalls the meaning and reveals | Self, on the meaning only: Got it / Missed | First |
+| `ear` | Audio only | Types the word as heard, the app marks each sound. Then chooses the meaning among four, or "I don't know" | App, on the meaning only | First |
 | `eye` | The word in kanji | Types the reading | App, exact kana match | After `ear` passes on a later day. Only for words with kanji. |
-| `say` | English meaning plus situation | Says it aloud, then hears it | Self: Got it / Missed | After `eye` (or `ear` if no kanji) passes on a later day. Only for words tagged `active`. |
+| `say` | English meaning plus situation | Says it aloud, then types the missing word into the model sentence and hears it | App, on the typed word | After `eye` (or `ear` if no kanji) passes on a later day. Only for words tagged `active`. |
 
-- **Scheduler:** `ts-fsrs`, version pinned (5.4.2 tested), target retention 0.9, `enable_short_term: false`. Two grades only: Missed = Again, Got it = Good.
+- **Scheduler:** `ts-fsrs`, version pinned (5.4.2 tested), target retention 0.9, `enable_short_term: false`. Two grades only: wrong = Again, right = Good.
 - **Study day:** starts at 4 a.m. local time. A card is due if its due *date* is today or earlier; never compare clock times. (Simulated: with study times varying by 2 hours, comparing clock times makes 59% of reviews late, against 3% by date.)
 - **Siblings:** never show two cards of the same word on one day. The one with the lowest predicted recall goes first.
 - **Order:** due cards run lowest predicted recall first. Leftovers wait for tomorrow.
@@ -46,7 +46,7 @@ A **prompt** is one card with its own independent schedule. A word can have up t
 
 **Typing on `ear` cards** (owner's change, 26 December 2026). The typed word trains the ear and shows which sounds are misheard. It never changes the schedule, because a word can be typed right without being understood. "I can't tell" skips it. The repeat at the end of a session asks for the meaning only.
 
-**Typing in the tests** (owner's change, 26 December 2026). In the word checks of day 0 and day 15, type each word as heard, then recall its meaning. In the unseen dialogues, type the 10 lines after the 10 questions. What was typed is stored and shown in Progress. It never changes a result, so the section 10 targets keep their meaning. The minimal-pair test stays a choice between two spellings.
+**Typing in the tests** (owner's change, 26 December 2026). In the word checks of day 0 and day 15, type each word as heard, then choose its meaning among four. In the unseen dialogues, type the 10 lines after the 10 questions. What was typed is stored and shown in Progress. It never changes a result, so the section 10 targets keep their meaning. The minimal-pair test stays a choice between two spellings.
 
 **Typed answers.** Convert romaji to kana inside the app, so the phone keyboard never suggests kanji. Accept any reading listed for that entry, and treat hiragana and katakana as equal. A missing long vowel, small っ or voicing mark is wrong; highlight the exact mora.
 
@@ -69,9 +69,11 @@ Simulated under these rules (without the 3-minute cap on new prompts, which may 
 | 7 | 15–18 | 63–80 | 8–11 |
 | 21 (7 words × 3 cards) | 41–47 | 201–235 | 27–31 |
 
-**Effects and pictures** (owner's wish, 26 December 2026). A right answer rings and gets a flower mark, a wrong one gets a low tone. The tests of day 0 and day 15 never tell. Every word has a picture, shown only with its meaning.
+**Effects and pictures** (owner's wish, 26 December 2026). A right answer rings and gets a flower mark, a wrong one gets a low tone. Every word has a picture, shown only with its meaning.
 
-**Keyboard** (owner's wish, 27 December 2026). Typing uses Mimi's own romaji keyboard with suggestions in hiragana and katakana. Kanji are suggested only in dictation of a dialogue that was already read. The iPhone's keyboard stays available.
+**Marks** (owner's change, 28 December 2026). Every answer in sessions and in the tests is marked by the app, never by the learner. The tests of day 0 and day 15 say right or wrong, but do not show the right answer after a miss. Characters ask the questions and react.
+
+**Keyboard** (owner's wish, 27 and 28 December 2026). Typing uses Mimi's own romaji keyboard, laid out like the iPhone's, with suggestions in hiragana and katakana. Kanji are suggested only in dictation of a dialogue that was already read. The iPhone's keyboard stays available.
 
 ## 4. Ear training
 
@@ -194,12 +196,12 @@ Course content (read-only files) and progress (IndexedDB) are separate. Updating
 
 | Day | What happens |
 |---|---|
-| 1 | Hears よやく with a blank screen. Does not know it, reveals: "reservation, booking". Then sees 予約, the note 预约 / 預約 (same idea; Japanese also uses it for hotels and restaurants, where Chinese often says 预订), and the example ホテルを予約しました. Marked Missed. `ear` returns in 1 day. |
+| 1 | Hears よやく with a blank screen. Chooses "I don't know" and sees "reservation, booking". Then sees 予約, the note 预约 / 預約 (same idea; Japanese also uses it for hotels and restaurants, where Chinese often says 预订), and the example ホテルを予約しました. Counted as missed. `ear` returns in 1 day. |
 | 2 | Hears it again, gets it. `ear` returns in 3 days. `eye` unlocks for the next day. |
 | 3 | Sees 予約, types よやっく. Wrong: the app marks the extra っ, plays the audio and asks for it again. `eye` returns in 1 day. |
 | 4 | Types よやく. Right. `eye` returns in 3 days. `say` unlocks for the next day, because the word is tagged `active`. |
 | 5 | `ear` is due, so `say` waits (one card per word per day). Correct, next `ear` in 8 days. |
-| 6 | Prompt: "Tell the hotel you made a reservation." Says 予約しました, hears the model, marks it Got it. |
+| 6 | Prompt: "Tell the hotel you made a reservation." Says 予約しました, types よやく into the sentence, which Mimi marks right, and hears the model. |
 | 9–10 | Dialogue 5 (hotel staff) uses 予約 in a new sentence at normal speed. |
 | 13 | `ear` passes after an 8-day gap. |
 | 15 | Unseen dialogue B has a restaurant caller saying 予約をお願いします. A comprehension question depends on it. This is the real test. |

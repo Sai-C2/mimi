@@ -2,6 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { blockRemaining } from "../../lib/session.ts";
 import type { Dialogue, Gap, GrammarNote, Step, Token } from "../../types.ts";
+import { someone, Talk } from "../../ui/Buddy.tsx";
 import { feedback } from "../../ui/feedback.ts";
 import { Scene } from "../../ui/Scene.tsx";
 import { Button, Choice, clock, Ja, PlayButton, SayButton, useOnce, AiMark, type JaView, type Tone } from "../../ui/ui.tsx";
@@ -84,10 +85,10 @@ function Questions({ d, left, next }: P) {
   return (
     <Frame block="Dialogue" over="Extra time" sub={`Question ${one.at + 1} of ${d.questions.length}`} left={left} class="asking"
       footer={picked === null ? undefined : <div ref={go}><Button onClick={() => (one.isLast ? void next() : one.forward())}>{one.isLast ? "See it in kana" : "Next question"}</Button></div>}>
-      <h1 class="h1" tabIndex={-1} ref={head}>{q.q}</h1>
+      <Talk who={someone(one.at)} mood={picked === null ? "ask" : picked === q.answer ? "right" : "wrong"}><h1 class="h2" tabIndex={-1} ref={head}>{q.q}</h1></Talk>
       <div class="choices">{q.options.map((o, i) => <Choice key={`${one.at}.${i}`} tone={tone(i, picked, q.answer)} disabled={picked !== null} onPress={() => choose(i)}>{o}</Choice>)}</div>
       {picked !== null && <>
-        <Verdict key={one.at} right={picked === q.answer}><p><span class="small muted">You heard </span><Mixed text={q.why} /></p></Verdict>
+        <Verdict key={one.at} right={picked === q.answer} n={one.at}><p><span class="small muted">You heard </span><Mixed text={q.why} /></p></Verdict>
         <div class="origin"><DialogueMark d={d} /><WrongButton target={{ ref: `question/${d.id}/${one.at}`, label: q.q }} /></div>
       </>}
     </Frame>
@@ -164,7 +165,7 @@ function Gaps({ d, left, next }: P) {
         ))}
       </div>
       {picked !== null && <>
-        <Verdict key={one.at} right={picked === g.answer}><p><Mixed text={g.why} /></p></Verdict>
+        <Verdict key={one.at} right={picked === g.answer} who={someone(one.at)} n={one.at}><p><Mixed text={g.why} /></p></Verdict>
         <WrongButton target={{ ref: `gap/${d.id}/${one.at}`, label: g.full.ja }} />
       </>}
       {clip.failed && <AudioTrouble error={clip.error} />}

@@ -1,7 +1,7 @@
 /** First launch from the Home Screen: download, sound check, then the baseline with interruptions. */
-import type { Course } from "../../src/types.ts";
+import type { Course, Entry } from "../../src/types.ts";
 import { accessible, close, disk, equal, failure, focusOrder, noAnswer, noKanji, ok, rig, seed } from "./harness.ts";
-import { assessment as row, skipAhead } from "./learner.ts";
+import { assessment as row, pickMeaning, skipAhead, verdict } from "./learner.ts";
 
 export default async function baseline() {
   const r = await rig("baseline");
@@ -22,7 +22,7 @@ export default async function baseline() {
     await r.shot("today"); await accessible(p, "today baseline"); await focusOrder(p, "today baseline");
     const course: Course = await p.evaluate(async () => (await fetch("course.json")).json());
 
-    /* Word check: hidden until Reveal, "I don't know it" shows nothing, resume after a force close. */
+    /* Word check: typed, then one of four meanings. Every answer is marked, the right meaning of a missed word is never pointed out, and a force close loses nothing. */
     await seed(p, { assessments: [{ id: "base-paper", startedAt: "2027-01-11T00:00:00Z", finishedAt: "2027-01-11T01:00:00Z", day: "2027-01-11", order: [], results: {} }] });
     p = await r.reopen();
     await p.getByRole("button", { name: /^(Start|Resume|Next)/ }).first().click();
@@ -31,38 +31,45 @@ export default async function baseline() {
     const words = (await row(r, "base-audio")).order as string[];
     equal([...words].sort(), course.entries.map((e) => e.id).sort(), "Every word is checked once");
     const meaning = (id: string) => course.entries.find((e) => e.id === id)!.meaning;
-    const reveal = p.getByRole("button", { name: "Reveal", disabled: false });
-    const cant = p.getByRole("button", { name: "I can’t tell", disabled: false }), field = p.getByRole("textbox"), sound = (id: string) => course.entries.find((e) => e.id === id)!.readings[0];
+    const word = (id: string): Entry => course.entries.find((e) => e.id === id)!, tones = () => p.locator(".meanings .choice").evaluateAll((x) => x.map((e) => (e as HTMLElement).dataset.tone ?? ""));
+    const cant = p.getByRole("button", { name: "I can’t tell", disabled: false }), field = p.getByRole("textbox"), sound = (id: string) => word(id).readings[0]!;
     await cant.waitFor(); await noAnswer(p, "word check", [meaning(words[0])]); await accessible(p, "word check"); await r.shot("word-type");
-    await field.pressSequentially("ka"); equal(await field.inputValue(), "か", "Romaji becomes kana in the test"); await p.getByRole("button", { name: "Continue" }).click();
-    await reveal.waitFor(); await noKanji(p, "word check after typing"); ok(!(await p.locator("body").innerText()).includes(meaning(words[0])), "Typing gives nothing away"); await accessible(p, "word check recall"); await r.shot("word-hidden");
-    await p.getByRole("button", { name: "I don't know it" }).click();
-    await p.getByText(`2 of ${words.length}`).waitFor(); await noAnswer(p, "word check after a miss", [meaning(words[0]), meaning(words[1])]);
+    await field.pressSequentially("ka"); equal(await field.inputValue(), "か", "Romaji becomes kana in the test"); await p.getByRole("button", { name: "Check" }).click();
+    await p.getByText("That's not quite what was said.").waitFor(); await noKanji(p, "word check after typing"); ok(!(await p.locator("body").innerText()).includes(sound(words[0]!)), "The right sounds are not shown"); equal(await tones(), ["", "", "", ""], "Nothing points to the meaning"); await accessible(p, "word check meaning"); await r.shot("word-meanings");
+    await p.getByRole("button", { name: "I don't know" }).click();
+    await p.getByRole("heading", { name: "No problem." }).waitFor(); equal(await tones(), ["dim", "dim", "dim", "dim"], "Not knowing does not show the answer"); equal(Object.keys((await row(r, "base-audio")).results), [words[0]], "The answer is stored at once");
+    await p.getByRole("button", { name: "Next word" }).click(); await p.getByText(`2 of ${words.length}`).waitFor(); await noAnswer(p, "word check after a miss", [meaning(words[0]), meaning(words[1])]);
     await cant.waitFor(); await field.fill(`${sound(words[1])}ん`); await p.keyboard.press("Enter");
-    await reveal.dblclick(); await p.getByText(meaning(words[1]), { exact: true }).first().waitFor(); await p.waitForTimeout(500); await r.shot("word-revealed");
-    equal(Object.keys((await row(r, "base-audio")).results).length, 1, "A double tap on Reveal grades nothing");
-    await p.getByRole("button", { name: "Got it" }).click();
-    await p.getByText(`3 of ${words.length}`).waitFor();
+    await pickMeaning(p, word(words[1]!)); equal(await verdict(p), true, "The right meaning is marked as right"); equal((await tones()).sort(), ["dim", "dim", "dim", "right"], "The chosen meaning is marked"); await p.waitForTimeout(400); await accessible(p, "word check, right"); await r.shot("word-right");
+    // Closed with the verdict on screen: the answer is stored, so the next word comes.
+    p = await r.reopen(); await p.getByRole("button", { name: /^Resume/ }).first().click(); await p.getByRole("button", { name: "Resume at word 3" }).click();
+    await p.getByRole("button", { name: "I can’t tell", disabled: false }).click(); await pickMeaning(p, word(words[2]!), false);
+    equal(await verdict(p), false, "Another meaning is marked as wrong"); equal((await tones()).sort(), ["dim", "dim", "dim", "wrong"], "The right meaning is not pointed out"); await p.waitForTimeout(400); await accessible(p, "word check, wrong"); await r.shot("word-wrong");
+    await p.getByRole("button", { name: "Next word" }).click(); await p.getByText(`4 of ${words.length}`).waitFor();
     // The half-finished test of an older version has no typed answers. It goes on where it was.
     await skipAhead(r, "base-audio", 1, { choice: 0 });
     p = await r.reopen();
     await p.getByRole("button", { name: /^Resume/ }).first().click();
     await p.getByRole("button", { name: `Resume at word ${words.length}` }).click();
     await p.getByRole("button", { name: "I can’t tell", disabled: false }).click();
-    await p.getByRole("button", { name: "Reveal", disabled: false }).click(); await p.waitForTimeout(500); await p.getByRole("button", { name: "Missed" }).click();
+    await pickMeaning(p, word(words.at(-1)!), false); await p.getByRole("button", { name: "See the result" }).waitFor();
+    // Closed after the last answer and before the end: nothing is asked again, and the test can still be closed.
+    p = await r.reopen(); await p.getByRole("button", { name: /^Resume/ }).first().click(); await p.getByRole("heading", { name: "Every answer is saved" }).waitFor(); await accessible(p, "last step"); await p.locator(".screen-foot").getByRole("button").first().click();
     await p.getByRole("heading", { name: "Finished and saved" }).waitFor(); await r.shot("word-finished");
     const audio = await row(r, "base-audio");
-    equal([Object.keys(audio.results).length, audio.results[words[0]], audio.results[words[1]]], [words.length, false, true], "Word results are saved");
-    equal(audio.typed, { [words[0]]: "か", [words[1]]: `${sound(words[1])}ん`, [words.at(-1)!]: "" }, "What was typed is kept, apart from the result");
+    equal([Object.keys(audio.results).length, ...[0, 1, 2].map((n) => [audio.results[words[n]!], audio.choices![words[n]!]])], [words.length, [false, 0], [true, 2], [false, 1]], "Word results are saved");
+    ok((await p.locator("body").innerText()).replace(/\s+/g, " ").includes(`1 of ${words.length}`), "The score is shown");
+    equal(audio.typed, { [words[0]]: "か", [words[1]]: `${sound(words[1])}ん`, [words[2]]: "", [words.at(-1)!]: "" }, "What was typed is kept, apart from the result");
 
-    /* Sound pairs: 160 trials in the held-out voice, no feedback. */
+    /* Sound pairs: 160 trials in the held-out voice, each marked. */
     await p.getByRole("button", { name: /^Next:/ }).click(); await p.getByRole("button", { name: "Start" }).click();
-    const pair = p.getByRole("group", { name: "Which word did you hear?" }).getByRole("button");
+    const pair = p.locator(".choice");
     for (let i = 1; i <= 2; i++) {
       await p.getByText(`${i} of 160`).waitFor();
       await p.waitForFunction(() => document.querySelector('.choice[aria-disabled="false"]'));
       await noKanji(p, "pair test"); if (i === 1) { await accessible(p, "pair test"); await r.shot("pairs"); }
-      await pair.first().click();
+      const key = (await row(r, "base-pairs")).order[i - 1]!; await pair.first().click();
+      equal(await verdict(p), key.endsWith("/a"), "The answer is marked"); if (i === 1) await r.shot("pairs-marked");
     }
     await p.getByText("3 of 160").waitFor();
     await skipAhead(r, "base-pairs", 1);
@@ -87,6 +94,8 @@ export default async function baseline() {
     for (const [i, q] of course.tests.a.questions.entries()) {
       await p.getByRole("heading", { name: q.q }).waitFor(); if (!i) { await noKanji(p, "unseen questions"); await accessible(p, "unseen questions"); await r.shot("dialogue-question"); }
       await p.locator(".choice").nth(i < 7 ? q.answer : (q.answer + 1) % q.options.length).click();
+      await p.locator(".choice[data-tone]").first().waitFor();
+      equal(await p.locator(".choice").evaluateAll((x) => x.map((e) => (e as HTMLElement).dataset.tone).sort().join()), i < 7 ? "dim,dim,right" : "dim,dim,wrong", "The chosen answer is marked, and the right one is not pointed out"); if (i === 6 || i === 7) await r.shot(`dialogue-${i === 6 ? "right" : "wrong"}`);
       await p.getByRole("button", { name: i === 9 ? "Go on to the lines" : "Next question" }).click();
     }
     const lines = course.tests.a.lines;
@@ -94,7 +103,8 @@ export default async function baseline() {
       await p.getByText(`${i + 1} of ${lines.length}`).waitFor(); const cannot = p.getByRole("button", { name: "I can’t tell", disabled: false }); await cannot.waitFor({ timeout: 30_000 });
       await noAnswer(p, `line ${i + 1}`, lines.map((x) => x.en)); if (!i) { await accessible(p, "type the lines"); await r.shot("dialogue-type"); }
       if (i === 3) { p = await r.reopen(); await p.getByRole("button", { name: /^Resume/ }).first().click(); await p.getByRole("button", { name: `Resume at line ${i + 1}` }).click(); await p.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor({ timeout: 30_000 }); }
-      if (i === 4) await p.getByRole("button", { name: "I can’t tell" }).click(); else { await p.getByRole("textbox").fill(l.kana); await p.getByRole("button", { name: "Continue" }).click(); }
+      if (i === 4) await p.getByRole("button", { name: "I can’t tell" }).click(); else { await p.getByRole("textbox").fill(i === 5 ? l.kana.slice(0, 3) : l.kana); await p.getByRole("button", { name: "Check" }).click(); equal(await verdict(p), i !== 5, "The line is marked"); if (i === 5) { ok(!(await p.locator("body").innerText()).includes(l.kana), "The line itself stays hidden"); await accessible(p, "line, wrong"); await r.shot("line-wrong"); } }
+      await p.getByRole("button", { name: i + 1 === lines.length ? "See the result" : "Next line" }).click();
     }
     await p.getByRole("heading", { name: "The tests in the app are finished" }).waitFor(); await r.shot("finished");
     const ta = await row(r, "base-dialogue");

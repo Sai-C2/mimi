@@ -1,5 +1,6 @@
 /** Fixture gallery for the non-session screens. Development only: it is not an input of the production build.
  *  /dev/screens.html lists the states, ?s=<name> shows one, &font=135 scales text. All progress here is invented for layout. */
+import { Buddy, Talk } from "../src/ui/Buddy.tsx";
 import { render } from "preact";
 import { useState } from "preact/hooks";
 import type { App, OfflineState, Route, TodayState } from "../src/app/contract.ts";
@@ -114,6 +115,7 @@ const SPECS = (): Record<string, () => Spec> => ({
   "today-done-partial": () => { const p = pilot(4, add(DAY, 1)); return today({ today: done(p, false), progress: { ...p, settings: { ...settings, lastBackupAt: null } } }); },
   "today-final": () => today({ today: { k: "final", next: "final-pairs", done: [], resume: false }, progress: pilot(12, add(DAY, -2)) }),
   "today-after": () => { const p = pilot(14); p.assessments.push(test("final-pairs", 160, 0.8), test("final-dialogue", 10, 0.7), test("final-audio", 21, 0.8)); return today({ today: rdy({ n: 15, dialogueNumber: 1, dialogueDay: "A", dueCount: 14, newCount: 5, pilotDay: 16 }), progress: p }); },
+  "cast": () => ({ view: () => <main style={{ padding: "16px", display: "grid", gap: "12px" }}>{["Mimi", "Li", "Tanaka", "Sato", "Mai", "Woman"].map((who) => <div key={who} style={{ display: "flex", gap: "8px" }}>{(["calm", "ask", "right", "wrong"] as const).map((m) => <Buddy key={m} who={who} mood={m} />)}</div>)}<Talk who="Mimi" right title="Right!">You heard every sound.</Talk></main> }),
   "paper": () => assess("base-paper", { ...test("base-paper", 0, 0), finishedAt: null }),
   "words-intro": () => assess("base-audio", test("base-audio", 0, 0)),
   "words-resume": () => assess("base-audio", test("base-audio", 36, 0.2)),

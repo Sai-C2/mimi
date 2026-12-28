@@ -1,6 +1,6 @@
 import { ownKeys } from "../../ui/keys.ts";
 import { createContext, type RefObject } from "preact";
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useContext, useEffect, useRef, useState } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
 import type { PlayState, RecorderState } from "../../platform/audio.contract.ts";
 import { audio } from "../../platform/audio.ts";
@@ -127,21 +127,6 @@ export function useClip(ids: string[], o: { auto?: boolean; rate?: number; gapMs
 }
 /** For a press: unlocks audio inside the gesture, then plays. */
 export const press = (c: Clip) => () => { void audio.unlock(); void c.play(); };
-
-/** The play control travels from the middle of the screen to its new place when the answer appears. Purely visual. */
-export function useGlide() {
-  const from = useRef<DOMRect | null>(null), to = useRef<HTMLDivElement>(null);
-  const [n, bump] = useState(0);
-  useLayoutEffect(() => {
-    const a = from.current, el = to.current?.querySelector<HTMLElement>(".play");
-    from.current = null;
-    if (!a || !el || !el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const b = el.querySelector(".disc")!.getBoundingClientRect(), s = a.width / b.width;
-    const dx = a.x + a.width / 2 - (b.x + b.width / 2), dy = a.y + a.height / 2 - (b.y + b.height / 2);
-    el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${s})` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.3, 0.75, 0.15, 1)" });
-  }, [n]);
-  return { to, /** Call with the old control still on screen, in the same handler that reveals. */ leave(el: HTMLElement | null) { from.current = el?.querySelector(".disc")?.getBoundingClientRect() ?? null; bump((x) => x + 1); } };
-}
 
 /* ───────── Recording ───────── */
 export type Take = {

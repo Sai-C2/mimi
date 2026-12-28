@@ -11,7 +11,7 @@ const put = (dir: string) => { for (const f of readdirSync(www)) rmSync(join(www
 const version = (dir: string) => /\b[0-9a-f]{12}\b/.exec(readFileSync(join(dir, "sw.js"), "utf8"))![0];
 put(from);
 process.env.E2E_DIST = www;
-const { loadCourse, played } = await import("../e2e/progress.ts"), { openWith, press, stored, study } = await import("../e2e/learner.ts"), h = await import("../e2e/harness.ts");
+const { loadCourse, played } = await import("../e2e/progress.ts"), { openWith, pickMeaning, press, stored, study } = await import("../e2e/learner.ts"), h = await import("../e2e/harness.ts");
 const { close, equal, failure, noAnswer } = h, ok: (cond: unknown, message: string) => void = h.ok;
 
 console.log(`old ${version(from)}, new ${version(to)}`);
@@ -37,7 +37,7 @@ try {
   await study(r, course, { at: async (w) => (/Listen · /.test(w) ? "stop" : undefined) });
   await r.page.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor(); await noAnswer(r.page, "typing card");
   const card = await stored(r.page), a = card.active!, id = a.block === "reviews" ? a.reviews[a.reviewPos]! : a.fresh[a.freshPos]!, word = course.entries.find((e) => id.startsWith(`${e.id}:`))!;
-  await r.page.getByRole("textbox").fill(word.readings[0]!); await press(r.page, "Check"); await press(r.page, "Reveal meaning"); await press(r.page, "Got it"); await r.page.waitForTimeout(500);
+  await r.page.getByRole("textbox").fill(word.readings[0]!); await press(r.page, "Check"); await pickMeaning(r.page, word); await press(r.page, "Continue"); await r.page.waitForTimeout(500);
   const last = (await stored(r.page)).reviews.find((x) => x.cardId === id && x.sessionId === a.id)!;
   equal([last.grade, last.typed], ["good", word.readings[0]], "The first typed answer is stored");
   console.log("ok 4 a listening card in the open session is typed, graded and stored");

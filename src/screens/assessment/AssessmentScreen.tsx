@@ -1,11 +1,13 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useMemo } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
 import { audio } from "../../platform/audio.ts";
 import type { Assessment, AssessmentId } from "../../types.ts";
+import { Talk } from "../../ui/Buddy.tsx";
 import { Party } from "../../ui/Party.tsx";
 import { Button, IconButton, Meter, Screen, plural, useOnce } from "../../ui/ui.tsx";
 import { BASE_IN_APP, FINAL_TESTS, TESTS, finished } from "../today/shared.tsx";
+import { FinishEmpty } from "./FinishEmpty.tsx";
 import { TestList } from "../today/TestList.tsx";
 import { DialogueTest } from "./DialogueTest.tsx";
 import { PairTest } from "./PairTest.tsx";
@@ -35,6 +37,24 @@ export function AssessmentScreen({ app }: { app: App }) {
   return <DialogueTest {...p} />;
 }
 
+/**
+ * One item at a time. An answer is stored at once and then stays on screen with its verdict until `next`, so a reload can never offer it again.
+ * After the last one, `next` closes the test. If the app was closed before that, every item is answered and `over` is true.
+ */
+export function useItems({ a, save, finish }: TestProps) {
+  const [held, hold] = useState<string | null>(null);
+  const open = a.order.filter((x) => !(x in a.results)), now = useRef({ a, finish });
+  now.current = { a, finish };
+  return {
+    key: held ?? open[0], done: a.order.length - open.length - (held !== null && held in a.results ? 1 : 0), over: held === null && !open.length,
+    keep: async (key: string, patch: Partial<Assessment>) => { hold(key); const ok = await save(patch); if (!ok) hold(null); return ok; },
+    /** `more`: another part follows, so the test does not end here. */
+    next: async (more = false) => { const { a, finish } = now.current; if (!more && a.order.every((x) => x in a.results)) await finish(); hold(null); },
+  };
+}
+/** Every answer is stored, and only the end of the test is not. */
+export const LastStep = ({ finish, leave }: Pick<TestProps, "finish" | "leave">) => <FinishEmpty title="Every answer is saved" text="Close the test to see your result." finish={() => finish()} leave={leave} />;
+
 /** Header with the way out and the position. The tab bar is never shown during a test. */
 export function TestFrame({ title, count, done, total, leave, footer, children, class: c }: { title: string; count?: string; done?: number; total?: number; leave(): void; footer?: ComponentChildren; children: ComponentChildren; class?: string }) {
   return (
@@ -50,7 +70,7 @@ export function Intro({ a, title, rules, resume, unit, total = a.order.length, o
   const minutes = TESTS[a.id].minutes;
   return (
     <Screen left={<IconButton icon="close" label="Back to Today" onClick={leave} />} footer={<Button onClick={() => { void audio.unlock(); onStart(); }}>{resume ? `Resume at ${unit} ${Math.min(resume + 1, total)}` : "Start"}</Button>}>
-      <div class="page-title"><p class="small muted">{a.id.startsWith("final") ? "Second set of tests" : "Baseline"}</p><h1 class="h1">{title}</h1><p class="muted num">{resume ? `${resume} of ${total} finished.` : `${plural(total, unit)}, about ${plural(minutes, "minute")}.`}</p></div>
+      <div class="page-title"><p class="small muted">{a.id.startsWith("final") ? "Second set of tests" : "Baseline"}</p><h1 class="h1">{title}</h1><Talk who="Mimi" mood="right"><p>{resume ? "Welcome back! Your answers are all here." : "I'll tell you each time if you got it right."}</p></Talk><p class="muted num">{resume ? `${resume} of ${total} finished.` : `${plural(total, unit)}, about ${plural(minutes, "minute")}.`}</p></div>
       <ul class="rows">{rules.map((r, i) => <li key={i}>{r}</li>)}</ul>
     </Screen>
   );
@@ -59,6 +79,11 @@ export function Intro({ a, title, rules, resume, unit, total = a.order.length, o
 const nextTest = (app: App, id: AssessmentId) => (id.startsWith("base") ? BASE_IN_APP : FINAL_TESTS).find((x) => x !== id && !finished(app.progress, x));
 const score = (a: Assessment | undefined) => (a?.finishedAt ? { right: Object.values(a.results).filter(Boolean).length, total: a.order.length } : null);
 
+const SCORE: Partial<Record<AssessmentId, string>> = {
+  "base-audio": "Words you understood by ear. A low number is normal here: Mimi teaches you the others.",
+  "base-pairs": "Sound pairs you told apart. Guessing alone gives about half.",
+  "base-dialogue": "Questions you answered right after two listens.",
+};
 function Finished({ app, a, leave }: TestProps) {
   const once = useOnce();
   const next = nextTest(app, a.id);
@@ -74,9 +99,10 @@ function Finished({ app, a, leave }: TestProps) {
         <p class="small muted">{TESTS[a.id].name}</p>
         <h1 class="h1">{final || next ? "Finished and saved" : "The tests in the app are finished"}</h1>
         {!final && <p class="muted measure">{a.id === "base-dialogue"
-          ? "There is no transcript, because knowing the text would spoil the comparison later. Your result waits in Progress until you take the second test."
-          : "Your result is in Progress, next to an empty place for the second test."}{next ? "" : " Session 1 can start whenever you like."}</p>}
+          ? "There is no transcript, because knowing the text would spoil the comparison on day 15."
+          : "Your result is also in Progress, next to an empty place for the second test."}{next ? "" : " Session 1 can start whenever you like."}</p>}
       </div>
+      {!final && mine && mine.total > 0 && <div class="sect"><p class="big-num">{mine.right}<small class="muted"> of {mine.total}</small></p><p class="muted measure">{SCORE[a.id]}</p></div>}
       {!final && <TestList ids={BASE_IN_APP} done={BASE_IN_APP.filter((x) => x === a.id || finished(app.progress, x))} next={next} label="Tests in the app" />}
       {final && mine && (a.id === "final-audio"
         ? <div class="sect"><p class="big-num">{mine.right}<small class="muted"> of {mine.total}</small></p><p class="muted measure">{mine.total ? "Words from sessions 1 to 7 that you understood by ear today. The target is 80%." : "No words were met in sessions 1 to 7, so there was nothing to check."}</p></div>

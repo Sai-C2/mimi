@@ -46,12 +46,18 @@ Defaults chosen where the spec was silent, unclear or contradicts itself. One li
 | A waiting sibling does not count in the 9 minutes. | It cannot be shown today. |
 | 8 seconds per review until ten valid timings exist. The first showing of a card is not a timing. | The master prompt sets 8 seconds. A first showing includes reading the explanation. |
 | 40 seconds per new prompt, for the estimate only. | No figure in the spec. It was 30 before listening cards were typed. |
-| Listening cards are typed first, then recalled. Only the meaning is graded. | The owner asked for it on 2026-12-26. Before that, `ear` had no typing. |
+| Listening cards are typed first, then the learner chooses the meaning among four. Only the meaning is graded, and Mimi grades it. | The owner asked for typing on 2026-12-26, and on 2026-12-28 for Mimi to mark the meaning instead of the learner. |
+| The three wrong meanings come from words of the same kind, first from words that sound alike. Meanings that overlap are never offered together. "I don't know" counts as missed. | A choice must test the word. Guessing is right one time in four, so choosing is easier than recalling, and a few words will pass that would have failed before. |
+| Kanji never appear among the choices. | The learner reads Chinese. |
+| After speaking, the learner types the missing word into the model sentence, and Mimi marks that. The dictionary form and the polite form are both right. | Without a server the app cannot judge speech. It checks that the right word came to mind, not how it was said. For that there is still the recording beside the model. |
 | Typing counts in the time per review. | It is real time from the nine minutes. The spec's formula then allows fewer new prompts: about 22 to 23 words in the pilot instead of 32 to 34, if a review takes 14 to 18 seconds. |
 | On a listening card, another spelling of the same sound is right (べんきょお, ちづ). On a reading card it is wrong. | One checks the ear, the other the reading. |
 | The word checks and the unseen dialogues are typed too. The typed text is stored beside the result and never decides it. | The owner asked for typing in all tests on 2026-12-26. The targets of section 10 are about understanding. |
 | The dialogue lines are typed after the ten questions. | Before them, the lines could be replayed and the questions would become easier. |
-| The word check shows the sound correction only after Reveal. "I don't know it" shows nothing, also not whether the typing was right. | Unknown words are taught later and must stay new. |
+| The word check says whether the typing and the meaning were right. On a miss it shows neither the right sounds nor the right meaning. | The owner asked on 2026-12-28 to be told in every test. Unknown words are taught later and must stay new. |
+| The unseen dialogue marks each question and line too, without the right answer or the text. The pair test marks each word, which with two choices also tells the answer. | Same wish. **Cost:** hearing right or wrong on day 0 is some practice, and day 15 repeats the pair trials. So a small gain in the pairs can come from the test itself. The old silent test was the stricter measurement. |
+| In the tests the meaning is now chosen among four. Answers from before 2026-12-28 were marked by the learner and stay as they are. | Nobody should have to repeat them. A day 0 word check that was half done holds both kinds, which makes its word score a little less exact. |
+| An answer in a test is stored at once and then stays on screen until "Next". After a restart the next item comes. | An answer whose mark was seen must not be given twice. |
 | The pair test keeps its two choices. | It measures whether two sounds are told apart, against guessing at half. Typing 160 words measures more than that contrast, could not be compared with the practice, and takes much longer. |
 | Answers of a word check that was begun before typing existed stay as they are. Only typed words count in the typing row. | Nobody should have to repeat them. |
 | "I can't tell" is stored as an empty answer and counts as not heard. Answers from before the change have none and are left out. | The share then stays honest. |
@@ -104,7 +110,7 @@ Defaults chosen where the spec was silent, unclear or contradicts itself. One li
 |---|---|
 | Right and wrong answers get a sound and an animation, and there are many more pictures. | The owner asked for it on 2026-12-26. It loosens the master prompt's restrained design. Colours, type and layout stay. |
 | Right is a 花丸, the flower Japanese teachers draw on good work. Wrong is one low tone and a ring, not a buzzer. | A miss is normal here and drives the schedule, so it should not feel like a punishment. |
-| The tests of day 0 and day 15 never tell right from wrong, by sound or by picture. They only celebrate the end. | Feedback would teach the answers and change the second result. |
+| Characters show each question and react to each answer. The four people have the voices they have in the dialogues, and a rabbit has the voice of the tests. | The owner asked for characters on 2026-12-28. Who speaks depends on the recording or on the number of the item, never on the answer. Before the answer every face is neutral. |
 | A word's picture appears only together with its meaning. | Before that it would give the answer away. |
 | A scene shows only what the line above the dialogue already says, such as a hotel desk. | The questions ask about the rest. |
 | The 14-day path counts finished sessions, not right answers, and nothing is lost by missing a day. | Points and streaks would reward easy answers. |
@@ -115,6 +121,7 @@ Defaults chosen where the spec was silent, unclear or contradicts itself. One li
 | Decision | Reason |
 |---|---|
 | Mimi has its own romaji keyboard with a row of suggestions. The iPhone's keyboard is one key or one switch in Settings away. | The owner asked for it on 2026-12-27, with Duolingo as the model. |
+| The letters stand as on the iPhone: ten, nine and seven keys, with delete at the right. ん ("nn") and ー are in the bottom row beside the space bar. | The owner asked for a normal QWERTY layout on 2026-12-28. Without its own key, ん before a vowel (きんえん) could not be told from な, に, ぬ, ね, の. |
 | While a word is tested, the row shows only what was typed, in hiragana and katakana. | The learner reads Chinese. 予約 in the row would give away the meaning on a listening card and confirm the reading on a reading card. |
 | Kanji are suggested only in dictation, and only for a dialogue that was already read in kanji. | There they give nothing away. The answer is still checked by the kana that were typed. |
 | A suggestion never adds a long vowel, a small っ or a better spelling. | It would say what was misheard. |
