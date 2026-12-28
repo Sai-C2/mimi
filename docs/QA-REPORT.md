@@ -1,13 +1,13 @@
 # QA report
 
-Build `9158a33d7159` (the App version in Settings), content `2026-12-26-677d423c`, tested on 2026-12-28. Compared with build `26579054e1ee`, two things changed, because the owner heard gravelly and choppy words on the iPhone. Sounds play through an ordinary audio element instead of live Web Audio (build `eb2ef70f5315`, "better" says the owner). The 200 single-word clips were made again, slower and smoother, in the same voices. **Only the owner can confirm the cure.** Content, screens and the other 679 clips are the same. Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
+Build `67127afe43f8` (the App version in Settings), content `2026-12-28-aeeea645`, tested on 2026-12-28. Compared with build `26579054e1ee`, sound changed three times, because the owner heard gravelly and choppy words on the iPhone. Sounds play through an ordinary audio element instead of live Web Audio (`eb2ef70f5315`, "better" says the owner). The 200 single-word clips were made again, slower (`9158a33d7159`), and the owner still heard 中 as choppy. Now training voice `f2` is another speaker, and the word clips are chosen by counting breaks inside vowels. The effect for right or wrong no longer overlaps the next word. **Only the owner can confirm the cure.** In the content only the credits changed. Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
 
 ## Verdict
 
 **M1 is not complete.** The app is built and every automatic check passes. It is online at <https://sai-c2.github.io/mimi/>. These release gates are open, and only the owner can close them:
 
 1. None of the nine iPhone rows of section 8 has been run ([IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md)).
-2. No person has listened to all 879 sounds. They were only measured. The owner heard a sample with two of the eight voices and the first words of the word check, and reported gravelly and choppy sound there. Those words were remade and not heard since.
+2. No person has listened to all 879 sounds. They were only measured. The owner heard a sample with two of the eight voices and the first words of the word check, and reported gravelly and choppy sound there. All words of that voice were remade with another speaker and not heard since. The owner was sent a sample of the new voice and has not answered yet.
 
 No native speaker has checked the Japanese. The spec allows that for the pilot if the sentences are marked, and they are.
 
@@ -17,16 +17,17 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 |---|---|---|---|
 | Content check, type check, build | `npm run build` | passed, 0 review items waiting | `evidence/logs/build.log` |
 | Unit and simulation, with 365 days | `npm test` | 416 of 416 | `evidence/logs/vitest.log` |
-| Sound files | `npm run voice:verify` | 879 clips in 873 files, 0 failures. At first 15 word pairs were too alike in one voice each; one sound in each was lengthened | `evidence/logs/voice-verify.log` |
-| Smoothness of the 100 word check clips, old and new | DNSMOS signal, PLCMOS (breaks), 1 to 5, higher is better | signal 2.78 to 2.99, breaks 3.30 to 3.84, weakest clip 1.58 to 2.01. 言う, which the owner named, 2.15 to 3.49 for breaks. These models were made for phone calls and only compare takes. 6 words score more than 0.3 lower on one of the two | `tools/voice/takes.json` holds the scores before encoding |
+| Sound files | `npm run voice:verify` | 879 clips in 873 files, 0 failures. With each new voice some word pairs were too alike in one voice each; one sound in each was lengthened | `evidence/logs/voice-verify.log` |
+| Breaks inside vowels, 200 word clips, before encoding | pitch below 0.6 of the word's usual pitch, vibration lost, or loudness caving in (`tools/voice/takes.py`) | Clips above 1: 37 in build `9158a33d7159`, 1 now (マイアサ in voice `m1`, 4.1, no better take found). In the first recordings the two words the owner named, 言う and 中, were 2nd and 3rd worst. In build `9158a33d7159` 中 measured clean, yet the owner reported it, so the measure does not catch everything, or the phone still had the older version | scores in `tools/voice/takes.json` |
+| Creak in the finished files of voice `f2`, old and new speaker | pitch below 0.6 of the clip's usual pitch for 20 ms or more | words 2 to 1 of 50, example sentences 14 to 0 of 50, dialogue lines at both speeds 4 to 0 of 14, pair words 2 to 0 of 80 | not kept |
 | Browser, 390 × 844 | `npm run e2e`, in two runs | 9 of 9 scripts | `evidence/logs/e2e-390x844.log` |
-| Browser, 375 × 667 | day 0, day 15, keyboard | 3 of 3 on build `eb2ef70f5315`. Only sound files changed since | `evidence/logs/e2e-375x667.log` |
-| Browser, 430 × 932 | day 0 | 1 of 1 on build `eb2ef70f5315`. Only sound files changed since | `evidence/logs/e2e-430x932.log` |
+| Browser, 375 × 667 | day 0, day 15, keyboard | 3 of 3 on build `eb2ef70f5315`. Since then only sound files, credits and the timing of the effect changed | `evidence/logs/e2e-375x667.log` |
+| Browser, 430 × 932 | day 0 | 1 of 1 on build `eb2ef70f5315`. The same applies | `evidence/logs/e2e-430x932.log` |
 | What leaves the app over many words, old way | recording of 12 words, each played twice, in Chrome | all 24 match their files (at least 34 dB above the difference), the last as well as the first. The fault is not in the app's own signal | not kept |
 | The same, new way | 30 words, 60 plays | 58 match (at least 33 dB). Two had one slip of 128 samples in one of their two plays, exactly one slice of the live recorder that the test itself adds. No live sound path is opened by the app | not kept |
 | Offline and update, this build | `update.mjs --dist dist` | 9 of 9 steps | `evidence/logs/update-dist.log` |
 | Offline and update, sample site with two versions | `update.mjs` | 13 of 13 steps | `evidence/offline-update-fixture.log` |
-| Update from build `eb2ef70f5315`, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-eb2ef70f5315.log` |
+| Update from build `9158a33d7159`, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-9158a33d7159.log` |
 | The same update in the middle of the day 0 word check, with five answers | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, nothing lost | `evidence/logs/upgrade-word-check.log` |
 | Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | all passed on build `26579054e1ee`. The screens did not change since | not kept |
 | Live address, 2026-12-28 | hash of every file, then install gate, download and offline reload in Chrome | 1002 of 1002 files identical, 1001 of 1001 stored, opens offline | `evidence/logs/live-site.log` |
@@ -59,8 +60,8 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 - The feel of the new keyboard under real thumbs is not known. Two keys at once, fast taps and holding delete were tried with simulated touches only.
 - In dictation a missing kanji suggestion can hint at a mistake. Dictation is not graded.
 - The session length in Progress comes from the app's own clock, which stops when the app is not on screen. Only row 12 of the checklist tests the real time.
-- Test voice `held` and training voice `f2` have nearly the same pitch (246 and 263 Hz).
 - The owner began the day 0 word check with earlier builds. Its first words were heard with the old voices and marked by the owner, the rest are chosen among four and marked by the app.
+- Training voices `f1` and `f2` have nearly the same pitch (363 and 374 Hz), so the practice has a little less variety than before. `f2` now speaks in its normal manner, not a cheerful one, because that take was the cleanest.
 - How loud the effects are next to the voices was not judged by ear.
 - The pictures were chosen by Claude. Abstract words have a loose match, such as a bullseye for "practice".
 - A word heard correctly on day 0 gets no cards at all, so its reading and speaking are never trained.

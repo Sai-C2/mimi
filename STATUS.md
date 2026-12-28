@@ -1,14 +1,15 @@
 # Mimi M1 status
 
-Updated 2026-12-28 16:45 UTC.
+Updated 2026-12-28 17:55 UTC.
 
 ## State
-Built and tested on a computer. It is online at <https://sai-c2.github.io/mimi/> (branch `gh-pages` of `Sai-C2/mimi`). **M1 is not complete:** nobody has run the iPhone checklist or listened to all the audio. All 1002 live files are identical to the build. All automatic checks pass on build `9158a33d7159`. Results and known limits: [docs/QA-REPORT.md](docs/QA-REPORT.md).
+Built and tested on a computer. It is online at <https://sai-c2.github.io/mimi/> (branch `gh-pages` of `Sai-C2/mimi`). **M1 is not complete:** nobody has run the iPhone checklist or listened to all the audio. All 1002 live files are identical to the build. All automatic checks pass on build `67127afe43f8`. Results and known limits: [docs/QA-REPORT.md](docs/QA-REPORT.md).
 
 A copy of the repository with its history (`mimi-git-history.bundle`, open with `git clone`) and the finished site (`mimi-site.zip`) are in the project's shared files under `mimi/`.
 
 ## Latest changes
-- 2026-12-28: the 200 single-word clips were remade in the same voices, slower (0.70 to 0.82×), each the best of 8 to 20 takes (`tools/voice/takes.py`, results in `takes.json`). The old ones came rough out of the voice engine. **The owner has not yet heard the new ones.** Sentences, dialogues and pair words are unchanged.
+- 2026-12-28: training voice `f2` is now 猫使ビィ. The old one, 猫使アル, cracks inside vowels and said both words the owner named (言う, 中). All its clips were remade, and the word takes are now chosen by counting breaks inside vowels (`tools/voice/takes.py`). **The owner has not yet confirmed the new sound.** The voices of the pair test and the unseen dialogues are unchanged.
+- 2026-12-28: before that, the 200 single-word clips were made slower. The owner still heard choppy words.
 - 2026-12-28: the owner heard gravelly words after the first few, on the iPhone's own speaker. What the app handed over was clean, so sounds now play through an ordinary audio element instead of live Web Audio (`src/platform/audio.ts`, reasons in docs/DECISIONS.md). The owner says it is better, but some words were still choppy.
 - 2026-12-28: every answer is marked by Mimi, also in the tests. Meanings are chosen among four, speaking cards are marked by a typed word, characters react, and the keyboard has the iPhone's letter layout.
 - 2026-12-27: Mimi's own romaji keyboard with suggestions, and a switch back to the iPhone's keyboard.

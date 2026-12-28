@@ -41,11 +41,11 @@ No person has heard any of the 879 clips. Listen with headphones, on a computer,
 
 | Ids | Ask yourself | OK |
 |---|---|:-:|
-| `check/hello`, and `pair/long-1/a/` with `f1` `f2` `m1` `m2` `held` | Five different, natural voices? `f2` and `held` have nearly the same pitch. | ☐ |
+| `check/hello`, and `pair/long-1/a/` with `f1` `f2` `m1` `m2` `held` | Five different, natural voices? `f1` and `f2` have nearly the same pitch. | ☐ |
 | `pair/long-1/a/f2` and `/b/f2` (おばさん, おばあさん) | Is the long あ clear? | ☐ |
 | `pair/long-8/a/f1` and `/b/f1` (ご, ごう) | Is the long お clear, and still natural? It was made longer by hand. | ☐ |
 | `pair/voicing-1/a/held` and `/b/held` (てんき, でんき); `pair/voicing-7/a/m1` and `/b/m1` (たく, だく); `pair/ra-na-7/a/f2` and `/b/f2` (ラマ, なま) | Can you hear two different words? | ☐ |
-| `pair/nasal-1/a/f2` and `/b/f2`; `pair/voicing-4/a/m2` and `/b/m2`; `pair/ra-na-4/a/f1` and `/b/f1` | Can you hear two different words? These are the smallest differences measured. | ☐ |
+| `pair/voicing-2/a/f2` and `/b/f2`; `pair/long-1/a/f2` and `/b/f2`; `pair/ra-na-4/a/f1` and `/b/f1` | Can you hear two different words? These are the smallest differences measured. | ☐ |
 | `pair/sokuon-6/a/m1` and `/b/m1` (きた, きった) | Does the melody give it away, not the っ? | ☐ |
 | `word/w037/f1`, `word/w040/f2`, `word/w018/f2` | じょうぶ, しずか, エーティーエム? The engine first said these wrongly. | ☐ |
 | `line/d1/0` to `line/d1/7`, and one line each of the other dialogues | Natural? Is Li too fast? Do questions rise at the end? | ☐ |
