@@ -47,7 +47,7 @@ No person has heard any of the 879 clips. Listen with headphones, on a computer,
 | `pair/voicing-1/a/held` and `/b/held` (てんき, でんき); `pair/voicing-7/a/m1` and `/b/m1` (たく, だく); `pair/ra-na-7/a/f2` and `/b/f2` (ラマ, なま) | Can you hear two different words? | ☐ |
 | `pair/voicing-2/a/f2` and `/b/f2`; `pair/long-1/a/f2` and `/b/f2`; `pair/ra-na-4/a/f1` and `/b/f1` | Can you hear two different words? These are the smallest differences measured. | ☐ |
 | `pair/sokuon-6/a/m1` and `/b/m1` (きた, きった) | Does the melody give it away, not the っ? | ☐ |
-| `word/w037/f1`, `word/w040/f2`, `word/w018/f2` | じょうぶ, しずか, エーティーエム? The engine first said these wrongly. | ☐ |
+| `word/w037/f1`, `word/w040/f1`, `word/w018/f1` | じょうぶ, しずか, エーティーエム? The engine first said these wrongly. | ☐ |
 | `line/d1/0` to `line/d1/7`, and one line each of the other dialogues | Natural? Is Li too fast? Do questions rise at the end? | ☐ |
 
 A native speaker should do this list if you can find one. If a sound is wrong, do not start day 0 before it is fixed.

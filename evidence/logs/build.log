@@ -26,5 +26,5 @@ dist/index.html                   1.41 kB │ gzip:  0.60 kB
 dist/assets/index-DFL4H_e1.css   43.00 kB │ gzip: 10.24 kB
 dist/assets/index-D1mOW4_Q.js   248.62 kB │ gzip: 86.65 kB
 
-✓ built in 320ms
-sw.js: version 67127afe43f8, 1001 files, 9.9 MB offline
+✓ built in 328ms
+sw.js: version cddcc12d8a91, 999 files, 9.8 MB offline

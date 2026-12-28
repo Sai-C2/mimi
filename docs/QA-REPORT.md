@@ -1,13 +1,13 @@
 # QA report
 
-Build `67127afe43f8` (the App version in Settings), content `2026-12-28-aeeea645`, tested on 2026-12-28. Compared with build `26579054e1ee`, sound changed three times, because the owner heard gravelly and choppy words on the iPhone. Sounds play through an ordinary audio element instead of live Web Audio (`eb2ef70f5315`, "better" says the owner). The 200 single-word clips were made again, slower (`9158a33d7159`), and the owner still heard 中 as choppy. Now training voice `f2` is another speaker, and the word clips are chosen by counting breaks inside vowels. The effect for right or wrong no longer overlaps the next word. **Only the owner can confirm the cure.** In the content only the credits changed. Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
+Build `cddcc12d8a91` (the App version in Settings), content `2026-12-28-b4a39d88`, tested on 2026-12-28. Compared with build `26579054e1ee`, sound changed four times, because of what the owner heard on the iPhone. Sounds play through an ordinary audio element instead of live Web Audio (`eb2ef70f5315`, "better" says the owner). The 200 single-word clips were made again, slower (`9158a33d7159`, still choppy at 中). The cracking voice `f2` was replaced (`67127afe43f8`, "sounding like a 5-year old girl"). Now all words, sentences and course dialogues of a woman have the adult voice the owner picked from three samples, made livelier on request. **Only the owner can confirm the cure.** In the content only the credits and voice names changed. Everything ran on Linux with desktop Chrome. **Nothing ran on an iPhone.**
 
 ## Verdict
 
 **M1 is not complete.** The app is built and every automatic check passes. It is online at <https://sai-c2.github.io/mimi/>. These release gates are open, and only the owner can close them:
 
 1. None of the nine iPhone rows of section 8 has been run ([IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md)).
-2. No person has listened to all 879 sounds. They were only measured. The owner heard a sample with two of the eight voices and the first words of the word check, and reported gravelly and choppy sound there. All words of that voice were remade with another speaker and not heard since. The owner was sent a sample of the new voice and has not answered yet.
+2. No person has listened to all 879 sounds. They were only measured. The owner heard a sample with two of the eight voices and the first words of the word check, and reported gravelly and choppy sound there. All of a woman's words were remade in the voice the owner then picked from a sample. The livelier version has not been heard by the owner.
 
 No native speaker has checked the Japanese. The spec allows that for the pilot if the sentences are marked, and they are.
 
@@ -17,9 +17,9 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 |---|---|---|---|
 | Content check, type check, build | `npm run build` | passed, 0 review items waiting | `evidence/logs/build.log` |
 | Unit and simulation, with 365 days | `npm test` | 416 of 416 | `evidence/logs/vitest.log` |
-| Sound files | `npm run voice:verify` | 879 clips in 873 files, 0 failures. With each new voice some word pairs were too alike in one voice each; one sound in each was lengthened | `evidence/logs/voice-verify.log` |
-| Breaks inside vowels, 200 word clips, before encoding | pitch below 0.6 of the word's usual pitch, vibration lost, or loudness caving in (`tools/voice/takes.py`) | Clips above 1: 37 in build `9158a33d7159`, 1 now (マイアサ in voice `m1`, 4.1, no better take found). In the first recordings the two words the owner named, 言う and 中, were 2nd and 3rd worst. In build `9158a33d7159` 中 measured clean, yet the owner reported it, so the measure does not catch everything, or the phone still had the older version | scores in `tools/voice/takes.json` |
-| Creak in the finished files of voice `f2`, old and new speaker | pitch below 0.6 of the clip's usual pitch for 20 ms or more | words 2 to 1 of 50, example sentences 14 to 0 of 50, dialogue lines at both speeds 4 to 0 of 14, pair words 2 to 0 of 80 | not kept |
+| Sound files | `npm run voice:verify` | 879 clips in 871 files, 0 failures. With each new voice some word pairs were too alike in one voice each; one sound in each was lengthened | `evidence/logs/voice-verify.log` |
+| Breaks inside vowels, 265 clips of the new woman's voice, before encoding | pitch below 0.6 of the clip's usual pitch, vibration lost, or loudness caving in (`tools/voice/takes.py`) | Words above 1: 1 of 100 (小さい, 1.5). Sentences above 3: 16 of 165, the worst 10.0 (`example/w063`). In a sentence a low, creaky end is partly natural and was not judged by ear. The measure ranked the two words the owner named 2nd and 3rd worst in the first recordings, but found 中 clean in build `9158a33d7159`, where the owner still heard it as choppy | scores in `tools/voice/takes.json` |
+| Creak and pitch in the finished files of that voice | pitch below 0.6 of the clip's usual pitch for 20 ms or more | words 2 of 100, example sentences 6 of 100. Median pitch 236 Hz in words, 238 Hz in sentences. The replaced voices spoke words at about 330 and 380 Hz | not kept |
 | Browser, 390 × 844 | `npm run e2e`, in two runs | 9 of 9 scripts | `evidence/logs/e2e-390x844.log` |
 | Browser, 375 × 667 | day 0, day 15, keyboard | 3 of 3 on build `eb2ef70f5315`. Since then only sound files, credits and the timing of the effect changed | `evidence/logs/e2e-375x667.log` |
 | Browser, 430 × 932 | day 0 | 1 of 1 on build `eb2ef70f5315`. The same applies | `evidence/logs/e2e-430x932.log` |
@@ -27,7 +27,7 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | The same, new way | 30 words, 60 plays | 58 match (at least 33 dB). Two had one slip of 128 samples in one of their two plays, exactly one slice of the live recorder that the test itself adds. No live sound path is opened by the app | not kept |
 | Offline and update, this build | `update.mjs --dist dist` | 9 of 9 steps | `evidence/logs/update-dist.log` |
 | Offline and update, sample site with two versions | `update.mjs` | 13 of 13 steps | `evidence/offline-update-fixture.log` |
-| Update from build `9158a33d7159`, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-9158a33d7159.log` |
+| Update from build `67127afe43f8`, with 13 cards, 15 reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, nothing lost | `evidence/logs/upgrade-from-67127afe43f8.log` |
 | The same update in the middle of the day 0 word check, with five answers | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, nothing lost | `evidence/logs/upgrade-word-check.log` |
 | Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | all passed on build `26579054e1ee`. The screens did not change since | not kept |
 | Live address, 2026-12-28 | hash of every file, then install gate, download and offline reload in Chrome | 1002 of 1002 files identical, 1001 of 1001 stored, opens offline | `evidence/logs/live-site.log` |
@@ -61,7 +61,8 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 - In dictation a missing kanji suggestion can hint at a mistake. Dictation is not graded.
 - The session length in Progress comes from the app's own clock, which stops when the app is not on screen. Only row 12 of the checklist tests the real time.
 - The owner began the day 0 word check with earlier builds. Its first words were heard with the old voices and marked by the owner, the rest are chosen among four and marked by the app.
-- Training voices `f1` and `f2` have nearly the same pitch (363 and 374 Hz), so the practice has a little less variety than before. `f2` now speaks in its normal manner, not a cheerful one, because that take was the cleanest.
+- Two women in the unseen dialogues (`ta1`, `ta2`) are high, at about 340 Hz in sentences. They are unchanged until the owner says whether the day 0 dialogue test has begun, because day 15 must sound the same.
+- In pair practice the second woman (`f2`, 琴詠ニア) is close in pitch to the test voice `held`. They are different speakers.
 - How loud the effects are next to the voices was not judged by ear.
 - The pictures were chosen by Claude. Abstract words have a loose match, such as a bullseye for "practice".
 - A word heard correctly on day 0 gets no cards at all, so its reading and speaking are never trained.

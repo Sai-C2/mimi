@@ -46,7 +46,7 @@ export const DIALOGUES: DialogueSource[] = [
   },
   {
     id: "d2", lesson: 2, title: "Finding a cash machine", setting: "Li needs cash and asks a woman in the street.", register: "Polite",
-    speakers: { r: { name: "Li", voice: "m1" }, w: { name: "Woman", voice: "f2" } },
+    speakers: { r: { name: "Li", voice: "m1" }, w: { name: "Woman", voice: "f1" } },
     lines: [
       { s: "r", ja: "すみません。{近|ちか}くに ＡＴＭは ありますか。", en: "Excuse me. Is there a cash machine nearby?" },
       { s: "w", ja: "はい。{駅|えき}の {中|なか}に ありますよ。", en: "Yes. There's one inside the station." },
@@ -143,7 +143,7 @@ export const DIALOGUES: DialogueSource[] = [
   },
   {
     id: "d5", lesson: 5, title: "At the hotel desk", setting: "Li arrives at a hotel with heavy bags.", register: "Polite",
-    speakers: { r: { name: "Li", voice: "m1" }, h: { name: "Hotel staff", voice: "f2" } },
+    speakers: { r: { name: "Li", voice: "m1" }, h: { name: "Hotel staff", voice: "f1" } },
     lines: [
       { s: "r", ja: "すみません。{予約|よやく}の {名前|なまえ}は リーです。", en: "Excuse me. The reservation is under the name Li." },
       { s: "h", ja: "ありがとうございます。ここに {電話|でんわ}{番号|ばんごう}を {書|か}いて ください。", en: "Thank you. Please write your phone number here." },

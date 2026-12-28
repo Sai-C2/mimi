@@ -1,8 +1,8 @@
-"""Chooses the cleanest take of every single word and writes tools/voice/takes.json.
+"""Chooses the cleanest take of single words, and of the sentences of voice f1, and writes tools/voice/takes.json.
 
 The engine says a lone word in about half a second, and in some takes the voice cracks inside a vowel. The owner heard that on 2026-12-28:
 of the first 200 recordings, the two words the owner named were the 2nd and 3rd worst by the measure below.
-For each word this makes takes at calmer speeds and slightly different pitches in the same voice and keeps the one with
+For each clip this makes takes at a few speeds and slightly different pitches in the same voice and keeps the one with
 1. the fewest breaks: inside vowels, the pitch falling to a creak, the vibration getting lost, or the loudness caving in, and then
 2. the clearest tone (Praat's harmonics-to-noise ratio).
 It compares takes. It does not say that a person will like the sound.
@@ -10,9 +10,9 @@ Entries that also have "sig", "p808" and "plc" were picked earlier that day by s
 
 Needs the engine (VOICEVOX_URL, several addresses separated by commas).
   pip install praat-parselmouth numpy
-  npx tsx -e 'import("./content/source/voices.ts").then((m) => console.log(JSON.stringify(m.VOICES)))' | python tools/voice/takes.py w024 w072
+  npx tsx -e 'import("./content/source/voices.ts").then((m) => console.log(JSON.stringify(m.VOICES)))' | python tools/voice/takes.py w024 f1
   npm run voice
-Without names it does all words.
+Names are words, voices or whole ids. Without names it does everything.
 """
 import io, itertools, json, os, pathlib, sys, urllib.parse, urllib.request, wave
 from concurrent.futures import ThreadPoolExecutor
@@ -22,7 +22,13 @@ import parselmouth
 
 HERE = pathlib.Path(__file__).parent
 RATE, FRAME = 24000, 256 / 24000
-PLAN = list(itertools.product((0.88, 0.82, 0.76), (-0.03, 0.0, 0.03, 0.06)))
+# The owner wants a lively voice, so f1 is never made much slower or lower. The men's words were chosen before that, from 0.70 to 0.88 and -0.03 to 0.06.
+PLAN = {"word": list(itertools.product((0.94, 0.9, 0.86, 0.82), (0.0, 0.015, 0.03))), "sentence": list(itertools.product((1.0, 0.96, 0.92), (-0.02, 0.0, 0.02)))}
+# Where every take still breaks, a lower voice or a calmer melody is tried too.
+RESCUE = {"word": list(itertools.product((1.0, 0.94, 0.88, 0.82, 0.76), (-0.03, 0.0, 0.03))), "sentence": list(itertools.product((1.0, 0.96, 0.92), (-0.03, 0.0)))}
+CALMER = (1.0, 0.87, 0.77)  # parts of the voice's own melody
+SENTENCES = ("example", "say", "line", "slow", "gap", "gram")
+SLOW = 0.75  # as in tools/content/sentences.ts
 ENGINES = itertools.cycle(os.environ.get("VOICEVOX_URL", "http://127.0.0.1:50021").split(","))
 direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -77,25 +83,37 @@ def clear(x):
     return float(np.median(h[h > -50]))
 
 
-def best(word):
-    style, melody, notation = word
+def best(item):
+    style, melody, notation, kind = item
     q = json.loads(post("audio_query", {"text": "あ", "speaker": style}))
     q["accent_phrases"] = json.loads(post("accent_phrases", {"text": notation, "speaker": style, "is_kana": "true"}))
     q.update(intonationScale=melody, prePhonemeLength=0.12, postPhonemeLength=0.2, outputSamplingRate=RATE, outputStereo=False)
-    made = {}
-    for speed, pitch in PLAN:
-        take = {**q, "speedScale": speed, "pitchScale": pitch}
+    made, group = {}, "word" if kind == "word" else "sentence"
+
+    def attempt(speed, pitch, calm):
+        take = {**q, "speedScale": speed * (SLOW if kind == "slow" else 1), "pitchScale": pitch, "intonationScale": round(melody * calm, 2)}
         x = say(take, style)
-        made[speed, pitch] = (breaks(x, take), clear(x))
-    # Differences in breaks that nobody would hear are left to the tone.
-    speed, pitch = min(made, key=lambda k: (round(made[k][0] * 2) / 2 if made[k][0] > 0.3 else 0, -made[k][1]))
-    return {"speed": speed, "pitch": pitch, "score": {"breaks": round(made[speed, pitch][0], 2), "hnr": round(made[speed, pitch][1], 2)}}
+        made[speed, pitch, calm] = (float(breaks(x, take)), clear(x))
+
+    # Differences in breaks that nobody would hear are left to the liveliness and then to the tone.
+    order = lambda k: (round(made[k][0] * 2) / 2 if made[k][0] > 0.3 else 0, -k[2], -made[k][1])
+    for speed, pitch in PLAN[group]:
+        attempt(speed, pitch, 1.0)
+    if min(made.values())[0] > (0.3 if kind == "word" else 1):
+        for calm in CALMER:
+            for speed, pitch in RESCUE[group]:
+                if (speed, pitch, calm) not in made:
+                    attempt(speed, pitch, calm)
+            if min(made.values())[0] <= 0.3:
+                break
+    speed, pitch, calm = key = min(made, key=order)
+    return {"speed": speed, "pitch": pitch, **({"melody": round(melody * calm, 2)} if calm < 1 else {}), "score": {"breaks": round(made[key][0], 2), "hnr": round(made[key][1], 2)}}
 
 
 if __name__ == "__main__":
     voices, wanted, file = json.loads(sys.stdin.read()), set(sys.argv[1:]), HERE / "takes.json"
-    items = {k: v for k, v in json.loads((HERE / "lock.json").read_text())["items"].items() if k.startswith("word/") and (not wanted or k.split("/")[1] in wanted)}
+    items = {k: v for k, v in json.loads((HERE / "lock.json").read_text())["items"].items() if (k.startswith("word/") or (k.split("/")[0] in SENTENCES and v["voice"] == "f1")) and (not wanted or wanted & {k, k.split("/")[1], v["voice"]})}
     with ThreadPoolExecutor(4) as pool:
-        new = dict(zip(items, pool.map(best, [(voices[v["voice"]]["style"], voices[v["voice"]]["melody"], v["notation"]) for v in items.values()])))
+        new = dict(zip(items, pool.map(best, [(voices[v["voice"]]["style"], voices[v["voice"]]["melody"], v["notation"], k.split("/")[0]) for k, v in items.items()])))
     out = {**json.loads(file.read_text()), **new}
     file.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in out.items()) + "\n}\n")

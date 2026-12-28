@@ -14,8 +14,8 @@ export type AudioItem = {
   /** Minimal pairs only: mora after which the pitch drops, 0 = flat. */ accent?: number;
 };
 
-/** Two voices per word: odd entries f1 and m2, even entries f2 and m1. */
-export const wordVoices = (n: number): [string, string] => (n % 2 ? ["f1", "m2"] : ["f2", "m1"]);
+/** Two voices per word: the woman the owner picked, and m2 for odd entries or m1 for even ones. */
+export const wordVoices = (n: number): [string, string] => ["f1", n % 2 ? "m2" : "m1"];
 export const PAIR_VOICES = ["f1", "f2", "m1", "m2", "held"];
 export const SLOW = 0.75;
 

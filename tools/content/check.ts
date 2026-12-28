@@ -59,7 +59,7 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
     checkEntry(e, refs, lex, err);
     checkSentence(e.example, e.lesson, `example/${e.id}`, `${at} example`, true);
     if (!e.example.tokens.some((t) => t.word === e.id)) err("the example does not contain the word");
-    const n = Number(e.id.slice(1)), voices = n % 2 ? ["f1", "m2"] : ["f2", "m1"];
+    const n = Number(e.id.slice(1)), voices = ["f1", n % 2 ? "m2" : "m1"];
     if (e.audio.word.join() !== voices.map((v) => `word/${e.id}/${v}`).join()) err("word audio must be two training voices, one of each kind");
     if (e.audio.example !== e.example.audio) err("example audio id differs");
     e.audio.word.forEach((id, i) => need(id, e.readings[0]!, [voices[i]!]));
