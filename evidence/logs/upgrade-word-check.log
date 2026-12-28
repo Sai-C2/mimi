@@ -1,4 +1,4 @@
-old eb2ef70f5315, new 9158a33d7159
+old 9158a33d7159, new 67127afe43f8
 ok 1 the old version holds five typed answers of the word check
 ok 2 the new version opens offline at word 6 with the five answers as they were
 ok 3 word 6 is typed, marked and stored beside the old answers

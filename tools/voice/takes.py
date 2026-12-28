@@ -1,33 +1,28 @@
-"""Chooses the smoothest take of every single word and writes tools/voice/takes.json.
+"""Chooses the cleanest take of every single word and writes tools/voice/takes.json.
 
-The engine says a lone word in about half a second, and some come out rough or broken. The owner heard that on 2026-12-28.
-For each word this makes takes at two calmer speeds and four slightly different pitches in the same voice, scores them, and keeps the best.
-A word whose best take is still weak gets twelve more.
-Scores: DNSMOS (speech quality) and PLCMOS (breaks and drop-outs), both made for phone calls, and Praat's harmonics-to-noise ratio.
-They only compare takes of the same word. They do not say that a person will like the sound.
+The engine says a lone word in about half a second, and in some takes the voice cracks inside a vowel. The owner heard that on 2026-12-28:
+of the first 200 recordings, the two words the owner named were the 2nd and 3rd worst by the measure below.
+For each word this makes takes at calmer speeds and slightly different pitches in the same voice and keeps the one with
+1. the fewest breaks: inside vowels, the pitch falling to a creak, the vibration getting lost, or the loudness caving in, and then
+2. the clearest tone (Praat's harmonics-to-noise ratio).
+It compares takes. It does not say that a person will like the sound.
+Entries that also have "sig", "p808" and "plc" were picked earlier that day by speech quality models for phone calls and had no break worth a new take.
 
 Needs the engine (VOICEVOX_URL, several addresses separated by commas).
-  pip install speechmos praat-parselmouth scipy numpy onnxruntime
-  npx tsx -e 'import("./content/source/voices.ts").then((m) => console.log(JSON.stringify(m.VOICES)))' | python tools/voice/takes.py
+  pip install praat-parselmouth numpy
+  npx tsx -e 'import("./content/source/voices.ts").then((m) => console.log(JSON.stringify(m.VOICES)))' | python tools/voice/takes.py w024 w072
   npm run voice
+Without names it does all words.
 """
-import functools, io, itertools, json, os, pathlib, sys, urllib.parse, urllib.request, wave
+import io, itertools, json, os, pathlib, sys, urllib.parse, urllib.request, wave
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-import onnxruntime as ort
 import parselmouth
-from scipy.signal import resample_poly
-
-_open, _one = ort.InferenceSession, ort.SessionOptions()
-_one.intra_op_num_threads = 1
-ort.InferenceSession = functools.lru_cache(None)(lambda path, *a, **k: _open(path, _one))  # speechmos loads its models anew for every call
-from speechmos import dnsmos, plcmos  # noqa: E402
 
 HERE = pathlib.Path(__file__).parent
-RATE = 24000
-FIRST = list(itertools.product((0.82, 0.76), (-0.03, 0.0, 0.03, 0.06)))
-MORE = list(itertools.product((0.82, 0.76, 0.7), (-0.045, -0.015, 0.015, 0.045)))
+RATE, FRAME = 24000, 256 / 24000
+PLAN = list(itertools.product((0.88, 0.82, 0.76), (-0.03, 0.0, 0.03, 0.06)))
 ENGINES = itertools.cycle(os.environ.get("VOICEVOX_URL", "http://127.0.0.1:50021").split(","))
 direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -43,40 +38,64 @@ def say(query, style):
     return np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768.0
 
 
-def scores(x):
-    y = resample_poly(x, 2, 3)
-    loud = np.flatnonzero(abs(y) > abs(y).max() * 0.01)
-    y = y[max(0, loud[0] - 800) : loud[-1] + 1600] / abs(y).max() * 0.7
-    y = np.concatenate([np.zeros(3200), y, np.zeros(4800)]).astype(np.float32)
-    d = dnsmos.run(np.tile(y, -(-144160 // len(y)))[:144160], 16000)
+def vowels(query):
+    """Start and end of every stretch of vowels, in seconds. Neighbouring vowels count as one."""
+    frames = lambda seconds: round(seconds / query["speedScale"] / FRAME)
+    at, out = frames(query["prePhonemeLength"]), []
+    for mora in (m for p in query["accent_phrases"] for m in p["moras"]):
+        before = frames(mora["consonant_length"]) if mora["consonant"] else 0
+        at += before
+        end = at + frames(mora["vowel_length"])
+        if mora["vowel"] in "aiueoN":
+            if out and not before and out[-1][1] == at:
+                out[-1][1] = end
+            else:
+                out.append([at, end])
+        at = end
+    return [(a * FRAME, b * FRAME) for a, b in out]
+
+
+def breaks(x, query):
+    """0 is a voice that never breaks. 1 is about what a careful listener starts to notice."""
+    pitch = parselmouth.Sound(x, RATE).to_pitch_ac(0.005, 60, pitch_ceiling=600, octave_cost=0.02)
+    hz, t = pitch.selected_array["frequency"], pitch.xs()
+    level = np.array([10 * np.log10((x[max(0, int((s - 0.006) * RATE)) : int((s + 0.006) * RATE)] ** 2).mean() + 1e-9) for s in t])
+    usual, creak, lost, hollow = np.median(hz[hz > 0]) if (hz > 0).any() else 200, 0, 0, 0.0
+    for a, b in vowels(query):
+        inside = np.flatnonzero((t > a + 0.02) & (t < b - 0.01) & (level > level.max() - 20))
+        creak += 5 * int(((hz[inside] > 0) & (hz[inside] < usual * 0.6)).sum())
+        lost += 5 * int((hz[inside] == 0).sum())
+        for i in inside:
+            left, right = level[max(i - 9, inside[0]) : i], level[i + 1 : min(i + 10, inside[-1] + 1)]
+            if len(left) and len(right):
+                hollow = max(hollow, min(left.max(), right.max()) - level[i])
+    return creak / 10 + lost / 20 + max(0, hollow - 1.5)
+
+
+def clear(x):
     h = parselmouth.Sound(x, RATE).to_harmonicity_ac(0.01, 75, 0.01, 3.0).values[0]
-    return {"sig": float(d["sig_mos"]), "p808": float(d["p808_mos"]), "plc": float(plcmos.run(np.tile(y, 3), 16000)["plcmos"]), "hnr": float(np.median(h[h > -50]))}
+    return float(np.median(h[h > -50]))
 
 
-def total(s):
-    """Each part counts about the same: the divisors are their spread over the hundred test words."""
-    return s["sig"] / 0.36 + s["p808"] / 0.37 + s["plc"] / 0.6 + s["hnr"] / 3
-
-
-def takes(word):
+def best(word):
     style, melody, notation = word
     q = json.loads(post("audio_query", {"text": "あ", "speaker": style}))
     q["accent_phrases"] = json.loads(post("accent_phrases", {"text": notation, "speaker": style, "is_kana": "true"}))
     q.update(intonationScale=melody, prePhonemeLength=0.12, postPhonemeLength=0.2, outputSamplingRate=RATE, outputStereo=False)
-    was = scores(say({**q, "speedScale": 1.0}, style))
-    attempt = lambda plan: {(s, p): scores(say({**q, "speedScale": s, "pitchScale": p}, style)) for s, p in plan}
-    made = attempt(FIRST)
-    best = max(made, key=lambda k: total(made[k]))
-    if total(made[best]) < 25 or made[best]["plc"] < 2.8:
-        made |= attempt(MORE)
-        best = max(made, key=lambda k: total(made[k]))
-    short = lambda s: {k: round(v, 2) for k, v in s.items()}
-    return {"speed": best[0], "pitch": best[1], "score": short(made[best]), "before": short(was)}
+    made = {}
+    for speed, pitch in PLAN:
+        take = {**q, "speedScale": speed, "pitchScale": pitch}
+        x = say(take, style)
+        made[speed, pitch] = (breaks(x, take), clear(x))
+    # Differences in breaks that nobody would hear are left to the tone.
+    speed, pitch = min(made, key=lambda k: (round(made[k][0] * 2) / 2 if made[k][0] > 0.3 else 0, -made[k][1]))
+    return {"speed": speed, "pitch": pitch, "score": {"breaks": round(made[speed, pitch][0], 2), "hnr": round(made[speed, pitch][1], 2)}}
 
 
 if __name__ == "__main__":
-    voices = json.loads(sys.stdin.read())
-    items = {k: v for k, v in json.loads((HERE / "lock.json").read_text())["items"].items() if k.startswith("word/")}
+    voices, wanted, file = json.loads(sys.stdin.read()), set(sys.argv[1:]), HERE / "takes.json"
+    items = {k: v for k, v in json.loads((HERE / "lock.json").read_text())["items"].items() if k.startswith("word/") and (not wanted or k.split("/")[1] in wanted)}
     with ThreadPoolExecutor(4) as pool:
-        out = dict(zip(items, pool.map(takes, [(voices[v["voice"]]["style"], voices[v["voice"]]["melody"], v["notation"]) for v in items.values()])))
-    (HERE / "takes.json").write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in out.items()) + "\n}\n")
+        new = dict(zip(items, pool.map(best, [(voices[v["voice"]]["style"], voices[v["voice"]]["melody"], v["notation"]) for v in items.values()])))
+    out = {**json.loads(file.read_text()), **new}
+    file.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in out.items()) + "\n}\n")

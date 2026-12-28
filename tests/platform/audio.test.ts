@@ -219,8 +219,10 @@ describe("sound effects", () => {
     audio.effect("right", 0);
     expect(chimes()).toHaveLength(1);
     const o = outcome(audio.play(ids[1]));
-    await wait(1300); expect(o.r).toBeUndefined();
-    await wait(300); expect(o.r).toBe("ended");
+    expect(speech()).toHaveLength(1);
+    await wait(500); expect(speech()).toHaveLength(1); expect(phone.players[1]!.ended).toBe(false);
+    await wait(20); expect(speech()).toHaveLength(2); expect(phone.players[1]!.ended).toBe(true);
+    await wait(1200); expect(o.r).toBe("ended");
   });
   it("climbs with a run of right answers and stops climbing at the fifth", async () => {
     for (const step of [0, 1, 4, 9]) { audio.effect("right", step); await wait(800); }

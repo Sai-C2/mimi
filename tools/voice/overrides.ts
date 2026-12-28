@@ -104,5 +104,9 @@ export const PAIR_SOUND: Record<string, { seconds: number; /** Natural-log pitch
   "voicing-2/b/f1": { seconds: 0.06, reason: "f1 said だ with no hum before the release. At this length it hums first." },
   "voicing-6/b/f1": { seconds: 0.06, reason: "f1 said バ with no hum before the release. At this length it hums first." },
   "voicing-7/b/f1": { seconds: 0.06, reason: "f1 said だ with no hum before the release. At this length it hums first." },
+  "voicing-7/b/f2": { seconds: 0.072, reason: "f2 said だ with no hum before the release. At this length it hums first." },
+  "ra-na-3/b/f2": { seconds: 0.14, reason: "f2 said な as shortly as ら. A longer murmur keeps them apart." },
+  "ra-na-4/b/f2": { seconds: 0.14, reason: "f2 said な as shortly as ら. A longer murmur keeps them apart." },
+  "ra-na-6/b/f2": { seconds: 0.14, reason: "f2 said な as shortly as ら. A longer murmur keeps them apart." },
   "long-8/b/f1": { seconds: 0.2, reason: "f1 stretched ご, so ごう needed a clearer long お." },
 };

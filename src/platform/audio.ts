@@ -107,10 +107,10 @@ type Note = { hz: number; at: number; ring: number; level: number };
 const semis = (n: number) => 2 ** (n / 12);
 /** A run of right answers climbs this scale, five steps at most. */
 const CLIMB = [0, 2, 4, 7, 9];
-const EFFECTS: Record<Effect, (step: number) => { notes: Note[]; /** Speech waits this long, so an effect never covers a word. */ hold: number }> = {
-  right: (step) => { const k = 659.26 * semis(CLIMB[step]!); return { notes: [{ hz: k, at: 0, ring: 0.22, level: 0.13 }, { hz: k * semis(7), at: 0.085, ring: 0.42, level: 0.14 }], hold: 0.34 }; },
-  wrong: () => ({ notes: [{ hz: 233.08, at: 0, ring: 0.2, level: 0.2 }, { hz: 174.61, at: 0.11, ring: 0.3, level: 0.2 }], hold: 0.34 }),
-  done: () => ({ notes: [523.25, 659.26, 783.99, 1046.5, 1318.51].map((hz, i) => ({ hz, at: i * 0.1, ring: i === 4 ? 1.1 : 0.5, level: 0.12 })), hold: 1 }),
+const EFFECTS: Record<Effect, (step: number) => Note[]> = {
+  right: (step) => { const k = 659.26 * semis(CLIMB[step]!); return [{ hz: k, at: 0, ring: 0.22, level: 0.13 }, { hz: k * semis(7), at: 0.085, ring: 0.42, level: 0.14 }]; },
+  wrong: () => [{ hz: 233.08, at: 0, ring: 0.2, level: 0.2 }, { hz: 174.61, at: 0.11, ring: 0.3, level: 0.2 }],
+  done: () => [523.25, 659.26, 783.99, 1046.5, 1318.51].map((hz, i) => ({ hz, at: i * 0.1, ring: i === 4 ? 1.1 : 0.5, level: 0.12 })),
 };
 /** Each note rises in 8 ms and dies away, with a little of its third partial. */
 export function strike(notes: Note[], rate = FULL_RATE): Float32Array {
@@ -125,7 +125,7 @@ export function strike(notes: Note[], rate = FULL_RATE): Float32Array {
   return out;
 }
 const struck = new Map<string, Sound>();
-/** Time until which speech waits. */
+/** Time until which speech waits: the end of the effect. Two players never sound at once, so neither can disturb the other. */
 let quiet = 0;
 
 /* ───────── Files ───────── */
@@ -267,13 +267,13 @@ export const audio: AudioEngine = {
   effect(name, step = 0) {
     // Decoration only, and never in the way of an answer.
     try {
-      const n = name === "right" ? Math.min(step, CLIMB.length - 1) : 0, key = name + n, { notes, hold } = EFFECTS[name](n);
+      const n = name === "right" ? Math.min(step, CLIMB.length - 1) : 0, key = name + n;
       let s = struck.get(key);
-      if (!s) struck.set(key, (s = wav(strike(notes), FULL_RATE, 0.01)));
+      if (!s) struck.set(key, (s = wav(strike(EFFECTS[name](n)), FULL_RATE, 0.01)));
       wake();
       if (!chime!.open) return;
       chime!.el.src = s.url; quietly(chime!.el);
-      quiet = performance.now() + hold * 1000;
+      quiet = performance.now() + s.seconds * 1000;
     } catch { /* left out */ }
   },
 

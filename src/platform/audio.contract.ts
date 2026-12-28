@@ -11,7 +11,7 @@ export interface AudioEngine {
   /** Plays a list with a pause between items. onItem runs as each starts. */
   playAll(ids: string[], opts?: { gapMs?: number; onItem?: (index: number) => void }): Promise<"ended" | "stopped" | "error">;
   playBlob(blob: Blob, id?: string): Promise<"ended" | "stopped" | "error">;
-  /** Right, wrong or finished. Speech that starts right after waits about a third of a second. `step` raises the pitch. */
+  /** Right, wrong or finished. Speech that starts right after waits until it ends, about half a second. `step` raises the pitch. */
   effect(name: Effect, step?: number): void;
   stop(): void;
   preload(ids: string[]): void;
