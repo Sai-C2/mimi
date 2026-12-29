@@ -19,6 +19,8 @@ export type Deps = {
   requestPersist(): Promise<boolean | null>;
   /** Makes this the only window that writes. `lost` is called when another one takes over. */
   takeOver?(lost: () => void): Promise<void>;
+  /** Runs a restore. A window that opens meanwhile waits for its end. */
+  alone?<T>(work: () => Promise<T>): Promise<T>;
   makeBackup: typeof makeBackup; readBackup: typeof readBackup; shareBackup: typeof shareBackup;
 };
 
@@ -192,6 +194,9 @@ export function createAppStore(deps: Deps) {
     return { id, startedAt: at, finishedAt: null, day, order, results: {} };
   }
 
+  /** The first answer was stored although saving seemed to fail. The learner sees that and goes on from what is stored. */
+  function savedBefore(): false { route = "today"; assessmentId = null; problem = "Your first answer was saved after all, so that one counts. Open it again to go on."; emit(); return false; }
+
   const actions: App["actions"] = {
     go(r) {
       if (r === route) return;
@@ -212,7 +217,10 @@ export function createAppStore(deps: Deps) {
     grade: (cardId, grade, info, advance = true) => inQueue(async () => {
       const a = progress.active; if (!a) return false;
       const step = currentStep(a, course);
-      if (step.k !== "card" || step.phase === "reask" || step.cardId !== cardId || a.pending || stored(a, cardId)) return stored(a, cardId);
+      if (step.k !== "card" || step.phase === "reask" || step.cardId !== cardId || a.pending || stored(a, cardId)) {
+        const was = progress.reviews.find((r) => r.id === reviewId(a.id, cardId));
+        return was && was.grade !== grade ? savedBefore() : !!was;
+      }
       const card = progress.cards.find((c) => c.id === cardId), entry = card && course.entries.find((e) => e.id === card.entryId);
       if (!card || !entry) return false;
       const at = iso(), ms = Number.isFinite(info.ms) ? Math.max(0, Math.round(info.ms)) : 0;
@@ -250,7 +258,11 @@ export function createAppStore(deps: Deps) {
     saveAssessment: (a, trial) => inQueue(async () => {
       const old = progress.assessments.find((x) => x.id === a.id);
       if (old?.finishedAt) return true;
-      const ok = await commit({ put: { assessments: [a], ...(trial ? { trials: [{ ...trial, at: iso() }] } : {}) } });
+      // A save that seemed to fail may have reached the disk. Then that answer counts, and no verdict is shown for another one.
+      const other = <T>(x: Record<string, T> | undefined, y: Record<string, T> | undefined) => Object.entries(x ?? {}).some(([k, v]) => y && k in y && y[k] !== v && k !== "listens" && k !== "skipped");
+      if (old && (other(old.results, a.results) || other(old.typed, a.typed) || other(old.choices, a.choices))) return savedBefore();
+      const known = trial && progress.trials.some((t) => t.id === trial.id);
+      const ok = await commit({ put: { assessments: [a], ...(trial && !known ? { trials: [{ ...trial, at: iso() }] } : {}) } });
       return ok && progress.assessments.find((x) => x.id === a.id)?.startedAt === a.startedAt;
     }),
     report: (ref, label, note, cardId) => inQueue(async () => {
@@ -287,7 +299,8 @@ export function createAppStore(deps: Deps) {
         return { ok: true, backup: b, summary: { exportedAt: b.exportedAt, cards: b.cards.length, reviews: b.reviews.length, sessions: b.sessions.length, trials: b.trials.length, answers: testAnswers(b.assessments) } };
       } catch (e) { console.error("Reading a backup failed", e); return { ok: false, message: "This file could not be read. Nothing was changed." }; }
     },
-    restoreBackup: (b: Backup) => inQueue(async () => {
+    restoreBackup: (b: Backup) => inQueue(() => (deps.alone ?? ((f) => f()))(async () => {
+      if (closed) return { ok: false, message: "Mimi is open in another window, so nothing was restored." };
       const { cards, reviews, trials, sessions, assessments, issues, active, settings } = b;
       try {
         // The storage promise belongs to this device, not to the file.
@@ -299,7 +312,7 @@ export function createAppStore(deps: Deps) {
       if (route === "session" || route === "assessment") route = "today";
       await fitToCourse(); await checkDay(); emit();
       return { ok: true, message: "Backup restored." };
-    }),
+    })),
     retryOffline: () => retryOffline(),
   };
 

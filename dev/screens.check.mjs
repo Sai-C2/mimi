@@ -32,7 +32,7 @@ await test("welcome: 30 seconds without a file offers a retry, and pressing it s
 await test("welcome: a finished download never offers a retry", "welcome-ready", async (p) => { await p.clock.runFor(60_000); assert.equal(await p.getByRole("button", { name: "Try the download again" }).count(), 0); }, { clock: true });
 await test("today: a waiting update is announced with the plain instruction", "today-update", async (p) => { await p.getByText("An update is ready. Close Mimi completely and open it again.").waitFor(); });
 for (const s of ["today-notice", "settings-notice"]) await test(`${s}: a download notice shows although the app is ready`, s, async (p) => { await p.getByText(/A newer version could not be downloaded yet/).waitFor(); });
-await test("welcome: the reason for a second download is shown while it runs", "welcome-evicted", async (p) => { await p.getByText(/removed some offline files/).waitFor(); });
+await test("welcome: the reason for a second download is shown while it runs", "welcome-evicted", async (p) => { await p.getByText(/offline files are missing or damaged/).waitFor(); });
 await test("today: a finished day counts reviews by skill, and new prompts as met", "today-done", async (p) => {
   const rows = await p.locator(".tally").innerText(); assert.match(rows, /Listening reviews/); assert.match(rows, /New prompts\n6 of 6 met/); assert.equal(await p.getByText("Right", { exact: true }).count(), 0);
 });

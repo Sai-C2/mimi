@@ -118,7 +118,7 @@ function Finished({ app, a, leave }: TestProps) {
           ? "Below is the whole conversation. You see it only here, so take your time. Day 15 uses a new one."
           : "Your result is also in Progress, next to an empty place for the second test."}{next ? "" : " Session 1 can start whenever you like."}</p>}
       </div>
-      {!final && mine && mine.total > 0 && <div class="sect"><p class="big-num">{mine.right}<small class="muted"> of {mine.total}</small></p><p class="muted measure">{SCORE[a.id]}</p>{skippedNote(a) && <p class="small rust">{skippedNote(a)}</p>}</div>}
+      {!final && mine && mine.total > 0 && <div class="sect"><p class="big-num">{mine.right}<small class="muted"> of {mine.total}</small></p><p class="muted measure">{skippedNote(a) ? "Questions you answered right." : SCORE[a.id]}</p>{skippedNote(a) && <p class="small rust">{skippedNote(a)}</p>}</div>}
       {talk && <Conversation d={final ? app.course.tests.b : app.course.tests.a} a={talk} />}
       {!final && <TestList ids={BASE_IN_APP} done={BASE_IN_APP.filter((x) => x === a.id || finished(app.progress, x))} next={next} label="Tests in the app" />}
       {final && mine && (a.id === "final-audio"

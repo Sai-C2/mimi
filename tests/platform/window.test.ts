@@ -5,7 +5,8 @@ afterEach(() => vi.unstubAllGlobals());
 /** One lock that a later request steals, as browsers do it. */
 function fakeLocks() {
   let drop: ((e: unknown) => void) | undefined;
-  return { request: (_: string, __: object, run: () => Promise<void>) => new Promise<void>((_ok, no) => { drop?.(new DOMException("stolen", "AbortError")); drop = no; void run(); }) };
+  const steal = (_: string, __: object, run: () => Promise<void>) => new Promise<void>((_ok, no) => { drop?.(new DOMException("stolen", "AbortError")); drop = no; void run(); });
+  return { request: (name: string, a: object | (() => Promise<void>), run?: () => Promise<void>) => (run ? steal(name, a, run) : (a as () => Promise<void>)()) };
 }
 it("tells this window when another one takes the lock, and not when it asks again itself", async () => {
   const locks = fakeLocks(), lost = vi.fn(); vi.stubGlobal("navigator", { locks });

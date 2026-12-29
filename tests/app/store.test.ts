@@ -271,8 +271,11 @@ describe("storage failures", () => {
     expect(await rig.app.actions.grade(cardId, "again", { ...info, typed: "よやっく" }, false)).toBe(false);
     expect(rig.problem).toBe("Storage did not answer. Try again.");
     wait(9000);
-    expect(await rig.app.actions.grade(cardId, "good", info, false)).toBe(true);
-    expect(rig.problem).toBeNull(); expect(spy).toHaveBeenCalledTimes(1);
+    // Another answer gets no verdict, because the first one is what counts. The same one is simply there.
+    expect(await rig.app.actions.grade(cardId, "good", info, false)).toBe(false);
+    expect([rig.app.route, rig.problem]).toEqual(["today", "Your first answer was saved after all, so that one counts. Open it again to go on."]);
+    expect(await rig.app.actions.grade(cardId, "again", info, false)).toBe(true);
+    expect(spy).toHaveBeenCalledTimes(1);
     const d = await rig.disk();
     expect(d.reviews.map((r) => [r.grade, r.typed])).toEqual([["again", "よやっく"]]);
     expect(rig.app.progress.reviews).toEqual(d.reviews); expect(cardStep(rig)).toMatchObject({ cardId, graded: true });
@@ -449,5 +452,27 @@ describe("two windows", () => {
     at(1, 20); const r = await launch(`two${n++}`, { shareBackup: async () => ({ ok: true, unsure: true, message: "Started" }) });
     await r.app.actions.exportBackup();
     expect(r.app.progress.settings).toMatchObject({ lastBackupAt: null, backupSnoozedAt: clock.toISOString() });
+  });
+  it("a save that only seemed to fail keeps the first answer, and another one gets no verdict", async () => {
+    at(1, 20); const r = await launch(`two${n++}`); vi.spyOn(console, "error").mockImplementation(() => {});
+    await r.app.actions.startAssessment("base-pairs");
+    const test = r.app.progress.assessments[0]!, key = test.order[0]!, commit = r.db.commit.bind(r.db);
+    const trial = { id: `base-pairs/${key}`, contrast: "sokuon" as const, pairId: "p", voice: "held" as const, side: "a" as const, correct: false, heldOut: true, ms: 900, task: "base-pairs" as const };
+    vi.spyOn(r.db, "commit").mockImplementationOnce(async (c) => { await commit(c); throw new StoreError("stuck", "x"); });
+    const wrong = { ...test, results: { [key]: false } };
+    expect(await r.app.actions.saveAssessment(wrong, trial)).toBe(false);
+    // The same answer again is simply there, and its trial is not stored twice.
+    expect(await r.app.actions.saveAssessment(wrong, trial)).toBe(true);
+    expect((await r.disk()).trials).toHaveLength(1);
+    // Another answer is refused, and the test opens again from what is stored.
+    expect(await r.app.actions.saveAssessment({ ...test, results: { [key]: true } }, { ...trial, correct: true })).toBe(false);
+    expect([r.app.route, r.problem]).toEqual(["today", "Your first answer was saved after all, so that one counts. Open it again to go on."]);
+    const disk = await r.disk(); expect([disk.assessments[0]!.results[key], disk.trials.map((t) => t.correct)]).toEqual([false, [false]]);
+  });
+  it("a window that lost its place restores nothing", async () => {
+    at(1, 20); const over = lock(), name = `two${n++}`, a = await launch(name, over()), b0 = await makeBackup(a.app.progress, "x", clock.toISOString()), old = a.app;
+    const b = await launch(name, over()); await b.app.actions.startAssessment("base-audio");
+    expect(await old.actions.restoreBackup(b0)).toMatchObject({ ok: false });
+    expect((await b.disk()).assessments).toHaveLength(1);
   });
 });

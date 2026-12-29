@@ -71,6 +71,16 @@ describe("looking for updates", () => {
     expect(await offline.checkForUpdate()).toBe("ready");
   });
 
+  it("does not say ready again when an answer from before a discarded file comes late", async () => {
+    const worker = reg.active, real = worker.postMessage.bind(worker); let late: (() => void) | undefined;
+    // The first answer waits. It says that all files are there, which was true when it was asked.
+    worker.postMessage = (m, ports) => { if (m.mimi === "status" && !late) late = () => real(m, ports); else real(m, ports); };
+    const seen: string[] = []; offline.startOffline((s) => { state = s; seen.push(s.status); }); await settle();
+    Object.assign(worker.status, { done: 2 }); win.dispatchEvent(new Event("mimi:discarded"));
+    const now = { ...worker.status }; Object.assign(worker.status, { done: 3 }); late!(); Object.assign(worker.status, now); await settle();
+    expect(seen).not.toContain("ready"); expect(state.status).toBe("error");
+  });
+
   it("finds the newer version while the running one misses a file that cannot come back", async () => {
     reg.active = new Worker("activated", { done: 2, total: 3 });
     const w = (net.newer = new Worker("installing", { done: 1, total: 3 }));

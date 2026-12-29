@@ -1,3 +1,5 @@
+/** A restore replaces everything. It holds this lock, and a window that opens waits for it before it reads or writes. */
+export const alone = <T>(work: () => Promise<T>): Promise<T> => (typeof navigator !== "undefined" && navigator.locks ? navigator.locks.request("mimi-restore", work) as Promise<T> : work());
 let turn = 0;
 /**
  * Only one window of Mimi may write. The window that opens last takes over, and `lost` tells the one before it to stop.
@@ -9,7 +11,7 @@ export function takeOver(lost: () => void): Promise<void> {
   const mine = ++turn;
   return new Promise((ready) => {
     // Asking again in the same window takes the lock from this window's own first request, which is no other window.
-    locks.request("mimi-window", { steal: true }, () => { ready(); return new Promise<void>(() => {}); }).catch((e: unknown) => {
+    locks.request("mimi-window", { steal: true }, () => { void alone(async () => {}).then(ready, () => ready()); return new Promise<void>(() => {}); }).catch((e: unknown) => {
       if (e instanceof DOMException && e.name === "AbortError") { if (mine === turn) lost(); } else { console.error("The window lock failed", e); ready(); }
     });
   });

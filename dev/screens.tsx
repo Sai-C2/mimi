@@ -95,7 +95,7 @@ const SPECS = (): Record<string, () => Spec> => ({
   "install-ios": () => ({ view: () => <InstallScreen ios /> }),
   "install-other": () => ({ view: () => <InstallScreen ios={false} /> }),
   "welcome-download": () => ({ app: { offline: downloading }, view: (a) => <WelcomeScreen app={a} /> }),
-  "welcome-evicted": () => ({ app: { offline: { ...downloading, error: "Your iPhone removed some offline files to save space. They are being downloaded again. Your progress is separate." } }, view: (a) => <WelcomeScreen app={a} /> }),
+  "welcome-evicted": () => ({ app: { offline: { ...downloading, error: "Some offline files are missing or damaged. They are being downloaded again. Your progress is separate." } }, view: (a) => <WelcomeScreen app={a} /> }),
   "today-update": () => today({ today: rdy(), progress: pilot(3), offline: ready({ updateReady: true }) }),
   "today-notice": () => today({ today: rdy(), progress: pilot(3), offline: ready({ error: "A newer version could not be downloaded yet. This version still works offline, and Mimi will try again." }) }),
   "settings-notice": () => ({ app: { progress: pilot(5), offline: ready({ error: "A newer version could not be downloaded yet. This version still works offline, and Mimi will try again." }) }, view: (a) => <SettingsScreen app={a} />, tabs: "settings" }),

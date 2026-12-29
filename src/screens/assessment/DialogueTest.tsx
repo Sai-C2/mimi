@@ -25,7 +25,7 @@ export function DialogueTest(props: TestProps) {
   if (!on) return (
     <Intro a={a} title="New dialogue" unit={typing ? "line" : "question"} total={typing ? lines : total} resume={typing ? Object.keys(typed).length : done} leave={leave} onStart={() => { if (typing) keepKeyboard(); setOn(true); if (done) setAsking(true); }} rules={[
       d.setting,
-      listens && !done ? `You have used ${listens} of ${LISTENS} listens.${skipped ? " The sound failed in one or more." : ""}` : "You listen twice, all the way through, with no text.",
+      skipped ? `You heard the conversation ${heard} of ${LISTENS} times, because the sound failed.` : listens && !done ? `You have used ${listens} of ${LISTENS} listens.` : "You listen twice, all the way through, with no text.",
       `Then you answer ${total} questions from memory. `,
       `Last, you hear the ${lines} lines one at a time and type them. You can play each line again.`,
       "Mimi marks each answer. After the last test, you can read the whole conversation and the right answers.",

@@ -11,7 +11,7 @@ const WHY: Record<Problem, string> = {
   corrupt: "Some files arrived damaged and were not kept.",
   space: "The files could not be saved. Check that your iPhone has free space.",
 };
-const EVICTED = "Your iPhone removed some offline files to save space. They are being downloaded again. Your progress is separate.";
+const EVICTED = "Some offline files are missing or damaged. They are being downloaded again. Your progress is separate.";
 const UPDATE_FAILED = "A newer version could not be downloaded yet. This version still works offline, and Mimi will try again.";
 const NO_WORKER = "Offline use could not be started. Check your connection, then try again.";
 
@@ -42,7 +42,7 @@ function start(): Engine {
   if (import.meta.env.DEV || !("serviceWorker" in navigator) || typeof caches === "undefined") { set({ status: "unsupported" }); return { retry() {}, check: async () => "failed" }; }
 
   const sw = navigator.serviceWorker;
-  let reg: ServiceWorkerRegistration | undefined, running = false, rerun = false, fails = 0, timer: ReturnType<typeof setTimeout> | undefined, evicted = false;
+  let reg: ServiceWorkerRegistration | undefined, running = false, rerun = false, discards = 0, fails = 0, timer: ReturnType<typeof setTimeout> | undefined, evicted = false;
   /** When the site last answered whether there is a newer version. `missed`: the latest try got no answer. */
   let checkedAt = 0, missed = false, checking: Promise<UpdateCheck> | null = null;
   let problem: Problem | null = null;
@@ -99,7 +99,7 @@ function start(): Engine {
       if (w.state !== "installing") clearInterval(poll);
       if (w.state === "installed" || w.state === "activated") installed = true;
       if (w.state === "installed" && reg?.active && reg.active !== w) { fails = 0; set({ updateReady: true, ...(state.status === "ready" ? { error: undefined } : {}) }); }
-      if (w.state === "activated") void look(w);
+      if (w.state === "activated") void look(w).then(() => { if (rerun && !running) { rerun = false; void run(); } });
       if (w.state === "redundant" && !installed) failed(WHY[problem ?? "network"]);
     };
     w.addEventListener("statechange", change);
@@ -108,7 +108,10 @@ function start(): Engine {
 
   /** Asks the running version whether every file is there, and repairs it if not. */
   async function look(w: ServiceWorker) {
+    // An answer from before a file was thrown away says nothing about now. The run that follows asks again.
+    const from = discards;
     let s = (await ask(w, "status", 5000)) ?? (await ask(w, "status", 10_000));
+    if (from !== discards) { rerun = true; return; }
     if (!s) return failed(NO_WORKER);
     if (s.done < s.total) {
       evicted = true;
@@ -119,6 +122,7 @@ function start(): Engine {
       if (!s) return failed(NO_WORKER);
     }
     if (s.done < s.total) { set(counts(s)); return failed(WHY[s.problem ?? problem ?? "network"]); }
+    if (from !== discards) { rerun = true; return; }
     fails = 0; evicted = false; clearTimeout(timer); flag.set();
     set({ status: "ready", version: s.version, ...counts(s), error: undefined });
   }
@@ -168,7 +172,7 @@ function start(): Engine {
   };
   addEventListener("online", () => again(true));
   // A file is gone, so "ready" is not true until the worker has looked again.
-  addEventListener("mimi:discarded", () => { evicted = true; set({ status: "downloading", error: EVICTED }); if (running) rerun = true; else void run(); });
+  addEventListener("mimi:discarded", () => { discards++; evicted = true; set({ status: "downloading", error: EVICTED }); if (running) rerun = true; else void run(); });
   document.addEventListener("visibilitychange", () => again());
 
   void run();

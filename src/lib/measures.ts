@@ -42,7 +42,7 @@ export function pilotStart(progress: Progress): Day | null {
 /** Each stored step of a test with its answer, so that two copies can be compared: a typed word and its chosen meaning are two steps. */
 const testSteps = (all: Assessment[]): string[] => all.flatMap((a) => [
   ...Object.entries(a.results).map(([k, v]) => `${a.id} result ${k} ${v} ${a.choices?.[k] ?? ""}`), ...Object.entries(a.typed ?? {}).map(([k, v]) => `${a.id} typed ${k} ${v}`),
-  ...Array.from({ length: (a.choices?.listens ?? 0) + (a.choices?.skipped ?? 0) }, (_, i) => `${a.id} listen ${i}`), ...(a.finishedAt ? [`${a.id} finished`] : []),
+  ...(["listens", "skipped"] as const).flatMap((kind) => Array.from({ length: a.choices?.[kind] ?? 0 }, (_, i) => `${a.id} ${kind} ${i}`)), ...(a.finishedAt ? [`${a.id} finished`] : []),
 ]);
 /** How many steps of the tests are in `here` and not in `there`. */
 export const stepsMissing = (here: Assessment[], there: Assessment[]): number => { const has = new Set(testSteps(there)); return testSteps(here).filter((x) => !has.has(x)).length; };

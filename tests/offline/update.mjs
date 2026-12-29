@@ -313,7 +313,7 @@ try {
     await up(v2, { cutAfter: 8, hang: true });
     page = await launch();
     const s = await until("message", async () => { const x = await reported(page); return x.done > 0 && x; });
-    assert.equal(s.status, "downloading"); assert.match(s.error, /removed some offline files/);
+    assert.equal(s.status, "downloading"); assert.match(s.error, /offline files are missing or damaged/);
     assert.deepEqual(await dump(page), before);
     // The requests hang without an answer. "Try again" gives them up at once instead of after a minute.
     await page.waitForTimeout(1500);

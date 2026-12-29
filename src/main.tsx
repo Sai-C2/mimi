@@ -9,7 +9,7 @@ import { makeBackup, readBackup, shareBackup } from "./platform/backup.ts";
 import { openStore } from "./platform/db.ts";
 import { isStandalone, requestPersist } from "./platform/env.ts";
 import { startOffline } from "./platform/offline.ts";
-import { takeOver } from "./platform/window.ts";
+import { alone, takeOver } from "./platform/window.ts";
 import type { Course } from "./types.ts";
 
 async function loadCourse(): Promise<Course> {
@@ -20,7 +20,7 @@ async function loadCourse(): Promise<Course> {
 
 /** A Safari tab has separate storage from the Home Screen app, so a tab opens no database and downloads no lessons. */
 const store = isStandalone()
-  ? createAppStore({ openStore: () => openStore(), loadCourse, now: () => new Date(), startOffline, requestPersist, makeBackup, readBackup, shareBackup, takeOver })
+  ? createAppStore({ openStore: () => openStore(), loadCourse, now: () => new Date(), startOffline, requestPersist, makeBackup, readBackup, shareBackup, takeOver, alone })
   : null;
 
 render(<Root store={store} />, document.getElementById("app")!);

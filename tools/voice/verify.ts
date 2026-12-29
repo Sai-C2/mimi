@@ -66,7 +66,7 @@ export function judge(item: AudioItem, f: Facts, rises: number[] = []): string[]
 export type Heard = { sha256: string; kana: string; heard: string; said: string; off: number; /** Why a difference is the recogniser's and not the voice's. */ note?: string };
 /** A finished file has no engine that reports its reading, so it must have been heard, exactly this file and for exactly this kana. */
 export function heardRule(kana: string, sha256: string, h: Heard | undefined): string | null {
-  if (!h || typeof h.off !== "number" || !(h.heard || h.said)) return "speech recognition has not heard it";
+  if (!h || typeof h.off !== "number" || ![h.heard, h.said].some((x) => typeof x === "string" && x.trim())) return "speech recognition has not heard it";
   if (h.sha256 !== sha256) return "the file changed after speech recognition heard it";
   if (h.kana !== kana) return `was heard for ${h.kana}, the course says ${kana}`;
   if (h.off > 1 && !h.note) return `recognisers heard ${h.said}, ${h.off} beats off, and nobody has explained it`;
