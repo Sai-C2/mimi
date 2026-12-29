@@ -1,33 +1,14 @@
-✗ baseline (14.3 s)
-Error: The answer “key” is on the page in word check after a miss
-  on screen: Word check 2 of 100 Type what you hear Type what you hear. Type what you hear Type in romaji. Suggestions appear here. q w e r t y u i o p a s d f g h j k l z x c v b n m nn ー space Check I can’t tell
-  picture: /tmp/mimi-e2e-failed-baseline.png
-  page errors: none
-    at failure (/home/user/mimi/tests/e2e/harness.ts:51:9)
-    at async Module.baseline (/home/user/mimi/tests/e2e/baseline.e2e.ts:121:17)
-    at async worker (/home/user/mimi/tests/e2e/run.ts:15:7)
-    at async Promise.all (index 0)
-    at async <anonymous> (/home/user/mimi/tests/e2e/run.ts:20:1)
-✓ gate (1.6 s)
-✓ backup (16.7 s)
-✓ keyboard (57.4 s)
+✓ backup (12.9 s)
+✓ gate (1.5 s)
+✓ keyboard (55.1 s)
+✓ baseline (145.5 s)
 
-Failed: baseline in 73.3 s
-✗ final (8.1 s)
-Error: The second test has the same trials in the same order
-  got      ["nasal-5/b/1","sokuon-8/a/1","ra-na-6/b/1","long-8/b/1","ra-na-1/b/1","nasal-4/a/1","nasal-3/b/1","voicing-6/b/1","voicing-3/b/1","long-6/a/1","voicing-6/a/1","nasal-7/b/1","voicing-8/b/1","voicing-5/a/1","voicing-1/a/1","voicing-7/a/1","long-3/b/1","sokuon-8/b/1","sokuon-5/b/1","nasal-4/b/1","ra-na-5/a/1","nasal-1/a/1","ra-na-8/a/1","voicing-5/b/1","ra-na-7/b/1","sokuon-1/b/1","ra-na-7/a/1","voicing-2/b/1","long-5/b/1","long-7/a/1","sokuon-1/a/1","voicing-3/a/1","sokuon-5/a/1","nasal-5/a/1","nasal-7/a/1","ra-na-8/b/1","long-4/b/1","sokuon-2/b/1","sokuon-7/b/1","long-6/b/1","long-2/b/1","voicing-7/b/1","ra-na-2/a/1","sokuon-6/b/1","long-4/a/1","sokuon-6/a/1","voicing-4/b/1","sokuon-7/a/1","long-1/b/1","ra-na-3/b/1","nasal-8/a/1","long-1/a/1","nasal-2/b/1","long-5/a/1","ra-na-4/b/1","voicing-1/b/1","ra-na-2/b/1","nasal-2/a/1","nasal-6/b/1","long-7/b/1","sokuon-3/a/1","long-2/a/1","voicing-2/a/1","sokuon-2/a/1","voicing-4/a/1","long-8/a/1","ra-na-6/a/1","ra-na-4/a/1","nasal-3/a/1","sokuon-4/b/1","ra-na-3/a/1","ra-na-1/a/1","ra-na-5/b/1","sokuon-3/b/1","nasal-1/b/1","sokuon-4/a/1","nasal-8/b/1","nasal-6/a/1","voicing-8/a/1","long-3/a/1","voicing-6/b/2","long-6/a/2","nasal-4/a/2","nasal-5/b/2","voicing-8/b/2","long-8/b/2","voicing-6/a/2","voicing-3/b/2","voicing-1/a/2","ra-na-6/b/2","voicing-7/a/2","sokuon-8/a/2","ra-na-1/b/2","nasal-3/b/2","voicing-5/a/2","nasal-7/b/2","long-3/b/2","nasal-4/b/2","long-5/b/2","voicing-5/b/2","ra-na-5/a/2","voicing-2/b/2","ra-na-8/a/2","sokuon-8/b/2","long-7/a/2","sokuon-1/a/2","sokuon-5/b/2","voicing-3/a/2","nasal-1/a/2","sokuon-1/b/2","ra-na-7/a/2","ra-na-7/b/2","voicing-7/b/2","long-4/b/2","ra-na-2/a/2","sokuon-6/b/2","long-4/a/2","long-2/b/2","ra-na-8/b/2","voicing-4/b/2","nasal-5/a/2","sokuon-5/a/2","sokuon-7/a/2","nasal-7/a/2","sokuon-6/a/2","long-6/b/2","sokuon-7/b/2","sokuon-2/b/2","sokuon-3/a/2","long-1/b/2","sokuon-2/a/2","voicing-1/b/2","nasal-2/b/2","ra-na-2/b/2","nasal-2/a/2","ra-na-4/b/2","long-2/a/2","long-1/a/2","long-7/b/2","nasal-8/a/2","nasal-6/b/2","ra-na-3/b/2","voicing-2/a/2","long-5/a/2","sokuon-4/a/2","ra-na-5/b/2","ra-na-1/a/2","nasal-3/a/2","sokuon-4/b/2","long-3/a/2","nasal-1/b/2","sokuon-3/b/2","ra-na-6/a/2","ra-na-3/a/2","long-8/a/2","nasal-8/b/2","voicing-4/a/2","nasal-6/a/2","voicing-8/a/2","ra-na-4/a/2"]
-  expected ["sokuon-8/a/1","nasal-4/b/1","voicing-7/b/1","voicing-8/b/1","ra-na-2/a/1","nasal-7/a/1","voicing-2/a/1","ra-na-8/a/1","long-3/b/1","long-1/a/1","voicing-4/a/1","nasal-2/a/1","nasal-3/a/1","sokuon-1/a/1","voicing-6/b/1","nasal-5/a/1","sokuon-5/b/1","ra-na-4/a/1","voicing-1/b/1","voicing-7/a/1","sokuon-6/b/1","long-4/a/1","ra-na-2/b/1","ra-na-1/a/1","long-2/b/1","sokuon-8/b/1","nasal-2/b/1","nasal-4/a/1","long-5/a/1","nasal-8/b/1","long-1/b/1","ra-na-3/a/1","nasal-7/b/1","ra-na-4/b/1","voicing-5/a/1","ra-na-5/a/1","sokuon-1/b/1","ra-na-5/b/1","ra-na-6/a/1","sokuon-2/b/1","long-3/a/1","long-6/b/1","nasal-6/b/1","sokuon-4/b/1","voicing-6/a/1","voicing-8/a/1","nasal-1/a/1","voicing-2/b/1","sokuon-2/a/1","ra-na-8/b/1","ra-na-1/b/1","voicing-4/b/1","long-8/a/1","long-6/a/1","ra-na-7/b/1","long-8/b/1","long-7/a/1","sokuon-4/a/1","ra-na-3/b/1","nasal-5/b/1","sokuon-3/b/1","voicing-5/b/1","long-5/b/1","sokuon-3/a/1","ra-na-7/a/1","voicing-3/b/1","nasal-3/b/1","nasal-8/a/1","long-7/b/1","nasal-1/b/1","voicing-1/a/1","long-4/b/1","voicing-3/a/1","nasal-6/a/1","ra-na-6/b/1","sokuon-7/a/1","sokuon-6/a/1","long-2/a/1","sokuon-7/b/1","sokuon-5/a/1","nasal-5/a/2","nasal-7/a/2","long-3/b/2","voicing-4/a/2","nasal-3/a/2","nasal-4/b/2","nasal-2/a/2","voicing-6/b/2","voicing-7/b/2","ra-na-2/a/2","ra-na-8/a/2","sokuon-1/a/2","voicing-2/a/2","long-1/a/2","voicing-8/b/2","sokuon-8/a/2","ra-na-2/b/2","voicing-7/a/2","sokuon-5/b/2","sokuon-6/b/2","long-5/a/2","sokuon-8/b/2","voicing-1/b/2","long-2/b/2","nasal-2/b/2","long-1/b/2","ra-na-4/a/2","long-4/a/2","nasal-4/a/2","nasal-8/b/2","ra-na-3/a/2","ra-na-1/a/2","voicing-5/a/2","voicing-2/b/2","long-3/a/2","sokuon-4/b/2","ra-na-5/b/2","sokuon-2/b/2","voicing-6/a/2","sokuon-1/b/2","nasal-1/a/2","ra-na-4/b/2","ra-na-6/a/2","ra-na-5/a/2","nasal-6/b/2","nasal-7/b/2","voicing-8/a/2","long-6/b/2","sokuon-2/a/2","sokuon-3/a/2","ra-na-3/b/2","long-6/a/2","ra-na-7/b/2","sokuon-3/b/2","sokuon-4/a/2","ra-na-8/b/2","long-7/a/2","voicing-5/b/2","long-8/b/2","voicing-4/b/2","long-5/b/2","nasal-5/b/2","long-8/a/2","ra-na-1/b/2","voicing-1/a/2","ra-na-7/a/2","sokuon-5/a/2","voicing-3/a/2","voicing-3/b/2","ra-na-6/b/2","nasal-1/b/2","long-7/b/2","sokuon-6/a/2","nasal-6/a/2","nasal-8/a/2","nasal-3/b/2","sokuon-7/b/2","long-2/a/2","long-4/b/2","sokuon-7/a/2"]
-  on screen: Sound pairs 1 of 160 Which word did you hear? Playing きねん きんえん
-  picture: /tmp/mimi-e2e-failed-final.png
-  page errors: none
-    at failure (/home/user/mimi/tests/e2e/harness.ts:51:9)
-    at async Module.final (/home/user/mimi/tests/e2e/final.e2e.ts:105:17)
-    at async worker (/home/user/mimi/tests/e2e/run.ts:15:7)
-    at async Promise.all (index 0)
-    at async <anonymous> (/home/user/mimi/tests/e2e/run.ts:20:1)
-✓ say (32.8 s)
-✓ session-b (78.0 s)
-✓ session-a (118.0 s)
-✓ typed (16.2 s)
+All passed in 145.5 s
+done
+✓ say (31.9 s)
+✓ final (135.2 s)
+✓ session-a (112.8 s)
+✓ typed (14.7 s)
+✓ session-b (75.4 s)
 
-Failed: final in 127.1 s
+All passed in 210.6 s

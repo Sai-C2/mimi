@@ -33,9 +33,9 @@ export default async function baseline() {
     equal([...words].sort(), course.entries.map((e) => e.id).sort(), "Every word is checked once");
     const meaning = (id: string) => course.entries.find((e) => e.id === id)!.meaning;
     const word = (id: string): Entry => course.entries.find((e) => e.id === id)!, tones = () => p.locator(".meanings .choice").evaluateAll((x) => x.map((e) => (e as HTMLElement).dataset.tone ?? ""));
-    const cant = p.getByRole("button", { name: "I can’t tell", disabled: false }), field = p.getByRole("textbox"), sound = (id: string) => word(id).readings[0]!;
-    await cant.waitFor(); await noAnswer(p, "word check", [meaning(words[0])]); await accessible(p, "word check"); await r.shot("word-type");
-    await field.pressSequentially("ka"); equal(await field.inputValue(), "か", "Romaji becomes kana in the test"); await p.getByRole("button", { name: "Check" }).click();
+    const cantOn = (q: typeof p) => q.getByRole("button", { name: "I can’t tell", disabled: false }), field = (q: typeof p) => q.getByRole("textbox"), sound = (id: string) => word(id).readings[0]!;
+    await cantOn(p).waitFor(); await noAnswer(p, "word check", [meaning(words[0])]); await accessible(p, "word check"); await r.shot("word-type");
+    await field(p).pressSequentially("ka"); equal(await field(p).inputValue(), "か", "Romaji becomes kana in the test"); await p.getByRole("button", { name: "Check" }).click();
     await p.getByText("That's not quite what was said.").waitFor(); await noKanji(p, "word check after typing"); ok(!(await p.locator("body").innerText()).includes(sound(words[0]!)), "The right sounds are not shown"); equal(await tones(), ["", "", "", ""], "Nothing points to the meaning"); await accessible(p, "word check meaning"); await r.shot("word-meanings");
     // Closed before the meaning: the word comes back at its meaning, with what was typed.
     equal([(await row(r, "base-audio")).typed, (await row(r, "base-audio")).results], [{ [words[0]!]: "か" }, {}], "What was typed is stored before its verdict");
@@ -43,7 +43,7 @@ export default async function baseline() {
     await p.getByRole("button", { name: "I don't know" }).click();
     await p.getByRole("heading", { name: "No problem." }).waitFor(); await p.getByText("This counts as a miss.").waitFor(); equal(await tones(), ["dim", "dim", "dim", "dim"], "Not knowing does not show the answer"); equal(Object.keys((await row(r, "base-audio")).results), [words[0]], "The answer is stored at once");
     await p.getByRole("button", { name: "Next word" }).click(); await p.getByText(`2 of ${words.length}`).waitFor(); await noAnswer(p, "word check after a miss", [meaning(words[0]), meaning(words[1])]);
-    await cant.waitFor(); await field.fill(`${sound(words[1])}ん`); await p.keyboard.press("Enter");
+    await cantOn(p).waitFor(); await field(p).fill(`${sound(words[1])}ん`); await p.keyboard.press("Enter");
     await pickMeaning(p, word(words[1]!)); equal(await verdict(p), true, "The right meaning is marked as right"); equal((await tones()).sort(), ["dim", "dim", "dim", "right"], "The chosen meaning is marked"); await p.waitForTimeout(400); await accessible(p, "word check, right"); await r.shot("word-right");
     // Closed with the verdict on screen: the answer is stored, so the next word comes.
     p = await r.reopen(); await p.getByRole("button", { name: /^Resume/ }).first().click(); await p.getByRole("button", { name: "Resume at word 3" }).click();
@@ -73,7 +73,7 @@ export default async function baseline() {
       await p.waitForFunction(() => document.querySelector('.choice[aria-disabled="false"]'));
       await noKanji(p, "pair test"); if (i === 1) { await accessible(p, "pair test"); await r.shot("pairs"); }
       const key = (await row(r, "base-pairs")).order[i - 1]!; await pair.first().click();
-      equal(await verdict(p), key.endsWith("/a"), "The answer is marked"); if (i === 1) await r.shot("pairs-marked");
+      equal(await verdict(p), key.split("/")[1] === "a", `The answer to ${key} is marked`); if (i === 1) await r.shot("pairs-marked");
     }
     await p.getByText("3 of 160").waitFor();
     await skipAhead(r, "base-pairs", 1);

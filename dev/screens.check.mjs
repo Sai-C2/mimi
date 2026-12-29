@@ -37,7 +37,7 @@ await test("today: a finished day counts reviews by skill, and new prompts as me
   const rows = await p.locator(".tally").innerText(); assert.match(rows, /Listening reviews/); assert.match(rows, /New prompts\n6 of 6 met/); assert.equal(await p.getByText("Right", { exact: true }).count(), 0);
 });
 for (const [state, open, answer] of [
-  ["words-resume", /^Resume/, async (p) => { await p.getByRole("button", { name: "I can’t tell", disabled: false }).click(); await p.getByRole("button", { name: "I don't know", exact: true, disabled: false }).click(); }],
+  ["words-resume", /^Resume/, async (p) => { await p.getByRole("button", { name: "I can’t tell", disabled: false }).click(); }],
   ["pairs-resume", /^Resume/, async (p) => { await p.waitForFunction(() => document.querySelector('.choice[aria-disabled="false"]')); await p.locator(".choice").first().click(); }],
   ["dialogue-questions", /^Resume/, async (p) => { await p.locator(".choice").first().click(); }],
 ]) await test(`${state}: an answer that was not stored leaves the test where it was`, state, async (p) => {
