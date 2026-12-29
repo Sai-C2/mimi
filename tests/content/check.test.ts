@@ -1,6 +1,8 @@
 /** Plants one error at a time in the real course and proves the content check reports it. */
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
+import { RECORDINGS, recordingFile, SPEAKERS } from "../../content/source/recordings.ts";
 import { VOICES } from "../../content/source/voices.ts";
 import type { AudioManifest, Course, Sentence } from "../../src/types.ts";
 import { analyser, type Analyser } from "../../tools/content/analyse.ts";
@@ -138,7 +140,7 @@ describe("audio", () => {
   const check = (change: (m: AudioManifest) => void) => { const m = manifest(); change(m); return plant(() => {}, { manifest: m, readFile: (f) => (f === "a/x.mp3" ? bytes : null) }).join("\n"); };
 
   it("a complete set passes, with particles said わ, え and お", () => expect(check(() => {})).toBe(""));
-  it("えいが read as エエガ passes", () => expect(check((m) => { m.items["word/w011/f1"]!.reading = "エ'エガ"; m.items["word/w011/m2"]!.reading = "エーガ"; })).toBe(""));
+  it("えいが read as エエガ passes", () => expect(check((m) => { m.items["word/w011/kw"]!.reading = "エ'エガ"; m.items["example/w011"]!.reading = m.items["example/w011"]!.reading.replace("エイガ", "エーガ"); })).toBe(""));
   it("a missing item fails", () => expect(check((m) => { delete m.items["line/d1/0"]; })).toContain("audio line/d1/0: missing"));
   it("a misreading fails", () => expect(check((m) => { m.items["example/w006"]!.reading = "ニチヨウビワウチニイマス"; })).toContain("the engine reads"));
   it("a missing file, a changed file and a wrong size fail", () => {
@@ -146,11 +148,20 @@ describe("audio", () => {
     expect(check((m) => { m.items["line/d1/0"]!.sha256 = "0".repeat(64); })).toContain("hash differs");
     expect(check((m) => { m.items["line/d1/0"]!.bytes = 4; })).toContain("manifest says 4");
   });
-  it("the held-out voice in training material fails", () => expect(check((m) => { m.items["word/w001/f1"]!.voice = "held"; })).toContain("voice held, expected f1"));
-  it("a leftover item fails", () => expect(check((m) => { m.items["word/w999/f1"] = m.items["word/w001/f1"]!; })).toContain("not used by the course"));
+  it("the held-out voice in training material fails", () => expect(check((m) => { m.items["word/w005/f1"]!.voice = "held"; })).toContain("voice held, expected f1"));
+  it("a leftover item fails", () => expect(check((m) => { m.items["word/w999/f1"] = m.items["word/w005/f1"]!; })).toContain("not used by the course"));
+  it("a computer voice under a real person's word fails", () => expect(check((m) => { m.items["word/w032/kw"]!.voice = "f1"; })).toContain("voice f1, expected kw"));
+  it("every recording belongs to a word, has a known speaker and is in the repository", () => {
+    for (const [id, all] of Object.entries(RECORDINGS)) for (const r of all) {
+      expect(id).toMatch(/^w\d{3}$/);
+      expect(SPEAKERS[r.by], r.file).toBeDefined();
+      expect(existsSync(recordingFile(r.file)), r.file).toBe(true);
+    }
+    expect(allAudioItems().filter((a) => a.recording).length).toBe(Object.values(RECORDINGS).flat().length);
+  });
   it("no manifest fails a release", () => expect(plant(() => {}, { requireAudio: true }).join()).toContain("Audio: no manifest"));
   it("the audio list and the check ask for the same sounds and voices", () => {
-    for (const a of allAudioItems()) expect(VOICES[a.voiceKey], a.id).toBeDefined();
+    for (const a of allAudioItems()) expect(a.recording ? SPEAKERS[a.voiceKey] : VOICES[a.voiceKey], a.id).toBeDefined();
     expect(new Set(allAudioItems().map((a) => a.id)).size).toBe(allAudioItems().length);
   });
 });

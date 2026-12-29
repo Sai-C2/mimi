@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { RECORDINGS, SPEAKERS } from "../../content/source/recordings.ts";
 import { VOICE_ENGINE, VOICES } from "../../content/source/voices.ts";
 import type { AudioManifest, Contrast } from "../../src/types.ts";
 import { readingsMatch } from "../content/reading.ts";
@@ -15,7 +16,7 @@ import { measure, melodyGap, type Clip } from "./contrast.ts";
 import { bounds, clippedRuns, envelope, loudness, mean, median, pitchTrack, round, sd, truePeak } from "./dsp.ts";
 import { FIXES, PAIR_LENGTHS, PAIR_SOUND, spokenText } from "./overrides.ts";
 import { endRise } from "./question.ts";
-import { makeJobs, TARGET_LUFS, type Lock } from "./plan.ts";
+import { makeJobs, PEOPLE, TARGET_LUFS, type Lock } from "./plan.ts";
 
 export const LIMIT = {
   leadMs: [20, 110], tailMs: [60, 260], /** Quiet inside a clip, at normal speed. */ insideMs: 720, peakDb: -1, loudness: 1.5, loudnessSpread: 0.6,
@@ -53,6 +54,7 @@ export function judge(item: AudioItem, f: Facts, rises: number[] = []): string[]
 export function voiceRule(id: string, voice: string): string | null {
   if (voice === "held" && !/^pair\/.+\/held$/.test(id)) return "the held-out voice is used outside its pair test";
   if (/^ta[123]$/.test(voice) !== /^(line|slow|gap|gram)\/t[ab]\//.test(id)) return `voice ${voice} is on the wrong side of the test wall`;
+  if (voice in SPEAKERS !== (RECORDINGS[id.split("/")[1]!]?.some((r) => id === `word/${id.split("/")[1]}/${r.by}`) ?? false)) return `voice ${voice}: recordings of people belong to their own words only`;
   return null;
 }
 
@@ -84,10 +86,10 @@ async function main() {
     const m = manifest.items[item.id]!, l = lock.items[item.id], path = at(`public/${m.file}`);
     if (!existsSync(path)) return fail(item.id, `${m.file} does not exist`);
     if (!files.has(m.file)) {
-      const mp3 = readFileSync(path), sha = createHash("sha256").update(mp3).digest("hex"), head = mp3Header(mp3);
+      const kbps = item.recording ? PEOPLE.kbps : BITRATE, mp3 = readFileSync(path), sha = createHash("sha256").update(mp3).digest("hex"), head = mp3Header(mp3);
       if (sha !== m.sha256 || m.file !== `a/${sha.slice(0, 16)}.mp3`) fail(item.id, "file does not match its hash");
       if (mp3.length !== m.bytes) fail(item.id, "wrong size in the manifest");
-      if (head?.rate !== RATE || head.channels !== 1 || head.kbps !== BITRATE) fail(item.id, `not a ${BITRATE} kbps mono 24 kHz MP3`);
+      if (head?.rate !== RATE || head.channels !== 1 || head.kbps !== kbps) fail(item.id, `not a ${kbps} kbps mono 24 kHz MP3`);
       const pcm = await decodeMp3(mp3);
       files.set(m.file, { facts: examine(pcm), pcm });
     }
@@ -134,7 +136,7 @@ async function main() {
   if (total > LIMIT.totalBytes) fail("all clips", `${total} bytes in total`);
   const questions = [...rises.values()].flat(), kinds: Record<string, number> = {};
   for (const i of items) { const k = i.id.split("/")[0]!; kinds[k] = (kinds[k] ?? 0) + 1; }
-  const byVoice = Object.fromEntries(Object.keys(VOICES).map((v) => { const fs = items.filter((i) => i.voiceKey === v).flatMap((i) => facts.get(i.id) ?? []); return [v, { clips: fs.length, medianPitchHz: round(median(fs.map((f) => f.f0)), 0), medianLufs: round(median(fs.map((f) => f.lufs)), 1) }]; }));
+  const byVoice = Object.fromEntries([...Object.keys(VOICES), ...Object.keys(SPEAKERS)].map((v) => { const fs = items.filter((i) => i.voiceKey === v).flatMap((i) => facts.get(i.id) ?? []); return [v, { clips: fs.length, medianPitchHz: round(median(fs.map((f) => f.f0)), 0), medianLufs: round(median(fs.map((f) => f.lufs)), 1) }]; }));
   const range = (xs: number[]) => ({ min: Math.min(...xs), median: round(median(xs)), max: Math.max(...xs) });
   const fixed = Object.fromEntries(FIXES.map((f) => [f.id, { kind: f.kind, reason: f.reason, clips: Object.entries(lock.items).filter(([, l]) => l.fixes?.includes(f.id)).map(([id]) => id) }]));
   writeFileSync(at("evidence/audio/report.json"), `${JSON.stringify({

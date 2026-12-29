@@ -75,6 +75,9 @@ describe("the test wall", () => {
     expect(voiceRule("word/w001/held", "held")).toMatch(/held-out/);
     expect(voiceRule("line/d1/0", "ta1")).toMatch(/wall/);
     expect(voiceRule("line/ta/0", "f1")).toMatch(/wall/);
+    expect(voiceRule("word/w032/f1", "f1")).toBeNull();
+    expect(voiceRule("line/d1/0", "kw")).toMatch(/recordings/);
+    expect(voiceRule("word/w032/kw", "f1")).toMatch(/recordings/);
   });
   it("uses five different engine styles for the pairs", () => {
     expect(new Set(["f1", "f2", "m1", "m2", "held"].map((v) => VOICES[v]!.style)).size).toBe(5);

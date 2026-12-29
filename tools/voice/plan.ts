@@ -1,5 +1,7 @@
 /** Turns course items into exact speech instructions. No engine calls and no files, so it can be tested alone. */
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { recordingFile } from "../../content/source/recordings.ts";
 import { VOICE_ENGINE, VOICES } from "../../content/source/voices.ts";
 import type { AudioItem } from "../content/sentences.ts";
 import type { Mora, Phrase } from "./engine.ts";
@@ -9,6 +11,8 @@ import { COMMA_FOR, FIXES, PAIR_LENGTHS, PAIR_SOUND, PAUSE, RISE_RANGE, RISES } 
 /** Bump when trimming, levelling or encoding changes, so every clip is rebuilt. */
 export const RECIPE = 3;
 export const TARGET_LUFS = -18;
+/** How recordings of people are cut and saved. They keep more of the natural fade at the end than computer voices, and twice the data rate, because they were already compressed once. */
+export const PEOPLE = { below: 46, /** Longest breath kept before the word, in seconds. */ breath: 0.04, lead: 0.05, tail: 0.12, kbps: 128, /** Most that a clip may stay under the common loudness, in LU. */ quieter: 1.2, limiter: "soft, 14 passes" } as const;
 /** Margins around the sound in seconds. */
 export const MARGIN = { lead: 0.05, tail: 0.12 } as const;
 
@@ -53,6 +57,8 @@ export type Job = {
 export function makeJobs(items: AudioItem[], analysed: Record<string, string>): Job[] {
   const byId = new Map(items.map((i) => [i.id, i]));
   return items.map((item) => {
+    // The source file's own hash is part of the key, so a replaced recording is made again.
+    if (item.recording) return { item, style: 0, melody: 1, notation: katakana(item.kana), pauses: [], fixes: [], key: hash([createHash("sha256").update(readFileSync(recordingFile(item.recording))).digest("hex"), PEOPLE]) };
     const voice = VOICES[item.voiceKey];
     if (!voice) throw new Error(`${item.id}: unknown voice ${item.voiceKey}`);
     if (item.accent !== undefined) {

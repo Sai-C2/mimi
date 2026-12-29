@@ -1,14 +1,14 @@
 Site: /home/user/mimi/dist
-v1 7109cacf7faf 999 files, v2 320d437d8d23 1023 files, 25 changed
-ok 1 the first download completes and controls the page (2.3 s)
-ok 2 v1 opens with the server gone, every file intact, with progress (2.3 s)
-  kept 658 of 1023 files of the unfinished version
-ok 3 an update cut off halfway leaves v1 working offline with progress intact (7.6 s)
-ok 4 closing the app in the middle of an update leaves v1 working offline with progress intact (5.0 s)
-  kept 1022 of 1023 files of the unfinished version
-ok 5 an update with a damaged file leaves v1 working offline with progress intact (7.4 s)
-ok 6 the finished update waits, and v1 keeps running even after a reload (3.9 s)
-ok 7 the next launch, offline, runs v2 with progress intact and removes v1 (2.4 s)
+v1 d806e9210543 959 files, v2 53f7a8f52a62 983 files, 25 changed
+ok 1 the first download completes and controls the page (2.1 s)
+ok 2 v1 opens with the server gone, every file intact, with progress (2.2 s)
+  kept 630 of 983 files of the unfinished version
+ok 3 an update cut off halfway leaves v1 working offline with progress intact (7.9 s)
+ok 4 closing the app in the middle of an update leaves v1 working offline with progress intact (5.1 s)
+  kept 982 of 983 files of the unfinished version
+ok 5 an update with a damaged file leaves v1 working offline with progress intact (7.3 s)
+ok 6 the finished update waits, and v1 keeps running even after a reload (3.7 s)
+ok 7 the next launch, offline, runs v2 with progress intact and removes v1 (2.3 s)
 ok 8 an old version is also removed when the phone starts a waiting worker without telling it, and a newer one never is (1.4 s)
 ok 9 files removed by the phone are noticed at launch and downloaded again (1.1 s)
 PASS 9 steps

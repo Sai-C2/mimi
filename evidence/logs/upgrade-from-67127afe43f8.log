@@ -1,6 +1,0 @@
-old 67127afe43f8, new cddcc12d8a91
-ok 1 the old version holds 13 cards, 15 reviews and an open session
-ok 2 the new version is downloaded and waits
-ok 3 the new version runs offline with every card, review and the open session as before
-ok 4 a listening card in the open session is typed, graded and stored
-PASS 4 steps

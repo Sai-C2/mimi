@@ -3,19 +3,21 @@
  * `npx tsx tools/content/sentences.ts` prints the list as JSON.
  */
 import { pathToFileURL } from "node:url";
+import { RECORDINGS } from "../../content/source/recordings.ts";
 import { fillGap, pairRows, parseRuby, segsJa, segsKana, sources, wordRows } from "./source.ts";
 
 export type AudioItem = {
   /** Manifest key. */ id: string;
-  /** Key of VOICES in content/source/voices.ts. */ voiceKey: string;
+  /** Key of VOICES in content/source/voices.ts, or of SPEAKERS in recordings.ts. */ voiceKey: string;
   /** What to say, kanji, no spaces. */ text: string;
   /** Stored reading, spaces between phrases. Compare with readingsMatch(). */ kana: string;
   speed: number;
   /** Minimal pairs only: mora after which the pitch drops, 0 = flat. */ accent?: number;
+  /** A real person: file in content/source/recordings. */ recording?: string;
 };
 
-/** Two voices per word: the woman the owner picked, and m2 for odd entries or m1 for even ones. */
-export const wordVoices = (n: number): [string, string] => ["f1", n % 2 ? "m2" : "m1"];
+/** Real people where a good recording exists. Other words have two computer voices: the woman the owner picked, and m2 for odd entries or m1 for even ones. */
+export const wordVoices = (id: string): string[] => RECORDINGS[id]?.map((r) => r.by) ?? ["f1", Number(id.slice(1)) % 2 ? "m2" : "m1"];
 export const PAIR_VOICES = ["f1", "f2", "m1", "m2", "held"];
 export const SLOW = 0.75;
 
@@ -26,11 +28,14 @@ export function allAudioItems(): AudioItem[] {
     out.push({ id, voiceKey, text: segsJa(segs), kana: segsKana(segs), speed });
   };
   for (const w of wordRows()) {
-    const voices = wordVoices(w.n);
-    for (const v of voices) add(`word/${w.id}/${v}`, v, w.ruby);
-    add(`example/${w.id}`, voices[0], w.example);
+    for (const v of wordVoices(w.id)) {
+      add(`word/${w.id}/${v}`, v, w.ruby);
+      const recording = RECORDINGS[w.id]?.find((r) => r.by === v)?.file;
+      if (recording) out.at(-1)!.recording = recording;
+    }
+    add(`example/${w.id}`, "f1", w.example);
     const say = sources.sayModel[w.id];
-    if (say) add(`say/${w.id}`, voices[0], say.ja);
+    if (say) add(`say/${w.id}`, "f1", say.ja);
   }
   for (const d of [...sources.dialogues, ...sources.tests]) {
     const training = sources.dialogues.includes(d);

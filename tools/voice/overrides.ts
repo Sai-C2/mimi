@@ -22,7 +22,6 @@ export const FIXES: Fix[] = [
   { id: "juuichiji", kind: "accent", from: /ジュウ'\/イチ'ジ/g, to: "ジュウイチ'ジ", reason: "十一時 is one word with one drop, after ち." },
   { id: "juuniji", kind: "accent", from: /ジュウ'\/ニ'ジ/g, to: "ジュウニ'ジ", reason: "十二時 is one word with one drop, after に." },
   { id: "hirugohan", kind: "accent", from: /ヒル'\/ゴ'ハン/g, to: "ヒルゴ'ハン", reason: "昼ご飯 is one word with one drop, after ご." },
-  { id: "mainichi", kind: "accent", from: /^マイニチ'$/, to: "マ'イニチ", reason: "毎日 drops after ま. The analyser does this inside sentences but not for the word alone." },
   { id: "mainichi-nihongo", kind: "accent", from: /マイニチ'ニホンゴオ/g, to: "マ'イニチ/ニホンゴオ'", reason: "毎日 and 日本語 are separate phrases." },
   { id: "mainichi-game", kind: "accent", from: /マイニチゲ'エム/g, to: "マ'イニチ/ゲ'エム", reason: "毎日 and ゲーム are separate phrases." },
   { id: "mainichi-renshuu", kind: "accent", from: /マイニチレ'ンシュウ/g, to: "マ'イニチ/レンシュウ'", reason: "毎日 and 練習 are separate phrases, and 練習 is flat." },

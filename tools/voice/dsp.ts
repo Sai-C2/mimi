@@ -177,9 +177,9 @@ export function trim(x: Float32Array, rate: number, lead: number, tail: number, 
   for (let i = 0; i < outN; i++) { const k = stop - a - 1 - i; if (k >= 0 && k < out.length) out[k]! *= i / outN; }
   return { pcm: out, offset: a / rate };
 }
-/** Look-ahead limiter: turns single loud pitch pulses down smoothly instead of clipping them. */
-export function limit(x: Float32Array, rate: number, ceilingDb: number): Float32Array {
-  const ceiling = 10 ** (ceilingDb / 20), ahead = Math.round(0.004 * rate), release = Math.exp(-1 / (0.03 * rate)), need = new Float32Array(x.length);
+/** Look-ahead limiter: turns single loud pitch pulses down smoothly instead of clipping them. `soft` reacts slower, so the volume never moves within one pitch pulse. */
+export function limit(x: Float32Array, rate: number, ceilingDb: number, soft = false): Float32Array {
+  const ceiling = 10 ** (ceilingDb / 20), ahead = Math.round((soft ? 0.012 : 0.004) * rate), release = Math.exp(-1 / ((soft ? 0.15 : 0.03) * rate)), need = new Float32Array(x.length);
   for (let i = 0; i < x.length; i++) need[i] = Math.min(1, ceiling / Math.max(1e-9, Math.abs(x[i]!)));
   const held = new Float32Array(x.length);
   let g = 1;

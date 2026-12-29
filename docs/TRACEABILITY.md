@@ -20,7 +20,7 @@ Short names: `year`, `session`, `check` and so on are `year.test.ts`, `session.t
 Updated after the final test run. The numbers are kept, because the tables refer to them. Results are in [QA-REPORT.md](QA-REPORT.md).
 
 1. **Nothing has been run on an iPhone.** All nine iPhone rows are open.
-2. **No person has listened to the 879 clips**, and no native speaker has checked a sentence.
+2. **No person has listened to the 839 clips**, and no native speaker has checked a sentence.
 3. The site is on GitHub Pages at <https://sai-c2.github.io/mimi/> since 2026-12-26. Closed: all 885 live files are identical to the build.
 4. Closed. The logs of the final run are in `evidence/logs/`.
 5. Closed. Every changed item has a new verdict and no fix is open.

@@ -37,7 +37,7 @@ Rows with a **bold name** are the iPhone rows of section 8 of the spec (4, 6, 7,
 
 ## On the back: sounds to listen to first
 
-No person has heard any of the 879 clips. Listen with headphones, on a computer, before day 0. This prints the file for an id: `node -p "require('./public/audio-manifest.json').items['check/hello'].file"`. The files are in `public/`.
+No person has listened to all 839 clips. Listen with headphones, on a computer, before day 0. This prints the file for an id: `node -p "require('./public/audio-manifest.json').items['check/hello'].file"`. The files are in `public/`.
 
 | Ids | Ask yourself | OK |
 |---|---|:-:|
@@ -47,6 +47,7 @@ No person has heard any of the 879 clips. Listen with headphones, on a computer,
 | `pair/voicing-1/a/held` and `/b/held` (てんき, でんき); `pair/voicing-7/a/m1` and `/b/m1` (たく, だく); `pair/ra-na-7/a/f2` and `/b/f2` (ラマ, なま) | Can you hear two different words? | ☐ |
 | `pair/voicing-2/a/f2` and `/b/f2`; `pair/long-1/a/f2` and `/b/f2`; `pair/ra-na-4/a/f1` and `/b/f1` | Can you hear two different words? These are the smallest differences measured. | ☐ |
 | `pair/sokuon-6/a/m1` and `/b/m1` (きた, きった) | Does the melody give it away, not the っ? | ☐ |
+| `word/w032/kw`, `word/w024/tm`, `word/w006/tm`, `word/w072/km` | 小さい, 中, 家 and 言う by real people. Smooth from start to end? | ☐ |
 | `word/w037/f1`, `word/w040/f1`, `word/w018/f1` | じょうぶ, しずか, エーティーエム? The engine first said these wrongly. | ☐ |
 | `line/d1/0` to `line/d1/7`, and one line each of the other dialogues | Natural? Is Li too fast? Do questions rise at the end? | ☐ |
 

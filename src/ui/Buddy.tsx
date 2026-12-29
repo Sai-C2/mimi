@@ -22,7 +22,7 @@ function Rabbit({ mood }: { mood: Mood }) {
 }
 
 /** Who says a sound: the person who has this voice in the dialogues. The rabbit has the voice that only the tests use. It depends on the recording and never on the answer. */
-const BY_VOICE: Record<string, string> = { f1: "Tanaka", f2: "Woman", m1: "Li", m2: "Sato" };
+const BY_VOICE: Record<string, string> = { f1: "Tanaka", f2: "Woman", m1: "Li", m2: "Sato", kw: "Tanaka", km: "Li", tm: "Sato" };
 export const speaker = (audioId: string): string => BY_VOICE[audioId.split("/").at(-1) ?? ""] ?? "Mimi";
 const TURN = ["Mimi", "Li", "Tanaka", "Sato", "Mai", "Woman"];
 /** Takes turns where no voice decides. */

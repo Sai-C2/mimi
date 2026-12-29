@@ -2,11 +2,11 @@
  "passed": true,
  "engine": "VOICEVOX Engine 0.27.0",
  "heardByAPerson": false,
- "clips": 879,
- "files": 871,
- "bytes": 8834880,
+ "clips": 839,
+ "files": 831,
+ "bytes": 9562944,
  "kinds": {
-  "word": 200,
+  "word": 160,
   "example": 100,
   "say": 1,
   "line": 74,
@@ -18,8 +18,8 @@
  },
  "voices": {
   "f1": {
-   "clips": 346,
-   "medianPitchHz": 232,
+   "clips": 269,
+   "medianPitchHz": 230,
    "medianLufs": -18
   },
   "f2": {
@@ -28,12 +28,12 @@
    "medianLufs": -18
   },
   "m1": {
-   "clips": 211,
-   "medianPitchHz": 204,
-   "medianLufs": -18
+   "clips": 173,
+   "medianPitchHz": 205,
+   "medianLufs": -18.1
   },
   "m2": {
-   "clips": 142,
+   "clips": 103,
    "medianPitchHz": 95,
    "medianLufs": -18
   },
@@ -56,29 +56,44 @@
    "clips": 6,
    "medianPitchHz": 173,
    "medianLufs": -18
+  },
+  "kw": {
+   "clips": 37,
+   "medianPitchHz": 216,
+   "medianLufs": -18
+  },
+  "km": {
+   "clips": 38,
+   "medianPitchHz": 135,
+   "medianLufs": -18
+  },
+  "tm": {
+   "clips": 39,
+   "medianPitchHz": 115,
+   "medianLufs": -19.3
   }
  },
- "courseReferences": 478,
+ "courseReferences": 438,
  "loudness": {
   "target": -18,
-  "min": -18.28,
+  "min": -19.45,
   "median": -18.01,
   "max": -17.84,
-  "mean": -18.02,
-  "sd": 0.06
+  "mean": -18.07,
+  "sd": 0.24
  },
  "truePeak": {
   "min": -9.05,
-  "median": -3.81,
+  "median": -3.7,
   "max": -1.23
  },
  "leadMs": {
-  "min": 45,
+  "min": 40,
   "median": 50,
-  "max": 88
+  "max": 90
  },
  "tailMs": {
-  "min": 96,
+  "min": 97,
   "median": 137,
   "max": 210
  },
@@ -267,14 +282,6 @@
     "line/d4/3",
     "slow/d4/3",
     "gap/d4/3"
-   ]
-  },
-  "mainichi": {
-   "kind": "accent",
-   "reason": "毎日 drops after ま. The analyser does this inside sentences but not for the word alone.",
-   "clips": [
-    "word/w094/f1",
-    "word/w094/m1"
    ]
   },
   "mainichi-nihongo": {

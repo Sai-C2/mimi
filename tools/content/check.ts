@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { COMPOUNDS, COUNTERS, NUMERALS } from "../../content/source/notes.ts";
+import { RECORDINGS, SPEAKERS } from "../../content/source/recordings.ts";
 import { VOICES } from "../../content/source/voices.ts";
 import type { AudioManifest, Contrast, Course, Dialogue, Entry, Sentence } from "../../src/types.ts";
 import { analyser, type Analyser } from "./analyse.ts";
@@ -59,12 +60,13 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
     checkEntry(e, refs, lex, err);
     checkSentence(e.example, e.lesson, `example/${e.id}`, `${at} example`, true);
     if (!e.example.tokens.some((t) => t.word === e.id)) err("the example does not contain the word");
-    const n = Number(e.id.slice(1)), voices = ["f1", n % 2 ? "m2" : "m1"];
-    if (e.audio.word.join() !== voices.map((v) => `word/${e.id}/${v}`).join()) err("word audio must be two training voices, one of each kind");
+    const people = RECORDINGS[e.id]?.map((r) => r.by), voices = people ?? ["f1", Number(e.id.slice(1)) % 2 ? "m2" : "m1"];
+    if (people && (!people.length || new Set(people).size !== people.length || people.some((p) => !SPEAKERS[p]))) err("recordings must be of different known speakers");
+    if (e.audio.word.join() !== voices.map((v) => `word/${e.id}/${v}`).join()) err("word audio must be its recordings, or two training voices, one of each kind");
     if (e.audio.example !== e.example.audio) err("example audio id differs");
     e.audio.word.forEach((id, i) => need(id, e.readings[0]!, [voices[i]!]));
-    need(e.example.audio, e.example.kana, [voices[0]!], e.example);
-    if (e.say) { checkSentence(e.say, e.lesson, `say/${e.id}`, `${at} say model`, true); need(e.say.audio, e.say.kana, [voices[0]!], e.say); }
+    need(e.example.audio, e.example.kana, ["f1"], e.example);
+    if (e.say) { checkSentence(e.say, e.lesson, `say/${e.id}`, `${at} say model`, true); need(e.say.audio, e.say.kana, ["f1"], e.say); }
     if (e.active && !e.context.trim()) err("a speaking card needs a situation");
   }
 
@@ -97,7 +99,7 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
   need("check/hello", "こんにちは", TRAINING);
   checkAudio();
   if (!course.credits.length || course.credits.some((c) => !c.name || !c.licence || !/^https?:/.test(c.url))) errors.push("credits: every credit needs a name, a licence and a link");
-  for (const must of ["VOICEVOX", ...Object.values(VOICES).map((v) => v.name), "Fluent Emoji", "JMdict", "CC-CEDICT", "Unihan", "N5", "Irodori", "ts-fsrs", "Preact", "idb", "WanaKana"]) if (!course.credits.some((c) => c.name.includes(must))) errors.push(`credits: ${must} is missing`);
+  for (const must of ["VOICEVOX", ...Object.values(VOICES).map((v) => v.name), ...Object.values(SPEAKERS).map((s) => s.from), "Fluent Emoji", "JMdict", "CC-CEDICT", "Unihan", "N5", "Irodori", "ts-fsrs", "Preact", "idb", "WanaKana"]) if (!course.credits.some((c) => c.name.includes(must))) errors.push(`credits: ${must} is missing`);
   const { contentVersion, ...rest } = course;
   if (contentVersion.slice(-8) !== createHash("sha256").update(JSON.stringify(rest)).digest("hex").slice(0, 8)) errors.push("course: contentVersion does not match the content. Run npm run content.");
   if (options.reviews) {

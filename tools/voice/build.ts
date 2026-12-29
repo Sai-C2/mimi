@@ -5,15 +5,17 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { recordingFile } from "../../content/source/recordings.ts";
 import { VOICE_ENGINE } from "../../content/source/voices.ts";
 import { readingsMatch } from "../content/reading.ts";
 import { allAudioItems } from "../content/sentences.ts";
-import { encodeMp3, decodeMp3, pool } from "./codec.ts";
-import { limit, loudness, median, readWav, trim, truePeak } from "./dsp.ts";
+import { encodeMp3, decodeMp3, pool, readAudio } from "./codec.ts";
+import { bounds, limit, loudness, median, readWav, trim, truePeak } from "./dsp.ts";
 import { audioQuery, engineVersion, notationOf, phrasesFromKana, RATE, readingOf, synthesize, timeline, type Phrase, type Query } from "./engine.ts";
 import { FIXES, RISE_RANGE, RISES, spokenText, type Rise } from "./overrides.ts";
 import { endRise, questionSpans } from "./question.ts";
-import { alignPair, makeJobs, MARGIN, RECIPE, TARGET_LUFS, type Job, type Lock, type LockItem } from "./plan.ts";
+import { alignPair, makeJobs, MARGIN, PEOPLE, RECIPE, TARGET_LUFS, type Job, type Lock, type LockItem } from "./plan.ts";
 
 const at = (p: string) => new URL(`../../${p}`, import.meta.url);
 const LOCK = at("tools/voice/lock.json"), MANIFEST = at("public/audio-manifest.json"), DIR = at("public/a/"), WORKERS = Math.max(3, (process.env.VOICEVOX_URL ?? "").split(",").length);
@@ -39,7 +41,7 @@ async function needEngine() {
 
 const items = allAudioItems(), ids = new Set(items.map((i) => i.id));
 if (ids.size !== items.length) throw new Error("duplicate audio ids");
-const texts = [...new Set(items.filter((i) => i.accent === undefined).map((i) => i.text))], fresh = texts.filter((t) => !(t in analysed));
+const texts = [...new Set(items.filter((i) => i.accent === undefined && !i.recording).map((i) => i.text))], fresh = texts.filter((t) => !(t in analysed));
 if (fresh.length) {
   await needEngine();
   await pool(fresh, WORKERS, async (t) => { analysed[t] = notationOf(await audioQuery(spokenText(t), NEUTRAL)); });
@@ -70,6 +72,7 @@ function shapeQuestions(phrases: Phrase[], r: Rise): Phrase[] {
 
 async function make(job: Job): Promise<LockItem> {
   const { item, style } = job;
+  if (item.recording) return { key: job.key, ...(await level(framed(await readAudio(fileURLToPath(recordingFile(item.recording)))), true)), voice: item.voiceKey, reading: job.notation, notation: job.notation };
   const q = await audioQuery(job.pair ? item.kana : spokenText(item.text), style);
   if (job.pair || notationOf(q) !== job.notation) q.accent_phrases = await phrasesFromKana(job.notation, style);
   if (notationOf(q) !== job.notation) throw new Error(`${item.id}: engine turned ${job.notation} into ${notationOf(q)}`);
@@ -98,22 +101,36 @@ async function make(job: Job): Promise<LockItem> {
     }
   } else cut = await say(q);
 
-  let gain = 10 ** ((TARGET_LUFS - loudness(cut!.pcm, RATE)) / 20), mp3: Buffer, pcm: Float32Array;
+  return {
+    key: job.key, ...(await level(cut!.pcm)), voice: item.voiceKey, reading, notation: job.notation,
+    ...(job.fixes.length && { fixes: job.fixes }), ...(rise && { rise }),
+    ...(job.pair && { phones: timeline(said).map((p): [string, number, number, number] => [p.p, p.mora, ...[p.start, p.end].map((s) => Math.round((s - cut!.offset) * 1e4) / 1e4) as [number, number]]) }),
+  };
+}
+
+/** Cuts a recording of a person to fixed margins. The fades lie outside the sound. */
+function framed(x: Float32Array): Float32Array {
+  const { end } = bounds(x, RATE, PEOPLE.below), start = Math.max(bounds(x, RATE, PEOPLE.below).start, bounds(x, RATE, 36).start - Math.round(PEOPLE.breath * RATE)), lead = Math.round(PEOPLE.lead * RATE), tail = Math.round(PEOPLE.tail * RATE), out = new Float32Array(end - start + lead + tail);
+  for (let i = 0; i < out.length; i++) out[i] = (x[start - lead + i] ?? 0) * Math.min(1, i / (lead * 0.8), (out.length - 1 - i) / (tail * 0.8));
+  return out;
+}
+
+/** Evens the loudness, saves the clip and checks the result as a player hears it. */
+async function level(sound: Float32Array, person = false): Promise<Pick<LockItem, "file" | "ms" | "bytes" | "sha256">> {
+  // Where a person's peaks stand high above the rest, the clip stays a little quieter rather than being pressed flat.
+  const is = loudness(sound, RATE), high = truePeak(sound) + TARGET_LUFS - is + 1.8, target = TARGET_LUFS - (person ? Math.min(PEOPLE.quieter, Math.max(0, high)) : 0);
+  let gain = 10 ** ((target - is) / 20), mp3: Buffer, pcm: Float32Array;
   for (let pass = 0, ceiling = -1.8; ; pass++) {
-    mp3 = await encodeMp3(limit(cut!.pcm.map((v) => v * gain), RATE, ceiling));
+    mp3 = await encodeMp3(limit(sound.map((v) => v * gain), RATE, ceiling, person), person ? PEOPLE.kbps : undefined);
     pcm = await decodeMp3(mp3);
-    const off = TARGET_LUFS - loudness(pcm, RATE), over = truePeak(pcm) + 1.1;
-    if ((Math.abs(off) < 0.25 && over <= 0) || pass === 5) break;
+    const off = target - loudness(pcm, RATE), over = truePeak(pcm) + 1.1;
+    if ((Math.abs(off) < 0.25 && over <= 0) || pass === (person ? 14 : 5)) break;
     gain *= 10 ** (off / 20);
     if (over > 0) ceiling -= over + 0.1;
   }
   const sha256 = createHash("sha256").update(mp3).digest("hex"), file = `a/${sha256.slice(0, 16)}.mp3`;
   writeFileSync(at(`public/${file}`), mp3);
-  return {
-    key: job.key, file, ms: Math.round((pcm.length / RATE) * 1000), bytes: mp3.length, sha256, voice: item.voiceKey, reading, notation: job.notation,
-    ...(job.fixes.length && { fixes: job.fixes }), ...(rise && { rise }),
-    ...(job.pair && { phones: timeline(said).map((p): [string, number, number, number] => [p.p, p.mora, ...[p.start, p.end].map((s) => Math.round((s - cut!.offset) * 1e4) / 1e4) as [number, number]]) }),
-  };
+  return { file, ms: Math.round((pcm.length / RATE) * 1000), bytes: mp3.length, sha256 };
 }
 
 const ready = (j: Job) => { const m = made.get(j.key); return m && existsSync(at(`public/${m.file}`)) ? m : undefined; };
@@ -127,7 +144,7 @@ const lockNow = (): Lock => ({
   items: Object.fromEntries(jobs.flatMap((j) => { const m = made.get(j.key); return m ? [[j.item.id, { ...m, voice: j.item.voiceKey }]] : []; })),
 });
 if (missing.length) {
-  await needEngine();
+  if (missing.some((j) => !j.item.recording)) await needEngine();
   let done = 0;
   await pool(missing, WORKERS, async (j) => {
     made.set(j.key, await make(j));

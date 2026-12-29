@@ -28,7 +28,8 @@ export const recorder: Recorder = {
     set("asking");
     sessionForRecording(true);
     let stream: MediaStream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    // Nothing plays while recording, so echo cancelling is not needed. On iOS 27.0 it makes later sounds crackle (WebKit bug 326286).
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false } }); }
     catch (e) {
       if (mine !== turn) return state;
       sessionForRecording(false);

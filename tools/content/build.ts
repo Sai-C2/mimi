@@ -14,6 +14,7 @@ import { loadRefs } from "./refs-load.ts";
 import { loadReviews, printPending, printSheet, reviewChecks, reviewState, sheetItems, type ReviewFile } from "./review.ts";
 import type { JmEntry, Refs } from "./refs-types.ts";
 import { fillGap, hasKanji, pairRows, parseRuby, segsJa, segsKana, sources, wordRows, type DialogueSource, type WordRow } from "./source.ts";
+import { RECORDINGS, SPEAKERS } from "../../content/source/recordings.ts";
 import { wordVoices } from "./sentences.ts";
 
 export const SOURCE_REF = "Written by Claude (Opus 5.6), 2026-12-26";
@@ -119,7 +120,7 @@ function entry(w: WordRow, ctx: Ctx): Entry {
     id: w.id, written, readings, ...(typedOnly.length && { typedOnly }), segs, pos: posLabel(s.pos), origin: ({ w: "wago", k: "kango", l: "loan" } as const)[w.origin],
     meaning: w.glosses.join(", "), context: w.context, ...(c && { forms: { polite: c.polite, plain: written } }),
     example: sentence(w.example, w.en, `example/${w.id}`, ctx),
-    audio: { word: wordVoices(w.n).map((v) => `word/${w.id}/${v}`), example: `example/${w.id}` },
+    audio: { word: wordVoices(w.id).map((v) => `word/${w.id}/${v}`), example: `example/${w.id}` },
     active: w.active, lesson: w.lesson, hasKanji: hasKanji(written), jmdict: { seq: e.seq, sense }, checks,
   };
   if (c) checks.forms = { source: `Conjugated from the JMdict verb class: ${s.pos[0]}`, passed: true };
@@ -188,7 +189,9 @@ export async function buildCourse(verdicts: ReviewFile | undefined = loadReviews
     entries: rows.map((w) => entry(w, ctx)), dialogues: sources.dialogues.map((d) => dialogue(d, true, ctx)),
     tests: { a: tests[0]!, b: tests[1]! }, pairs,
     credits: [
-      { name: Object.values(VOICES).map((v) => `VOICEVOX:${v.name}`).join(", "), use: `All voices in this app are synthetic and were made with ${VOICE_ENGINE}. Anyone who uses the sounds elsewhere must follow the terms of each voice and give the same credit.`, licence: "Terms of VOICEVOX and of each voice library. Personal use is allowed with the credit. A company must ask the owner of 青山龍星 first", url: "https://voicevox.hiroshiba.jp/term/" },
+      { name: Object.values(VOICES).map((v) => `VOICEVOX:${v.name}`).join(", "), use: `The voices of sentences, dialogues, sound pairs and of the words without a recording are synthetic and were made with ${VOICE_ENGINE}. Anyone who uses the sounds elsewhere must follow the terms of each voice and give the same credit.`, licence: "Terms of VOICEVOX and of each voice library. Personal use is allowed with the credit. A company must ask the owner of 青山龍星 first", url: "https://voicevox.hiroshiba.jp/term/" },
+      { name: "Kanji alive", use: `Recordings of ${said("Kanji alive")} words by native speakers, a woman and a man. Changed for this app: silence trimmed, loudness evened, saved as MP3.`, licence: "CC BY 4.0", url: "https://kanjialive.com/" },
+      { name: "Tofugu and WaniKani", use: `Recordings of ${said("Tofugu and WaniKani")} words by a voice actor with a Tokyo accent. Changed for this app: silence trimmed, loudness evened, saved as MP3. The changed clips are shared under the same licence.`, licence: "CC BY-SA 4.0", url: "https://github.com/tofugu/japanese-vocabulary-pronunciation-audio" },
       { name: "Fluent Emoji", use: "Pictures of the words and small pictures on the screens, made by Microsoft. The people, scenes and the journey were drawn for this app.", licence: "MIT", url: "https://github.com/microsoft/fluentui-emoji" },
       { name: "JMdict and KANJIDIC2", use: `Readings, meanings, parts of speech, loanword origins and kanji readings. Property of the Electronic Dictionary Research and Development Group, used under its licence. Excerpts ${meta.jmdict.version}. Dictionary data in this app is shared under the same licence.`, licence: "CC BY-SA 3.0", url: "https://www.edrdg.org/edrdg/licence.html" },
       { name: "CC-CEDICT", use: `Chinese words and Mandarin readings, converted to tone marks. ${meta.cedict.version}.`, licence: "CC BY-SA 4.0", url: "https://cc-cedict.org/" },
@@ -202,6 +205,9 @@ export async function buildCourse(verdicts: ReviewFile | undefined = loadReviews
     ],
   };
 }
+
+/** How many words have a recording from one collection. */
+const said = (from: string) => Object.values(RECORDINGS).filter((r) => r.some((x) => SPEAKERS[x.by]!.from === from)).length;
 
 export async function writeCourse(): Promise<void> {
   const course = await buildCourse(), hash = contentHash(course);

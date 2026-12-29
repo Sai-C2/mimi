@@ -86,7 +86,7 @@ JMDICT_DB=… CEDICT_JSON=… UNIHAN_DB=… N5_CSV=… npm run refs
 
 ### Audio
 
-The sounds are made on a computer with VOICEVOX Engine 0.27.0, which must answer at `http://127.0.0.1:50021`. Install the engine, or use the official Docker image:
+77 words are recordings of people, listed in `content/source/recordings/index.json`. `npm run voice` cuts and levels them without any engine. All other sounds are made on a computer with VOICEVOX Engine 0.27.0, which must answer at `http://127.0.0.1:50021`. Install the engine, or use the official Docker image:
 
 ```sh
 docker run --rm -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-ubuntu24.04-0.27.0
@@ -148,7 +148,8 @@ The credits page in the app (Settings, Credits and licences) lists every source.
 | Course data derived from them (`public/course.json`, `content/reference/`) | CC BY-SA 4.0 |
 | Unihan data | Unicode License v3 |
 | N5 word list | MIT. The list is a community estimate, not an official one |
-| Audio | Terms of VOICEVOX and of each voice library. The credit "VOICEVOX:" with the name of each voice is required. A company must ask the owner of 青山龍星 before using that voice |
+| 114 word recordings (`content/source/recordings/`, and the files made from them) | Names ending in `-kw` and `-km`: Kanji alive, CC BY 4.0. Names ending in `-tm`: Tofugu and WaniKani, CC BY-SA 4.0, also for our trimmed versions. All were trimmed, evened in loudness and saved as MP3 |
+| All other audio | Terms of VOICEVOX and of each voice library. The credit "VOICEVOX:" with the name of each voice is required. A company must ask the owner of 青山龍星 before using that voice |
 | Pictures (`public/p/`) | Fluent Emoji by Microsoft, MIT. People, scenes and the journey were drawn for Mimi |
 | Irodori (Japan Foundation) | Cited by page only. No text is copied |
 | ts-fsrs, Preact, WanaKana, idb | MIT, MIT, MIT, ISC |

@@ -19,13 +19,18 @@ function pipe(args: string[], input: Buffer): Promise<Buffer> {
 }
 export const BITRATE = 64;
 /** Written through a temporary file, because ffmpeg can only fill in the header that lets players skip the encoder's start delay when it can seek. */
-export async function encodeMp3(pcm: Float32Array): Promise<Buffer> {
+export async function encodeMp3(pcm: Float32Array, kbps = BITRATE): Promise<Buffer> {
   const raw = Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength), file = join(tmpdir(), `mimi-${randomUUID()}.mp3`);
   try {
-    await pipe(["-f", "f32le", "-ar", String(RATE), "-ac", "1", "-i", "pipe:0", "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", `${BITRATE}k`,
+    await pipe(["-f", "f32le", "-ar", String(RATE), "-ac", "1", "-i", "pipe:0", "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", `${kbps}k`,
       "-fflags", "+bitexact", "-flags:a", "+bitexact", "-id3v2_version", "0", "-write_id3v1", "0", "-write_xing", "1", file], raw);
     return await readFile(file);
   } finally { await rm(file, { force: true }); }
+}
+/** Any audio file as mono samples at the app's rate. */
+export async function readAudio(path: string): Promise<Float32Array> {
+  const raw = await pipe(["-i", path, "-ac", "1", "-af", `aresample=${RATE}:filter_size=64:cutoff=0.97`, "-f", "f32le", "-c:a", "pcm_f32le", "pipe:1"], Buffer.alloc(0));
+  return new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + (raw.length & ~3)));
 }
 /** Sample rate and channel count are checked from the MP3 header, so this never hides a resample. */
 export async function decodeMp3(mp3: Buffer): Promise<Float32Array> {
