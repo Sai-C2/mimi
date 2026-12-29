@@ -189,6 +189,7 @@ const open = async (bytes: ArrayBuffer, rate: number): Promise<Sound> => {
   const b = await new OfflineAudioContext(1, 1, rate).decodeAudioData(bytes).catch(() => { throw new SoundError(DAMAGED); });
   return wav(b.getChannelData(0), b.sampleRate);
 };
+const gone = () => { if (typeof window !== "undefined") window.dispatchEvent(new Event("mimi:discarded")); };
 /** Removes a damaged file from the offline store. Another version's store may hold a good copy, so only the same bytes go. */
 async function discard(url: string, bad: ArrayBuffer) {
   if (typeof caches === "undefined") return;
@@ -197,7 +198,8 @@ async function discard(url: string, bad: ArrayBuffer) {
     if (!name.startsWith("mimi-")) continue;
     const cache = await caches.open(name), hit = await cache.match(url);
     const y = hit && new Uint8Array(await hit.arrayBuffer());
-    if (y && y.length === x.length && y.every((v, i) => v === x[i])) await cache.delete(url);
+    // From this moment a file is missing, so "Ready offline" is taken back now and not when the new copy has arrived.
+    if (y && y.length === x.length && y.every((v, i) => v === x[i]) && await cache.delete(url)) gone();
   }
 }
 /** A file that cannot be opened is thrown away and fetched once more. The service worker checks what arrives against its list. */
@@ -206,8 +208,6 @@ async function clip(url: string): Promise<Sound> {
   // Opening empties the buffer, so it gets a copy. The second try is for a phone that was only short of memory: offline, a good file would be lost.
   for (let n = 0; n < 2; n++) try { return await open(bytes.slice(0), CLIP_RATE); } catch { /* damaged */ }
   await discard(url, bytes).catch(() => {});
-  // From this moment a file is missing, so "Ready offline" is taken back now and not when the new copy has arrived.
-  if (typeof window !== "undefined") window.dispatchEvent(new Event("mimi:discarded"));
   return open(await (await get(url, "reload")).arrayBuffer(), CLIP_RATE);
 }
 

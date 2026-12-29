@@ -73,39 +73,39 @@ function TypeLine({ who, sound, kana, n, total, leave, answer, next }: { who: st
 function Listen({ lines, listens, skipped, leave, onHeard, onSkip, onAsk }: { lines: string[]; /** Heard and skipped ones together. */ listens: number; skipped: number; leave(): void; onHeard(n: number): Promise<boolean>; onSkip(): Promise<boolean>; onAsk(): void }) {
   const { snap } = useAudio();
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
   const [cut, setCut] = useState(false);
-  /** A sound that cannot be played must not hold up the test for ever. */ const [fails, setFails] = useState(0);
+  /** A sound that cannot be played must not hold up the test for ever. A failure belongs to the listen it happened in, `at`. Once that one is stored, also by a skip whose save seemed to fail, it offers nothing any more. */
+  const [fail, setFail] = useState({ at: -1, n: 0, on: false });
+  const failed = fail.on && fail.at === listens, fails = fail.at === listens ? fail.n : 0;
   const heard = listens - skipped;
   /** How many listens were heard to the end. A listen that is not stored yet is owed: the next press stores it and does not play again. If the save got through after all, nothing is owed. */
   const [ended, setEnded] = useState(0), owed = heard < ended;
   const live = useRef(true);
   useEffect(() => { live.current = true; audio.preload(lines); return () => { live.current = false; }; }, []);
-  // A skip whose save seemed to fail may be stored after all. Then the failure belongs to that listen, and the button must not skip another one.
-  useEffect(() => { setFailed(false); setFails(0); }, [listens]);
+  /** Only a save that is over can have failed. */ const unsaved = owed && !busy;
   const over = listens >= LISTENS;
   const play = async () => {
     if (busy || over) return;
     if (owed) { setBusy(true); await onHeard(ended); if (live.current) setBusy(false); return; }
-    setBusy(true); setFailed(false); setCut(false);
+    setBusy(true); setFail((f) => ({ ...f, on: false })); setCut(false);
     void audio.unlock();
     const r = await audio.playAll(lines, { gapMs: 450 });
     if (!live.current) return;
     if (r === "ended") { setEnded(heard + 1); await onHeard(heard + 1); if (!live.current) return; }
-    setBusy(false); setFailed(r === "error"); if (r === "error") setFails((n) => n + 1); setCut(r === "stopped");
+    setBusy(false); if (r === "error") setFail((f) => ({ at: listens, n: (f.at === listens ? f.n : 0) + 1, on: true })); setCut(r === "stopped");
   };
-  const state = owed ? "idle" : failed ? "error" : busy ? (snap.state === "loading" ? "loading" : "playing") : "idle";
+  const state = unsaved ? "idle" : failed ? "error" : busy ? (owed || snap.state === "loading" ? "loading" : "playing") : "idle";
   return (
     <TestFrame title="New dialogue" leave={leave} footer={<Button disabled={!over} onClick={onAsk}>Go to the questions</Button>}>
       <div class="stage">
         <h1 class="h2">{over ? skipped ? "Go on to the questions" : "You have listened twice" : listens ? "Listen once more" : "Listen to the whole conversation"}</h1>
-        <div style={{ opacity: over ? 0.35 : 1 }} aria-hidden={over}><PlayButton state={state} onPress={play} whilePlaying="wait" label={owed ? "Save this listen" : busy ? "Playing" : failed ? "Try again" : over ? " " : "Play"} /></div>
+        <div style={{ opacity: over ? 0.35 : 1 }} aria-hidden={over}><PlayButton state={state} onPress={play} whilePlaying="wait" label={unsaved ? "Save this listen" : busy ? (owed ? "Saving" : "Playing") : failed ? "Try again" : over ? " " : "Play"} /></div>
         <div class="stack g2" style={{ alignItems: "center" }}>
           <span class="listens" aria-hidden="true">{Array.from({ length: LISTENS }, (_, i) => <i key={i} data-on={i < listens ? "" : undefined} />)}</span>
           <p class="small muted num">{busy ? `Listen ${listens + 1} of ${LISTENS}` : `${heard} of ${LISTENS} listens finished${skipped ? `, ${skipped} skipped` : ""}`}</p>
         </div>
         {failed && fails > 1 && !over && <Button variant="quiet" small onClick={() => void (async () => { setBusy(true); await onSkip(); if (live.current) setBusy(false); })()}>Go on without this listen</Button>}
-        {failed ? <p class="small rust" role="alert">The sound stopped. {snap.error ?? ""} This listen wasn't counted.{fails > 1 && " Close Mimi and open it again, or go on without this listen. Then you answer from what you heard."}</p> : <p class="muted measure" style={{ minHeight: "3em" }}>{owed ? "You heard it to the end, but that could not be saved. Press again to save it." : cut ? "The sound was interrupted. This listen wasn't counted, so start it again." : over ? skipped ? "The sound failed, so you heard less than the test plans. Mimi notes that beside the result." : "Answer from memory now." : "It plays to the end without a pause. Nothing is written on the screen."}</p>}
+        {failed ? <p class="small rust" role="alert">The sound stopped. {snap.error ?? ""} This listen wasn't counted.{fails > 1 && " Close Mimi and open it again, or go on without this listen. Then you answer from what you heard."}</p> : <p class="muted measure" style={{ minHeight: "3em" }}>{unsaved ? "You heard it to the end, but that could not be saved. Press again to save it." : cut ? "The sound was interrupted. This listen wasn't counted, so start it again." : over ? skipped ? "The sound failed, so you heard less than the test plans. Mimi notes that beside the result." : "Answer from memory now." : "It plays to the end without a pause. Nothing is written on the screen."}</p>}
       </div>
     </TestFrame>
   );

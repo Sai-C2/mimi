@@ -12,9 +12,9 @@ export function PaperTest({ a, finish, save, leave }: TestProps) {
   const [scoring, setScoring] = useState(false);
   const done = !!a.finishedAt;
   const trimmed = note.trim();
-  const footer = done ? <Button onClick={leave}>Back to Today</Button>
-    : scoring ? <><Button onClick={() => once(async () => { if (await finish(trimmed ? { note: trimmed } : {})) leave(); })}>{trimmed ? "Save the score" : "Save without a score"}</Button><Button variant="quiet" block onClick={() => setScoring(false)}>Not finished yet</Button></>
-    : <><Button onClick={() => setScoring(true)}>I've done the paper test</Button><Button variant="quiet" block onClick={() => once(async () => { if (!trimmed || (await save({ note: trimmed }))) leave(); })}>Not yet, do it later</Button></>;
+  const footer = done && !scoring ? <Button onClick={leave}>Back to Today</Button>
+    : scoring ? <><Button onClick={() => once(async () => { if (await finish({ note: trimmed || undefined })) leave(); })}>{trimmed ? "Save the score" : "Save without a score"}</Button><Button variant="quiet" block onClick={() => setScoring(false)}>Not finished yet</Button></>
+    : <><Button onClick={() => setScoring(true)}>I've done the paper test</Button><Button variant="quiet" block onClick={() => once(async () => { if (trimmed === (a.note ?? "") || (await save({ note: trimmed || undefined }))) leave(); })}>Not yet, do it later</Button></>;
   return (
     <Screen left={<IconButton icon="close" label="Back to Today" onClick={leave} />} footer={footer}>
       {scoring ? (

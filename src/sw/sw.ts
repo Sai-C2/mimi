@@ -51,9 +51,11 @@ async function present(): Promise<Set<string>> {
   if (!(await caches.has(CACHE))) return new Set();
   return new Set((await (await caches.open(CACHE)).keys()).map((r) => r.url));
 }
+let later: ReturnType<typeof setTimeout> | undefined;
 async function tell(force = false) {
   const now = Date.now();
-  if (!force && now - lastPost < 200) return;
+  // News that comes too soon is sent a little later, so the last count is never an old one.
+  if (!force && now - lastPost < 200) { later ??= setTimeout(() => { later = undefined; if (task) void tell(true); }, 200); return; }
   lastPost = now;
   const s = status();
   for (const c of await self.clients.matchAll({ includeUncontrolled: true, type: "window" })) c.postMessage(s);
