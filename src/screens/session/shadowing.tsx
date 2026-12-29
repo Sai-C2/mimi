@@ -60,7 +60,7 @@ function ShadowLine({ block, sub, left, line, dialogue, i, footer }: { block: st
       </div>
       <div class="row wrap chips">
         <fieldset class="contents" disabled={busy}><Toggle icon="loop" on={loop} onChange={(v) => { keepLoop = v; setLoop(v); }}>Loop</Toggle>
-        <Toggle icon="slow" on={slow} onChange={(v) => { keepSlow = v; setSlow(v); }}>0.75×</Toggle></fieldset>
+        <Toggle icon="slow" on={slow} onChange={(v) => { keepSlow = v; setSlow(v); }}>Slow</Toggle></fieldset>
         <Toggle on={english} onChange={setEnglish}>English</Toggle>
       </div>
       {failed && <AudioTrouble error={snap.error} />}

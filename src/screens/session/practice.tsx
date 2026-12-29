@@ -34,15 +34,22 @@ const CONTRAST: Record<Contrast, { name: string; hint: string }> = {
   nasal: { name: "The ん beat", hint: "ん takes a full beat of its own." },
   "ra-na": { name: "ら and な", hint: "ら taps the tongue once. な goes through the nose." },
 };
+/** Every item is answered. Closing the exercise is stored too, and when that fails the learner must see a way on instead of an empty screen. */
+function Over({ block, left, done }: Pick<TaskProps, "block" | "left" | "done">) {
+  const once = useOnce(), [stuck, setStuck] = useState(false);
+  const go = async () => { await done(); setStuck(true); };
+  useEffect(() => { void go(); }, []);
+  if (!stuck) return null;
+  return <Frame block={block} left={left} footer={<Button onClick={() => void once(go)}>Try again</Button>}><div class="stage"><h1 class="h2" tabIndex={-1}>Every answer is saved</h1><p class="muted measure">Mimi could not store that this exercise is finished. Try again to go on.</p></div></Frame>;
+}
 function Pairs({ block, left, done, phase }: TaskProps) {
   const { app } = useKit(), active = app.progress.active!;
   // Planned from the trials before this session, so answering does not reshuffle what is left.
   const plan = useMemo(() => trialPlan(app.progress.trials.filter((t) => t.at < active.startedAt), app.course, `${active.id}.${phase}`), []);
   /** The answered trial. Its position is already stored, but it stays on screen until Next. */ const [held, hold] = useState<number | null>(null);
   const at = held ?? Math.min(active.practicePos, plan.length);
-  useEffect(() => { if (at >= plan.length) void done(); }, [at >= plan.length]);
   const t = plan[at], pair = t && app.course.pairs.find((p) => p.id === t.pairId);
-  if (!t || !pair) return null;
+  if (!t || !pair) return <Over {...{ block, left, done }} />;
   const soon = plan[at + 1];
   return <PairTrial key={at} {...{ block, left, pair }} side={t.side as "a" | "b"} voice={t.voice} n={at + 1} total={plan.length}
     preload={soon ? pairAudio(soon.pairId, soon.side, soon.voice) : undefined}
@@ -105,9 +112,8 @@ function Dictation({ block, left, done, phase }: TaskProps) {
   // Kanji are suggested only for a dialogue that was already read in kanji. In other sentences they would give a meaning away.
   const read = phase === "ear2" ? !!active.replayId : active.dialogueDone || active.dialogueDay === "B", words = useMemo(() => (read ? lexicon(app.course) : undefined), [read]);
   const at = Math.min(active.practicePos, plan.length);
-  useEffect(() => { if (at >= plan.length) void done(); }, [at >= plan.length]);
   const s = plan[at];
-  if (!s) return null;
+  if (!s) return <Over {...{ block, left, done }} />;
   return <DictationItem key={at} block={block} left={left} s={s} words={words} n={at + 1} total={plan.length} preload={plan[at + 1]?.audio}
     onNext={() => (at + 1 >= plan.length ? done() : app.actions.event({ e: "practicePos", pos: at + 1 }))} />;
 }

@@ -78,7 +78,7 @@ function EarCard(p: P) {
   const skip = clip.failed && !ready && <Button variant="secondary" block onClick={() => void c.skip()}>Skip this one without a grade</Button>;
 
   /** Shows what was said and plays it again, so the correction is heard and not only read. */
-  const compare = (r: ReturnType<typeof checkHeard> | null) => { setHeard(r); setHint(""); setAt("recall"); announce(r ? r.message : `It was ${reading}.`); if (r) feedback.answer(r.correct); void clip.play(); };
+  const compare = (r: ReturnType<typeof checkHeard> | null) => { setHeard(r); setHint(""); setAt("recall"); announce(r ? r.message : `It was ${reading}.`); feedback.answer(!!r?.correct); void clip.play(); };
   const submit = (raw: string) => {
     const text = finalKana(raw);
     if (!ready) return setHint("Listen to the word first.");

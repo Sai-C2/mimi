@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { loadRefs } from "../../tools/content/refs-load.ts";
 
-const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const notices = read("public/notices.txt"), { dependencies } = JSON.parse(read("package.json")) as { dependencies: Record<string, string> };
 
 it("ships the licence text of every package in the app, word for word", () => {

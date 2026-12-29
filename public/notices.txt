@@ -16,6 +16,134 @@ Development Group, and are used in conformance with the Group's licence:
 https://www.edrdg.org/edrdg/licence.html
 
 ============================================================
+Recordings of people, file by file
+============================================================
+
+Kanji alive, https://kanjialive.com, CC BY 4.0. Files of kanji-data-media 2.1,
+examples-audio. Woman:
+友達: yuu-tomo_06_d.aac
+泳ぐ: oyo(gu)_06_d.aac
+家: ie_06_g.aac
+寝る: shin-ne(ru)_06_c.aac
+魚: uo_06_j.aac
+映画: (ei)ga_06_a.aac
+交番: ban(gou)_06_d.aac
+後ろ: ushi(ro)_06_f.aac
+中: chuu-naka_06_g.aac
+分かる: fun-wa(keru)_06_k.aac
+安い: yasu(i)_06_f.aac
+小さい: chii(sai)_06_e.aac
+黒い: kuro_06_c.aac
+新しい: atara(shii)_06_i.aac
+始まる: haji(maru)_06_e.aac
+食堂: ta(beru)_06_a.aac
+毎朝: chou-asa_06_e.aac
+飲む: in-no(mu)_06_d.aac
+新聞: atara(shii)_06_a.aac
+荷物: butsu-mono_06_e.aac
+待つ: ma(tsu)_06_d.aac
+名前: na(mae)_06_k.aac
+部屋: oku-ya_06_g.aac
+左: hidari_06_c.aac
+重い: juu-omo(ri)_06_j.aac
+手紙: te_06_e.aac
+本当: a(taru)_06_c.aac
+今晩: (kon)ban_06_a.aac
+一緒: 1_06_e.aac
+難しい: muzuka(shii)_06_j.aac
+言葉: gen-i(u)_06_h.aac
+大丈夫: oo(kii)_06_e.aac
+兄: ani_06_c.aac
+強い: tsuyo(i)_06_g.aac
+雪: setsu-yuki_06_d.aac
+山: yama_06_e.aac
+奥さん: (yama)oku_06_c.aac
+
+Kanji alive, man:
+友達: tatsu-tachi_06_i.aac
+海: kai-umi_06_f.aac
+土曜日: tsuchi_06_a.aac
+起きる: o(kiru)_06_d.aac
+日曜日: you(bi)_06_b.aac
+見る: ken-mi(ru)_06_f.aac
+食べる: ta(beru)_06_j.aac
+近く: chika(ku)_06_f.aac
+駅: (kaku)eki_06_a.aac
+交番: maji(waru)_06_b.aac
+地図: chi(kyuu)_06_c.aac
+高い: taka(i)_06_f.aac
+大きい: oo(kii)_06_i.aac
+軽い: karu(i)_06_i.aac
+少し: suko(shi)_06_j.aac
+仕事: shi(goto)_06_b.aac
+終わる: o(waru)_06_e.aac
+帰る: ki-kae(ru)_06_d.aac
+入る: hai(ru)_06_j.aac
+走る: sou-hashi(ru)_06_f.aac
+食堂: (shoku)dou_06_a.aac
+電車: den(wa)_06_g.aac
+来る: rai-ku(ru)_06_h.aac
+買う: bai-ka(u)_06_d.aac
+書く: sho-ka(ku)_06_j.aac
+名前: mae_06_f.aac
+置く: chi-o(ku)_06_g.aac
+曲がる: ma(garu)_06_h.aac
+右: migi_06_d.aac
+言う: gen-i(u)_06_g.aac
+番号: (ban)gou_06_a.aac
+電話: den(wa)_06_c.aac
+面白い: men-omote_06_h.aac
+忙しい: isoga(shii)_06_c.aac
+子供: kyou-sona(eru)_06_h.aac
+弱い: yowa(i)_06_e.aac
+毎日: goto_06_b.aac
+車: kuruma_06_f.aac
+
+Tofugu and WaniKani, https://github.com/tofugu/japanese-vocabulary-pronunciation-audio,
+CC BY-SA 4.0. Man, the mono files only:
+海: 海【うみ】
+家: 家【いえ】
+魚: 魚【さかな】
+見る: 見る【みる】
+食べる: 食べる【たべる】
+行く: 行く【いく】
+駅: 駅【えき】
+中: 中【なか】
+地図: 地図【ちず】
+分かる: 分かる【わかる】
+高い: 高い【たかい】
+安い: 安い【やすい】
+大きい: 大きい【おおきい】
+小さい: 小さい【ちいさい】
+色: 色【いろ】
+少し: 少し【すこし】
+入る: 入る【はいる】
+走る: 走る【はしる】
+電車: 電車【でんしゃ】
+来る: 来る【くる】
+大変: 大変【たいへん】
+買う: 買う【かう】
+勉強: 勉強【べんきょう】
+予約: 予約【よやく】
+曲がる: 曲がる【まがる】
+右: 右【みぎ】
+左: 左【ひだり】
+言う: 言う【いう】
+番号: 番号【ばんごう】
+電話: 電話【でんわ】
+手紙: 手紙【てがみ】
+昨日: 昨日【きのう】
+兄: 兄【あに】
+強い: 強い【つよい】
+弱い: 弱い【よわい】
+毎日: 毎日【まいにち】
+車: 車【くるま】
+雪: 雪【ゆき】
+山: 山【やま】
+
+Mimi cut the silence, set all to one loudness and saved them again as MP3 at 24 kHz.
+
+============================================================
 Preact 11.3.0
 The screens. https://preactjs.com/
 ============================================================

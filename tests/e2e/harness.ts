@@ -112,7 +112,7 @@ export async function noKanji(page: Page, where: string) { const t = await every
 export async function noAnswer(page: Page, where: string, answers: string[] = []) {
   const t = await everythingOnPage(page);
   ok(!JA.test(t), `Japanese text before the answer in ${where}: ${t.match(new RegExp(`.{0,30}${JA.source}.{0,30}`, "u"))?.[0]}`);
-  for (const a of answers) ok(!t.toLowerCase().includes(a.toLowerCase()), `The answer “${a}” is on the page in ${where}`);
+  for (const a of answers) ok(!new RegExp(`(?<![a-z])${a.replace(/[^\w\s]/g, "\\$&")}(?![a-z])`, "i").test(t), `The answer “${a}” is on the page in ${where}`);
 }
 
 /** Names, target size, focus order and page structure for whatever is on screen. */

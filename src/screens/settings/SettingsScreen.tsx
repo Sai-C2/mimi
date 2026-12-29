@@ -67,9 +67,10 @@ const ANSWER: Record<UpdateCheck, string> = {
   failed: "Mimi could not check for updates. Check your connection, then try again.",
 };
 /** "Ready offline" says nothing about being up to date, so the two have a line each. */
-function Update({ ready }: { ready: boolean }) {
+function Update({ ready, trouble }: { ready: boolean; /** The last try to fetch a new version failed. */ trouble: boolean }) {
   const [said, setSaid] = useState<UpdateCheck | "busy" | null>(null), once = useOnce();
-  const now = ready ? "ready" : said;
+  // While the download has failed, its own message says so. "Downloading" beside it would be wrong.
+  const now = ready ? "ready" : trouble && said === "downloading" ? null : said;
   return (
     <>
       <div class="rows"><button type="button" class="act" aria-disabled={said === "busy"} onClick={() => once(async () => { setSaid("busy"); setSaid(await checkForUpdate()); })}><Icon name="replay" /><span class="grow">{said === "busy" ? "Checking" : "Check for updates"}</span></button></div>
@@ -93,7 +94,7 @@ function Offline({ app }: { app: App }) {
       {o.status === "unsupported" && <p class="note warn small" role="alert">This browser can't store the course. Open Mimi from its Home Screen icon.</p>}
       {(o.status === "downloading" || (o.status === "ready" && !o.updateReady)) && o.error && <p class="note small" role="status">{o.error}</p>}
       {o.status === "ready" && <p class="small muted">Everything is stored, so you can study in airplane mode.</p>}
-      {o.status !== "unsupported" && <Update ready={o.updateReady} />}
+      {o.status !== "unsupported" && <Update ready={o.updateReady} trouble={!!o.error} />}
     </section>
   );
 }

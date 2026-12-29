@@ -67,7 +67,7 @@
 /* keyboard open: same order, less air */
 .kb .screen-body { gap: var(--s3); padding-top: var(--s1); padding-bottom: calc(var(--kb, 0px) + var(--s5)); }
 .kb .target.big { font-size: clamp(2.6rem, 13vw, 3.2rem); } .kb .field { min-height: 52px; } .kb .kana-form .btn { min-height: 48px; } .kb .correction { gap: 2px; } .kb .correction + .kana-form label { position: absolute; clip-path: inset(50%); }
-.kb .pair-play .play { --d: 60px; width: calc(var(--d) * 1.576); } .kb .pair-play .play-label { display: none; } .kb .once-more { display: none; }
+.kb .pair-play .play { --d: 60px; width: calc(var(--d) * 1.576); } .kb .pair-play .play-label { display: none; } .tight .once-more { display: none; }
 
 /* ── Speaking ── */
 .saying .say-stage { display: flex; justify-content: center; margin-block: auto; }

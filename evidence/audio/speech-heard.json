@@ -1,0 +1,2304 @@
+{
+"check-hello.flac": {
+"sha256": "a1e3c9d50c5f2b3b2cd8e51727b0bab9c0f8c752e42d2c43db33dc8405f26b50",
+"kana": "こんにちは",
+"heard": "こんにちは",
+"said": "ごんにち は",
+"off": 1
+},
+"example-w001.flac": {
+"sha256": "9997681669ab5b21aa0ee37e6df3c3eeb065bc383cc352125866b1f5411652cd",
+"kana": "ともだちと えいがを みます。",
+"heard": "友達と映画を見ます",
+"said": "ともだち と えいが を けん ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w002.flac": {
+"sha256": "57abfa434fa441a73e417c87fd2360cdfd4cc7467a5c7b269ed64772a909cd83",
+"kana": "にちようびに うみへ いきます。",
+"heard": "日曜日に海へ行きます",
+"said": "にちよう にち に うみ へ いき ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w003.flac": {
+"sha256": "83692e2740d1c833fbf3b5b6317686579902c3eb322110f56c582668552377dd",
+"kana": "うみで およぎます。",
+"heard": "海で泳ぎます",
+"said": "うみ で お よぎ ます",
+"off": 0
+},
+"example-w004.flac": {
+"sha256": "68b241ec3527459738d547da6a916a3da3b13b189851de579740c9997a4171ed",
+"kana": "どようびに ともだちと でかけます。",
+"heard": "土曜日に友達と出かけます",
+"said": "どよう にち に ともだち と でかけ ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w005.flac": {
+"sha256": "0ef8059d1e5595fef5f72493b6486973bd17c5e8e4272d68e5cc99ae5d01d896",
+"kana": "なんじに でかけますか。",
+"heard": "何時に出かけますか",
+"said": "なに とき に でかけ ます か",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w006.flac": {
+"sha256": "89df783016ae4f7e25559f6d64428d2689de645d932c9b37d26d148d940136a9",
+"kana": "にちようびは いえに います。",
+"heard": "日曜日は家にいます",
+"said": "にちよう にち は いえ に い ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w007.flac": {
+"sha256": "318c3610d3b4b3b4e11ea8384a68544713dab1540568f28ae02dd2539fe0cbfc",
+"kana": "しちじに おきます。",
+"heard": "7時におきます",
+"said": "ちち とき に おき ます",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w008.flac": {
+"sha256": "38e3d30b34e9c8ce80a67115f51759aa159988781630a4c53bafaaeadba835ae",
+"kana": "じゅういちじに ねます。",
+"heard": "11時に寝ます",
+"said": "じゅう いち とき に ね ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w009.flac": {
+"sha256": "eaf4f1692c28654379520990266df2f0e4340b876b697a2a64d3c4e1855269e1",
+"kana": "レストランで さかなを たべました。",
+"heard": "レストランで魚を食べました",
+"said": "れすとらん で  さかな を たべ まし た",
+"off": 0
+},
+"example-w010.flac": {
+"sha256": "d8ef779619cdead395745e0f8d1587359b6e84d2cd27cdff9dd38f31f6e35d8d",
+"kana": "さかなを たべますか。",
+"heard": "魚を食べますか",
+"said": "ざかな を たべ ます か",
+"off": 1
+},
+"example-w011.flac": {
+"sha256": "5cff345e724cd4b01f6fdef2cf6d8ca48d25344c737a689e2ba7a239ba57b9cc",
+"kana": "いえで えいがを みました。",
+"heard": "家で映画を見ました",
+"said": "いえ で えいが を けん まし た",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w012.flac": {
+"sha256": "d8d20807e4ceab831a8ab66e2b53e3f98309136adc80d6c42fb42ee8d24c34db",
+"kana": "にちようびも しごとですか。",
+"heard": "日曜日も仕事ですか",
+"said": "にちよう にち も しごと です か",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w013.flac": {
+"sha256": "5a9ae13c02a73fcee4525668dd52d26c38428e8300f3c1b91855431f62f62825",
+"kana": "テレビを みますか。",
+"heard": "テレビを見ますか",
+"said": "てれび を けん ます か",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w014.flac": {
+"sha256": "d98f7207ce80a597d67780db3a7794d5e2c234cdd88a05b52b5d9af155d224cd",
+"kana": "なにを たべますか。",
+"heard": "何を食べますか",
+"said": "なに を たべ ます か",
+"off": 0
+},
+"example-w015.flac": {
+"sha256": "a8882d5134703b1e2f52015cc9ba637911dd76655f005c51660e7960a30110e0",
+"kana": "えきへ いきます。",
+"heard": "駅へ行きます",
+"said": "えき へ いき ます",
+"off": 0
+},
+"example-w016.flac": {
+"sha256": "29fd23f51167926a34c7c78f6c09fc6eb9df2c0335ab25a538882e0bedd37b2e",
+"kana": "いえの ちかくに えきが あります。",
+"heard": "家の近くに駅があります",
+"said": "いえ の ちかく に えき が あり ます",
+"off": 0
+},
+"example-w017.flac": {
+"sha256": "4be8236ae06fa0d54b96ce1cf1de9bcb8acc7c684652d1f1693f81a795e45280",
+"kana": "えきは どこですか。",
+"heard": "駅はどこですか",
+"said": "えき は どこ です か",
+"off": 0
+},
+"example-w018.flac": {
+"sha256": "9bac940bf2ef37cba109975eead2c7a7b830004e19a03d00188e4e70855c7759",
+"kana": "えきの なかに エーティーエムが あります。",
+"heard": "駅の中にがあります",
+"said": "えき の なか に えーてぃー えむ が あり ます",
+"off": 0
+},
+"example-w019.flac": {
+"sha256": "c5270040e016080c9ccefcaef169d77cf4b490fdb4d1272e0899b78745192228",
+"kana": "ちかくに デパートは ありますか。",
+"heard": "近くにデパートはありますか",
+"said": "ちかく に でぱーと は あり ます か",
+"off": 0
+},
+"example-w020.flac": {
+"sha256": "93c369ddc804cdc7c547eaf5ce70fed04a696e66aa50c74dd4d72296fd4e1e2f",
+"kana": "いえに ねこが います。",
+"heard": "家に猫がいます",
+"said": "いえ に ねこ が い ます",
+"off": 0
+},
+"example-w021.flac": {
+"sha256": "3933bf71a7efd630e0da1a8213eecbe99a8c454527c41c5efdd3d37b77e87a86",
+"kana": "えきの まえに こうばんが あります。",
+"heard": "駅の前に降番があります",
+"said": "えき の まえ に こうばん が あり ます",
+"off": 0
+},
+"example-w022.flac": {
+"sha256": "ecf4c6bd14a0948bfb9bd8e5c1dfd7fdb105e90b746c6060865f783c45aa5b4f",
+"kana": "こうばんに おまわりさんが います。",
+"heard": "交番におまわりさんがいます",
+"said": "ごうばん に お まがり さん が い ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w023.flac": {
+"sha256": "9a3cdd801ee55d2084fe97c55fc54c97fdfce2d425c126cb77329eae19607cbe",
+"kana": "ぎんこうは デパートの うしろに あります。",
+"heard": "銀行はデパートの後ろにあります",
+"said": "ぎんこう は  でぱーと の うしろ に あり ます",
+"off": 0
+},
+"example-w024.flac": {
+"sha256": "0cae5d23298844255c3a9119dc88abfd3eb27ace145c6f001a141966de404f43",
+"kana": "かばんの なかに ほんが あります。",
+"heard": "カバンの中に本があります",
+"said": "かばん の なか に ほん が あり ます",
+"off": 0
+},
+"example-w025.flac": {
+"sha256": "1f7d6f3e9bc2fc6822768b0138e5bc73f071a85d5efb0548b7ff2fde67430665",
+"kana": "デパートで かばんを かいました。",
+"heard": "デパートでカバンを買いました",
+"said": "でぱーと で かばん を かい まし た",
+"off": 0
+},
+"example-w026.flac": {
+"sha256": "5301e75d5a7db740ba4f407483aed0455932bc536a4fe422b67db99d40321227",
+"kana": "ちずは どこに ありますか。",
+"heard": "地図はどこにありますか",
+"said": "ちず は どこ に あり ます か",
+"off": 0
+},
+"example-w027.flac": {
+"sha256": "3ca7ac9787cc335d87b34232a1c091dcd96ce4217112b88ef6688403d37da3cb",
+"kana": "はい、わかりました。",
+"heard": "はいわかりました",
+"said": "はい  わかり まし た",
+"off": 0
+},
+"example-w028.flac": {
+"sha256": "14aaa54d5091f2c4f2ce38c3c1f9848b5beb27d8657d8d49e257c6a677dca015",
+"kana": "トイレは どこに ありますか。",
+"heard": "トイレはどこにありますか",
+"said": "といれ は どこ に あり ます か",
+"off": 0
+},
+"example-w029.flac": {
+"sha256": "75f276b00a181002dd5aea97944890814a89e19cbc2d1e1e201741e5d6a5da19",
+"kana": "この かばんは たかいです。",
+"heard": "このカバンは高いです",
+"said": "この かばん は たかい です",
+"off": 0
+},
+"example-w030.flac": {
+"sha256": "9c52532db5d19a3cc5b98fec7b579ae888e5270064923a42e3cab16a11b7bcf1",
+"kana": "えきの まえに やすい みせが あります。",
+"heard": "駅の前に安い店があります",
+"said": "えき の まえ に やすい みせ が あり ます",
+"off": 0
+},
+"example-w031.flac": {
+"sha256": "fd95810c90dd2cee007481a80160ef5b6dbd81af3e45b459b58e2109569a3723",
+"kana": "おおきい さかなですね。",
+"heard": "大きい魚ですね",
+"said": "おおきい さかな です ね",
+"off": 0
+},
+"example-w032.flac": {
+"sha256": "d0f98490d7ab1deee4fe0490793b8f3dda4f3c1a1b251e5f00d91f6c165417b4",
+"kana": "ちいさい かばんを かいました。",
+"heard": "小さいカバンを買いました",
+"said": "ちいさい かばん を かい まし た",
+"off": 0
+},
+"example-w033.flac": {
+"sha256": "eb5f9c3b73913fd36627664b70cbbe4c1b03eddd3c91e84fd99beecef0df10f5",
+"kana": "この かばんは とても かるいです。",
+"heard": "このカバンはとても軽いです",
+"said": "この かばん は  とても かるい です",
+"off": 0
+},
+"example-w034.flac": {
+"sha256": "47fd0326ef701ebdbb87d3d364c0cb077b1ae8e7b2c5041ee79b79ed75c088d1",
+"kana": "これは わたしの かばんです。",
+"heard": "これは私のカバンです",
+"said": "これ は  わたし の かばん です",
+"off": 0
+},
+"example-w035.flac": {
+"sha256": "0c7360511cb4a4ef3bc88c42f625e8b488313e57d317dbe595ec251154113d0b",
+"kana": "くろい かばんは ありますか。",
+"heard": "黒いカバンはありますか",
+"said": "くろい かばん は あり ます か",
+"off": 0
+},
+"example-w036.flac": {
+"sha256": "3261b90e089613e4bf3c87be58bbcb945d2172fc6a675ec6a9d2fbc587065358",
+"kana": "どんな いろが すきですか。",
+"heard": "どんな色が好きですか",
+"said": "どんな しょく が すき です か",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w037.flac": {
+"sha256": "1eea1aee6bf4639e74e745baa70029b1d1153528401e68c9c8a805e7c345c48d",
+"kana": "じょうぶな かばんですね。",
+"heard": "丈夫なカバンですね",
+"said": "じょうぶ な かばん です ね",
+"off": 0
+},
+"example-w038.flac": {
+"sha256": "7289a2baf748e12328885c1b5ac42aef70ab02504cca0418cf0c496acd8786e8",
+"kana": "きれいな うみですね。",
+"heard": "綺麗な海ですね",
+"said": "きれい な うみ です ね",
+"off": 0
+},
+"example-w039.flac": {
+"sha256": "6ffde1237e86cdd7b6c5f76370cc4ca075209a1bd9ca8bc63ec3a1c388b5549c",
+"kana": "すこし たかいですね。",
+"heard": "少し高いですね",
+"said": "すこし たがい です ね",
+"off": 1
+},
+"example-w040.flac": {
+"sha256": "769ea0b70ce1b72c3b078cf40a3e8ab478e194ac287805a0d6f6a7ec554e73b5",
+"kana": "しずかな みせですね。",
+"heard": "静かな店ですね",
+"said": "しずか な みせ です ね",
+"off": 0
+},
+"example-w041.flac": {
+"sha256": "3389cac94fb4908efe2759fecdd2d5058813bbc39fa979dc4ec08aed20927dd7",
+"kana": "あたらしい えいがを みました。",
+"heard": "新しい映画を見ました",
+"said": "あたらしい えいが を けん まし た",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w042.flac": {
+"sha256": "3266b9b4ab28731bf1f1bc308514fbcdd706c23a9981965a65134c8c1ce3cc81",
+"kana": "しごとは ごじに おわります。",
+"heard": "仕事は5時に終わります",
+"said": "しごと は ご とき に おわり ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w043.flac": {
+"sha256": "d87aa37b50159f1e7b45e0dad055dd9c0c4f8b56ff76bd87cde5f477ff33aaec",
+"kana": "えいがは なんじに はじまりますか。",
+"heard": "映画は何時に始まりますか",
+"said": "えいが は なに とき に はじまり ます か",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w044.flac": {
+"sha256": "88d074ec61de57d04defef8c29be71aa49c6df37f4dd5e7ecfa7b4f1542d650c",
+"kana": "しごとは なんじに おわりますか。",
+"heard": "仕事は何時に終わりますか",
+"said": "しごと は なに とき に おわり ます か",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w045.flac": {
+"sha256": "bd70ad85d4861b0f05b02e199a4a633508039126be58167d4df58f9c3e65fed5",
+"kana": "ろくじに いえへ かえります。",
+"heard": "6時に家へ帰ります",
+"said": "ろく し に いえ へ かえり ます",
+"off": 1
+},
+"example-w046.flac": {
+"sha256": "38dff30fc5119809f91ea607ac1345fc023bfeac42042673589654f382264c36",
+"kana": "この みせに はいりますか。",
+"heard": "この店に入りますか",
+"said": "この みせ に いり ます か",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w047.flac": {
+"sha256": "5ae3aa12e1d249a3c1fe6af63c4df2cf2cd698ef8f8fb96e3f5566c03c3a1ce6",
+"kana": "まいあさ こうえんで はしります。",
+"heard": "毎朝公園で走ります",
+"said": "まいあさ こうえん で はしり ます",
+"off": 0
+},
+"example-w048.flac": {
+"sha256": "2f023813a6d6fabc466717233f6e8d8e3fb523967be290e2153d13511d9cd6b0",
+"kana": "ひるごはんは なにを たべますか。",
+"heard": "昼ご飯んは何を食べますか",
+"said": "ひるごはん は なに を たべ ます か",
+"off": 0
+},
+"example-w049.flac": {
+"sha256": "68355410ce65d260bcece521edce8f90b40204032cfdeaa74c23bd0f07c6c26b",
+"kana": "しょくどうで カレーを たべました。",
+"heard": "食堂でカレーを食べました",
+"said": "しょくどう で かれい を たべ まし た",
+"off": 0
+},
+"example-w050.flac": {
+"sha256": "1308299fc9a6b03af7ee2d7554c3be83510e4795803559081927bcd469f1a320",
+"kana": "でんしゃで かえります。",
+"heard": "電車で帰ります",
+"said": "でんしゃ で かえり ます",
+"off": 0
+},
+"example-w051.flac": {
+"sha256": "318cce3bf9aac8f190a8b147c044faa612afab871f4341d2a62b8ac8d4678d9b",
+"kana": "ともだちが いえに きます。",
+"heard": "友達が家に来ます",
+"said": "ともだち が いえ に らい ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w052.flac": {
+"sha256": "e30a36c240db3bfdd71aaa84d7c85175c12e7c313e3a06d43de229029341df8a",
+"kana": "まいあさ コーヒーを のみます。",
+"heard": "毎朝コーヒーを飲みます",
+"said": "まいあさ こーひー を のみ ます",
+"off": 0
+},
+"example-w053.flac": {
+"sha256": "d4dca4e548cdfe9f6df7f9386281a286206b8ef575fb6dcba63cbf4551d81647",
+"kana": "しごとは たいへんですか。",
+"heard": "仕事は大変ですか",
+"said": "しごと は たいへん です か",
+"off": 0
+},
+"example-w054.flac": {
+"sha256": "f59452e65f17937fe547fb8b3566f98c67b882273d0c42e53de35c433acb51a9",
+"kana": "ひるごはんは カレーです。",
+"heard": "昼ご飯んはカレーです",
+"said": "ひるごはん は かれー です",
+"off": 0
+},
+"example-w055.flac": {
+"sha256": "fbe69b06891054dd2d48795d03afefc4e4595123c5471b052bb032f04d62da9f",
+"kana": "えきで きっぷを かいます。",
+"heard": "駅で切符を買います",
+"said": "えき で きっぷ を かい ます",
+"off": 0
+},
+"example-w056.flac": {
+"sha256": "0e0d395c7e8d78e16f2cbdc4eebe92db6ebc07210054f48939da29becae1edd2",
+"kana": "みずを のみますか。",
+"heard": "水を飲みますか",
+"said": "みず を のみ ます か",
+"off": 0
+},
+"example-w057.flac": {
+"sha256": "fe76f6b3d8f35b57119b3a4e9c0b2ab89c2f02753e7c3821d2f141f45c5cb542",
+"kana": "コーヒーを ふたつ ください。",
+"heard": "コーヒーを2つください",
+"said": "こーひー を ふた つ ください",
+"off": 0
+},
+"example-w058.flac": {
+"sha256": "6c4d199d3ac88fe0a4b90037601868319b24146260f83bed603470cc343b69b0",
+"kana": "まいにち にほんごを べんきょうします。",
+"heard": "毎日日本語を勉強します",
+"said": "まいにち にっぽん ご を べんきょう し ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w059.flac": {
+"sha256": "d66c31e7f1e8aeee7aee99f58cb1000ee18b4e5375f4b742b034f8258468e8bf",
+"kana": "まいあさ しんぶんを よみます。",
+"heard": "毎朝新聞を読みます",
+"said": "まいあさ しんぶん を よみ ます",
+"off": 0
+},
+"example-w060.flac": {
+"sha256": "8f8cf34ba01425c644ec05e43fbef8441dda80cdd303465b0e0fac34011f410a",
+"kana": "ホテルを よやくしました。",
+"heard": "ホテルを予約しました",
+"said": "ほてる を よやく し まし た",
+"off": 0
+},
+"example-w061.flac": {
+"sha256": "91f3fbc6020cada21f51c8743fdbd81a6ef0649397eb77d1d1d94e1f0b49aa1f",
+"kana": "にもつは ここに おいて ください。",
+"heard": "荷物はここに置いてください",
+"said": "にもつ は ここ に おい て ください",
+"off": 0
+},
+"example-w062.flac": {
+"sha256": "c87a974bd80783a12220a6be1e3133de89eeebbcea539de806a6c21095be9325",
+"kana": "ちょっと まって ください。",
+"heard": "ちょっと待ってください",
+"said": "ちょっと まっ て ください",
+"off": 0
+},
+"example-w063.flac": {
+"sha256": "8adb6517ba05383151f65e66c00f710d2021336fcf07ab2003bd974b9b8f22d2",
+"kana": "ここに なまえを かいて ください。",
+"heard": "ここに名前を書いてください",
+"said": "ここ に なまえ を かい て ください",
+"off": 0
+},
+"example-w064.flac": {
+"sha256": "4b77597e67416a4e5f2b395ef524bd13a30958266e085702bad4e6cc97c0db7d",
+"kana": "ともだちの なまえは たなかです。",
+"heard": "友達の名前は田中です",
+"said": "ともだち の なまえ は たなか です",
+"off": 0
+},
+"example-w065.flac": {
+"sha256": "589b8c8b766c91a0016109497b07ebd2340ddaafe10e2d38c96de6c34de5052b",
+"kana": "へやは にかいです。",
+"heard": "部屋は2階です",
+"said": "へや は に かい です",
+"off": 0
+},
+"example-w066.flac": {
+"sha256": "65db9d74f5a5cd26e9bca2a751104309ac4e37aaf3f63ccc936c59565bc9e0bb",
+"kana": "かばんを そこに おいて ください。",
+"heard": "カバンを底こに置いてください",
+"said": "かばん を そこ に おい て ください",
+"off": 0
+},
+"example-w067.flac": {
+"sha256": "7d4a1e1076de37949dd3e10ac764bc8a009529d69d3eb28b0e05194f8623285a",
+"kana": "えきの まえで みぎに まがって ください。",
+"heard": "駅の前で右に曲がってください",
+"said": "えき の まえ で みり に まなっ て ください",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w068.flac": {
+"sha256": "39156e3d43b3992a607e979b9a80f62550571fb50dd2aa6e1ab992bdb529aab5",
+"kana": "この みちを まっすぐ いって ください。",
+"heard": "この道をまっすぐ行ってください",
+"said": "この みち を まっせぐ いっっ て ください",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w069.flac": {
+"sha256": "0b91e604a29195a03ebddb72fea9cc1e7d075aa19843ec74b72953017bc11a93",
+"kana": "みぎを みて ください。",
+"heard": "右を見てください",
+"said": "みぎ を けん て ください",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w070.flac": {
+"sha256": "7e2d40b14344a7f3bd46cdd9abb3e35af0b5ea187956b898d876c0ae51b7a85b",
+"kana": "トイレは ひだりに あります。",
+"heard": "トイレは左にあります",
+"said": "といれ は ひだり に あり ます",
+"off": 0
+},
+"example-w071.flac": {
+"sha256": "42342cd7884779fbabeee38f4f2649b2bcac51c3e09831b61061a8dbfeeda639",
+"kana": "へやの かぎは どこですか。",
+"heard": "部屋の鍵はどこですか",
+"said": "へや の かに は どこ です か",
+"off": 1
+},
+"example-w072.flac": {
+"sha256": "9e4af116d95d5c73bb1a1769781be14104c4a57a9479b5bf59948c306f9f379c",
+"kana": "もう いちど いって ください。",
+"heard": "もう一度言ってください",
+"said": "もう いち ど いっっ て ください",
+"off": 1
+},
+"example-w073.flac": {
+"sha256": "7a14871645dcf65f01e5b41a67d6579482b710f102b7d4a8721eca8d1c677c1e",
+"kana": "この にもつは とても おもいです。",
+"heard": "この荷物はとても重いです",
+"said": "この にもつ は とても おもい です",
+"off": 0
+},
+"example-w074.flac": {
+"sha256": "7c6e98f32e742815fcff63a812aa467572712b19243b4330b81732144c820721",
+"kana": "へやの ばんごうを かいて ください。",
+"heard": "部屋の番号を書いてください",
+"said": "へや の ばんごう を かい て ください",
+"off": 0
+},
+"example-w075.flac": {
+"sha256": "beceb8263d7f168b85183e0a956c9f8e2ac2b2e41b9eaf24aa15f1c129d9286a",
+"kana": "ホテルに でんわして ください。",
+"heard": "ホテルに電話してください",
+"said": "ほてる に でんわ し て ください",
+"off": 0
+},
+"example-w076.flac": {
+"sha256": "f1cd7365e34466fec752ee428ef4b314a8e9e75a1479ddb35ce70ab301a5c82f",
+"kana": "エレベーターは どこに ありますか。",
+"heard": "エレベーターはどこにありますか",
+"said": "えれべーたー は どこ に あり ます か",
+"off": 0
+},
+"example-w077.flac": {
+"sha256": "77e5a7abc37b0534670352e677d3b9b4972f438c3c795da0a672169b707bb24a",
+"kana": "タクシーを よんで ください。",
+"heard": "タクシーを呼んでください",
+"said": "たくしー を よん で ください",
+"off": 0
+},
+"example-w078.flac": {
+"sha256": "10a27d73baa2e1533dae9ad0f15119f5f0cd23c289e00e4b31023e5df4dabcfe",
+"kana": "ともだちに てがみを かきました。",
+"heard": "友達に手紙を書きました",
+"said": "ともだち に てがみ を かき まし た",
+"off": 0
+},
+"example-w079.flac": {
+"sha256": "b189dbbe3e836b732e54d51493e00b1fb8895b2289130cf7e5e06e2fbd3ca8aa",
+"kana": "きのう、アニメを みた。",
+"heard": "昨日アニメを見た",
+"said": "きのう  あにめ を けん た",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w080.flac": {
+"sha256": "eee2214f8ffa5af6fd1aaa3e801c0fac97a4e1c2dcf2c921efc8f2b1fbcf7803",
+"kana": "この アニメ、おもしろい？",
+"heard": "このアニメ面白い",
+"said": "こ の あにめ  おもしろい",
+"off": 0
+},
+"example-w081.flac": {
+"sha256": "b763ec53c0aef7ece2a9f805db697013a2906c53d9814c2a8ff7a869fca81c43",
+"kana": "それは ほんとう？",
+"heard": "それは本当",
+"said": "それ は ほんと",
+"off": 0
+},
+"example-w082.flac": {
+"sha256": "49e8a72847147a7bd15a8b4def97bfce2322bb4c47cb7d65b617371226a525d7",
+"kana": "きょうは いそがしい？",
+"heard": "今日は忙しい",
+"said": "きょう は いずましい",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w083.flac": {
+"sha256": "0e168890b9beb3ff2975ef2fdd6a2cdb8ea462b2ec07d9af44d9c5304c48249b",
+"kana": "こんばん、なにを たべる？",
+"heard": "今晩何を食べる",
+"said": "ごんばん  なに を たべる",
+"off": 1
+},
+"example-w084.flac": {
+"sha256": "e6a1568d194fe60f21f194b9b6a61d7fae40f124d9ff30759480c7d8c3c0cb36",
+"kana": "いっしょに かえる？",
+"heard": "一緒に帰る",
+"said": "いっしょ に かえる",
+"off": 0
+},
+"example-w085.flac": {
+"sha256": "4140b90226c4175495164c84fe7ebbf1635fbed6c2ccf6f04a299727e5f6f290",
+"kana": "にほんごは むずかしい？",
+"heard": "日本語は難しい",
+"said": "にっぽん ご は むずかしい",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w086.flac": {
+"sha256": "5c885cef80fcb1a45dd78137d375b2fe4ef5e04365c24e94530d7b000930c555",
+"kana": "この ことば、わかる？",
+"heard": "この言葉わかる",
+"said": "ご の ことば  わかる",
+"off": 1
+},
+"example-w087.flac": {
+"sha256": "3180194824747c99a565cc4d1dd0fa76483de5e9be507dca7f8674767447241c",
+"kana": "だいじょうぶ？ すこし やすむ？",
+"heard": "大丈夫少し休む",
+"said": "だいじょう ぶ  すこし やすむ",
+"off": 0
+},
+"example-w088.flac": {
+"sha256": "aeade9e0627423a325f51915d4f4f09b5b29dcfd24f4d835c7cf7c84419c072b",
+"kana": "こどもの ほんを かった。",
+"heard": "子供の本を買った",
+"said": "こども の ほん を かっ た",
+"off": 0
+},
+"example-w089.flac": {
+"sha256": "53808817566a51e8beb4b153d9f234b3a5d90c86a5d6225c4fbc21fe3a2ac1c0",
+"kana": "きのうは なにを した？",
+"heard": "昨日は何をした",
+"said": "きのう は なに を し た",
+"off": 0
+},
+"example-w090.flac": {
+"sha256": "8b41e5aad3164be8588f2db42c7964e1123d2bd282c4fcd57b17a2ad1c64ac8a",
+"kana": "おとうとは ゲームを して いる。",
+"heard": "弟はゲームをしている",
+"said": "おとうと は げーむ を し て いる",
+"off": 0
+},
+"example-w091.flac": {
+"sha256": "fe218370ce07b984fb59afcd77b4f0291d9a4500c09d797ea81d76c0ac0fb83b",
+"kana": "あには ぎんこうで はたらいて いる。",
+"heard": "兄は銀行で働いている",
+"said": "あに は ぎんこう で はたらい て いる",
+"off": 0
+},
+"example-w092.flac": {
+"sha256": "89586fa2149955a66feca9267e4b844ca7206b4a17bd9f692f7aab9d79bec905",
+"kana": "あには ゲームが とても つよい。",
+"heard": "兄はゲームがとても強い",
+"said": "あに は げーむ が とても しい",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w093.flac": {
+"sha256": "ce0a08b6a4a623048ef30e5bd2a4d81dbab04fa6304ac2e0f8ed9b74be52b5f5",
+"kana": "わたしは おさけに よわい。",
+"heard": "私はお酒に弱い",
+"said": "わたし は お さけ に よわい",
+"off": 0
+},
+"example-w094.flac": {
+"sha256": "316a7ba92a935256aa5d001fe2468170a76647ed4d756238c05ecff55f513d49",
+"kana": "まいにち ゲームを して いる。",
+"heard": "毎日ゲームをしている",
+"said": "まいにち げーむ を し て いる",
+"off": 0
+},
+"example-w095.flac": {
+"sha256": "b2b996eaee3cb2339d475b431460d7c1979b7eae70b03981c2e64b7c51aa5a07",
+"kana": "いま、にほんごを れんしゅうして いる。",
+"heard": "今日本語を練習している",
+"said": "いま  にっぽん ご を れんしゅう し て いる",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w096.flac": {
+"sha256": "f572a1129d0bbe49191fe95a1146d66fc313bc1b87e94c071f03b9a6aed45b29",
+"kana": "あには くるまを あらって いる。",
+"heard": "兄は車を洗っている",
+"said": "あに は くるま を わらっ て いる",
+"off": 1
+},
+"example-w097.flac": {
+"sha256": "38532099f76cd77ffe753815cf96c225cf17d912f85d5327bb9d34936b368c94",
+"kana": "そとは ゆきが ふって いる。",
+"heard": "外は雪が降っている",
+"said": "そと は ゆぎ が ふっ て いる",
+"off": 1
+},
+"example-w098.flac": {
+"sha256": "80854107b87ad5237a222476bfe484636026d8b4d5c147ebfcc18c3f47c16652",
+"kana": "やまの しゃしんを みて いる。",
+"heard": "山の写真を見ている",
+"said": "やま の しゃしん を けん て いる",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"example-w099.flac": {
+"sha256": "c8806c41d1792d6b8e955c6c3e38cf172952f4430e74d7bc5ac678d3d69285ac",
+"kana": "あには けっこんして いる。",
+"heard": "兄は結婚している",
+"said": "あに は けっこん し て いる",
+"off": 0
+},
+"example-w100.flac": {
+"sha256": "bf5727b6e3f1af78a854606896ccc1956586836c62ce722fa8c1c4f755def173",
+"kana": "おくさんは いま、なにを して いる？",
+"heard": "奥さんは今何をしている",
+"said": "おく さん は いま  なに を し て いる",
+"off": 0
+},
+"gap-d1-0.flac": {
+"sha256": "086574696c3e82f6b754fb9034e2337fba62a09c7d91ea02ecd1b505f9f901e3",
+"kana": "ともだちと うみへ いきます。",
+"heard": "友達と海へ行きます",
+"said": "ともだち と うみ へ いき ます",
+"off": 0
+},
+"gap-d1-1.flac": {
+"sha256": "8f6d8c81b18d36188ad155eb24566cca8d2abc0d2128a5df023d68601fb93438",
+"kana": "うみで およぎます。",
+"heard": "海で泳ぎます",
+"said": "うみ で およぎ ます",
+"off": 0
+},
+"gap-d1-3.flac": {
+"sha256": "0bb3b01bb3c393796bdcd76981e8d17bdc6a00ba0384d259030d227fb73f19a4",
+"kana": "いえで えいがを みます。",
+"heard": "家で映画を見ます",
+"said": "いえ で えいが を けん ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"gap-d1-4.flac": {
+"sha256": "fc91c2280450b773feabf2d0649c9106c9f1b72e81ed19f1549c8074ab92231d",
+"kana": "じゅうじに おきます。",
+"heard": "10時に起きます",
+"said": "じゅう とき に おき ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"gap-d2-0.flac": {
+"sha256": "9c08c117120908ee914cfbc435bd04896b83a27408b7eda60ef574c8c7a519b7",
+"kana": "ちかくに エーティーエムは ありますか。",
+"heard": "近くにはありますか",
+"said": "ちかく に  えいてぃー えむ は はり ます か",
+"off": 1
+},
+"gap-d2-1.flac": {
+"sha256": "c01cc0f4388e95805ce17ab43dd8243a775aa1b2e8c85e46dbdd6bfac051fc18",
+"kana": "こうばんに おまわりさんが いますよ。",
+"heard": "交番におまわりさんがいますよ",
+"said": "こうばん に お まわり さん が い ます よ",
+"off": 0
+},
+"gap-d2-3.flac": {
+"sha256": "f44b160874fc2203252730093ac35514d4a33bc85a1a59bea4f4925fea413d2d",
+"kana": "ちずは ありません。",
+"heard": "地図はありません",
+"said": "ちず は あり ませ ん",
+"off": 0
+},
+"gap-d2-4.flac": {
+"sha256": "092dfb5533c7077c4ab9585719712bdc50fa8b2fc62d26b204caec91fa69f55e",
+"kana": "いえに ねこが います。",
+"heard": "家に猫がいます",
+"said": "いえ に ねこ が い ます",
+"off": 0
+},
+"gap-d3-0.flac": {
+"sha256": "082f44b5355b3624b4c2920ed562d7b80a4b52567e39ee38af2d8e7559b0b38e",
+"kana": "あの くろい かばんは いくらですか。",
+"heard": "あの黒いカバンはいくらですか",
+"said": "あの くろい かばん は  いくら です か",
+"off": 0
+},
+"gap-d3-1.flac": {
+"sha256": "1342db3eecfdcac54f7e48e16bfd72ab56d2f3f9de5ed694d1d7646fb8c39a7c",
+"kana": "じょうぶな かばんですよ。",
+"heard": "丈夫なカバンですよ",
+"said": "じょうぶ な かばん です よ",
+"off": 0
+},
+"gap-d3-2.flac": {
+"sha256": "4f774dc2c04c7a57b3a56e10f402bd8e2f868af2b3fd88e036a4b5ed440b5538",
+"kana": "いいえ、たかくないです。",
+"heard": "いいえ高くないです",
+"said": "いいえ  たかく ない です",
+"off": 0
+},
+"gap-d3-3.flac": {
+"sha256": "cd42b48a895e8e7619a6a27b3d6933c369b4f72ff3e197d40193d98bf3f5c215",
+"kana": "この ちいさい かばんは どうですか。",
+"heard": "この小さいカバンはどうですか",
+"said": "この ちいさい かばん は どう です か",
+"off": 0
+},
+"gap-d3-4.flac": {
+"sha256": "d1b63badc547ff798cbdda9f3a80a1223cdada8f4736aa1edcd3935447111ceb",
+"kana": "しずかな みせですね。",
+"heard": "静かな店ですね",
+"said": "しずか な みす です ね",
+"off": 1
+},
+"gap-d4-0.flac": {
+"sha256": "73a141022b277a527b107d5bb223f92f187ff804057d2f6f8ff5b481b21499d5",
+"kana": "わたしは ろくじに かえります。",
+"heard": "私は6時に帰ります",
+"said": "わたし は ろーく とき に かえり ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"gap-d4-1.flac": {
+"sha256": "359967d73d650d9e21a3c58534eb561f6027a836f56b4d84c90173ca24b3c1e3",
+"kana": "しょくどうに はいります。",
+"heard": "食堂に入ります",
+"said": "しょくどう に いり ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"gap-d4-2.flac": {
+"sha256": "a68852d5fec1e96b7eda0ef3018bbce94a36df84ff0e6ab5082b0547b9a25e7e",
+"kana": "まいあさ はしります。",
+"heard": "毎朝走ります",
+"said": "まいあさ はしり ます",
+"off": 0
+},
+"gap-d4-4.flac": {
+"sha256": "f1042c3ecdaa3c56fe618e02655693f32a41272a7017928c99037fea4bedb098",
+"kana": "でんしゃで きますか。",
+"heard": "電車で来ますか",
+"said": "でんしゃ でき ます か",
+"off": 0
+},
+"gap-d5-0.flac": {
+"sha256": "5306e1e2be0898cceaaf5ac1418fdfc63c746f4a63082467d37b903c1253d4de",
+"kana": "ここに なまえを かいて ください。",
+"heard": "ここに名前を書いてください",
+"said": "ここ に なまえ を かい て ください",
+"off": 0
+},
+"gap-d5-2.flac": {
+"sha256": "d8ee7ece42b539ab83246da65d59048ec3f3b4cb326ce5cbbddaf4f0bb688abd",
+"kana": "まっすぐ いって、みぎです。",
+"heard": "まっすぐ行って右です",
+"said": "まっすぶ いっ て  みぎ です",
+"off": 1
+},
+"gap-d5-4.flac": {
+"sha256": "5e43c3a830da6e1cc453daf2103c507aa56c637d0fff15ff461511c9691b1cf4",
+"kana": "もう いちど いって ください。",
+"heard": "もう一度言ってください",
+"said": "もう いち ど いっっ て ください",
+"off": 1
+},
+"gap-d6-0.flac": {
+"sha256": "3564c4af6d079ef1e11432d3b0ecabfdd765180dec5ef4a7d03c1fa9b7443437",
+"kana": "きのう、アニメを みた？",
+"heard": "昨日アニメを見た",
+"said": "きのう  あにめ を けん た",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"gap-d6-1.flac": {
+"sha256": "1515498c4521a3db7bccd5ab1b31f4ce633df9134696c56ac67697de21206584",
+"kana": "わたしは みなかった。",
+"heard": "私は見なかった",
+"said": "わたし は けん なかっ た",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"gap-d6-2.flac": {
+"sha256": "fab98f492ae4dfcf02ecb049714dbea46a45bdb762391478512e06ae233e9eea",
+"kana": "とても おもしろかった。",
+"heard": "とても面白かった",
+"said": "とても おもしろかっ た",
+"off": 0
+},
+"gap-d6-3.flac": {
+"sha256": "35be6654a992c3e19e540676671c24c1aa2692f710afecd73fd35486cc897456",
+"kana": "こんばん いっしょに みる？",
+"heard": "本番一緒に見る",
+"said": "こんばん いっそ に みる",
+"off": 2,
+"note": "The hiragana recogniser heard こんばん, SenseVoice wrote 本番 or 本晩. Both heard 一緒に見る, one of them as いっそに みる."
+},
+"gap-d6-4.flac": {
+"sha256": "3cfb6ede27c0f73a7faef8ecbd1f27fb9f377b63063fcee3cc861b288aa1e5f8",
+"kana": "だいじょうぶだよ。",
+"heard": "大丈夫だよ",
+"said": "だいじょう ぶ だ よ",
+"off": 0
+},
+"gap-d7-0.flac": {
+"sha256": "9b869ce6dd0f6f5ef4979ed59359f374a5624e381bba622a3d25e11a05b04717",
+"kana": "あにと ゲームを して いるよ。",
+"heard": "兄とゲームをしているよ",
+"said": "あに と げーむ を し て いる よ",
+"off": 0
+},
+"gap-d7-1.flac": {
+"sha256": "7f22e6eea432cef4355c6697d9141f2fd90370629644d0249bf8244160de81fa",
+"kana": "まいにち れんしゅうして いる。",
+"heard": "毎日練習している",
+"said": "まいにち れんしゅう し て いる",
+"off": 0
+},
+"gap-d7-2.flac": {
+"sha256": "418d11eeb576e1965b9d14cca2f12c865b0ed5aa02e88a4a64c4e76600b1002c",
+"kana": "ゆきの やまを はしって いるよ。",
+"heard": "雪の山を走っているよ",
+"said": "ゆき の やま を はしっ て いる よ",
+"off": 0
+},
+"gap-d7-3.flac": {
+"sha256": "b3ad9a92f8a7f8b892f43a7c4780155db1a506c620e9b39c03b8698be6693291",
+"kana": "おにいさんは けっこんして いるよね。",
+"heard": "お兄さんは結婚しているよね",
+"said": "お あに さんま は けっこん し て いる よ ね",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"gap-d7-4.flac": {
+"sha256": "4fc47bd12b9861e07749f8ea7f4968a6092670846d9b9997c2a18128c07bfa9d",
+"kana": "そとは ゆきが ふって いる。",
+"heard": "外は雪が降っている",
+"said": "そと は ゆき が ふっ て いる",
+"off": 0
+},
+"gram-d1-0.flac": {
+"sha256": "58c6497d94203f2213325875474ca061a7092f9a2fc4252825d1b370b261f875",
+"kana": "いえに います。",
+"heard": "家にいます",
+"said": "いえ に い ます",
+"off": 0
+},
+"gram-d2-0.flac": {
+"sha256": "ce2dde7b0fa2e522c13ce32b5400546563a1529fc2f6eca532c9f1633fe37b18",
+"kana": "こうばんが あります。",
+"heard": "交番があります",
+"said": "こうばん が あり ます",
+"off": 0
+},
+"gram-d2-1.flac": {
+"sha256": "a1362966429ebfd1409f8c15a71457e7670cb2c2072d2a6556dceecdc2498f5e",
+"kana": "おまわりさんが います。",
+"heard": "おまりさんがいます",
+"said": "お まわり さん が い ます",
+"off": 0
+},
+"gram-d3-0.flac": {
+"sha256": "42ef21431b5a4b5f1dee521e11a068a7b5b8f792a7608a9c9f4e0f4a1f5e0d07",
+"kana": "おおきい いえ",
+"heard": "大きい家",
+"said": "おおきい いえ",
+"off": 0
+},
+"gram-d3-1.flac": {
+"sha256": "07306d9674f0c958158719924eb071a3cb94ff9cf143939f3a4f907ded2478d1",
+"kana": "しずかな みせ",
+"heard": "静かな店",
+"said": "しずか な みせ",
+"off": 0
+},
+"gram-d4-0.flac": {
+"sha256": "f182b3771ca30e7674350b85f95489af35e38624a86e37aea0957a2fa5d419cd",
+"kana": "まいあさ ろくじに おきます。",
+"heard": "毎朝6時に起きます",
+"said": "まいあさ ろっく とき に おき ます",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"gram-d4-1.flac": {
+"sha256": "8fc867b7ce41fc6f6ba13edb6d6009f8d6ec61a338749f92288701b76e54fbdd",
+"kana": "ろくじに かえります。",
+"heard": "6時に帰ります",
+"said": "ろく とき に かえり ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"gram-d5-0.flac": {
+"sha256": "6ec2783cd0a07fc75524de50ed2204c65bc7c412c1dcd0c8a0dfd73a1db9bbf7",
+"kana": "ちょっと まって ください。",
+"heard": "ちょっと待ってください",
+"said": "ちょっと まっ て ください",
+"off": 0
+},
+"gram-d6-0.flac": {
+"sha256": "85bd3d058c3eb5f12269be2707b24644ef942b63edbb3155229ed971fde105b1",
+"kana": "みますか。",
+"heard": "見ますか",
+"said": "けん ます か",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"gram-d6-1.flac": {
+"sha256": "25a7aa7bee2ba72633d4e8baf4ed6823d8d4b7483700c8e7bbe97ad444196e1e",
+"kana": "みる？",
+"heard": "見る",
+"said": "みる",
+"off": 0
+},
+"gram-d7-0.flac": {
+"sha256": "5b6ae1244c808e7605e7d1e59b9d6ac40a029776bbea95591a2d5c25de7a3665",
+"kana": "いま、はしって いる。",
+"heard": "今走っている",
+"said": "いま  はしっ て いる",
+"off": 0
+},
+"line-d1-0.flac": {
+"sha256": "85226d672d92bbf7abfbeba46c730d18a430253159e8a0cae2e0c2940c014a1a",
+"kana": "リーさん、どようびは どこへ いきますか。",
+"heard": "李ーさん土曜日はどこへ行きますか",
+"said": "り さん  どよう にち は どこ へ いき ます か",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d1-1.flac": {
+"sha256": "6b54268f149aea9d2a1f946acb2f029ed38ad93b02581bd141c0e3380ee99037",
+"kana": "ともだちと うみへ いきます。",
+"heard": "友達と海へ行きます",
+"said": "ともだち と うみ へ いき ます",
+"off": 0
+},
+"line-d1-2.flac": {
+"sha256": "6ee22c10aefa560c97c959041da0a64181d310848ca09ec9ba5277ebb4713e3f",
+"kana": "いいですね。うみで なにを しますか。",
+"heard": "いいですね海で何をしますか",
+"said": "いい です ね  うみ で なに を し ます か",
+"off": 0
+},
+"line-d1-3.flac": {
+"sha256": "1066eaaa0a0ca3d4cb4e481b96893732a84e37c3e8a8ff3bd41f61ada9808d3a",
+"kana": "うみで およぎます。それから、レストランで さかなを たべます。",
+"heard": "海で泳ぎますそれからレストランで魚を食べます",
+"said": "うみ で およぎ ます  それ から  れすとらん で さかな を たべ ます",
+"off": 0
+},
+"line-d1-4.flac": {
+"sha256": "4c6e43ead4318a39afb0e6eb2d994b6e5e0bfaa8e086f707d50258c5893ac871",
+"kana": "にちようびも でかけますか。",
+"heard": "日曜日も出かけますか",
+"said": "にちよう にち も でかけ ます か",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d1-5.flac": {
+"sha256": "5c8f1c8ec9f58ccf75cab92f9356f412c6229854093e18546c586cbc2f652d97",
+"kana": "いいえ、にちようびは いえに います。いえで えいがを みます。",
+"heard": "いいえ日曜日は家にいます家で映画を見ます",
+"said": "いいえ  にちよう にち は  いえ に い ますいえ で えいが を けん ます",
+"off": 4,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d1-6.flac": {
+"sha256": "288d0d4b3e9c5cf3924c5fab3489d4569125d895a1ccb982fde1a582b78d6ae1",
+"kana": "なんじに おきますか。",
+"heard": "何時に起きますか",
+"said": "なに とき に おき ます か",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d1-7.flac": {
+"sha256": "e593d32e4b865793e9417e5c93ec43156d3955387aef8556dbfdda24e4a03726",
+"kana": "じゅうじに おきます。たくさん ねます。",
+"heard": "10時に起きますたくさん寝ます",
+"said": "じゅう とき に おき ます たくさん ね ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d2-0.flac": {
+"sha256": "c18c3187561a5ad59be4e17a4f734f607fa2ad7e50a89e2f3bcdd513852a47ee",
+"kana": "すみません。ちかくに エーティーエムは ありますか。",
+"heard": "すみません近くにはありますか",
+"said": "すみ ませ ん  ちかく に  えいてぃ えむ は あり ます か",
+"off": 0
+},
+"line-d2-1.flac": {
+"sha256": "f3033aa9164e250ddb4769230b9b2b4adb7e4e7a6f12dfa86a97150f7ce89bd1",
+"kana": "はい。えきの なかに ありますよ。",
+"heard": "はい駅の中にありますよ",
+"said": "はい  えき の なか に あり ます よ",
+"off": 0
+},
+"line-d2-2.flac": {
+"sha256": "a0d19d8501dc0244c12aeffa5ab158536ee09160e764f754fd11a7a4812ce7ec",
+"kana": "えきは どこに ありますか。",
+"heard": "駅はどこにありますか",
+"said": "えき は どく に あり ます か",
+"off": 1
+},
+"line-d2-3.flac": {
+"sha256": "bf0045cbda5031951ea7972b1f2e6785d85b391dcaf8cd8bb2a6246356cf10e1",
+"kana": "あの デパートの うしろです。",
+"heard": "あのデパートの後ろです",
+"said": "あの ーでぱーと の を うしろ です",
+"off": 0
+},
+"line-d2-4.flac": {
+"sha256": "4b1d1e542ea365df22e7b449d46e1a49699379d9855da22ebeeffa2a95e30cbd",
+"kana": "この ちかくに ちずは ありますか。",
+"heard": "この近くに地図はありますか",
+"said": "この ちかく に  ちず は あり ます か",
+"off": 0
+},
+"line-d2-5.flac": {
+"sha256": "f5a95c8ace476ad3409a7c3d13e35b425c445be94133a411659b4955a3f5269e",
+"kana": "ちずは ありません。でも、あそこに こうばんが あります。おまわりさんが いますよ。",
+"heard": "地図はありませんでもあそこに交番がありますおまわりさんがいますよ",
+"said": "しず は あり ませ ん  で も  あそこ に こうばん が あり ます  お まうり さん が い ます よ",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d2-6.flac": {
+"sha256": "72f0f32fcdd6b15984885e968f72793a5d36fb70554f2834c50fea6cbad34842",
+"kana": "わかりました。ありがとうございます。",
+"heard": "わかりましたありがとうございます",
+"said": "わかり まし た  ありがとう ござい ます",
+"off": 0
+},
+"line-d3-0.flac": {
+"sha256": "5ce3f04dd740ba1659c4ae009283a895a480f0bafb1019816a83061093659170",
+"kana": "すみません。あの くろい かばんは いくらですか。",
+"heard": "すみませんあの黒いカバンはいくらですか",
+"said": "すみ ませ ん  あの くろい かばん は  いくら です か",
+"off": 0
+},
+"line-d3-1.flac": {
+"sha256": "eb68a7587882bde71c7e531e800bc6a4d839df396f4cc2dc03da19a717449ff6",
+"kana": "はっせんえんです。とても じょうぶな かばんですよ。",
+"heard": "8000円ですとても丈夫なカンですよ",
+"said": "はっせん えん です  とても じょうぶ な かばん です よ",
+"off": 0
+},
+"line-d3-2.flac": {
+"sha256": "ea479f60ee07cc1793deaccb9f7e2fb88e1dc01c6d5d920025f6319cdcab9a84",
+"kana": "いい いろですね。でも、すこし おおきいです。",
+"heard": "いい色ですねでも少し大きいです",
+"said": "いい しょく です ね  で も  すこし おおきい です",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d3-3.flac": {
+"sha256": "88759839d18bbc9a6f430e95f2f058cc5c57a8b24578f8f20f9ab08a2fcedbb5",
+"kana": "この ちいさい かばんは どうですか。とても かるいですよ。",
+"heard": "この小さいカバンはどうですかとても軽いですよ",
+"said": "この ちいさい かばん は どう です か  とても かるい です よ",
+"off": 0
+},
+"line-d3-4.flac": {
+"sha256": "730c1185a7fd195aca4929d6352dafa4ca2c6d48434671f233bb9a7e9665b87a",
+"kana": "きれいですね。たかいですか。",
+"heard": "綺麗ですね高いですか",
+"said": "ひれい です ね  たかい です か",
+"off": 1
+},
+"line-d3-5.flac": {
+"sha256": "9fed4f566480e5662f94f107c283eee668fb795ca32594db8c0c3a3cdfdab4a9",
+"kana": "いいえ、たかくないです。さんぜんえんです。",
+"heard": "いいえ高くないです3000円です",
+"said": "いいえ  たかく ない です  さんぜん えん です",
+"off": 0
+},
+"line-d3-6.flac": {
+"sha256": "244a745f00c84e39110e551b8b9c44f867cd543f56747f075e3392786a785e37",
+"kana": "やすいですね。じゃあ、これを ください。",
+"heard": "安いですねじゃあこれをください",
+"said": "やすい です ね  じゃあ  これ を ください",
+"off": 0
+},
+"line-d4-0.flac": {
+"sha256": "fc849c4966b08c819b8b6b8340039bc6111b01b334fdce5d12a02fd237add264",
+"kana": "リーさん、しごとは くじに はじまります。",
+"heard": "0さ仕事は9時に始まります",
+"said": "りさん  しごと は く とき に はじまり ます",
+"off": 2,
+"note": "九時 is written 9時 by SenseVoice and くとき by the other, which reads 時 as とき. SenseVoice lost the first beat of リーさん, the other heard りさん."
+},
+"line-d4-1.flac": {
+"sha256": "b10aade92cfef488e91e7cf016fc28479ad5dea6557f660b478528a13797f87b",
+"kana": "はい。なんじに おわりますか。",
+"heard": "はい何時に終わりますか",
+"said": "はい  なに とき に おわり ます か",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d4-2.flac": {
+"sha256": "dfee5b274f967f06d91100c0f8d77b3f00f34f40ccbcc9422d0b67e731a099ba",
+"kana": "ごじです。でも、わたしは ろくじに かえります。",
+"heard": "5時ですでも私は6時に帰ります",
+"said": "ごとき です で も  わたし は ろく とき に かいり ます",
+"off": 5,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d4-3.flac": {
+"sha256": "4a82110d758859358ee08edbd252015c6471168977c4c1b47ac4cf773f72824a",
+"kana": "ひるごはんは どこで たべますか。",
+"heard": "昼ご飯はどこで食べますか",
+"said": "ひるごはん は  どく で たべ ます か",
+"off": 1
+},
+"line-d4-4.flac": {
+"sha256": "6e81c33a1243fdc89f53f75d7dac2d14f5acc705df8be7a844ca40268eefde5a",
+"kana": "しょくどうで たべます。じゅうにじに しょくどうに はいります。きょうは カレーですよ。",
+"heard": "食堂で食べます12時に食堂に入ります今日はカレーですよ",
+"said": "しょくどう で たべ ます  じゅう に とき に しょくどう に いり ます  きょう は かれうです よ",
+"off": 5,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d4-5.flac": {
+"sha256": "e09ab82c7a3b4a2106734a68f59c4d7368b2a4e56e0ac33a861939ec49434c51",
+"kana": "さとうさんは でんしゃで きますか。",
+"heard": "佐藤さんは電車で来ますか",
+"said": "さとう さん は  でんしゃ で きい ます か",
+"off": 0
+},
+"line-d4-6.flac": {
+"sha256": "01bf7d225ae2c4a4ca27dffe9a75820328610790708a5481691c2086e252436b",
+"kana": "いいえ。まいあさ さんじゅっぷん はしります。",
+"heard": "いいえ毎朝30分走ります",
+"said": "いいえ  まいあさ さんじ っ ぷん はしり ます",
+"off": 1
+},
+"line-d4-7.flac": {
+"sha256": "8d97ae9753eaa9eed448958718907623f120a08c0f324eea673c8ed5f28cbcdc",
+"kana": "まいあさですか。たいへんですね。",
+"heard": "毎朝ですか大変ですね",
+"said": "まいあさ です か  たいへん です ね",
+"off": 0
+},
+"line-d5-0.flac": {
+"sha256": "1ce4699a5db4bb0f50c6ce6ba6ee850d899f0a93cd36e9d0d7cecf4abdde96a3",
+"kana": "すみません。よやくの なまえは リーです。",
+"heard": "すみません予約の名前はリーです",
+"said": "すみ ませ ん  よやく の なまえ は  びー です",
+"off": 1
+},
+"line-d5-1.flac": {
+"sha256": "a0437d212d62d048f16b1f51b7ab07b8c6072f369c62f5a715faeccfc64ba4d3",
+"kana": "ありがとうございます。ここに でんわばんごうを かいて ください。",
+"heard": "ありがとうございますここに電話番号を書いてください",
+"said": "ありがとう ござい ます  ここ に でんわ ばんごう を かい て ください",
+"off": 0
+},
+"line-d5-2.flac": {
+"sha256": "ac15397c07ef812f73c29c65ec37ccc26aeba195b3c153ba05d34b63d64c7bcd",
+"kana": "はい。この にもつは とても おもいです。",
+"heard": "はいこの荷物はとても重いです",
+"said": "はい  この にもつ は とても おもい です",
+"off": 0
+},
+"line-d5-3.flac": {
+"sha256": "614a8b04343bb54417bf8007a4f6175b20066eab6ce19e62f97dcdc0075d09f5",
+"kana": "そこに おいて ください。へやは ごかいです。かぎを どうぞ。",
+"heard": "そこに置いてください部屋は5階です鍵をどうぞ",
+"said": "そこ に おい て ください  へや は ご かい です  かぎ を どうぞ",
+"off": 0
+},
+"line-d5-4.flac": {
+"sha256": "106609979766337b28f696bf1a25b0910406a99af5ef64eb647902509a511a65",
+"kana": "エレベーターは どこですか。",
+"heard": "エレベーターはどこですか",
+"said": "えれべーたー は どこ です か",
+"off": 0
+},
+"line-d5-5.flac": {
+"sha256": "41ee1ef2fe4eca145b16b444c11d84cd652f9f9c3722aaa06aa052f15f6bdb4f",
+"kana": "まっすぐ いって、みぎに まがって ください。",
+"heard": "まっすぐ行って右に曲がってください",
+"said": "まっすぐ いっ て  みぎ に まがっ て ください",
+"off": 0
+},
+"line-d5-6.flac": {
+"sha256": "58622e03a748adf0883b78a86caf02349ba6ea65bebf4bae4b9926f4a45d7d28",
+"kana": "すみません。もう いちど いって ください。",
+"heard": "すみませんもう一度言ってください",
+"said": "すみ ませ ん  もう いち ど いっ て ください",
+"off": 0
+},
+"line-d5-7.flac": {
+"sha256": "75c22893128140f9d77de0eca762c7437a26cd0b1136e2f76a83b937b5ad0012",
+"kana": "まっすぐ いって、みぎです。ちょっと まって ください。いっしょに いきます。",
+"heard": "まっすぐ行って右ですちょっと待ってください一緒に行きます",
+"said": "まっすぐ いっ て  みぎ です  ちょっと まっ て ください  いっしょ に いき ます",
+"off": 0
+},
+"line-d6-0.flac": {
+"sha256": "88dc773165e53530d47b955c1d6ff4f3630c46049278233aff9130c8646b3297",
+"kana": "きのう、あの アニメを みた？",
+"heard": "昨日あのアニメを見た",
+"said": "きのう  あの あにめ を けん た",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d6-1.flac": {
+"sha256": "e0402413ff939fd586894a4fea0cc506a304d931950219366fcfbf72e974d19a",
+"kana": "みたよ。とても おもしろかった。",
+"heard": "見たよとても面白かった",
+"said": "けん た よ  とても おもしろかっ た",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d6-2.flac": {
+"sha256": "f87648446927f94d87aeb27b06d95250d4c2b4650098e360ee3d245b04345da6",
+"kana": "ほんとう？ わたしは みなかった。きのうは いそがしかった。",
+"heard": "本当私は見なかった昨日は忙しかった",
+"said": "ほんとう  わたし は けん なかっ た  きのう は いそがしかっ た",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d6-3.flac": {
+"sha256": "6d5649e2a6c2d6ddd7ca8ffc43f2f6e134a442533b801fb4b748b4327de9841c",
+"kana": "じゃあ、こんばん いっしょに みる？",
+"heard": "じゃあ本晩一緒に見る",
+"said": "じゃあ  こんばん いっそ に みる",
+"off": 2,
+"note": "The hiragana recogniser heard こんばん, SenseVoice wrote 本番 or 本晩. Both heard 一緒に見る, one of them as いっそに みる."
+},
+"line-d6-4.flac": {
+"sha256": "b2b07e2632ffb9e6592f07afe92c5bc431920e5f0886bf4bbcfc8b9f09b22cd5",
+"kana": "みる、みる。でも、むずかしい ことばは ない？",
+"heard": "見る見るでも難しい言葉はない",
+"said": "みる  みる  で も  むずかしい ことば は ないい",
+"off": 0
+},
+"line-d6-5.flac": {
+"sha256": "a69ae0adca47a108492d5af47caa7abb4609b45e243d42f0cf99a4a708978a4d",
+"kana": "だいじょうぶだよ。こどもの アニメだよ。",
+"heard": "大丈夫だよ子供のアニメだよ",
+"said": "だいじょうぶ だ よ  ほども の あにめ だ よ",
+"off": 1
+},
+"line-d6-6.flac": {
+"sha256": "39a93c08e3f0a2aac70cfde2211ded707d6e86ec085d9b7903ec12fe948acc50",
+"kana": "なんじに はじまる？",
+"heard": "何時に始まる",
+"said": "なに とき に はじまる",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d6-7.flac": {
+"sha256": "c1b4f16c0cfd1e486139f17f703dcac86e2ab2b32cfe42138a7585eaa7c11716",
+"kana": "はちじに はじまるよ。",
+"heard": "8時に始まるよ",
+"said": "はち ず に はじまる よ",
+"off": 1
+},
+"line-d7-0.flac": {
+"sha256": "b8f13e8fcf7985a5cf29a9c605d203afa20ecc8bfba2e0fd6fc99fcfdef2b48d",
+"kana": "もしもし、まい？ いま、なにを して いる？",
+"heard": "もしもしマい今何をしている",
+"said": "もしもし  まい  いま  なに を し て いる",
+"off": 0
+},
+"line-d7-1.flac": {
+"sha256": "8890df9bb50ec9daa93a0cb2e97591414ecc1d7596464f0bbe421aba1f022729",
+"kana": "あにと ゲームを して いるよ。",
+"heard": "兄とゲームをしているよ",
+"said": "あに と げーむ を し て いる よ",
+"off": 0
+},
+"line-d7-2.flac": {
+"sha256": "d8730a8a00e04d92a89f276236840fa8e15e16529a0ac04b52c10a1386590fb8",
+"kana": "おにいさんは つよい？",
+"heard": "お兄さんは強い",
+"said": "お あに さん は しいい",
+"off": 4,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-d7-3.flac": {
+"sha256": "2377866373a98950b89f569afc4e943b1141979c3d8be143314e9e078ddc0a40",
+"kana": "とても つよいよ。まいにち れんしゅうして いる。",
+"heard": "とても強いよ毎日練習している",
+"said": "とても つよい よ  まいにち れんしゅう し て いる",
+"off": 0
+},
+"line-d7-4.flac": {
+"sha256": "71f3043fac4c9f5ab3b68c28586e9a0360cf41a46936091548935312c077e091",
+"kana": "どんな ゲーム？",
+"heard": "どんなゲーム",
+"said": "どんな げーむ",
+"off": 0
+},
+"line-d7-5.flac": {
+"sha256": "d9e0f5dbec1b1fe620075f668f149aedeedda849381ff5c15be9d76ffaa62d1c",
+"kana": "くるまの ゲーム。いま、ゆきの やまを はしって いるよ。",
+"heard": "車のゲーム今雪の山を走っているよ",
+"said": "ぐるま の げーむ  いま  ゆき の やま を はしっ て いる よ",
+"off": 1
+},
+"line-d7-6.flac": {
+"sha256": "0e892aeedd0035934d1a9e342ef8a18ea9c3e2a805fbdbec746affcc83ba8c58",
+"kana": "おにいさんは けっこんして いるよね。おくさんも いっしょに する？",
+"heard": "お兄さんは結婚しているよね奥さんも一緒にする",
+"said": "お あに さん は  けっこん し て いる よ ね  おく さん も いっしょ に する",
+"off": 1
+},
+"line-d7-7.flac": {
+"sha256": "6102e7634cf85f9f2bc0655497613de4bd215640813592369611d1803ee05030",
+"kana": "するよ。でも、とても よわい。",
+"heard": "するよでもとても弱い",
+"said": "する よ  で も  とても よわい",
+"off": 0
+},
+"line-ta-0.flac": {
+"sha256": "346838f00dc9a6e4d1b5379762cdfa414286c39a8e5f7987d7ab0e865cca8a6e",
+"kana": "はい、なかのえきです。",
+"heard": "はい中野駅です",
+"said": "はい  なか の えき です",
+"off": 0
+},
+"line-ta-1.flac": {
+"sha256": "ee577aac0b50fd9228889be30e10ee3970a4bb26dd522f63e398aa0b41be344b",
+"kana": "すみません。きのう、でんしゃに かばんを わすれました。",
+"heard": "すみません昨日電車にカバンを忘れました",
+"said": "すみ ませ ん  きのう  でんしゃ に かばん を わすれ まし た",
+"off": 0
+},
+"line-ta-2.flac": {
+"sha256": "3a1e09270ef649964742852d34e9d412e13f98bcc6f056c8afcb320341289681",
+"kana": "はい。どんな かばんですか。",
+"heard": "はいどんなカバンですか",
+"said": "はい  どんな かばん です か",
+"off": 0
+},
+"line-ta-3.flac": {
+"sha256": "251bbbf161070c0a02e98e1adaa56677be01757f6e2f54c14f8219fbfb7847ac",
+"kana": "くろい、じょうぶな かばんです。なかに カメラと ほんが にさつ あります。",
+"heard": "黒い丈夫なカバンです中にカメラと本が2冊あります",
+"said": "ふろい じょうぶ な かばん です なか に かめら と ほん が  に さつ あり ます",
+"off": 1
+},
+"line-ta-4.flac": {
+"sha256": "a8ae5bd0929acc319880b3732098bdfb1830732bccc23581a447a7cfdef0493b",
+"kana": "わかりました。くろい、ちいさい かばんが ありますよ。",
+"heard": "わかりました黒い小さいカバンがありますよ",
+"said": "わかり まし た  くろい  ちいさい かばん が あり ます よ",
+"off": 0
+},
+"line-ta-5.flac": {
+"sha256": "faab8538c26c24213f948748d249a3dc7a22b2fdc12aac30b7b13bfc6b9df688",
+"kana": "ありがとうございます。きょう、ごじに いきます。",
+"heard": "ありがとうございます今日5時に行きます",
+"said": "ありがとう ござい ますひょう  ご とき に いき ます",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-ta-6.flac": {
+"sha256": "555fd84b0e9fc736d9ad8f120796726604492dcc38775d426a2bb7c3f5d4e899",
+"kana": "はい。こうえんの まえの でぐちを でて、みぎに まがって ください。",
+"heard": "はい公園の前の出口を出て右に曲がってください",
+"said": "はい  こうえん の まえ の でぐち を しゅつ て  みぎ に まかっ て ください",
+"off": 4,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-ta-7.flac": {
+"sha256": "8fccae8b5dd3b4a15a28cbebd308773239b5d846dd891e6d73ebb2aeae973034",
+"kana": "かばん、あった？",
+"heard": "カバンあった",
+"said": "かばん  あっ た",
+"off": 0
+},
+"line-ta-8.flac": {
+"sha256": "3b778a0b5457752d540595ef8b61a379658088b78eb7134306afb32b67b6bc97",
+"kana": "あったよ。ごじに でんしゃで いくよ。",
+"heard": "あったよ5時に電車で行くよ",
+"said": "あっ た よ  ご とき に でんしゃ で いく よ",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-ta-9.flac": {
+"sha256": "6c7f0d1a146b5db81b1d1a2227ce040f0058932655609b8a30877460660d48ca",
+"kana": "じゃあ、いっしょに いくね。そとは いま、あめが ふって いるよ。",
+"heard": "じゃあ一緒に行くね外は今雨が降っているよ",
+"said": "じゃ  いっしょ に いく ね  すそと は いま  あめ が ふっ て いる よ",
+"off": 1
+},
+"line-tb-0.flac": {
+"sha256": "15afc47e768008e4c0906110b6ec9355f125adbeb94f010a3afb952e1718c649",
+"kana": "はい、レストランやまです。",
+"heard": "はいレストラン山です",
+"said": "はい  れすとらん やま です",
+"off": 0
+},
+"line-tb-1.flac": {
+"sha256": "d2199b2507f91638599190f5cccce99f2c250dd83be8208ff3447531ba3d1e32",
+"kana": "すみません。どようびの よやくを おねがいします。",
+"heard": "すみません土曜日の予約をお願いします",
+"said": "すみ ませ ん  どよう にち の よやく を お ねがい し ます",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-tb-2.flac": {
+"sha256": "76f4ecdfb12ac2edf0c1616b4c68ae1e8f026a785eb9322259031d8320e821d8",
+"kana": "はい。なんじが いいですか。",
+"heard": "はい何時がいいですか",
+"said": "はい  なんじ が いい です か",
+"off": 0
+},
+"line-tb-3.flac": {
+"sha256": "6e65ccd3fda2e8001eda011b289e73c12501c696cfb261d09b2972b7beb8b5f1",
+"kana": "しちじに いきます。おとなが さんにんと、こどもが ひとりです。",
+"heard": "7時に行きます大人が三人と子供が一人です",
+"said": "しち とき に いき ます  おとな が さん にん と  こども が ひとり です",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-tb-4.flac": {
+"sha256": "0e337f498928f35582c2f22433b02e9a39890d115e92dfe639adb6e3ef53fb6e",
+"kana": "わかりました。しずかな へやが ありますよ。",
+"heard": "わかりました静かな部屋がありますよ",
+"said": "わかり まし た  しずか な へや が あり ます よ",
+"off": 0
+},
+"line-tb-5.flac": {
+"sha256": "66e8558c1a2d4087050d72314c912d68d8892f670c24d45aa1ab2c28ed41fc45",
+"kana": "ありがとうございます。えきから ちかいですか。",
+"heard": "ありがとうございます駅から近いですか",
+"said": "ありがとう ござい ます  えき から ちかい です か",
+"off": 0
+},
+"line-tb-6.flac": {
+"sha256": "d1f4fcf9ef3747991cc77db5c65767bcf294ed3099fc5643b6c9841cbbb2a22f",
+"kana": "はい。えきを でて、まっすぐ きて ください。しろい みせです。",
+"heard": "はい駅を出てまっすぐ来てください白い店です",
+"said": "はい  えき を しゅつ て  まっすぐ らい て ください  しろい みせ です",
+"off": 5,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-tb-7.flac": {
+"sha256": "46d9995af56432159ca611c39efbb92bfb24cc308492ea05243049343f16cfe9",
+"kana": "でんわ、おわった？",
+"heard": "電話終わった",
+"said": "でんは  おわっ た",
+"off": 0
+},
+"line-tb-8.flac": {
+"sha256": "5fcc4d41452545160f9c0370df2ba720fa6d16312f19295bc19e4c9d0e81bb7f",
+"kana": "おわったよ。どようびは レストランで たべるよ。",
+"heard": "終わったよ土曜日はレストランで食べるよ",
+"said": "おあっ た よ  どよう にち は  れすとらん で たべる よ",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"line-tb-9.flac": {
+"sha256": "4ad937c9f222f624e78d26e4c70ca8d95e1bdc8fd1b3d8246a93833c1efe62dc",
+"kana": "ほんとう？ じゃあ、おかあさんに いうね。おかあさんは いま、かいものを して いるよ。",
+"heard": "本当じゃあお母さんに言うねお母さんは今買い物をしているよ",
+"said": "ほんと  じゃあ  お はは さん に いう ね  お はは さん は いま  かいもの を し て いる よ",
+"off": 4,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"say-w060.flac": {
+"sha256": "2e5e523fcf1d7fe9ececc40fd27bc9869a0b4a813b6469f407091babb1c56443",
+"kana": "よやくしました。",
+"heard": "予約しました",
+"said": "よやく し まし た",
+"off": 0
+},
+"slow-d1-0.flac": {
+"sha256": "a81976e182d5b8012a96c2277d6995dc92a13fdc429db49d1109949ea8bf9d3d",
+"kana": "リーさん、どようびは どこへ いきますか。",
+"heard": "李ーさん土曜日はどこへ行きますか",
+"said": "り さん  どよう にち は どこ へ いき ます か",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d1-1.flac": {
+"sha256": "e904bd69d125b11ac20b3fb00698b77b54fe0b9e625d89d29858606d5b26e90e",
+"kana": "ともだちと うみへ いきます。",
+"heard": "友達と海へ行きます",
+"said": "ともだち と うみ へ いき ます",
+"off": 0
+},
+"slow-d1-2.flac": {
+"sha256": "015ced8afe56969f9ebabc98a5ae19578b9964391e4601c5b6c34be0c7fd4753",
+"kana": "いいですね。うみで なにを しますか。",
+"heard": "いいですね海で何をしますか",
+"said": "いい です ね  うみ で  なに を し ます か",
+"off": 0
+},
+"slow-d1-3.flac": {
+"sha256": "a958292971d62e636a1f1852e32a00729d785e8962fc4167f632c988f5cf18fa",
+"kana": "うみで およぎます。それから、レストランで さかなを たべます。",
+"heard": "海で泳ぎますそれからレストランで魚を食べます",
+"said": "うみ で およぎ ますそれ から  れすとらん で  さかな を たべ ます",
+"off": 0
+},
+"slow-d1-4.flac": {
+"sha256": "21177d44323353242e297715a947e52ae61d3724015785330d27d09c851d8ea9",
+"kana": "にちようびも でかけますか。",
+"heard": "日曜日も出かけますか",
+"said": "にちよう にち も  でかけ ます か",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d1-5.flac": {
+"sha256": "1d20ce6a4e8f7a09b4990c149346c436a4331933b2e55dd77710ccf97d6f7438",
+"kana": "いいえ、にちようびは いえに います。いえで えいがを みます。",
+"heard": "いいえ日曜日は家にいます家で映画を見ます",
+"said": "いいえ  にちよう にち は いえ に い ますいえ で  えいが を けん ます",
+"off": 4,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d1-6.flac": {
+"sha256": "5fa9d1713388801384cff91323a3f8eda8fcdf91b2fb74acf5ef74f483eb0b53",
+"kana": "なんじに おきますか。",
+"heard": "何時に起きますか",
+"said": "なに とき に お おき ます か",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d1-7.flac": {
+"sha256": "fc16fcfa248c4960ad958d38082a3e1e040a3cdbfc6cf69e7d94fc73da18e473",
+"kana": "じゅうじに おきます。たくさん ねます。",
+"heard": "10時に置きますたくさん寝ます",
+"said": "じゅう とき に おき ますたくさん ね ます",
+"off": 2,
+"note": "SenseVoice wrote 置きます, which sounds the same as 起きます. The other reads 時 as とき."
+},
+"slow-d2-0.flac": {
+"sha256": "3960f4febf9401396b6f49932c96c10c960c080201f27e01403662a4c251f45c",
+"kana": "すみません。ちかくに エーティーエムは ありますか。",
+"heard": "すみません近くにはありますか",
+"said": "すみ ませ ん  ちかく に  えーてぃー えむ は あり ます か",
+"off": 0
+},
+"slow-d2-1.flac": {
+"sha256": "d73a65d842153a7054317a8ad81e39cd3599739587e8ab1dac76e37b6f3c4804",
+"kana": "はい。えきの なかに ありますよ。",
+"heard": "はい駅の中にありますよ",
+"said": "はい  えき の なか に あり ます よ",
+"off": 0
+},
+"slow-d2-2.flac": {
+"sha256": "d55283c4a7ab8c018aabb4cf476f6d1458991840248b7db32bc65ba747e47f06",
+"kana": "えきは どこに ありますか。",
+"heard": "駅はどこにありますか",
+"said": "えき は どこ に あり ます か",
+"off": 0
+},
+"slow-d2-3.flac": {
+"sha256": "177cc8624968cc4ff5c6d4c5f3a01f49161307543c9894c33a3e79598a8967ca",
+"kana": "あの デパートの うしろです。",
+"heard": "あのデパートの後ろです",
+"said": "あの うでぱーと の うしろ です",
+"off": 0
+},
+"slow-d2-4.flac": {
+"sha256": "d2a56de0e3e5aff986e52903ff1c9a50da3b1e407e1a1fed0f62befd7defe9bf",
+"kana": "この ちかくに ちずは ありますか。",
+"heard": "この近くに地図はありますか",
+"said": "この ちかく に  ちず は あり ます か",
+"off": 0
+},
+"slow-d2-5.flac": {
+"sha256": "95b658f1d3ca69a135238760146e2045bdb27b6413667628f3d97f368a70334f",
+"kana": "ちずは ありません。でも、あそこに こうばんが あります。おまわりさんが いますよ。",
+"heard": "地図はありませんでもあそこに交番がありますおまわりさんがいますよ",
+"said": "しず は  あり ませ ん  で も  あそこ に こうがん が あり ます  お まわり さん が い ます よ",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d2-6.flac": {
+"sha256": "eddfb6c294edb0da68993a8e4b9b5340ece76f31d944a367cea4ebf08dc9ca0e",
+"kana": "わかりました。ありがとうございます。",
+"heard": "はわかりましたありがとうございます",
+"said": "は  いかり まし た  ありがとう ござい ます",
+"off": 1
+},
+"slow-d3-0.flac": {
+"sha256": "abea4fd6b588caa887e8aa8946996934bc641ffdc8f308f19230f53a0f9486c0",
+"kana": "すみません。あの くろい かばんは いくらですか。",
+"heard": "すみませんあの黒いカバンはいくらですか",
+"said": "すみ ませ ん  あの くろい かばん は  いくら です か",
+"off": 0
+},
+"slow-d3-1.flac": {
+"sha256": "33509a3047ae85994f4ee6c6507f3c5fb0b19b71ee05f538b7194acd40c1c94b",
+"kana": "はっせんえんです。とても じょうぶな かばんですよ。",
+"heard": "8000円ですとても丈夫なカバンですよ",
+"said": "はっせん えん です とても じょうぶ な かばん です よ",
+"off": 0
+},
+"slow-d3-2.flac": {
+"sha256": "ce6009d139b1d47cbcbcd10e23b58ddb77187d9892e4b4f1a3b87541f3ee489e",
+"kana": "いい いろですね。でも、すこし おおきいです。",
+"heard": "いい色ですねでも少し大きいです",
+"said": "いいい しょく です ね  で も  すこし おおきい です",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d3-3.flac": {
+"sha256": "6629bce7b79fa4b0881ed6ab12f85c5e307e93fa0ec1f7316bfb0a86b55f971d",
+"kana": "この ちいさい かばんは どうですか。とても かるいですよ。",
+"heard": "この小さいカバンはどうですかとても軽いですよ",
+"said": "この  ちいさい かばん は どう です か  どても かるい です よ",
+"off": 1
+},
+"slow-d3-4.flac": {
+"sha256": "fafc7d9fe75b5df138c059bf3d5d6b2db65d62d8636f5f18fa7663805ff395cf",
+"kana": "きれいですね。たかいですか。",
+"heard": "綺麗ですね高いですか",
+"said": "しれい です ね  たかい です か",
+"off": 1
+},
+"slow-d3-5.flac": {
+"sha256": "3004d7d40305792b85e15a228cba8ac231271ab5a7ba18193e5047a29b032747",
+"kana": "いいえ、たかくないです。さんぜんえんです。",
+"heard": "いいえ高くないです3000円です",
+"said": "いいえ  たかく ない ですさん ぜん えん です",
+"off": 0
+},
+"slow-d3-6.flac": {
+"sha256": "81cd1c02635c119181dd6d51b91c61504caaa3600beeb1de7de797c78ac4dc0d",
+"kana": "やすいですね。じゃあ、これを ください。",
+"heard": "安いですねじゃあこれをください",
+"said": "やすい です ね  じゃあ  これ を ください",
+"off": 0
+},
+"slow-d4-0.flac": {
+"sha256": "11ad55c5d2f00dddf256da2c0fc3df6381e7c654776f4a1dac1192ca8fdea74d",
+"kana": "リーさん、しごとは くじに はじまります。",
+"heard": "リさん仕事は9時に始まります",
+"said": "り さん  しごと は きゅう とき に はじまり ます",
+"off": 4,
+"note": "九時 is written 9時 by SenseVoice; the other reads the kanji as きゅう とき. リー is heard as a short り."
+},
+"slow-d4-1.flac": {
+"sha256": "0fb586d0bffd85300aa5e0160fce29153ebba3922727bbf18b6b7a24feb3a53a",
+"kana": "はい。なんじに おわりますか。",
+"heard": "はい何時に終わりますか",
+"said": "はい  なに とき に おわり ます か",
+"off": 3,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d4-2.flac": {
+"sha256": "a5e52fbb2a8ce5a6776f5ba8966b944404e49388f08966b9b8a1a0f1e22eb8a3",
+"kana": "ごじです。でも、わたしは ろくじに かえります。",
+"heard": "5時ですでも私は6時に帰ります",
+"said": "ごとき です れ も  わたし は ろく とき に かいり ます",
+"off": 6,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d4-3.flac": {
+"sha256": "034d90352ed839ad70ffde305aea9210cea49625de85642c1e2fc0ac74bc6de0",
+"kana": "ひるごはんは どこで たべますか。",
+"heard": "昼ご飯はどこで食べますか",
+"said": "ひるごはん は  どこ で たべ ます か",
+"off": 0
+},
+"slow-d4-4.flac": {
+"sha256": "cb3fd28e0a2f997925c16dc5554d7653b07a26cb12e0cf83d94cc74b35f8d721",
+"kana": "しょくどうで たべます。じゅうにじに しょくどうに はいります。きょうは カレーですよ。",
+"heard": "食堂で食べます12時に食堂に入ります今日はカレーですよ",
+"said": "そくどう で たべ ます  じゅう に とき に  そくどう に いり ます きょう は かれー です よ",
+"off": 8,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d4-5.flac": {
+"sha256": "4dfa55ce3d08031256e466dd362e85433a963342f2ebed73d4f9b7b15312ebce",
+"kana": "さとうさんは でんしゃで きますか。",
+"heard": "佐藤さんは電車で来ますか",
+"said": "さとう さん は  でんしゃ で らい ます か",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d4-6.flac": {
+"sha256": "f5a65f02e4cc97136a7f4aeaac01fdd07dc442ccc0c4c85c78c85df87a249ea9",
+"kana": "いいえ。まいあさ さんじゅっぷん はしります。",
+"heard": "いいえ毎朝30分走ります",
+"said": "いいえ  まいあさ  さんじ っ ぷん はしり ます",
+"off": 1
+},
+"slow-d4-7.flac": {
+"sha256": "c35bf49013c702438df09fa7e4b578f3fafa883ee851903c443efe1165377bf8",
+"kana": "まいあさですか。たいへんですね。",
+"heard": "毎朝ですか大変ですね",
+"said": "まいあさ です か  たいい へん です ね",
+"off": 0
+},
+"slow-d5-0.flac": {
+"sha256": "e797492dac51d058d68481fc6953743b5723bd91789661bfe8eebd51a16fd72f",
+"kana": "すみません。よやくの なまえは リーです。",
+"heard": "すみません予約の名前はリーです",
+"said": "すみ ませ ん  よやく の なまえ は  りい です",
+"off": 0
+},
+"slow-d5-1.flac": {
+"sha256": "1661b97e9c7591fb34868de3bfcf3ce60c6381f8dcc12c162f4a35a842520b6b",
+"kana": "ありがとうございます。ここに でんわばんごうを かいて ください。",
+"heard": "ありがとうございますここに電話番号を書いてください",
+"said": "ありがとう ござい ます ここ に  でんわ ばんごう を かい て ください",
+"off": 0
+},
+"slow-d5-2.flac": {
+"sha256": "026484a284b2f4f549a1fa86e04b050a2709b6831f7f1ab07fca441eb1143a72",
+"kana": "はい。この にもつは とても おもいです。",
+"heard": "はいこの荷物はとても重いです",
+"said": "はい  この にもつ は  とても おもい です",
+"off": 0
+},
+"slow-d5-3.flac": {
+"sha256": "42d1fd1f7daea5e83c9a587a3a0370b5e2763cea2acd2a2dbe170c65df497b32",
+"kana": "そこに おいて ください。へやは ごかいです。かぎを どうぞ。",
+"heard": "そこに置いてください部屋は5階です鍵をどうぞ",
+"said": "そこ に  おい て ください  へや は ごかい です  かぎ を どうぞ",
+"off": 0
+},
+"slow-d5-4.flac": {
+"sha256": "9bfab1aa0083fc488905431cbdad2000f685344b255c94ee278e1e6a929f64e7",
+"kana": "エレベーターは どこですか。",
+"heard": "エレベーターはどこですか",
+"said": "えれべーたー は どこ です か",
+"off": 0
+},
+"slow-d5-5.flac": {
+"sha256": "564f3fb5b2abf1eb67279b7489715c797d72cc69ecdaf5f927f7824d0bc74bf6",
+"kana": "まっすぐ いって、みぎに まがって ください。",
+"heard": "まっすぐ行って右に曲がってください",
+"said": "まっすぐ いっ て  みぎ に まがっ て ください",
+"off": 0
+},
+"slow-d5-6.flac": {
+"sha256": "e3d1386df1f196f5aebfcacd3adece4a0fadd02e227329debc72584df3dc7cd2",
+"kana": "すみません。もう いちど いって ください。",
+"heard": "すみませんもう一度行ってください",
+"said": "すみ ませ ん  もう いち ど  いっ て ください",
+"off": 0
+},
+"slow-d5-7.flac": {
+"sha256": "7533fd28c8925c0d48380200351c437d291e13a5b80fead855450d2b10d7410b",
+"kana": "まっすぐ いって、みぎです。ちょっと まって ください。いっしょに いきます。",
+"heard": "まっすぐ行って右ですちょっと待ってください一緒に行きます",
+"said": "まっすぐ いっ て  みぎ です  ちょっと まっ て ください  いっしょ に いき ます",
+"off": 0
+},
+"slow-d6-0.flac": {
+"sha256": "a2d1d434301bcc5f678df49d1efdc55183f6dd3300ce78686b2e988567d7676d",
+"kana": "きのう、あの アニメを みた？",
+"heard": "昨日あのアニメを見た",
+"said": "きのう  あの あにめ を けん た",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d6-1.flac": {
+"sha256": "5f89e81722a49e003c4e09afa9152eef3da39070b8d73a3c8bf0fa9424c48606",
+"kana": "みたよ。とても おもしろかった。",
+"heard": "見たよとても面白かった",
+"said": "けん た よ  とても  おもしろかっ た",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d6-2.flac": {
+"sha256": "4bc639dce1a72604459f55fea01e67f4115ebd8c530c7a307831b6a4260a5430",
+"kana": "ほんとう？ わたしは みなかった。きのうは いそがしかった。",
+"heard": "本当私は見なかった昨日は忙しかった",
+"said": "ほんと  わたし は けん なかっ た  きのう は いそがしかっ た",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d6-3.flac": {
+"sha256": "78dc7259ce1c573f9fcc73a130b772acf587b5e6fcac1fd3d02348712a174319",
+"kana": "じゃあ、こんばん いっしょに みる？",
+"heard": "じゃあ本晩一緒に見る",
+"said": "じゃ  こんばん  いっしょ に みる",
+"off": 0
+},
+"slow-d6-4.flac": {
+"sha256": "75b766c854bf5accdb0f8d1e460127de36601e6cf148b44a8011d9083350d3c0",
+"kana": "みる、みる。でも、むずかしい ことばは ない？",
+"heard": "見る見るでも難しい言葉はない",
+"said": "みる  みる  で も  むずかしい ことば は ないい",
+"off": 0
+},
+"slow-d6-5.flac": {
+"sha256": "9339c5731dbd1a3388b135389daf4737c7f3eb4ea44ed5e8a6a3d330a0f5c891",
+"kana": "だいじょうぶだよ。こどもの アニメだよ。",
+"heard": "大丈夫だよ子供のアニメだよ",
+"said": "だいじょう ぶ だ よ  こども の  あにめ だ よ",
+"off": 0
+},
+"slow-d6-6.flac": {
+"sha256": "9c748996a8c2e359ccd9c91c4c41b448390770a12a38a022c93397e790c8d701",
+"kana": "なんじに はじまる？",
+"heard": "何時に始まる",
+"said": "なに とき に はじまえる",
+"off": 4,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d6-7.flac": {
+"sha256": "ce3ff9512222f7d59d42d589caed129c4b0106b475dba9f3c047e65600f15bfb",
+"kana": "はちじに はじまるよ。",
+"heard": "8時に始まるよ",
+"said": "はち とき に  はじまる よ",
+"off": 2,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d7-0.flac": {
+"sha256": "a31bed55a1003ad032aaa2baf444ca436b2651feaed4a9fae9ea9daff09c61f2",
+"kana": "もしもし、まい？ いま、なにを して いる？",
+"heard": "もしもしマい今何をしている",
+"said": "もしもし  まい  いま  なに を し て いる",
+"off": 0
+},
+"slow-d7-1.flac": {
+"sha256": "ad878f023132c50f927a81778b2908a1d36623c368acd169b2a6be1f4105a2d3",
+"kana": "あにと ゲームを して いるよ。",
+"heard": "兄とゲームをしているよ",
+"said": "あに と  げーむ を し て いる よ",
+"off": 0
+},
+"slow-d7-2.flac": {
+"sha256": "6bf53082bdc0445db98089dec38474ade90f00c7236e30a894f8c7b19739c85d",
+"kana": "おにいさんは つよい？",
+"heard": "お兄さんは強い",
+"said": "お あに さん は ずしいい",
+"off": 4,
+"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+},
+"slow-d7-3.flac": {
+"sha256": "b93e87a58832373093ece25018449ccde28fc89fb2ac7ccbffd8ca9201f89584",
+"kana": "とても つよいよ。まいにち れんしゅうして いる。",
+"heard": "とても強いよ毎日練習している",
+"said": "とても つよい よ  まいいにち れんしゅう し て いる",
+"off": 0
+},
+"slow-d7-4.flac": {
+"sha256": "98c4706711350db6e23910c0ce6425c730ecbe113a09074476e83dbb79ac1ddd",
+"kana": "どんな ゲーム？",
+"heard": "どんなゲーム",
+"said": "どんな げーむ",
+"off": 0
+},
+"slow-d7-5.flac": {
+"sha256": "c623f8cd8299023871c9ebd7bc261860c10f5ff8642c5662818f614311aaac8a",
+"kana": "くるまの ゲーム。いま、ゆきの やまを はしって いるよ。",
+"heard": "車のゲーム今雪の山を走っているよ",
+"said": "くるま の げーむ  いま  ゆき の やま を はしっ て いる よ",
+"off": 0
+},
+"slow-d7-6.flac": {
+"sha256": "6466ca9432f934c36b669d484bddb409c7a2656d5717579eea036407094816df",
+"kana": "おにいさんは けっこんして いるよね。おくさんも いっしょに する？",
+"heard": "お兄さんは結婚しているよね奥さんも一緒にする",
+"said": "お あにー さん は  けっこん し て いる よ ね  おく さん も いっしょ に する",
+"off": 1
+},
+"slow-d7-7.flac": {
+"sha256": "527652a0327d1949ee6bc37c9506dd9330917d4471aeb225bd8aa30ee63c07c3",
+"kana": "するよ。でも、とても よわい。",
+"heard": "するよでもとても弱い",
+"said": "する よ で も  とても よわい",
+"off": 0
+},
+"word-w005-s1.flac": {
+"sha256": "78c06a5c373b3578468fa4169b56db004dc9815ffbdc14b5b349ed5941b499cb",
+"kana": "でかける",
+"heard": "出かける",
+"said": "でかける",
+"off": 0
+},
+"word-w005-s3.flac": {
+"sha256": "a658b0d0580ccfa7c7d273e24d6ae9996fcbdcda468b66a3876e68ed128b1fc3",
+"kana": "でかける",
+"heard": "出かける",
+"said": "で が ける",
+"off": 1
+},
+"word-w009-s1.flac": {
+"sha256": "59eafcbebef30d3b1a0d9a18abb3c70db2372f218a9aaf5c0a5b3696cc5eb9f0",
+"kana": "レストラン",
+"heard": "レストラン",
+"said": "れすとらん",
+"off": 0
+},
+"word-w009-s3.flac": {
+"sha256": "332dcf96748807466ffab5488fb6731ec3ed6af3d8b87f5ae9e5623c0eddb0f4",
+"kana": "レストラン",
+"heard": "レストラン",
+"said": "れすとらん",
+"off": 0
+},
+"word-w018-s1.flac": {
+"sha256": "35ee600aae8a016dac3a118aff115332d1bd0ed6c6a818cc0f26db31ee30dfe6",
+"kana": "エーティーエム",
+"heard": "",
+"said": "えーてぃー えむ",
+"off": 0
+},
+"word-w018-s2.flac": {
+"sha256": "6b5c542319235fde95a0568cf04ddda9ddc764631b15770cbad7e7e9a0382ff2",
+"kana": "エーティーエム",
+"heard": "エ",
+"said": "えーちー えむ",
+"off": 2,
+"note": "The weakest result: one recogniser heard えーちー えむ (ティー as ちー, normal for this one), SenseVoice only エ. The best of the takes, not confirmed by a person."
+},
+"word-w019-s1.flac": {
+"sha256": "7121d7e91fea933324a965400b853ae48975ac6abee9d5b8c6c5d56ba4ef2a60",
+"kana": "ある",
+"heard": "ある",
+"said": "あるー",
+"off": 0
+},
+"word-w019-s3.flac": {
+"sha256": "11abc2952a687ac08e3e57b6f70fac658e7b057cbeb69228427f48628d464ee7",
+"kana": "ある",
+"heard": "ある",
+"said": "ある",
+"off": 0
+},
+"word-w020-s1.flac": {
+"sha256": "36ac84e431c70441def1a05af9dcb2223fe150aea518fa6ae6aeff5d7ea02567",
+"kana": "いる",
+"heard": "いる",
+"said": "いいる",
+"off": 0
+},
+"word-w020-s2.flac": {
+"sha256": "c219851cf2acd594eaf9eed61e97af6f0008d6baebbde7f41e269bc43dc8424f",
+"kana": "いる",
+"heard": "いる",
+"said": "いる",
+"off": 0
+},
+"word-w022-s1.flac": {
+"sha256": "ba7d0454df61a2d2c53ab5829a8930afbdddbd5f801dd7e42d93fde3ca5cca2c",
+"kana": "おまわりさん",
+"heard": "おまわりさん",
+"said": "お ままり さん",
+"off": 1
+},
+"word-w022-s2.flac": {
+"sha256": "c1a251c427247fc2b3f717f46b656a5de59698a4bee4a814dd16328180097dd8",
+"kana": "おまわりさん",
+"heard": "おまわりさん",
+"said": "おまわり さん",
+"off": 0
+},
+"word-w025-s1.flac": {
+"sha256": "1198393367b73f0f6a5ad0e2c18c95bbe86770897d6ab36e16068b64a5003f2c",
+"kana": "デパート",
+"heard": "デパート",
+"said": "でぱーと",
+"off": 0
+},
+"word-w025-s3.flac": {
+"sha256": "cc5db79dcecdf31c3684b5631f3a42d221c78b8268a28d024592b5968cf2ed37",
+"kana": "デパート",
+"heard": "デパート",
+"said": "でぱーと",
+"off": 0
+},
+"word-w028-s1.flac": {
+"sha256": "e62de007f9863eb1a5822714ca7c8b19258e495da776bb94041e678fecf1dd39",
+"kana": "トイレ",
+"heard": "トイレ",
+"said": "といい で",
+"off": 1
+},
+"word-w028-s2.flac": {
+"sha256": "545db5221cefec2a94eabeb288ea112ababbfe44a3d0e412aadd75b93ed497ec",
+"kana": "トイレ",
+"heard": "トイレ",
+"said": "とい で",
+"off": 1
+},
+"word-w034-s1.flac": {
+"sha256": "ea35d49f566c4860a9ec4333d0275fb87d792b9598dd6bdf259be1f745644692",
+"kana": "かばん",
+"heard": "カバン",
+"said": "かばん",
+"off": 0
+},
+"word-w034-s2.flac": {
+"sha256": "198e32f9b623b85c31137744b234121979b6d0ee6028f9bbeb8228fdaf1542b4",
+"kana": "かばん",
+"heard": "カバン",
+"said": "かばん",
+"off": 0
+},
+"word-w037-s1.flac": {
+"sha256": "eff55e489a78e44b5359d7b147e6422c79f9a2df8dd20524c3f2a42f7995ee53",
+"kana": "じょうぶ",
+"heard": "丈夫",
+"said": "じょうぶ",
+"off": 0
+},
+"word-w037-s3.flac": {
+"sha256": "ab5edb24fc0eafc9ee8ecc2da72d2a8616a998b9c71eaadecbd68b928d2d47de",
+"kana": "じょうぶ",
+"heard": "丈夫",
+"said": "じょうぶ",
+"off": 0
+},
+"word-w038-s1.flac": {
+"sha256": "5feb0f66b8d19e2dd2a820ed2958ea0cff25f817c28f1b6fab28beda1ef0a900",
+"kana": "きれい",
+"heard": "きれい",
+"said": "じれ い",
+"off": 1
+},
+"word-w038-s2.flac": {
+"sha256": "03fb06ffd0c83efe98d52166f4728e958a30f51f76b80a9fe91f1536e4dc2b5c",
+"kana": "きれい",
+"heard": "綺れ",
+"said": "きれい",
+"off": 0
+},
+"word-w040-s1.flac": {
+"sha256": "e51aec11dcf2504d239c7caaafac1db674fd1ae4d3d8d6b35759e7a287589611",
+"kana": "しずか",
+"heard": "静か",
+"said": "しず か",
+"off": 0
+},
+"word-w040-s2.flac": {
+"sha256": "8667f25dc83d3e0086106ccbcede8ff2c333075f0e06dd7c5868d0c7aab4ddf5",
+"kana": "しずか",
+"heard": "静か",
+"said": "しず か",
+"off": 0
+},
+"word-w048-s1.flac": {
+"sha256": "e49e08689a501ed6f55b239820509bc12ead1bfca6488ef370b841a5b7db3c8b",
+"kana": "ひるごはん",
+"heard": "昼ごはん",
+"said": "ひるごはん",
+"off": 0
+},
+"word-w048-s2.flac": {
+"sha256": "5911b30a16528e925ef1757be7c573af0c9d876d7222bd323ac2f07df177c9a5",
+"kana": "ひるごはん",
+"heard": "昼ごはん",
+"said": "ひる ごはん",
+"off": 0
+},
+"word-w054-s1.flac": {
+"sha256": "ec2390e8b84c4bd784bed7caf9c6bb49f98f9b8094ae3f63bf4c5ea8a96c589c",
+"kana": "カレー",
+"heard": "カレー",
+"said": "かれー",
+"off": 0
+},
+"word-w054-s2.flac": {
+"sha256": "332549f599c87e3bca9ffa8c2322b776e564bcbf48627efb09c51dae8f58ab56",
+"kana": "カレー",
+"heard": "カレー",
+"said": "かれ へ",
+"off": 0
+},
+"word-w057-s1.flac": {
+"sha256": "a4a6581a9a4329bbe35947f405897906d293e8b1453c2087ac12f9051089e01d",
+"kana": "コーヒー",
+"heard": "コーヒー",
+"said": "こーひい",
+"off": 0
+},
+"word-w057-s3.flac": {
+"sha256": "2a192368993ed55fdf65e8b3e717dea15179178d4b5c1cc54883460713016f12",
+"kana": "コーヒー",
+"heard": "コーヒー",
+"said": "こうしい",
+"off": 1
+},
+"word-w068-s1.flac": {
+"sha256": "a26e7fe901fde0eeb8097c2f6bd76cb0bd4f81a3d01f1adc0315c58d59d63fc9",
+"kana": "まっすぐ",
+"heard": "まっすぐ",
+"said": "まちすぐ",
+"off": 1
+},
+"word-w068-s2.flac": {
+"sha256": "4e27e9b4a3521f8c3bc92d8812dd065fad9e3e10e4ed25027caf136beb439246",
+"kana": "まっすぐ",
+"heard": "まっすぐ",
+"said": "まちすぐ",
+"off": 1
+},
+"word-w071-s1.flac": {
+"sha256": "c3ef247316536cbcb1e1ca1e4af1b5a654d91098bdf40ebaa1a7420cd32e28ae",
+"kana": "かぎ",
+"heard": "鍵",
+"said": "かぎい",
+"off": 0
+},
+"word-w071-s3.flac": {
+"sha256": "caaa500bd35b1f0384a546ad8a2afd8f05d9ada5b3979bb8825a7c0913de9b9e",
+"kana": "かぎ",
+"heard": "鍵",
+"said": "かーぎ",
+"off": 0
+},
+"word-w076-s1.flac": {
+"sha256": "9163a0bf6d14278716762f8906c29bdf42bbcf3cdad11e85547277af9194a0ec",
+"kana": "エレベーター",
+"heard": "エレベーター",
+"said": "えれべい たー",
+"off": 0
+},
+"word-w076-s2.flac": {
+"sha256": "245bacc012ba042618517101ee679ca3c64e9ce0dc285204503b17362ea7c1dd",
+"kana": "エレベーター",
+"heard": "エレベーター",
+"said": "えれべえ た",
+"off": 0
+},
+"word-w077-s1.flac": {
+"sha256": "7595ac48dc8dd483d046b68f2824ea238aa6a55dd1a33bfd8f2fd2693aceb203",
+"kana": "タクシー",
+"heard": "タクシー",
+"said": "たくしい",
+"off": 0
+},
+"word-w077-s3.flac": {
+"sha256": "a2d848777db05a279dd830313a855af9058ed2641d6522852b978324e74a0527",
+"kana": "タクシー",
+"heard": "タクシー",
+"said": "たくしー",
+"off": 0
+},
+"word-w079-s1.flac": {
+"sha256": "6aa6b7fb9394e8549432e1dedb7f2cd7b3118dd7f4a29bd0fd4522f90939a016",
+"kana": "アニメ",
+"heard": "アニメ",
+"said": "あに め",
+"off": 0
+},
+"word-w079-s3.flac": {
+"sha256": "dc62b866522077b4956c09c09c9f77c0ffc0b4adce641420b369461ed716116e",
+"kana": "アニメ",
+"heard": "アニメ",
+"said": "あぎめ",
+"off": 1
+},
+"word-w090-s1.flac": {
+"sha256": "0e52f042c26ee6c1854c4cc7975a31740cb523f5818b3ac07215278b4498cd04",
+"kana": "ゲーム",
+"heard": "ゲーム",
+"said": "げーむ",
+"off": 0
+},
+"word-w090-s2.flac": {
+"sha256": "83e3718937fca3ed6e23eccc11c9900e1468c7e83b78161f7a7967d8fe30562c",
+"kana": "ゲーム",
+"heard": "ゲーム",
+"said": "げぇー む",
+"off": 1
+},
+"word-w095-s1.flac": {
+"sha256": "f80880acccebcc1e4a6af968f16fcae377774b4f4c8fb5e087c38c9ae57f9d25",
+"kana": "れんしゅう",
+"heard": "練習",
+"said": "れんしゅう",
+"off": 0
+},
+"word-w095-s3.flac": {
+"sha256": "008ccbf9eaa3f8535126c80c6d01dde2ac56062a49b9ddf0af7a2e5492c0a1b3",
+"kana": "れんしゅう",
+"heard": "練習",
+"said": "ねんしゅう",
+"off": 1
+},
+"word-w099-s1.flac": {
+"sha256": "6ceb3467ade9c8ab29950a8b785d394d959cd00653be0c4f1b727fce08ec3b6a",
+"kana": "けっこん",
+"heard": "結婚",
+"said": "けっこん",
+"off": 0
+},
+"word-w099-s3.flac": {
+"sha256": "cee6b6c6988f9f6004e8e859811daf74b89fd8c129e736901b5b7a33e038beab",
+"kana": "けっこん",
+"heard": "結婚",
+"said": "けっこん",
+"off": 0
+}
+}

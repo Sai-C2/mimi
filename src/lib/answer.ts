@@ -79,6 +79,7 @@ function explain(marks: Mark[], k: number, subject: string): string {
   const t = hira(m.mora), x = hira(e);
   if (m.kind === "spelling") {
     if ((x === "は" && t === "わ") || (x === "へ" && t === "え") || (x === "を" && t === "お")) return `The particle that sounds like ${t} is written ${x}.`;
+    if (/^(てぃ|でぃ)$/.test(x) && t.length === 1) return `Close enough: here the sound is ${e}, not ${m.mora}. In romaji, type ${x === "てぃ" ? "thi" : "dhi"}.`;
     return `It sounds the same, but here it is written ${e}, not ${m.mora}.`;
   }
   const long = m.starts ? null : longVowel(prev, e);

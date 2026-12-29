@@ -114,7 +114,7 @@ Updated after the final test run. The numbers are kept, because the tables refer
 | Outside words have a tap-to-see note | `tools/content/build.ts`, `screens/session/dialogue` | `check`, `session/dlg-a6-word` | automated |
 | Reading, meaning, part of speech from JMdict | `tools/content/check.ts` | `check` | automated |
 | Loan origin, on'yomi, all CC-CEDICT readings, Unihan | `tools/content/check.ts` | `check` | automated |
-| Audio reading equals the stored one | `tools/content/reading.ts` | `check`, `reading` | automated |
+| Audio reading equals the stored one | `tools/content/reading.ts` for the sound pairs, `tools/voice/listen.py` and `evidence/audio/speech-heard.json` for the sentences and words | `check`, `reading`, `voice:verify` | automated, by speech recognition and not by a person |
 | Grammar note names a published page | `content/source/dialogues` (Irodori) | `check` tests that a source is there, not that the page says so | automated |
 | Taught grammar and listed words only | `tools/content/gate.ts` | `check` | automated |
 | Reviewed by a second model | `content/reviews`, `tools/content/review.ts` | `tests/content/review.test.ts`. The check fails while a verdict is missing or old | automated |

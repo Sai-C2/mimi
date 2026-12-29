@@ -6,9 +6,9 @@
 > mimi@1.0.0 check:content
 > tsx tools/content/check.ts
 
-  dialogue questions: right answers at positions 7/7/7
+  dialogue questions: right answers at positions 8/6/7
   gap answers: right answers at positions 11/12/12
-  ta questions: right answers at positions 3/4/3
+  ta questions: right answers at positions 4/3/3
   tb questions: right answers at positions 3/4/3
   Tests A and B: 10/10 lines, 182/191 morae, 25 of 48 (52.1%) and 22 of 45 (48.9%) words from the 100, taught grammar: plain non-past, plain past, question without か, あります, い + noun, て, ている, てください, で, な + noun, に
   Tests, assumed grammar found in one only: A none; B いいですね, から
@@ -19,12 +19,12 @@
 Content check passed.
 vite v8.4.6 building client environment for production...
 transforming...
-✓ 85 modules transformed.
+✓ 86 modules transformed.
 rendering chunks...
 computing gzip size...
 dist/index.html                   1.41 kB │ gzip:  0.60 kB
-dist/assets/index-DFL4H_e1.css   43.00 kB │ gzip: 10.24 kB
-dist/assets/index-Di2-fLTz.js   248.67 kB │ gzip: 86.67 kB
+dist/assets/index--9xTcxLO.css   43.73 kB │ gzip: 10.43 kB
+dist/assets/index-TfLRsNHz.js   262.41 kB │ gzip: 91.56 kB
 
-✓ built in 237ms
-sw.js: version c126ee8209e1, 959 files, 10.5 MB offline
+✓ built in 262ms
+sw.js: version e02b0f8cca2c, 960 files, 13.2 MB offline

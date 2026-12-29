@@ -236,6 +236,8 @@ export function createAppStore(deps: Deps) {
     }),
     startAssessment: (id) => inQueue(async () => {
       await checkDay();
+      // Another window may have started or answered this test, so the disk is asked first.
+      try { const { assessments } = await db.load(); progress = { ...progress, assessments }; } catch (e) { console.error("The tests could not be read again", e); }
       const old = progress.assessments.find((x) => x.id === id);
       if (!old && !(await commit({ put: { assessments: [newAssessment(id)] } }))) return;
       assessmentId = id; route = "assessment"; emit();

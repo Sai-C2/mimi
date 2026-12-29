@@ -53,12 +53,13 @@ function inTime<T>(work: Promise<T>, ms: number): Promise<T> {
 
 /** Mimi can be open in two windows. An older window must not take back answers that the other one stored, so what is stored and what is new are joined. */
 function bothTests(old: Assessment | undefined, now: Assessment): Assessment {
-  if (!old || old.startedAt !== now.startedAt) return now;
-  if (old.finishedAt && !now.finishedAt) return old;
-  // An item the other window finished keeps all of its answer. Here it may only have been typed so far.
-  const theirs = <T>(x: Record<string, T> | undefined) => Object.fromEntries(Object.entries(x ?? {}).filter(([k]) => k in old.results && !(k in now.results)));
+  if (!old) return now;
+  // A test is started once. A window that did not know it and started its own must never replace the stored answers.
+  if (old.startedAt !== now.startedAt || (old.finishedAt && !now.finishedAt)) return old;
+  // An item that is finished on the disk keeps all of its answer. This window may have asked it again without knowing.
+  const theirs = <T>(x: Record<string, T> | undefined) => Object.fromEntries(Object.entries(x ?? {}).filter(([k]) => k in old.results));
   const join = <T>(x: Record<string, T> | undefined, y: Record<string, T> | undefined): Record<string, T> => ({ ...x, ...y, ...theirs(x) });
-  return { ...now, results: { ...old.results, ...now.results }, ...((old.choices || now.choices) && { choices: join(old.choices, now.choices) }), ...((old.typed || now.typed) && { typed: join(old.typed, now.typed) }) };
+  return { ...now, results: { ...now.results, ...old.results }, ...((old.choices || now.choices) && { choices: join(old.choices, now.choices) }), ...((old.typed || now.typed) && { typed: join(old.typed, now.typed) }) };
 }
 
 /* ───────── Opening ───────── */

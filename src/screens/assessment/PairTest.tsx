@@ -36,14 +36,14 @@ export function PairTest(props: TestProps) {
   const [pairId, side] = key.split("/") as [string, "a" | "b"];
   const pair = app.course.pairs.find((p) => p.id === pairId);
   if (!pair) return <FinishEmpty title="This pair was removed" text="It is no longer part of the course. Go on to the next one." finish={async () => { if (await items.keep(key, { results: { ...a.results, [key]: false } })) await items.next(); }} leave={leave} />;
-  return <TrialView key={key} pair={pair} side={side} sound={soundOf(key)} n={done} total={total} leave={leave} next={() => items.next()} answer={(chosen, ms) => {
+  return <TrialView key={key} pair={pair} side={side} sound={soundOf(key)} n={done} total={total} leave={leave} next={() => items.next()} silent={() => items.keep(key, { results: { ...a.results, [key]: false } })} answer={(chosen, ms) => {
     const correct = chosen === side;
     return items.keep(key, { results: { ...a.results, [key]: correct } }, { id: `${a.id}/${key}`, contrast: pair.contrast, pairId, voice: HELD_OUT_VOICE, side, correct, heldOut: true, ms, task: a.id });
   }} />;
 }
 const soundOf = (key: string) => { const [p, s] = key.split("/") as [string, "a" | "b"]; return pairAudio(p, s, HELD_OUT_VOICE); };
 
-function TrialView({ pair, side, sound, n, total, leave, answer, next }: { pair: Pair; side: "a" | "b"; sound: string; n: number; total: number; leave(): void; answer(side: "a" | "b", ms: number): Promise<boolean>; next(): Promise<void> }) {
+function TrialView({ pair, side, sound, n, total, leave, answer, silent, next }: { pair: Pair; side: "a" | "b"; sound: string; n: number; total: number; leave(): void; answer(side: "a" | "b", ms: number): Promise<boolean>; /** Stores a miss for a sound that could not be played. */ silent(): Promise<boolean>; next(): Promise<void> }) {
   const { snap, stateOf } = useAudio();
   const [heard, setHeard] = useState(false);
   const [picked, setPicked] = useState<"a" | "b" | null>(null);
@@ -70,7 +70,7 @@ function TrialView({ pair, side, sound, n, total, leave, answer, next }: { pair:
       <div class="stage">
         <Talk busy={state === "playing"} right={picked ? right : undefined} mood={picked ? undefined : "ask"} title={<h1>{picked ? verdict(right, n) : "Which word did you hear?"}</h1>} />
         <PlayButton state={state} played={heard} onPress={() => !picked && play()} />
-        <div class="ask">{state === "error" && <p class="small rust" role="alert">The sound could not be played. {snap.error ?? "Try again."} Nothing was marked.</p>}</div>
+        <div class="ask">{state === "error" && <p class="small rust" role="alert">The sound could not be played. {snap.error ?? "Try again."} Nothing was marked.</p>}{state === "error" && !heard && <Button variant="quiet" small onClick={() => void once(async () => { if (await silent()) await next(); })}>Go on. It counts as a miss</Button>}</div>
         <p class="vh" role="status">{picked ? (right ? "Right" : "Not right") : ""}</p>
       </div>
     </TestFrame>

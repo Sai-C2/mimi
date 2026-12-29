@@ -66,6 +66,18 @@ describe("store", () => {
     expect((await a.load()).assessments).toEqual([{ ...whole, typed: { w001: "うみ", w002: "や" } }]);
   });
 
+  it("never lets a window with an old view replace stored answers", async () => {
+    const name = fresh(), a = await store(name), b = await store(name), test = (more: object) => ({ id: "base-audio" as const, startedAt: "2026-12-26T10:00:00.000Z", finishedAt: null, order: ["w001", "w002"], results: {}, ...more });
+    const whole = test({ results: { w001: true }, choices: { w001: 2 }, typed: { w001: "うみ" } });
+    await a.commit({ put: { assessments: [whole] } });
+    // It did not know the test and started a new one.
+    await b.commit({ put: { assessments: [test({ startedAt: "2026-12-27T09:00:00.000Z" })] } });
+    expect((await a.load()).assessments).toEqual([whole]);
+    // It asked a word again that was already answered.
+    await b.commit({ put: { assessments: [test({ results: { w001: false }, choices: { w001: 0 }, typed: { w001: "ふみ" } })] } });
+    expect((await a.load()).assessments).toEqual([whole]);
+  });
+
   it("clears the active session only when told to", async () => {
     const s = await store(fresh()), { active } = fullProgress();
     await s.commit({ active });

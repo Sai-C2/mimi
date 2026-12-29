@@ -11,6 +11,7 @@ import { CLEARER_NOTES, COMPOUNDS, COUNTERS, NUMERALS } from "../../content/sour
 import { RECORDINGS, SPEAKERS } from "../../content/source/recordings.ts";
 import { SPEECH_MODEL, SPEECH_VOICES } from "../../content/source/speech.ts";
 import { VOICES } from "../../content/source/voices.ts";
+import { optionOrder } from "../../src/lib/options.ts";
 import type { AudioManifest, Contrast, Course, Dialogue, Entry, Sentence } from "../../src/types.ts";
 import { analyser, type Analyser } from "./analyse.ts";
 import { analyseSentence, type Analysis } from "./gate.ts";
@@ -90,7 +91,7 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
     const newWords = course.entries.filter((e) => e.lesson === d.lesson).length;
     if (!newWords) errors.push(`${d.id}: no words belong to lesson ${d.lesson}`);
   }
-  balance("dialogue questions", course.dialogues.flatMap((d) => d.questions.map((q) => q.answer)));
+  balance("dialogue questions", course.dialogues.flatMap((d) => shown(d)));
   balance("gap answers", course.dialogues.flatMap((d) => d.gaps.map((g) => g.answer)));
   checkTests(course.tests.a, course.tests.b);
   // Nothing of the tests may appear in training material.
@@ -213,7 +214,7 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
 
   function checkTests(a: Dialogue, b: Dialogue) {
     checkDialogue(a, 10); checkDialogue(b, 10);
-    for (const t of [a, b]) balance(`${t.id} questions`, t.questions.map((q) => q.answer));
+    for (const t of [a, b]) balance(`${t.id} questions`, shown(t));
     const stat = (d: Dialogue) => {
       const all = d.lines.map(uses), words = all.flatMap((x) => x.words).filter((w) => w.word.kind !== "name");
       const known = words.filter((w) => w.word.kind === "course").length;
@@ -280,6 +281,8 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
     notes.push(`Audio: ${audio.size} sounds needed, ${Object.keys(manifest.items).length} in the manifest (${manifest.engine})`);
   }
 
+  /** Where the right answers stand on the screen, after the options are mixed. */
+  function shown(d: Dialogue): number[] { return d.questions.map((q, i) => optionOrder(`${d.id}/${i}`, q.options.length).indexOf(q.answer)); }
   function balance(what: string, answers: number[]) {
     const n = [0, 1, 2].map((k) => answers.filter((a) => a === k).length);
     if (Math.max(...n) - Math.min(...n) > Math.max(1, Math.round(answers.length * 0.1))) errors.push(`${what}: right answers sit at positions ${n.join("/")}, not balanced`);

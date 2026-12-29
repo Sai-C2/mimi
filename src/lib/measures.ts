@@ -39,6 +39,10 @@ export function pilotStart(progress: Progress): Day | null {
   const days = [...progress.sessions.map((s) => s.date), ...(progress.active ? [progress.active.day] : [])];
   return days.length ? days.reduce((a, b) => (b < a ? b : a)) : null;
 }
+/** Each stored step of a test by name, so that two copies can be compared: a typed word and its chosen meaning are two steps. */
+const testSteps = (all: Assessment[]): string[] => all.flatMap((a) => [...Object.keys(a.results).map((k) => `${a.id} result ${k}`), ...Object.keys(a.typed ?? {}).map((k) => `${a.id} typed ${k}`), ...(a.finishedAt ? [`${a.id} finished`] : [])]);
+/** How many steps of the tests are in `here` and not in `there`. */
+export const stepsMissing = (here: Assessment[], there: Assessment[]): number => { const has = new Set(testSteps(there)); return testSteps(here).filter((x) => !has.has(x)).length; };
 /** Everything answered in the tests so far, finished or not. Lines typed in a dialogue test have no result of their own. */
 export const testAnswers = (all: Assessment[]): number => all.reduce((n, a) => n + new Set([...Object.keys(a.results), ...Object.keys(a.typed ?? {})]).size, 0);
 /** Words first heard in sessions 1 to 7, in the order they were met. */

@@ -19,6 +19,7 @@ describe("a heard word, typed", () => {
   });
   it("the letters ATM count inside a sentence, and only where they were said", () => {
     expect(checkDictation("chikakuniatmhaarimasuka", "ちかくに エーティーエムは ありますか。").correct).toBe(true);
+    expect(checkHeard("e-ti-emu", "エーティーエム").message).toContain("type thi");
     expect(checkHeard("atm", "えき").correct).toBe(false);
   });
   it("a は at the end of a word is not a particle", () => expect(checkHeard("はわ", "はは").correct).toBe(false));

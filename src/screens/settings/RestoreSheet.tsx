@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
 import { Button, Sheet, useOnce } from "../../ui/ui.tsx";
-import { testAnswers } from "../../lib/measures.ts";
+import { stepsMissing, testAnswers } from "../../lib/measures.ts";
 import { stamp } from "../today/shared.tsx";
 
 export type Preview = Extract<Awaited<ReturnType<App["actions"]["previewBackup"]>>, { ok: true }>;
@@ -14,7 +14,9 @@ export function RestoreSheet({ app, preview, onClose, sure: start = false }: { a
   const [saved, setSaved] = useState<{ ok: boolean; message: string } | null>(null);
   const p = app.progress, s = preview.summary;
   const rows: [string, number, number][] = [["Sessions", s.sessions, p.sessions.length], ["Cards", s.cards, p.cards.length], ["Reviews", s.reviews, p.reviews.length], ["Sound pair trials", s.trials, p.trials.length], ["Test answers", s.answers, testAnswers(p.assessments)]];
-  const less = rows.some(([, a, b]) => a < b);
+  const lost = stepsMissing(p.assessments, preview.backup.assessments);
+  const gone = (["sessions", "reviews", "trials"] as const).some((k) => { const has = new Set(preview.backup[k].map((x) => x.id)); return p[k].some((x) => !has.has(x.id)); });
+  const less = lost > 0 || gone || rows.some(([, a, b]) => a < b);
   return (
     <Sheet title={sure ? "Replace your progress?" : "Restore this backup?"} onClose={() => !busy && onClose()}>
       <p class="muted">The file is complete. It was saved on <span class="nb">{stamp(s.exportedAt)}</span>.</p>
@@ -33,7 +35,7 @@ export function RestoreSheet({ app, preview, onClose, sure: start = false }: { a
         </>
       ) : (
         <>
-          {less && <p class="note warn small">The file has less than this iPhone does now. You would lose the difference.</p>}
+          {less && <p class="note warn small">{lost ? `This iPhone has ${lost} ${lost === 1 ? "step" : "steps"} of your tests that the file does not have.` : "This iPhone has progress that the file does not have."} You would lose that.</p>}
           {saved && <p class={`note small ${saved.ok ? "good" : "warn"}`} role="status">{saved.message}</p>}
           <div class="stack g3">
             <Button onClick={() => setSure(true)}>Continue</Button>

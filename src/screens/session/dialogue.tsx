@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { optionOrder } from "../../lib/options.ts";
 import { blockRemaining } from "../../lib/session.ts";
 import type { Dialogue, Gap, GrammarNote, Step, Token } from "../../types.ts";
-import { someone, Talk } from "../../ui/Buddy.tsx";
+import { sayer, someone, Talk } from "../../ui/Buddy.tsx";
 import { feedback } from "../../ui/feedback.ts";
 import { Scene } from "../../ui/Scene.tsx";
 import { Button, Choice, clock, Ja, PlayButton, SayButton, useOnce, AiMark, type JaView, type Tone } from "../../ui/ui.tsx";
@@ -166,7 +166,7 @@ function Gaps({ d, left, next }: P) {
         ))}
       </div>
       {picked !== null && <>
-        <Verdict key={one.at} right={picked === g.answer} who={someone(one.at)} n={one.at}><p><Mixed text={g.why} /></p></Verdict>
+        <Verdict key={one.at} right={picked === g.answer} who={sayer(app.course, g.full.audio)} n={one.at}><p><Mixed text={g.why} /></p></Verdict>
         <WrongButton target={{ ref: `gap/${d.id}/${one.at}`, label: g.full.ja }} />
       </>}
       {clip.failed && <AudioTrouble error={clip.error} />}

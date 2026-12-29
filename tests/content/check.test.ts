@@ -144,7 +144,7 @@ describe("audio", () => {
   it("a complete set passes, with particles said わ, え and お", () => expect(check(() => {})).toBe(""));
   it("えいが read as エエガ passes", () => expect(check((m) => { m.items["word/w011/kw"]!.reading = "エ'エガ"; m.items["example/w011"]!.reading = m.items["example/w011"]!.reading.replace("エイガ", "エーガ"); })).toBe(""));
   it("a missing item fails", () => expect(check((m) => { delete m.items["line/d1/0"]; })).toContain("audio line/d1/0: missing"));
-  it("a misreading fails", () => expect(check((m) => { m.items["example/w006"]!.reading = "ニチヨウビワウチニイマス"; })).toContain("the engine reads"));
+  it("a misreading fails", () => expect(check((m) => { const id = Object.keys(m.items).find((x) => x.startsWith("pair/"))!; m.items[id]!.reading = "ニチヨウビ"; })).toContain("the engine reads"));
   it("a missing file, a changed file and a wrong size fail", () => {
     expect(check((m) => { m.items["line/d1/0"]!.file = "a/none.mp3"; })).toContain("is missing");
     expect(check((m) => { m.items["line/d1/0"]!.sha256 = "0".repeat(64); })).toContain("hash differs");

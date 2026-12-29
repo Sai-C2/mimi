@@ -75,6 +75,7 @@ function Listen({ lines, listens, leave, onHeard, onAsk }: { lines: string[]; li
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [cut, setCut] = useState(false);
+  /** A sound that cannot be played must not hold up the test for ever. */ const [fails, setFails] = useState(0);
   /** Heard to the end, but not stored yet. The next press stores it and does not play again. */
   const [owed, setOwed] = useState(false);
   const live = useRef(true);
@@ -89,7 +90,7 @@ function Listen({ lines, listens, leave, onHeard, onAsk }: { lines: string[]; li
     if (!live.current) return;
     const stored = r !== "ended" || (await onHeard());
     if (!live.current) return;
-    setBusy(false); setFailed(r === "error"); setCut(r === "stopped"); setOwed(!stored);
+    setBusy(false); setFailed(r === "error"); if (r === "error") setFails((n) => n + 1); setCut(r === "stopped"); setOwed(!stored);
   };
   const state = owed ? "idle" : failed ? "error" : busy ? (snap.state === "loading" ? "loading" : "playing") : "idle";
   return (
@@ -101,7 +102,8 @@ function Listen({ lines, listens, leave, onHeard, onAsk }: { lines: string[]; li
           <span class="listens" aria-hidden="true">{Array.from({ length: LISTENS }, (_, i) => <i key={i} data-on={i < listens ? "" : undefined} />)}</span>
           <p class="small muted num">{busy ? `Listen ${listens + 1} of ${LISTENS}` : `${listens} of ${LISTENS} listens finished`}</p>
         </div>
-        {failed ? <p class="small rust" role="alert">The sound stopped. {snap.error ?? ""} This listen wasn't counted.</p> : <p class="muted measure" style={{ minHeight: "3em" }}>{owed ? "You heard it to the end, but that could not be saved. Press again to save it." : cut ? "The sound was interrupted. This listen wasn't counted, so start it again." : over ? "Answer from memory now." : "It plays to the end without a pause. Nothing is written on the screen."}</p>}
+        {failed && fails > 1 && !over && <Button variant="quiet" small onClick={() => void (async () => { setBusy(true); const ok = await onHeard(); if (live.current) { setBusy(false); if (ok) { setFailed(false); setFails(0); } } })()}>Go on without this listen</Button>}
+        {failed ? <p class="small rust" role="alert">The sound stopped. {snap.error ?? ""} This listen wasn't counted.{fails > 1 && " Close Mimi and open it again, or go on without this listen. Then you answer from what you heard."}</p> : <p class="muted measure" style={{ minHeight: "3em" }}>{owed ? "You heard it to the end, but that could not be saved. Press again to save it." : cut ? "The sound was interrupted. This listen wasn't counted, so start it again." : over ? "Answer from memory now." : "It plays to the end without a pause. Nothing is written on the screen."}</p>}
       </div>
     </TestFrame>
   );

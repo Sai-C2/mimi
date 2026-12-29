@@ -9,7 +9,7 @@ import { spokenText } from "../../tools/voice/overrides.ts";
 import type { Phrase } from "../../tools/voice/engine.ts";
 import { alignPair, makeJobs, pairNotation } from "../../tools/voice/plan.ts";
 import { endRise } from "../../tools/voice/question.ts";
-import { judge, voiceRule, type Facts } from "../../tools/voice/verify.ts";
+import { examine, heardRule, judge, voiceRule, type Facts } from "../../tools/voice/verify.ts";
 
 const RATE = 24000;
 const tone = (seconds: number, hz: number | ((t: number) => number), amp = 0.3) => {
@@ -40,6 +40,14 @@ describe("speech instructions", () => {
     expect(makeJobs([item], { [item.id]: sound })).toHaveLength(1);
     for (const o of [{ text: "いいえ。" }, { voice: "s2" }, { speed: 0.75 }]) expect(() => makeJobs([item], { [item.id]: { ...sound, ...o } })).toThrow(/irodori/);
     expect(() => makeJobs([item], {})).toThrow(/no sound/);
+  });
+  it("refuses a finished file that speech recognition did not hear, or heard as something else", () => {
+    const h = { sha256: "1", kana: "はい。", heard: "はい", said: "はい", off: 0 };
+    expect(heardRule("はい。", "1", h)).toBeNull();
+    expect(heardRule("はい。", "1", undefined)).toMatch(/has not heard/);
+    expect(heardRule("はい。", "2", h)).toMatch(/changed after/);
+    expect(heardRule("いいえ。", "1", h)).toMatch(/was heard for/);
+    expect(heardRule("はい。", "1", { ...h, off: 2 })).toMatch(/nobody has explained/);
   });
   it("gives both words of a pair the same timing apart from the trained sound", () => {
     const phrase = (sounds: [string | null, number, string, number][]): Phrase[] => [{ accent: 1, pause_mora: null, is_interrogative: false, moras: sounds.map(([c, cl, v, vl]) => ({ text: "", consonant: c, consonant_length: c ? cl : null, vowel: v, vowel_length: vl, pitch: 5 })) }];
@@ -121,9 +129,17 @@ describe("the check fails on bad clips", () => {
   const item = { id: "line/d6/0", voiceKey: "s1", text: "見る？", kana: "みる？", speed: 1 };
   const good: Facts = { ms: 900, leadMs: 50, tailMs: 120, insideMs: 60, lufs: -18, peak: -3, clipped: 0, f0: 200, high: -28 };
   it("passes a good one", () => expect(judge(item, good, [5])).toEqual([]));
+  it("refuses a stray sound after the end, but not a last word after a pause", () => {
+    const slow = { ...item, text: "見ます。", kana: "うみを みます。", speed: 0.75 };
+    expect(judge(slow, { ...good, high: -28, lastMs: 230 }).join()).toMatch(/stray sound/);
+    expect(judge(slow, { ...good, high: -28, lastMs: 520 })).toEqual([]);
+    expect(examine(join(tone(0.6, 200), quiet(0.5), tone(0.1, 200))).lastMs).toBeLessThan(160);
+    expect(examine(join(tone(0.6, 200), quiet(0.1), tone(0.1, 200))).lastMs).toBeUndefined();
+  });
   it("refuses a dull sentence, but not a pair or an old recording", () => {
-    expect(judge({ ...item, voiceKey: "s1" }, { ...good, high: -47 }, [5])).toEqual(["dull: only -47 dB from 8 to 10 kHz"]);
-    expect(judge({ ...item, voiceKey: "f1" }, { ...good, high: -47 }, [5])).toEqual([]);
+    expect(judge({ ...item, text: "一緒に見る？", kana: "いっしょに みる？" }, { ...good, high: -47 }, [5])).toEqual(["dull: only -47 dB from 8 to 10 kHz"]);
+    expect(judge({ ...item, voiceKey: "f1", kana: "いっしょに みる？" }, { ...good, high: -47 }, [5])).toEqual([]);
+    expect(judge(item, { ...good, high: -47 }, [5]), "a sentence without a hiss").toEqual([]);
   });
   it("measures the share of a band", () => {
     const tone = (hz: number, by: number) => Float32Array.from({ length: 24000 }, (_, i) => by * Math.sin((2 * Math.PI * hz * i) / 24000)), low = tone(500, 0.5), high = tone(9000, 0.005);

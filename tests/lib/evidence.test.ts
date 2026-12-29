@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TRAIN_VOICES, type Contrast, type Progress, type Trial } from "../../src/types.ts";
 import { addDays } from "../../src/lib/days.ts";
-import { evidence, type MeasureId } from "../../src/lib/measures.ts";
+import { evidence, stepsMissing, type MeasureId } from "../../src/lib/measures.ts";
 import { testPlan, trialPlan } from "../../src/lib/pairs.ts";
 import { roleplayPrompt } from "../../src/lib/roleplay.ts";
 import { startSession } from "../../src/lib/session.ts";
@@ -159,4 +159,11 @@ it("writes a roleplay prompt with the rules from the spec", () => {
   for (const part of ["Asking hotel staff for help.", "て-form, てください", "polite Japanese", "N5", "try again first", "at most two corrections", "one short sentence"]) expect(text).toContain(part);
   expect(roleplayPrompt({ ...d, register: "Casual" })).toContain("casual Japanese");
   expect(roleplayPrompt({ ...d, register: "Polite, then casual" })).toContain("then switch to casual");
+});
+
+it("counts the steps of a test that a backup does not have, also when it holds more answers", () => {
+  const test = (typed: string[], results: string[]) => [{ id: "base-audio" as const, startedAt: "2026-12-26T10:00:00.000Z", finishedAt: null, day: "2026-12-26", order: [], results: Object.fromEntries(results.map((x) => [x, true])), typed: Object.fromEntries(typed.map((x) => [x, "あ"])) }];
+  expect(stepsMissing(test(["w1", "w2"], ["w1"]), test(["w1", "w2"], ["w1"]))).toBe(0);
+  expect(stepsMissing(test(["w1", "w2"], ["w1", "w2"]), test(["w1", "w2"], ["w1"])), "the meaning of w2").toBe(1);
+  expect(stepsMissing(test(["w1"], ["w1"]), test(["w2", "w3", "w4"], ["w2", "w3", "w4"])), "other words").toBe(2);
 });

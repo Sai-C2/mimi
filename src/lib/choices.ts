@@ -13,7 +13,7 @@ const KINDS = [
   "w010 w048 w054 w057", // food and meals
   "w004 w012 w052 w083 w089 w094", // times
   "w001 w022 w088 w091 w100", // people
-  "w002 w097 w098 + w006 w017 w065", // nature
+  "w002 w097 w098 + w010", // nature
   "w006 w009 w017 w021 w025 w028 w049 w065", // buildings and rooms
   "w016 w023 w024 w068 w069 w070", // positions
   "w018 w050 w076 w077 w096", // vehicles and machines
@@ -25,7 +25,8 @@ const KINDS = [
   "w007 w008 w013 w014 w055 w056 w062 w063 w066 w072", // actions
   "w019 w020 w027 w043 w044 + w062", // states and changes
   "w029 w030 w031 w032 w033 w035 w037 w038 w040 w041 w053 w073 w080 w082 w085 w092 w093", // qualities
-  "w039 w084 w087 + w016 w068", // adverbs and set phrases
+  "w039 w084 + w016 w068 w094", // adverbs
+  "w087 + w037 w040 w053 w080 w082", // how something is: 大丈夫 beside 丈夫, which sounds almost the same
 ].map((k) => { const [own, fill] = k.split(" + ").map((x) => x.split(" ")); return { own: new Set(own), all: new Set([...own!, ...(fill ?? [])]) }; });
 /** Meanings that differ on paper but would both be fair answers: 食堂 and レストラン. */
 const ALIKE = [

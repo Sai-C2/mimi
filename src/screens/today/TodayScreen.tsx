@@ -89,7 +89,7 @@ function Resume({ app, t }: { app: App; t: Of<"resume"> }) {
       <Hero over={longDay(app.day)} title={`Session ${t.active.n}`} under={<p>Paused with {plural(t.minutesLeft, "minute")} left.</p>} />
       <Journey done={completedCount(app.progress)} />
       <div class="load">
-        <p>Everything you answered is saved.</p>
+        <p>Every card you finished is saved. A card you left in the middle starts again.</p>
         <p class="small muted">Resume before 4 a.m. After that this session closes and a new one opens.</p>
         <OfflineLine app={app} />
       </div>
@@ -101,7 +101,7 @@ function Resume({ app, t }: { app: App; t: Of<"resume"> }) {
 function Done({ app, t }: { app: App; t: Of<"done"> }) {
   const s = t.session;
   const minutes = Math.max(1, Math.round(s.blocks.reduce((a, b) => a + b.seconds, 0) / 60));
-  const rows: TallyRow[] = [...cardRows(app.progress, s), ...heardRow(app.progress, app.course, s.id), ...(s.questions ? [{ name: "Dialogue questions", value: `${s.questions.correct} of ${s.questions.total}`, note: "right" }] : []), ...pairRow(app.progress, s.startedAt, s.endedAt)];
+  const rows: TallyRow[] = [...cardRows(app.progress, s), ...heardRow(app.progress, app.course, s.id), ...(s.questions ? [{ name: "Dialogue questions", value: `${s.questions.correct} of ${s.questions.total}`, note: "right" }] : []), ...(s.gaps ? [{ name: "Dialogue gaps", value: `${s.gaps.correct} of ${s.gaps.total}`, note: "right" }] : []), ...pairRow(app.progress, s.startedAt, s.endedAt)];
   const m = t.tomorrow, dialogue = app.course.dialogues.find((d) => d.id === s.dialogueId);
   return (
     <Page>

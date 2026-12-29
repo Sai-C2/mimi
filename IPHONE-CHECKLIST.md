@@ -32,7 +32,7 @@ First: iPhone Settings, Display & Brightness, Auto-Lock, **5 minutes**. iPhone m
 | 16 | **Recovery, part 1.** Finish the session. Settings, Save a backup file, Save to Files. Look in the Files app. | A file named `mimi-backup-` and the date. | ☐ |
 | 17 | **Recovery, part 2. Deleting the app deletes all your answers.** Do this only with a second, throw-away installation, or after you have checked your backup: Settings, Restore from a backup, pick the file, compare the numbers with "Here now", close the sheet. Then take screenshots of Today and Progress. Delete the Mimi icon. Install again. Settings, Restore from a backup, pick the file, Continue, Replace my progress. | Same numbers as in your screenshots. | ☐ |
 | 18 | **Interrupted update.** Ask for the test update described in the README. Open Mimi on Wi-Fi. After 3 seconds: airplane mode on, Wi-Fi off, force-close. Open it. | Old App version in Settings. Progress is there. Sounds play. | ☐ |
-| 19 | Go online and wait in Settings for "A new version is downloaded and checked". Force-close and open. | New App version. Progress is there. | ☐ |
+| 19 | Go online and wait in Settings for "A new version is ready". Force-close and open. | New App version. Progress is there. | ☐ |
 | 20 | Set iPhone text to large. Look at Today, Progress and Settings. | Nothing is cut off. | ☐ |
 
 Rows with a **bold name** are the iPhone rows of section 8 of the spec (4, 6, 7, 11, 12, 13, 16, 17, 18). All must pass.
@@ -50,7 +50,7 @@ No person has listened to all the clips. Listen with headphones, on a computer, 
 | `pair/voicing-2/a/f2` and `/b/f2`; `pair/long-1/a/f2` and `/b/f2`; `pair/ra-na-4/a/f1` and `/b/f1` | Can you hear two different words? These are the smallest differences measured. | ☐ |
 | `pair/sokuon-6/a/m1` and `/b/m1` (きた, きった) | Does the melody give it away, not the っ? | ☐ |
 | `word/w032/kw`, `word/w024/tm`, `word/w006/tm`, `word/w072/km` | 小さい, 中, 家 and 言う by real people. Smooth from start to end? | ☐ |
-| `word/w018/s1`, `word/w054/s1`, `word/w091/s1` | Three of the 23 words nobody has recorded. Clear, and not cut at the end? | ☐ |
+| `word/w018/s1`, `word/w054/s1`, `word/w095/s1` | Three of the 23 words nobody has recorded. Clear, and not cut at the end? | ☐ |
 | `line/d1/0` to `line/d1/7`, and one line each of the other dialogues | Natural, or like "underwater"? Do Li and Sato stay the same person in every line? Do questions rise at the end? | ☐ |
 | `line/d1/3`, then `slow/d1/3` | Is the slow one still natural? | ☐ |
 

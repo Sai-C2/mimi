@@ -87,7 +87,7 @@ function Conversation({ d, a }: { d: Dialogue; a: Assessment }) {
   return (
     <>
       <section class="sect" aria-labelledby="t-q"><h2 class="sect-h" id="t-q">The questions</h2>
-        <ul class="rows">{d.questions.map((q, i) => <li key={i} class="credit"><p>{q.q}</p><p class={`small ${a.results[i] ? "pine" : "rust"}`}><Icon name={a.results[i] ? "check" : "cross"} /> {q.options[q.answer]}</p>{!a.results[i] && a.choices?.[i] !== undefined && <p class="small muted">You chose “{q.options[a.choices[i]!]}”.</p>}</li>)}</ul></section>
+        <ul class="rows">{d.questions.map((q, i) => <li key={i} class="credit"><p>{q.q}</p><p class="small pine"><Icon name="check" /> {q.options[q.answer]}</p>{!a.results[i] && <p class="small rust"><Icon name="cross" /> {a.choices?.[i] === undefined ? "You missed this one." : `You chose “${q.options[a.choices[i]!]}”.`}</p>}</li>)}</ul></section>
       <section class="sect" aria-labelledby="t-s"><h2 class="sect-h" id="t-s">What was said</h2><Script d={d} view="ruby" english current={-1} /></section>
     </>
   );
@@ -114,7 +114,7 @@ function Finished({ app, a, leave }: TestProps) {
         <p class="small muted">{TESTS[a.id].name}</p>
         <h1 class="h1">{final || next ? "Finished and saved" : "The tests in the app are finished"}</h1>
         {!final && <p class="muted measure">{a.id === "base-dialogue" && talk
-          ? "Below is the whole conversation. Day 15 uses a new one."
+          ? "Below is the whole conversation. You see it only here, so take your time. Day 15 uses a new one."
           : "Your result is also in Progress, next to an empty place for the second test."}{next ? "" : " Session 1 can start whenever you like."}</p>}
       </div>
       {!final && mine && mine.total > 0 && <div class="sect"><p class="big-num">{mine.right}<small class="muted"> of {mine.total}</small></p><p class="muted measure">{SCORE[a.id]}</p></div>}

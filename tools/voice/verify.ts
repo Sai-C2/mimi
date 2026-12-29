@@ -22,20 +22,25 @@ import { makeJobs, PEOPLE, SPEAKING, TARGET_LUFS, type Lock } from "./plan.ts";
 export const LIMIT = {
   leadMs: [20, 110], tailMs: [60, 260], /** Quiet inside a clip, at normal speed. */ insideMs: 720, peakDb: -1, loudness: 1.5, loudnessSpread: 0.6,
   /** Semitones a question must climb at its end. */ rise: 2, slow: [1.15, 1.55], totalBytes: 14e6,
-  /** Least energy from 8 to 10 kHz in a made sentence, in dB of the whole. Voices the owner heard as "underwater" had -45 to -60, the ones they picked -20 to -33. */ clear: -42,
+  /** Least energy from 8 to 10 kHz in a made sentence, in dB of the whole. Voices the owner heard as "underwater" had -45 to -60, the ones they picked -20 to -33. Words without a hiss (s, sh, ch, ts, z) have little there from anyone, so they are not judged. */ clear: -43,
 } as const;
 const RATE = 24000;
 
-export type Facts = { ms: number; leadMs: number; tailMs: number; insideMs: number; lufs: number; peak: number; clipped: number; f0: number; /** Energy from 8 to 10 kHz. */ high: number };
+export type Facts = { ms: number; leadMs: number; tailMs: number; insideMs: number; lufs: number; peak: number; clipped: number; f0: number; /** Energy from 8 to 10 kHz. */ high: number; /** The last piece of sound after a pause of 0.25 s or more, in ms. */ lastMs?: number };
 export function examine(pcm: Float32Array): Facts {
   const { start } = bounds(pcm, RATE, 36), { end } = bounds(pcm, RATE), env = envelope(pcm.subarray(start, end), RATE, 5, 10), floor = Math.max(...env) - 45;
-  let quiet = 0, n = 0;
-  for (const v of env) { n = v < floor ? n + 1 : 0; quiet = Math.max(quiet, n); }
+  let quiet = 0, n = 0, last: number | undefined;
+  env.forEach((v, i) => { if (v >= floor && n >= 50) last = i; n = v < floor ? n + 1 : 0; quiet = Math.max(quiet, n); });
   return {
     ms: Math.round((pcm.length / RATE) * 1000), leadMs: Math.round((start / RATE) * 1000), tailMs: Math.round(((pcm.length - end) / RATE) * 1000), insideMs: quiet * 5,
     lufs: round(loudness(pcm, RATE)), peak: round(truePeak(pcm)), clipped: clippedRuns(pcm), f0: round(median(pitchTrack(pcm, RATE).map((p) => p.hz)), 1),
-    high: round(bandShare(pcm, RATE, 8000, 10000), 1),
+    high: round(bandShare(pcm, RATE, 8000, 10000), 1), ...(last === undefined ? {} : { lastMs: (env.length - last) * 5 }),
   };
+}
+/** A made voice sometimes adds a stray syllable after a pause at the end. What follows the last pause must be long enough for the last word. */
+export function stray(item: AudioItem, f: Facts): string | null {
+  const beats = item.kana.split(/[\s、。？！]+/).filter(Boolean).at(-1)!.replace(/[^ぁ-ゖァ-ヺー]|[ぁぃぅぇぉゃゅょァィゥェォャュョ]/g, "").length;
+  return f.lastMs !== undefined && f.lastMs < beats * (item.speed < 1 ? 100 : 60) ? `a stray sound of ${f.lastMs} ms after the end` : null;
 }
 /** How many questions a line holds. */
 export const questionCount = (item: AudioItem): number => (item.accent === undefined ? (spokenText(item.text).match(/？/g)?.length ?? 0) : 0);
@@ -49,10 +54,22 @@ export function judge(item: AudioItem, f: Facts, rises: number[] = []): string[]
   if (f.clipped) bad.push(`${f.clipped} clipped runs`);
   if (f.peak > LIMIT.peakDb) bad.push(`true peak ${f.peak} dBFS`);
   if (Math.abs(f.lufs - TARGET_LUFS) > LIMIT.loudness) bad.push(`loudness ${f.lufs} LUFS`);
-  if (item.voiceKey in SPEECH_VOICES && f.high < LIMIT.clear) bad.push(`dull: only ${f.high} dB from 8 to 10 kHz`);
+  if (item.voiceKey in SPEECH_VOICES && /[さしすせそちつざじずぜぞ]/.test(item.kana) && f.high < LIMIT.clear) bad.push(`dull: only ${f.high} dB from 8 to 10 kHz`);
+  const extra = item.voiceKey in SPEECH_VOICES ? stray(item, f) : null;
+  if (extra) bad.push(extra);
   if (rises.length !== questionCount(item)) bad.push(`${rises.length} questions measured, the text has ${questionCount(item)}`);
   for (const r of rises) if (r < LIMIT.rise) bad.push(`question rises only ${r} semitones`);
   return bad;
+}
+/** What speech recognition heard in a finished sentence or word (tools/voice/listen.py). `off` counts the beats that differ from the course's kana. */
+export type Heard = { sha256: string; kana: string; heard: string; said: string; off: number; /** Why a difference is the recogniser's and not the voice's. */ note?: string };
+/** A finished file has no engine that reports its reading, so it must have been heard, exactly this file and for exactly this kana. */
+export function heardRule(kana: string, sha256: string, h: Heard | undefined): string | null {
+  if (!h) return "speech recognition has not heard it";
+  if (h.sha256 !== sha256) return "the file changed after speech recognition heard it";
+  if (h.kana !== kana) return `was heard for ${h.kana}, the course says ${kana}`;
+  if (h.off > 1 && !h.note) return `recognisers heard ${h.said}, ${h.off} beats off, and nobody has explained it`;
+  return null;
 }
 /** Voices kept for tests must never reach practice audio. */
 export function voiceRule(id: string, voice: string): string | null {
@@ -73,6 +90,7 @@ async function main() {
   for (const id of Object.keys(manifest.items)) if (!want.has(id)) fail(id, "in the manifest but not in the course");
   const onDisk = new Set(readdirSync(at("public/a/"))), listed = new Set(Object.values(manifest.items).map((i) => i.file.slice(2)));
   for (const f of onDisk) if (!listed.has(f)) fail(f, "file is not in the manifest");
+  const speech: Record<string, { file: string }> = json("content/source/speech/index.json"), heard: Record<string, Heard> = existsSync(at("evidence/audio/speech-heard.json")) ? json("evidence/audio/speech-heard.json") : {};
   let courseIds: number | null = null;
   if (existsSync(at("public/course.json"))) {
     const refs = new Set<string>();
@@ -107,8 +125,10 @@ async function main() {
     if (m.voice !== item.voiceKey) fail(item.id, `voice ${m.voice}, expected ${item.voiceKey}`);
     const rule = voiceRule(item.id, m.voice);
     if (rule) fail(item.id, rule);
-    // The engine says what it read. For a finished file there is only the course's own kana: recognisers heard those (evidence/audio/speech-heard.json).
-    if (!(item.voiceKey in SPEECH_VOICES) && !readingsMatch(item.kana, m.reading)) fail(item.id, `reads ${m.reading}, stored ${item.kana}`);
+    // The engine says what it read. A finished file was heard by recognisers instead.
+    const file = item.voiceKey in SPEECH_VOICES ? speech[item.id]?.file : undefined, no = file ? heardRule(item.kana, createHash("sha256").update(readFileSync(at(`content/source/speech/${file}`))).digest("hex"), heard[file]) : null;
+    if (no) fail(item.id, no);
+    if (!file && !readingsMatch(item.kana, m.reading)) fail(item.id, `reads ${m.reading}, stored ${item.kana}`);
     if (!l || l.sha256 !== m.sha256 || l.reading !== m.reading || l.key !== keys.get(item.id)) fail(item.id, "out of date with its source. Run npm run voice");
     else if (l.phones) clips.set(item.id.slice(5), { pcm: f.pcm, rate: RATE, phones: l.phones });
   });

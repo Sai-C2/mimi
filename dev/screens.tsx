@@ -138,7 +138,7 @@ const SPECS = (): Record<string, () => Spec> => ({
   "restore": () => ({ app: { progress: pilot(5) }, view: (a) => <><SettingsScreen app={a} /><RestoreSheet app={a} preview={preview} onClose={() => {}} /></>, tabs: "settings" }),
   "restore-sure": () => ({ app: { progress: pilot(5) }, view: (a) => <><SettingsScreen app={a} /><RestoreSheet app={a} preview={preview} sure onClose={() => {}} /></>, tabs: "settings" }),
 });
-const preview = { ok: true as const, backup: {} as Backup, summary: { exportedAt: at("2026-12-21"), cards: 21, reviews: 48, sessions: 4, trials: 40, answers: 112 } };
+const preview = { ok: true as const, backup: { sessions: [], reviews: [], trials: [], assessments: [] } as unknown as Backup, summary: { exportedAt: at("2026-12-21"), cards: 21, reviews: 48, sessions: 4, trials: 40, answers: 112 } };
 
 function Host({ spec }: { spec: Spec }) {
   const [over, set] = useState<Partial<App>>({});

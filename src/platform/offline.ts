@@ -167,6 +167,7 @@ function start(): Engine {
     else if (state.status === "ready" && Date.now() - checkedAt > UPDATE_EVERY) void run();
   };
   addEventListener("online", () => again(true));
+  addEventListener("mimi:discarded", () => void run());
   document.addEventListener("visibilitychange", () => again());
 
   void run();

@@ -37,10 +37,10 @@ export default async function final() {
     const choices = () => p.getByRole("group", { name: "Which word did you hear?" }).getByRole("button");
     const side = (key: string) => (key.split("/")[1] === "a" ? 0 : 1);
 
-    /* Sound pairs: the same 160 trials as before session 1. */
+    /* Sound pairs: the same 160 trials as before session 1, in another order. */
     await begin(); await p.getByRole("heading", { level: 1, name: "Sound pairs" }).waitFor(); await accessible(p, "final pairs intro"); await p.getByRole("button", { name: "Start" }).click();
     const plan = (await assessment(r, "final-pairs")).order;
-    equal(plan, base("base-pairs").order, "The second test has the same trials in the same order");
+    equal([...plan].sort(), [...base("base-pairs").order].sort(), "The second test has the same trials"); ok(plan.join() !== base("base-pairs").order.join(), "in another order");
     await p.getByText("1 of 160").waitFor(); await ready(); await noKanji(p, "final pairs"); await accessible(p, "final pairs"); await r.shot("pairs");
     await choices().nth(side(plan[0])).click(); equal(await verdict(p), true, "The answer is marked"); await p.getByText("2 of 160").waitFor();
     await skipAhead(r, "final-pairs", 1, { right: (n) => n % 5 !== 0 });
