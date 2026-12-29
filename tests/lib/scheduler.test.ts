@@ -131,6 +131,12 @@ describe("new prompts", () => {
     expect(words.map((e) => e.id)).toContain("w0032");
     expect(words).toHaveLength(99);
   });
+  it("keeps a word whose meaning was only guessed", () => {
+    const typed = { w0031: course.entries.find((e) => e.id === "w0031")!.readings[0]!, w0032: "", w0033: "ぱぴぷ" }, results = { w0031: true, w0032: true, w0033: true, w0034: true };
+    const left = unseenWords(emptyProgress({ assessments: [assessment("base-audio", 0, 0, { order: Object.keys(results), results, typed })] }), course, "d3").map((e) => e.id);
+    // w0034 was answered before Mimi asked for the sound.
+    expect(["w0031", "w0032", "w0033", "w0034"].filter((id) => left.includes(id))).toEqual(["w0032", "w0033"]);
+  });
   it("says so when no unseen word is left", () => {
     const p = emptyProgress({ cards: course.entries.map((e) => ({ ...learnedCard(e, "ear", "2026-12-30"), dueDay: day(20) })) });
     expect(planNew(p, course, D, "d1")).toEqual({ cards: [], limit: 3, reason: "No unseen words are left in this course." });

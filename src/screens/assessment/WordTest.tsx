@@ -76,6 +76,7 @@ function Item({ app, id, n, total, first, leave, answer, next }: { app: TestProp
       <Talk who={who} busy={state === "playing"} right={picked ? right : undefined} mood={picked ? undefined : done ? "calm" : "ask"}>
         <div class="say-it" tabIndex={-1} ref={top}><PlayButton size="md" state={state} played={heard} onPress={play} />
           <div class="grow" role="status"><h1 class="h2">{!done ? "What does it mean?" : picked ? verdict(right, n, false) : "No problem."}</h1>
+            {done && right && first && check?.correct !== true && <p class="small">You'll still practise how it sounds.</p>}
             {done && !right && <p class="small">{first ? "You'll learn this word in a session." : "This word stays in your reviews."}</p>}</div>
           {done && right && WORD_PICTURES[id] && <Picture name={WORD_PICTURES[id]} size={48} />}</div>
       </Talk>

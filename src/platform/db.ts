@@ -1,5 +1,5 @@
 import { openDB, type IDBPDatabase, type IDBPTransaction } from "idb";
-import { SCHEMA_VERSION, type ActiveSession, type Card, type Course, type Progress, type Settings } from "../types.ts";
+import { SCHEMA_VERSION, type ActiveSession, type Assessment, type Card, type Course, type Progress, type Settings } from "../types.ts";
 import { canonicalJson } from "./canonical.ts";
 import { migrate, type RawProgress, type SchemaOptions } from "./migrations.ts";
 
@@ -49,6 +49,13 @@ function inTime<T>(work: Promise<T>, ms: number): Promise<T> {
     const t = setInterval(() => { if (++steps >= 10) { clearInterval(t); no(new StoreError("stuck", STUCK)); } }, ms / 10);
     work.then((x) => { clearInterval(t); ok(x); }, (e: unknown) => { clearInterval(t); no(e); });
   });
+}
+
+/** Mimi can be open in two windows. An older window must not take back answers that the other one stored, so what is stored and what is new are joined. */
+function bothTests(old: Assessment | undefined, now: Assessment): Assessment {
+  if (!old || old.startedAt !== now.startedAt) return now;
+  if (old.finishedAt && !now.finishedAt) return old;
+  return { ...now, results: { ...old.results, ...now.results }, ...((old.choices || now.choices) && { choices: { ...old.choices, ...now.choices } }), ...((old.typed || now.typed) && { typed: { ...old.typed, ...now.typed } }) };
 }
 
 /* ───────── Opening ───────── */
@@ -245,7 +252,7 @@ export async function openStore(name = "mimi", options: SchemaOptions & { answer
         const jobs: Promise<unknown>[] = [];
         // A value that cannot be stored throws at once, so requests already queued need a handler of their own.
         const queue = (p: Promise<unknown>) => { p.catch(() => {}); jobs.push(p); };
-        for (const [s, rows] of puts) for (const row of rows) queue(APPEND_ONLY.has(s) ? tx.objectStore(s).add!(row) : tx.objectStore(s).put!(row));
+        for (const [s, rows] of puts) for (const row of rows) if (s === "assessments") queue(tx.objectStore(s).get(row.id).then((old: unknown) => tx.objectStore(s).put!(bothTests(old as Assessment | undefined, row as Assessment)))); else queue(APPEND_ONLY.has(s) ? tx.objectStore(s).add!(row) : tx.objectStore(s).put!(row));
         if (change.active !== undefined) queue(tx.objectStore("meta").put!(change.active, "active"));
         if (change.settings !== undefined) queue(tx.objectStore("meta").put!(change.settings, "settings"));
         return Promise.all(jobs);

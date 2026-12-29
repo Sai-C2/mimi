@@ -8,7 +8,7 @@ import { fillGap, pairRows, parseRuby, segsJa, segsKana, sources, wordRows } fro
 
 export type AudioItem = {
   /** Manifest key. */ id: string;
-  /** Key of VOICES in content/source/voices.ts, or of SPEAKERS in recordings.ts. */ voiceKey: string;
+  /** Key of VOICES in content/source/voices.ts (pairs), SPEECH_VOICES in speech.ts or SPEAKERS in recordings.ts. */ voiceKey: string;
   /** What to say, kanji, no spaces. */ text: string;
   /** Stored reading, spaces between phrases. Compare with readingsMatch(). */ kana: string;
   speed: number;
@@ -16,8 +16,8 @@ export type AudioItem = {
   /** A real person: file in content/source/recordings. */ recording?: string;
 };
 
-/** Real people where a good recording exists. Other words have two computer voices: the woman the owner picked, and m2 for odd entries or m1 for even ones. */
-export const wordVoices = (id: string): string[] => RECORDINGS[id]?.map((r) => r.by) ?? ["f1", Number(id.slice(1)) % 2 ? "m2" : "m1"];
+/** Real people where a good recording exists. Other words have two computer voices: the woman the owner picked, and s3 for odd entries or s2 for even ones. */
+export const wordVoices = (id: string): string[] => RECORDINGS[id]?.map((r) => r.by) ?? ["s1", Number(id.slice(1)) % 2 ? "s3" : "s2"];
 export const PAIR_VOICES = ["f1", "f2", "m1", "m2", "held"];
 export const SLOW = 0.75;
 
@@ -33,9 +33,9 @@ export function allAudioItems(): AudioItem[] {
       const recording = RECORDINGS[w.id]?.find((r) => r.by === v)?.file;
       if (recording) out.at(-1)!.recording = recording;
     }
-    add(`example/${w.id}`, "f1", w.example);
+    add(`example/${w.id}`, "s1", w.example);
     const say = sources.sayModel[w.id];
-    if (say) add(`say/${w.id}`, "f1", say.ja);
+    if (say) add(`say/${w.id}`, "s1", say.ja);
   }
   for (const d of [...sources.dialogues, ...sources.tests]) {
     const training = sources.dialogues.includes(d);
@@ -50,7 +50,7 @@ export function allAudioItems(): AudioItem[] {
   }
   for (const p of pairRows()) for (const side of ["a", "b"] as const) for (const v of PAIR_VOICES)
     out.push({ id: `pair/${p.id}/${side}/${v}`, voiceKey: v, text: p[side].written, kana: p[side].kana, speed: 1, accent: p[side].accent });
-  add("check/hello", "f1", "こんにちは");
+  add("check/hello", "s1", "こんにちは");
   return out;
 }
 

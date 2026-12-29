@@ -2,10 +2,12 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
 import { audio } from "../../platform/audio.ts";
-import type { Assessment, AssessmentId } from "../../types.ts";
+import type { Assessment, AssessmentId, Dialogue } from "../../types.ts";
 import { Talk } from "../../ui/Buddy.tsx";
+import { Icon } from "../../ui/icons.tsx";
 import { Party } from "../../ui/Party.tsx";
 import { Button, IconButton, Meter, Screen, plural, useOnce } from "../../ui/ui.tsx";
+import { Script } from "../session/parts.tsx";
 import { BASE_IN_APP, FINAL_TESTS, TESTS, finished } from "../today/shared.tsx";
 import { FinishEmpty } from "./FinishEmpty.tsx";
 import { TestList } from "../today/TestList.tsx";
@@ -79,6 +81,17 @@ export function Intro({ a, title, rules, resume, unit, total = a.order.length, o
 const nextTest = (app: App, id: AssessmentId) => (id.startsWith("base") ? BASE_IN_APP : FINAL_TESTS).find((x) => x !== id && !finished(app.progress, x));
 const score = (a: Assessment | undefined) => (a?.finishedAt ? { right: Object.values(a.results).filter(Boolean).length, total: a.order.length } : null);
 
+/** After the tests nothing has to stay secret: the second set has another dialogue. */
+function Conversation({ d, a }: { d: Dialogue; a: Assessment }) {
+  useEffect(() => { audio.preload(d.lines.map((l) => l.audio)); }, []);
+  return (
+    <>
+      <section class="sect" aria-labelledby="t-q"><h2 class="sect-h" id="t-q">The questions</h2>
+        <ul class="rows">{d.questions.map((q, i) => <li key={i} class="credit"><p>{q.q}</p><p class={`small ${a.results[i] ? "pine" : "rust"}`}><Icon name={a.results[i] ? "check" : "cross"} /> {q.options[q.answer]}</p>{!a.results[i] && a.choices?.[i] !== undefined && <p class="small muted">You chose “{q.options[a.choices[i]!]}”.</p>}</li>)}</ul></section>
+      <section class="sect" aria-labelledby="t-s"><h2 class="sect-h" id="t-s">What was said</h2><Script d={d} view="ruby" english current={-1} /></section>
+    </>
+  );
+}
 const SCORE: Partial<Record<AssessmentId, string>> = {
   "base-audio": "Words you understood by ear. A low number is normal here: Mimi teaches you the others.",
   "base-pairs": "Sound pairs you told apart. Guessing alone gives about half.",
@@ -90,6 +103,8 @@ function Finished({ app, a, leave }: TestProps) {
   const final = a.id.startsWith("final");
   const baseline = useMemo(() => score(app.progress.assessments.find((x) => x.id === a.id.replace("final", "base"))), []);
   const mine = score(a);
+  // Its text holds words of the word check, so it waits until the last test of the set is over.
+  const talk = next ? undefined : app.progress.assessments.find((x) => x.id === (final ? "final-dialogue" : "base-dialogue"));
   return (
     <Screen footer={next
       ? <><Button onClick={() => { void audio.unlock(); void once(() => app.actions.startAssessment(next)); }}>Next: {TESTS[next].name.toLowerCase()}</Button><Button variant="quiet" block onClick={leave}>Back to Today</Button></>
@@ -98,11 +113,12 @@ function Finished({ app, a, leave }: TestProps) {
       <div class="page-title">
         <p class="small muted">{TESTS[a.id].name}</p>
         <h1 class="h1">{final || next ? "Finished and saved" : "The tests in the app are finished"}</h1>
-        {!final && <p class="muted measure">{a.id === "base-dialogue"
-          ? "There is no transcript, because knowing the text would spoil the comparison on day 15."
+        {!final && <p class="muted measure">{a.id === "base-dialogue" && talk
+          ? "Below is the whole conversation. Day 15 uses a new one."
           : "Your result is also in Progress, next to an empty place for the second test."}{next ? "" : " Session 1 can start whenever you like."}</p>}
       </div>
       {!final && mine && mine.total > 0 && <div class="sect"><p class="big-num">{mine.right}<small class="muted"> of {mine.total}</small></p><p class="muted measure">{SCORE[a.id]}</p></div>}
+      {talk && <Conversation d={final ? app.course.tests.b : app.course.tests.a} a={talk} />}
       {!final && <TestList ids={BASE_IN_APP} done={BASE_IN_APP.filter((x) => x === a.id || finished(app.progress, x))} next={next} label="Tests in the app" />}
       {final && mine && (a.id === "final-audio"
         ? <div class="sect"><p class="big-num">{mine.right}<small class="muted"> of {mine.total}</small></p><p class="muted measure">{mine.total ? "Words from sessions 1 to 7 that you understood by ear today. The target is 80%." : "No words were met in sessions 1 to 7, so there was nothing to check."}</p></div>

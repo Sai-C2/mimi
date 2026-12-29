@@ -49,6 +49,13 @@ describe("store", () => {
     expect(await dump(name)).toEqual(before);
   });
 
+  it("joins the answers of two windows instead of losing the ones of the other", async () => {
+    const name = fresh(), a = await store(name), b = await store(name), test = (results: Record<string, boolean>, more: object = {}) => ({ id: "base-audio" as const, startedAt: "2026-12-26T10:00:00.000Z", finishedAt: null, order: ["w001", "w002", "w003"], results, ...more });
+    await a.commit({ put: { assessments: [test({ w001: true, w002: false }, { typed: { w002: "うみ" } })] } });
+    await b.commit({ put: { assessments: [test({ w001: true, w003: true }, { typed: { w003: "えき" } })] } });
+    expect((await a.load()).assessments).toEqual([test({ w001: true, w002: false, w003: true }, { typed: { w002: "うみ", w003: "えき" } })]);
+  });
+
   it("clears the active session only when told to", async () => {
     const s = await store(fresh()), { active } = fullProgress();
     await s.commit({ active });

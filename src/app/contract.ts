@@ -33,7 +33,7 @@ export type App = {
     resolveIssue(id: string): Promise<void>;
     saveSettings(patch: Partial<Settings>): Promise<void>;
     exportBackup(): Promise<{ ok: boolean; message: string }>;
-    previewBackup(file: File): Promise<{ ok: true; backup: Backup; summary: { exportedAt: string; cards: number; reviews: number; sessions: number; trials: number } } | { ok: false; message: string }>;
+    previewBackup(file: File): Promise<{ ok: true; backup: Backup; summary: { exportedAt: string; cards: number; reviews: number; sessions: number; trials: number; answers: number } } | { ok: false; message: string }>;
     restoreBackup(b: Backup): Promise<{ ok: boolean; message: string }>;
     retryOffline(): void;
   };

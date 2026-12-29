@@ -6,7 +6,7 @@ import { trialPlan } from "../../lib/pairs.ts";
 import { blockRemaining, dictationPool } from "../../lib/session.ts";
 import { audio } from "../../platform/audio.ts";
 import { pairAudio, type Contrast, type Pair, type Sentence, type Step } from "../../types.ts";
-import { someone, speaker, Talk, verdict } from "../../ui/Buddy.tsx";
+import { sayer, speaker, Talk, verdict } from "../../ui/Buddy.tsx";
 import { Icon } from "../../ui/icons.tsx";
 import { feedback } from "../../ui/feedback.ts";
 import { AiMark, Button, Choice, Ja, Meter, PlayButton, useAudio, useOnce, type Tone } from "../../ui/ui.tsx";
@@ -102,7 +102,7 @@ function Dictation({ block, left, done, phase }: TaskProps) {
     onNext={() => (at + 1 >= plan.length ? done() : app.actions.event({ e: "practicePos", pos: at + 1 }))} />;
 }
 function DictationItem({ block, left, s, words, n, total, preload, onNext }: { block: string; left: number; s: Sentence; words?: Lexicon; n: number; total: number; preload?: string; onNext(): Promise<void> }) {
-  const { announce } = useKit(), once = useOnce(), who = someone(n);
+  const { app, announce } = useKit(), once = useOnce(), who = sayer(app.course, s.audio);
   const clip = useClip([s.audio], { auto: true });
   const [result, setResult] = useState<ReturnType<typeof checkDictation> | null>(null), [typed, setTyped] = useState(""), [hint, setHint] = useState("");
   const head = useFocusOn<HTMLHeadingElement>(!!result);

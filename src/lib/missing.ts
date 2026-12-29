@@ -18,16 +18,28 @@ function polite(entry: Entry): string[] {
   let same = 0;
   while (same < written.length && written[same] === forms.polite[same]) same += 1;
   const ending = written.length - same;
-  return readings.map((r) => r.slice(0, r.length - ending) + forms.polite.slice(same));
+  // 来 is read く in 来る and き in 来ます.
+  return readings.map((r) => (written === "来る" ? "き" : r.slice(0, r.length - ending)) + forms.polite.slice(same));
+}
+const TE: Record<string, string> = { う: "って", つ: "って", る: "って", む: "んで", ぶ: "んで", ぬ: "んで", く: "いて", ぐ: "いで", す: "して" };
+/** Common forms of a verb, and of a noun that becomes one with する. */
+function inflected(entry: Entry): string[] {
+  const { pos, written, readings } = entry, past = (te: string) => te.slice(0, -1) + (te.endsWith("で") ? "だ" : "た");
+  const all = (stem: string, te: string) => [stem + "ます", stem + "ました", stem + "ません", te, past(te), te + "いる", te + "います"];
+  if (/する/.test(pos)) return readings.flatMap((r) => [r + "する", ...all(r + "し", r + "して")]);
+  return polite(entry).flatMap((p, i) => {
+    const r = readings[i]!, stem = p.slice(0, -2);
+    return all(stem, /^(る-verb|irregular)/.test(pos) ? stem + "て" : written === "行く" ? r.slice(0, -1) + "って" : r.slice(0, -1) + TE[r.at(-1)!]);
+  });
 }
 /**
  * The typed word against the gap. Another form of the same word is right too, because the card asks whether the word came to mind:
- * およぐ for およぎます, でんわ for でんわして. `form` then says which form the sentence has.
+ * およぐ for およぎます, でんわする for でんわして. `form` then says which form the sentence has.
  */
 export function checkMissing(typed: string, entry: Entry, sound: string): ReturnType<typeof checkHeard> & { form?: string } {
   const exact = checkHeard(typed, sound);
   if (exact.correct) return exact;
-  for (const other of [...entry.readings, ...(entry.typedOnly ?? []), ...polite(entry)]) {
+  for (const other of [...entry.readings, ...(entry.typedOnly ?? []), ...inflected(entry)]) {
     const r = checkHeard(typed, other);
     if (r.correct) return { ...r, message: `Right word. In this sentence it is ${sound}.`, form: sound };
   }

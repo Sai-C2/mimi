@@ -86,15 +86,22 @@ JMDICT_DB=… CEDICT_JSON=… UNIHAN_DB=… N5_CSV=… npm run refs
 
 ### Audio
 
-77 words are recordings of people, listed in `content/source/recordings/index.json`. `npm run voice` cuts and levels them without any engine. All other sounds are made on a computer with VOICEVOX Engine 0.27.0, which must answer at `http://127.0.0.1:50021`. Install the engine, or use the official Docker image:
+The sounds come from three places. `npm run voice` cuts, levels and saves them all, and makes only what changed.
+
+| Sounds | Source |
+|---|---|
+| 77 words | Recordings of people, in `content/source/recordings/` |
+| All sentences and dialogues, the unseen dialogues and 23 words | Made with Irodori-TTS v5 Small. The finished takes are in `content/source/speech/`, the samples that fix each voice in its `voices/` folder |
+| Sound pairs | VOICEVOX Engine 0.27.0, at `http://127.0.0.1:50021` or `VOICEVOX_URL`. Voices in `content/source/voices.ts` |
+
+Recordings and takes need no engine. For a changed pair, start VOICEVOX and keep version 0.27.0, because the day 15 test must sound the same as day 0:
 
 ```sh
 docker run --rm -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-ubuntu24.04-0.27.0
 npm run voice -- --plan    # lists what would be made
-npm run voice              # makes only what changed
 ```
 
-If the engine is elsewhere, set `VOICEVOX_URL`. Several addresses with commas between them share the work. The voices are in `content/source/voices.ts`. Keep version 0.27.0. Another version sounds different, and the day 15 test must sound the same as day 0. `npx tsx tools/voice/voices.ts` measures the voices again and rewrites `evidence/audio/VOICES.md`. Listen to changed sounds yourself: the script cannot judge whether a voice sounds natural.
+For a new or changed sentence, `tools/voice/irodori.py` makes takes on an ordinary computer and `tools/voice/listen.py` measures them. The top of each file says how. Then listen yourself: no script can judge whether a voice sounds natural.
 
 ### Pictures
 
@@ -149,7 +156,8 @@ The credits page in the app (Settings, Credits and licences) lists every source.
 | Unihan data | Unicode License v3 |
 | N5 word list | MIT. The list is a community estimate, not an official one |
 | 114 word recordings (`content/source/recordings/`, and the files made from them) | Names ending in `-kw` and `-km`: Kanji alive, CC BY 4.0. Names ending in `-tm`: Tofugu and WaniKani, CC BY-SA 4.0, also for our trimmed versions. All were trimmed, evened in loudness and saved as MP3 |
-| All other audio | Terms of VOICEVOX and of each voice library. The credit "VOICEVOX:" with the name of each voice is required. A company must ask the owner of 青山龍星 before using that voice |
+| Sentences, dialogues and 23 words (`content/source/speech/`) | Made with Irodori-TTS v5 Small by Aratako, MIT. The voices were made from written descriptions, not from a real person |
+| Sound pairs | Terms of VOICEVOX and of each voice library. The credit "VOICEVOX:" with the name of each voice is required. A company must ask the owner of 青山龍星 before using that voice |
 | Pictures (`public/p/`) | Fluent Emoji by Microsoft, MIT. People, scenes and the journey were drawn for Mimi |
 | Irodori (Japan Foundation) | Cited by page only. No text is copied |
 | ts-fsrs, Preact, WanaKana, idb | MIT, MIT, MIT, ISC |

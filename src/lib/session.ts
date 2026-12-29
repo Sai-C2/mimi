@@ -257,7 +257,7 @@ export function dictationPool(a: ActiveSession, progress: Progress, course: Cour
   const dialogue = id ? dialogueOf(course, id) : undefined;
   if (dialogue) return dialogue.lines;
   const fresh = new Set(a.fresh.map((c) => c.slice(0, c.lastIndexOf(":"))));
-  const heard = heardOnDayZero(progress);
+  const heard = heardOnDayZero(progress, course);
   for (const c of progress.cards) if (c.introducedDay !== null) heard.add(c.entryId);
   const lines = new Set(dialogueOf(course, a.dialogueId)?.lines.map((l) => l.kana));
   // A sentence that contains one of today's new words would give that word away before its card.

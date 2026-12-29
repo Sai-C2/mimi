@@ -77,6 +77,9 @@ export const NOTE_ROWS = String.raw`
 *お願いします|おねがいします|1001720|please
 `;
 
+/** Added in brackets after the dictionary's meaning, where that alone would mislead. */
+export const CLEARER_NOTES: Record<string, string> = { "お兄さん": "someone else's, or when you speak to your own" };
+
 /** Allowed although the open N5 list has no row for them. Each needs its reason here. */
 export const SET_PHRASES: Record<string, string> = {
   "すみません": "Set phrase. The open N5 list leaves out greetings and apologies. Assumed at 30% of N5.",

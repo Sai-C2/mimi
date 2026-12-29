@@ -45,6 +45,8 @@ describe("the missing word of a speaking card", () => {
     expect(checkMissing("およぐ", swim, "およぎます")).toMatchObject({ correct: true, form: "およぎます" });
     expect(checkMissing("まちます", wait, "まって")).toMatchObject({ correct: true, message: "Right word. In this sentence it is まって." });
     expect(checkMissing("denwa", call, "でんわして").correct).toBe(true);
+    for (const w of ["勉強", "予約", "電話", "練習", "結婚"]) for (const end of ["suru", "shimasu", "shita", "shite", "shiteiru"]) expect(checkMissing(entry(w).readings[0]! + end, entry(w), "x").correct, `${w} ${end}`).toBe(true);
+    for (const [w, typed] of [["分かる", "わかった"], ["泳ぐ", "およいで"], ["行く", "いった"], ["来る", "きた"], ["見る", "みました"], ["飲む", "のんだ"], ["待つ", "まって"], ["書く", "かいて"]]) expect(checkMissing(typed!, entry(w!), "x").correct, `${w} ${typed}`).toBe(true);
     expect(checkMissing("およぎます", swim, "およぎます").form).toBeUndefined();
   });
   it("rejects another word, an unfinished one and nothing", () => {

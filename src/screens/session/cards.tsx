@@ -7,7 +7,7 @@ import { checkMissing, missingWord } from "../../lib/missing.ts";
 import { blockRemaining } from "../../lib/session.ts";
 import { audio } from "../../platform/audio.ts";
 import type { Card, Entry, Step } from "../../types.ts";
-import { someone, speaker, Talk, verdict } from "../../ui/Buddy.tsx";
+import { sayer, speaker, Talk, verdict } from "../../ui/Buddy.tsx";
 import { Icon } from "../../ui/icons.tsx";
 import { feedback } from "../../ui/feedback.ts";
 import type { Mood } from "../../ui/Person.tsx";
@@ -137,7 +137,7 @@ export function SoundTalk({ clip, who, mood, children }: { clip: Clip; who: stri
 /* ───────── Eye: a word in kanji, typed in kana ───────── */
 function EyeCard(p: P) {
   const { entry, card } = p, c = useCard(p), { announce } = useKit();
-  const clip = useClip([useWordAudio(entry, card.id)]), who = someone(p.step.index);
+  const sound = useWordAudio(entry, card.id), clip = useClip([sound]), who = speaker(sound);
   const [result, setResult] = useState<ReturnType<typeof checkReading> | null>(null);
   const [tries, setTries] = useState(0), [hint, setHint] = useState(""), [done, setDone] = useState(!!p.step.graded);
   const t0 = useRef(performance.now()), once = useOnce();
@@ -197,7 +197,7 @@ function EyeCard(p: P) {
 /** A phone without a connection cannot judge speech. So the learner says it, and what Mimi marks is the word itself, typed where it belongs. */
 function SayCard(p: P) {
   const { entry, card, step } = p, c = useCard(p), { app, announce } = useKit(), once = useOnce();
-  const model = entry.say ?? entry.example, gap = missingWord(entry, model), who = someone(step.index);
+  const model = entry.say ?? entry.example, gap = missingWord(entry, model), who = sayer(app.course, model.audio);
   const clip = useClip([model.audio]), take = useTake(app);
   const [at, setAt] = useState<"say" | "type" | "shown">(step.graded ? "shown" : "say"), [hint, setHint] = useState("");
   const [answer, setAnswer] = useState<{ right: boolean; typed?: string; note?: string } | null>(c.before === null ? null : { right: c.before });

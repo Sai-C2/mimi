@@ -1,19 +1,6 @@
 /** Does a question end in a rise? Measured on the sound itself. */
 import { envelope, median, pitchTrack } from "./dsp.ts";
-import type { Phone, Phrase } from "./engine.ts";
 
-/** Start and end of each question phrase in the raw synthesis, in seconds. A question runs back to the pause before it. */
-export function questionSpans(phones: Phone[], phrases: Phrase[], asked: boolean[]): [number, number][] {
-  const out: [number, number][] = [];
-  let mora = 0, from = phones[0]!.start;
-  phrases.forEach((p, i) => {
-    mora += p.moras.length;
-    const end = phones.filter((x) => x.mora === mora - 1).at(-1)!.end;
-    if (asked[i]) out.push([from, end]);
-    if (p.pause_mora) from = end + phones.find((x) => x.p === "pau" && x.start >= end - 1e-6)!.end - end;
-  });
-  return out;
-}
 /**
  * Semitones from the lowest pitch of the last 0.45 s up to the end of the voicing, between two times.
  * The low may lie in the beat before the last one: です low and か high is heard as a rise too.

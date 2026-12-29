@@ -39,6 +39,8 @@ export function pilotStart(progress: Progress): Day | null {
   const days = [...progress.sessions.map((s) => s.date), ...(progress.active ? [progress.active.day] : [])];
   return days.length ? days.reduce((a, b) => (b < a ? b : a)) : null;
 }
+/** Everything answered in the tests so far, finished or not. Lines typed in a dialogue test have no result of their own. */
+export const testAnswers = (all: Assessment[]): number => all.reduce((n, a) => n + new Set([...Object.keys(a.results), ...Object.keys(a.typed ?? {})]).size, 0);
 /** Words first heard in sessions 1 to 7, in the order they were met. */
 export function wordsMet(progress: Progress, sessions = 7): string[] {
   const early = new Set(progress.sessions.filter((s) => s.n <= sessions).map((s) => s.id));

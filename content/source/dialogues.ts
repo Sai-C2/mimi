@@ -13,7 +13,7 @@ const IRODORI = "https://www.irodori.jpf.go.jp/assets/data/Grammar_all.pdf";
 export const DIALOGUES: DialogueSource[] = [
   {
     id: "d1", lesson: 1, title: "Weekend plans", setting: "Two colleagues talk about the weekend.", register: "Polite",
-    speakers: { t: { name: "Tanaka", voice: "f1" }, r: { name: "Li", voice: "m1" } },
+    speakers: { t: { name: "Tanaka", voice: "s1" }, r: { name: "Li", voice: "s2" } },
     lines: [
       { s: "t", ja: "リーさん、{土曜日|どようび}は どこへ {行|い}きますか。", en: "Li, where are you going on Saturday?" },
       { s: "r", ja: "{友達|ともだち}と {海|うみ}へ {行|い}きます。", en: "I'm going to the sea with a friend." },
@@ -46,7 +46,7 @@ export const DIALOGUES: DialogueSource[] = [
   },
   {
     id: "d2", lesson: 2, title: "Finding a cash machine", setting: "Li needs cash and asks a woman in the street.", register: "Polite",
-    speakers: { r: { name: "Li", voice: "m1" }, w: { name: "Woman", voice: "f1" } },
+    speakers: { r: { name: "Li", voice: "s2" }, w: { name: "Woman", voice: "s1" } },
     lines: [
       { s: "r", ja: "すみません。{近|ちか}くに ＡＴＭは ありますか。", en: "Excuse me. Is there a cash machine nearby?" },
       { s: "w", ja: "はい。{駅|えき}の {中|なか}に ありますよ。", en: "Yes. There's one inside the station." },
@@ -78,7 +78,7 @@ export const DIALOGUES: DialogueSource[] = [
   },
   {
     id: "d3", lesson: 3, title: "Buying a bag", setting: "Li is choosing a bag in a shop.", register: "Polite",
-    speakers: { r: { name: "Li", voice: "m1" }, s: { name: "Shop assistant", voice: "f1" } },
+    speakers: { r: { name: "Li", voice: "s2" }, s: { name: "Shop assistant", voice: "s1" } },
     lines: [
       { s: "r", ja: "すみません。あの {黒|くろ}い かばんは いくらですか。", en: "Excuse me. How much is that black bag?" },
       { s: "s", ja: "{八千円|はっせんえん}です。とても {丈夫|じょうぶ}な かばんですよ。", en: "It's 8,000 yen. It's a very sturdy bag." },
@@ -110,7 +110,7 @@ export const DIALOGUES: DialogueSource[] = [
   },
   {
     id: "d4", lesson: 4, title: "First day at work", setting: "Sato shows Li how the working day runs.", register: "Polite",
-    speakers: { s: { name: "Sato", voice: "m2" }, r: { name: "Li", voice: "m1" } },
+    speakers: { s: { name: "Sato", voice: "s3" }, r: { name: "Li", voice: "s2" } },
     lines: [
       { s: "s", ja: "リーさん、{仕事|しごと}は {九時|くじ}に {始|はじ}まります。", en: "Li, work starts at nine." },
       { s: "r", ja: "はい。{何時|なんじ}に {終|お}わりますか。", en: "Right. What time does it finish?" },
@@ -143,7 +143,7 @@ export const DIALOGUES: DialogueSource[] = [
   },
   {
     id: "d5", lesson: 5, title: "At the hotel desk", setting: "Li arrives at a hotel with heavy bags.", register: "Polite",
-    speakers: { r: { name: "Li", voice: "m1" }, h: { name: "Hotel staff", voice: "f1" } },
+    speakers: { r: { name: "Li", voice: "s2" }, h: { name: "Hotel staff", voice: "s1" } },
     lines: [
       { s: "r", ja: "すみません。{予約|よやく}の {名前|なまえ}は リーです。", en: "Excuse me. The reservation is under the name Li." },
       { s: "h", ja: "ありがとうございます。ここに {電話|でんわ}{番号|ばんごう}を {書|か}いて ください。", en: "Thank you. Please write your phone number here." },
@@ -176,7 +176,7 @@ export const DIALOGUES: DialogueSource[] = [
   },
   {
     id: "d6", lesson: 6, title: "Last night's anime", setting: "Two close friends talk about an anime.", register: "Casual",
-    speakers: { y: { name: "Mai", voice: "f1" }, r: { name: "Li", voice: "m1" } },
+    speakers: { y: { name: "Mai", voice: "s1" }, r: { name: "Li", voice: "s2" } },
     lines: [
       { s: "y", ja: "{昨日|きのう}、あの アニメを {見|み}た？", en: "Did you watch that anime yesterday?" },
       { s: "r", ja: "{見|み}たよ。とても {面白|おもしろ}かった。", en: "I did. It was really good." },
@@ -209,7 +209,7 @@ export const DIALOGUES: DialogueSource[] = [
   },
   {
     id: "d7", lesson: 7, title: "Playing a game together", setting: "Li phones Mai while she is playing a game.", register: "Casual",
-    speakers: { r: { name: "Li", voice: "m1" }, y: { name: "Mai", voice: "f1" } },
+    speakers: { r: { name: "Li", voice: "s2" }, y: { name: "Mai", voice: "s1" } },
     lines: [
       { s: "r", ja: "もしもし、まい？ {今|いま}、{何|なに}を して いる？", en: "Hello, Mai? What are you doing now?" },
       { s: "y", ja: "{兄|あに}と ゲームを して いるよ。", en: "I'm playing a game with my older brother." },

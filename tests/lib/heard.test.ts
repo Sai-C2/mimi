@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { checkHeard, slips } from "../../src/lib/answer.ts";
+import { checkDictation, checkHeard, slips } from "../../src/lib/answer.ts";
 import { heardWords, lineKey, typedLines, typedWords } from "../../src/lib/measures.ts";
 import { heardRow } from "../../src/lib/tally.ts";
 import type { Assessment, Card, Course, Dialogue, Review } from "../../src/types.ts";
 import { emptyProgress } from "./fixtures.ts";
 
 describe("a heard word, typed", () => {
-  it.each([["yoyaku", "よやく"], ["ヨヤク", "よやく"], ["koohii", "コーヒー"], ["benkyoo", "べんきょう"], ["きれえ", "きれい"], ["ちづ", "ちず"], ["yuu", "いう"]])("%s is what %s sounds like", (typed, reading) => {
+  it.each([["yoyaku", "よやく"], ["ヨヤク", "よやく"], ["koohii", "コーヒー"], ["benkyoo", "べんきょう"], ["きれえ", "きれい"], ["ちづ", "ちず"], ["yuu", "いう"], ["atm", "エーティーエム"], ["ＡＴＭ", "エーティーエム"], ["eetiiemu", "エーティーエム"], ["e-ti-emu", "エーティーエム"], ["ええてぃいえむ", "エーティーエム"]])("%s is what %s sounds like", (typed, reading) => {
     expect(checkHeard(typed, reading).correct).toBe(true);
   });
   it.each([
@@ -16,6 +16,10 @@ describe("a heard word, typed", () => {
     const r = checkHeard(typed, reading);
     expect(r.correct).toBe(false);
     if (kinds) expect(slips(r.marks)).toEqual(kinds);
+  });
+  it("the letters ATM count inside a sentence, and only where they were said", () => {
+    expect(checkDictation("chikakuniatmhaarimasuka", "ちかくに エーティーエムは ありますか。").correct).toBe(true);
+    expect(checkHeard("atm", "えき").correct).toBe(false);
   });
   it("a は at the end of a word is not a particle", () => expect(checkHeard("はわ", "はは").correct).toBe(false));
   it("names the word in its message", () => expect(checkHeard("kekon", "けっこん").message).toBe("けっこん has a small っ after け."));

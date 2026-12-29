@@ -4,9 +4,9 @@ import { VOICES } from "../../content/source/voices.ts";
 import { readingsMatch } from "../../tools/content/reading.ts";
 import { allAudioItems } from "../../tools/content/sentences.ts";
 import { bounds, clippedRuns, limit, loudness, pitchTrack, trim, truePeak, median } from "../../tools/voice/dsp.ts";
-import { FIXES, PAUSE, spokenText } from "../../tools/voice/overrides.ts";
+import { spokenText } from "../../tools/voice/overrides.ts";
 import type { Phrase } from "../../tools/voice/engine.ts";
-import { alignPair, applyFixes, makeJobs, pairNotation, pauses, type Lock } from "../../tools/voice/plan.ts";
+import { alignPair, makeJobs, pairNotation } from "../../tools/voice/plan.ts";
 import { endRise } from "../../tools/voice/question.ts";
 import { judge, voiceRule, type Facts } from "../../tools/voice/verify.ts";
 
@@ -26,26 +26,19 @@ describe("speech instructions", () => {
     expect(pairNotation("しゅっちょう", 0)).toBe("シュッチョオ'");
     expect(() => pairNotation("ご", 2)).toThrow();
   });
-  it("never lets a correction change what is said, apart from the two readings the analyser got wrong", () => {
-    const strip = (s: string) => s.replace(/[^ァ-ヺー]/g, "");
-    const wrong = ["ジョ'ウフ", "シ'ズカカ"];
-    const lock = JSON.parse(readFileSync(new URL("../../tools/voice/lock.json", import.meta.url), "utf8")) as Lock;
-    for (const n of Object.values(lock.analysed)) if (!wrong.includes(n)) expect(readingsMatch(strip(n), strip(applyFixes(n).notation))).toBe(true);
-    expect(applyFixes("ジョ'ウフ").notation).toBe("ジョオブ'");
-    expect(new Set(FIXES.map((f) => f.id)).size).toBe(FIXES.length);
-  });
-  it("makes ている one phrase and gives questions a rise", () => {
-    expect(applyFixes("ナ'ニオ/_シテ'/イル'？").notation).toBe("ナ'ニオ/_シテイル'？");
-    expect(applyFixes("ヤマ'オ/ハシ'ッテ/イルヨ'").notation).toBe("ヤマ'オ/ハシ'ッテイルヨ");
+  it("knows which sentences ask something", () => {
     expect(spokenText("どこですか。はい。")).toBe("どこですか？はい。");
   });
-  it("gives commas a short pause and sentence ends a longer one", () => {
-    expect(pauses("もしもし、まい？今、何をしている？")).toEqual([PAUSE.comma, PAUSE.sentence, PAUSE.comma]);
+  it("changes the key when the voice, accent or speed of a pair word changes", () => {
+    const pair = (o: object = {}) => ["a", "b"].map((side) => ({ id: `pair/long-9/${side}/f1`, voiceKey: "f1", text: "", kana: side === "a" ? "ビル" : "ビール", speed: 1, accent: 1, ...o })), key = (o?: object) => makeJobs(pair(o))[0]!.key;
+    expect(new Set([key(), key({ voiceKey: "f2" }), key({ speed: 0.75 }), key({ accent: 0 })]).size).toBe(4);
+    expect(key()).toBe(key());
   });
-  it("changes the key when the voice, text, accent or speed changes", () => {
-    const item = { id: "word/x/f1", voiceKey: "f1", text: "海", kana: "うみ", speed: 1 }, key = (o: object, n = "ウ'ミ") => { const i = { ...item, ...o }; return makeJobs([i], { [i.text]: n })[0]!.key; };
-    expect(new Set([key({}), key({ voiceKey: "f2" }), key({ text: "膿" }), key({ speed: 0.75 }), key({}, "ウミ'")]).size).toBe(5);
-    expect(key({ id: "word/y/f1" })).toBe(key({}));
+  it("refuses a sentence whose sound says something else", () => {
+    const item = { id: "line/d1/0", voiceKey: "s1", text: "はい。", kana: "はい。", speed: 1 }, sound = { voice: "s1", text: "はい。", speed: 1, file: "index.json" };
+    expect(makeJobs([item], { [item.id]: sound })).toHaveLength(1);
+    for (const o of [{ text: "いいえ。" }, { voice: "s2" }, { speed: 0.75 }]) expect(() => makeJobs([item], { [item.id]: { ...sound, ...o } })).toThrow(/irodori/);
+    expect(() => makeJobs([item], {})).toThrow(/no sound/);
   });
   it("gives both words of a pair the same timing apart from the trained sound", () => {
     const phrase = (sounds: [string | null, number, string, number][]): Phrase[] => [{ accent: 1, pause_mora: null, is_interrogative: false, moras: sounds.map(([c, cl, v, vl]) => ({ text: "", consonant: c, consonant_length: c ? cl : null, vowel: v, vowel_length: vl, pitch: 5 })) }];
@@ -72,12 +65,14 @@ describe("the test wall", () => {
     for (const i of allAudioItems()) expect(voiceRule(i.id, i.voiceKey)).toBeNull();
   });
   it("notices a leak", () => {
-    expect(voiceRule("word/w001/held", "held")).toMatch(/held-out/);
+    expect(voiceRule("pair/long-1/a/f1", "held")).toMatch(/held-out/);
     expect(voiceRule("line/d1/0", "ta1")).toMatch(/wall/);
-    expect(voiceRule("line/ta/0", "f1")).toMatch(/wall/);
-    expect(voiceRule("word/w032/f1", "f1")).toBeNull();
+    expect(voiceRule("line/ta/0", "s1")).toMatch(/wall/);
+    expect(voiceRule("line/d1/0", "s1")).toBeNull();
+    expect(voiceRule("line/d1/0", "f1")).toMatch(/pairs/);
+    expect(voiceRule("pair/long-1/a/s1", "s1")).toMatch(/pairs/);
     expect(voiceRule("line/d1/0", "kw")).toMatch(/recordings/);
-    expect(voiceRule("word/w032/kw", "f1")).toMatch(/recordings/);
+    expect(voiceRule("word/w032/kw", "s1")).toMatch(/recordings/);
   });
   it("uses five different engine styles for the pairs", () => {
     expect(new Set(["f1", "f2", "m1", "m2", "held"].map((v) => VOICES[v]!.style)).size).toBe(5);
@@ -122,7 +117,7 @@ describe("measurements", () => {
 });
 
 describe("the check fails on bad clips", () => {
-  const item = { id: "line/d6/0", voiceKey: "f1", text: "見る？", kana: "みる？", speed: 1 };
+  const item = { id: "line/d6/0", voiceKey: "s1", text: "見る？", kana: "みる？", speed: 1 };
   const good: Facts = { ms: 900, leadMs: 50, tailMs: 120, insideMs: 60, lufs: -18, peak: -3, clipped: 0, f0: 200 };
   it("passes a good one", () => expect(judge(item, good, [5])).toEqual([]));
   it.each<[string, Partial<Facts>]>([

@@ -2,7 +2,7 @@ import { diffDays, nextRollover, studyDay } from "../lib/days.ts";
 import { shuffle, rng } from "../lib/rng.ts";
 import { applyGrade, makeReview, reviewId, unlockAfter } from "../lib/scheduler.ts";
 import { closeSession, currentStep, reduce, startSession } from "../lib/session.ts";
-import { wordsMet } from "../lib/measures.ts";
+import { testAnswers, wordsMet } from "../lib/measures.ts";
 import { testPlan } from "../lib/pairs.ts";
 import { todayState } from "../lib/today.ts";
 import { reconcile, StoreError, type Change, type Store } from "../platform/db.ts";
@@ -271,7 +271,7 @@ export function createAppStore(deps: Deps) {
         const r = await deps.readBackup(await file.text());
         if (!r.ok) return r;
         const b = r.backup;
-        return { ok: true, backup: b, summary: { exportedAt: b.exportedAt, cards: b.cards.length, reviews: b.reviews.length, sessions: b.sessions.length, trials: b.trials.length } };
+        return { ok: true, backup: b, summary: { exportedAt: b.exportedAt, cards: b.cards.length, reviews: b.reviews.length, sessions: b.sessions.length, trials: b.trials.length, answers: testAnswers(b.assessments) } };
       } catch (e) { console.error("Reading a backup failed", e); return { ok: false, message: "This file could not be read. Nothing was changed." }; }
     },
     restoreBackup: (b: Backup) => inQueue(async () => {

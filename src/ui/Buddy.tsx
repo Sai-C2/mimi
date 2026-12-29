@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact";
+import type { Course } from "../types.ts";
 import { Icon } from "./icons.tsx";
 import { Face, PersonShape, type Mood } from "./Person.tsx";
 import "../styles/visuals.css";
@@ -22,10 +23,17 @@ function Rabbit({ mood }: { mood: Mood }) {
 }
 
 /** Who says a sound: the person who has this voice in the dialogues. The rabbit has the voice that only the tests use. It depends on the recording and never on the answer. */
-const BY_VOICE: Record<string, string> = { f1: "Tanaka", f2: "Woman", m1: "Li", m2: "Sato", kw: "Tanaka", km: "Li", tm: "Sato" };
+const BY_VOICE: Record<string, string> = { s1: "Tanaka", s2: "Li", s3: "Sato", f1: "Tanaka", f2: "Woman", m1: "Li", m2: "Sato", kw: "Tanaka", km: "Li", tm: "Sato" };
 export const speaker = (audioId: string): string => BY_VOICE[audioId.split("/").at(-1) ?? ""] ?? "Mimi";
+/** Who says a sentence: its speaker in the dialogue, and Tanaka everywhere else, because she has the voice of the example sentences. */
+export function sayer(course: Course, audioId: string): string {
+  const [kind, id, n] = audioId.split("/") as [string, string, string | undefined], d = /^(line|slow|gap|gram)$/.test(kind) ? [...course.dialogues, course.tests.a, course.tests.b].find((x) => x.id === id) : undefined;
+  if (!d) return /^(example|say|check)$/.test(kind) ? "Tanaka" : speaker(audioId);
+  const cast = Object.values(d.speakers), key = kind === "line" || kind === "slow" ? d.lines[Number(n)]?.speaker : undefined;
+  return (key ? d.speakers[key] : cast[Number(n) % cast.length])?.name ?? "Mimi";
+}
 const TURN = ["Mimi", "Li", "Tanaka", "Sato", "Mai", "Woman"];
-/** Takes turns where no voice decides. */
+/** Takes turns where nobody speaks, as with a written question. */
 export const someone = (n: number): string => TURN[n % TURN.length]!;
 
 /** A character with a face for the moment. Decoration: the words beside it carry everything, so VoiceOver skips it. */

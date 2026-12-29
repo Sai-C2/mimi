@@ -1,5 +1,6 @@
 import { createEmptyCard, fsrs, generatorParameters, Rating, type Card as FsrsCard, type State } from "ts-fsrs";
 import type { Card, CardType, Course, Day, Dialogue, Entry, FsrsState, Grade, Progress, Review } from "../types.ts";
+import { checkHeard } from "./answer.ts";
 import { addDays, diffDays, noonUtc } from "./days.ts";
 import { completedCount, nextDialogue, withClosed } from "./journey.ts";
 
@@ -131,14 +132,15 @@ export function newLimit(progress: Progress, day: Day): { limit: number; ceiling
 }
 
 const wordIds = (d: Dialogue): string[] => d.lines.flatMap((l) => l.tokens.flatMap((t) => (t.word ? [t.word] : [])));
-/** Words already heard correctly on day 0. */
-export function heardOnDayZero(progress: Progress): Set<string> {
+/** Words already known by ear on day 0: the meaning was right and, since Mimi asks for it, the sound was typed right too. A lucky choice alone does not take a word out of the course. */
+export function heardOnDayZero(progress: Progress, course: Pick<Course, "entries">): Set<string> {
   const base = progress.assessments.find((a) => a.id === "base-audio");
-  return new Set(Object.entries(base?.results ?? {}).filter(([, ok]) => ok).map(([id]) => id));
+  const heard = (id: string) => { const typed = base?.typed?.[id], entry = course.entries.find((e) => e.id === id); return typed === undefined || (!!entry && checkHeard(typed, entry.readings[0]!).correct); };
+  return new Set(Object.entries(base?.results ?? {}).filter(([id, ok]) => ok && heard(id)).map(([id]) => id));
 }
 /** Words that still can be introduced, in teaching order: today's dialogue, then the dialogues after it, then the rest. */
 export function unseenWords(progress: Progress, course: Course, dialogueId: string): Entry[] {
-  const heard = heardOnDayZero(progress);
+  const heard = heardOnDayZero(progress, course);
   const ear = new Map(progress.cards.filter((c) => c.type === "ear").map((c) => [c.entryId, c]));
   const open = new Map(course.entries.filter((e) => {
     const c = ear.get(e.id);

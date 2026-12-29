@@ -2,9 +2,10 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { NAMES } from "../../content/source/notes.ts";
-import { ALSO_READ, CHINESE, NO_CANTONESE } from "../../content/source/words.ts";
+import { CLEARER_NOTES, NAMES } from "../../content/source/notes.ts";
+import { ALSO_READ, CHINESE, CLEARER, NO_CANTONESE } from "../../content/source/words.ts";
 import type { Course, Dialogue, Entry, Gap, Line, Pair, Seg, Sentence, Token } from "../../src/types.ts";
+import { SPEECH_MODEL } from "../../content/source/speech.ts";
 import { VOICE_ENGINE, VOICES } from "../../content/source/voices.ts";
 import { analyser, type Analyser } from "./analyse.ts";
 import { analyseSentence, type WordUse } from "./gate.ts";
@@ -64,7 +65,7 @@ function tokens(segs: Seg[], ja: string, ctx: Ctx): Token[] {
 }
 function ref(u: WordUse, ctx: Ctx): Partial<Token> {
   if (u.word.kind === "course") return { word: u.word.id };
-  if (u.word.kind === "note") return { note: { written: u.word.note.written, reading: u.word.note.reading, meaning: u.word.note.glosses.join(", ") } };
+  if (u.word.kind === "note") return { note: { written: u.word.note.written, reading: u.word.note.reading, meaning: u.word.note.glosses.join(", ") + (CLEARER_NOTES[u.word.note.written] ? ` (${CLEARER_NOTES[u.word.note.written]})` : "") } };
   if (u.word.kind === "counted") return { note: { ...ctx.lex.counted.get(u.text)! } };
   if (u.word.kind === "name") return {};
   throw new Error(`${u.key} is on the N5 list but has no tap-note in content/source/notes.ts`);
@@ -118,7 +119,7 @@ function entry(w: WordRow, ctx: Ctx): Entry {
   const c = conjugate(written, s.pos);
   const entry: Entry = {
     id: w.id, written, readings, ...(typedOnly.length && { typedOnly }), segs, pos: posLabel(s.pos), origin: ({ w: "wago", k: "kango", l: "loan" } as const)[w.origin],
-    meaning: w.glosses.join(", "), context: w.context, ...(c && { forms: { polite: c.polite, plain: written } }),
+    meaning: w.glosses.join(", ") + (CLEARER[w.id] ? ` (${CLEARER[w.id]})` : ""), context: w.context, ...(c && { forms: { polite: c.polite, plain: written } }),
     example: sentence(w.example, w.en, `example/${w.id}`, ctx),
     audio: { word: wordVoices(w.id).map((v) => `word/${w.id}/${v}`), example: `example/${w.id}` },
     active: w.active, lesson: w.lesson, hasKanji: hasKanji(written), jmdict: { seq: e.seq, sense }, checks,
@@ -137,12 +138,13 @@ function entry(w: WordRow, ctx: Ctx): Entry {
   }
   const zh = CHINESE[w.id];
   if (zh) {
-    const mandarin = mandarinReadings(refs.cedict, zh.simp, zh.trad);
+    const { mandarin: pick, cantonese: usual, ...shown } = zh, all = mandarinReadings(refs.cedict, zh.simp, zh.trad), mandarin = pick ? [pick] : all;
+    if (pick && !all.includes(pick)) throw new Error(`${w.id}: CC-CEDICT has no reading ${pick} for ${zh.trad}`);
     const skip = NO_CANTONESE[w.id];
-    const cantonese = skip ? [] : [[...zh.trad].map((ch) => { const r = refs.unihan[ch]?.[0]; if (!r) throw new Error(`Unihan has no Cantonese reading for ${ch}`); return r; }).join(" ")];
-    entry.chinese = { ...zh, mandarin, cantonese };
-    checks.chinese = { source: mandarin.length ? `CC-CEDICT: every reading of ${zh.trad} (${mandarin.length})` : `CC-CEDICT has no entry for ${zh.trad}`, passed: true };
-    checks.cantonese = { source: skip ?? "Unihan kCantonese, character by character", passed: true };
+    const cantonese = skip ? [] : usual ? [usual] : [[...zh.trad].map((ch) => { const r = refs.unihan[ch]?.[0]; if (!r) throw new Error(`Unihan has no Cantonese reading for ${ch}`); return r; }).join(" ")];
+    entry.chinese = { ...shown, mandarin, cantonese };
+    checks.chinese = { source: mandarin.length ? pick ? `CC-CEDICT: ${pick}, chosen by hand from ${all.length} readings of ${zh.trad}` : `CC-CEDICT: the reading of ${zh.trad}` : `CC-CEDICT has no entry for ${zh.trad}`, passed: true };
+    checks.cantonese = { source: skip ?? (usual ? "Written by hand: the usual spoken reading" : "Unihan kCantonese, character by character"), passed: true };
   }
   checks.example = { source: "Grammar and word lists, checked by script with kuromoji", passed: true };
   if (sources.sayModel[w.id]) entry.say = sentence(sources.sayModel[w.id]!.ja, sources.sayModel[w.id]!.en, `say/${w.id}`, ctx);
@@ -189,9 +191,10 @@ export async function buildCourse(verdicts: ReviewFile | undefined = loadReviews
     entries: rows.map((w) => entry(w, ctx)), dialogues: sources.dialogues.map((d) => dialogue(d, true, ctx)),
     tests: { a: tests[0]!, b: tests[1]! }, pairs,
     credits: [
-      { name: Object.values(VOICES).map((v) => `VOICEVOX:${v.name}`).join(", "), use: `The voices of sentences, dialogues, sound pairs and of the words without a recording are synthetic and were made with ${VOICE_ENGINE}. Anyone who uses the sounds elsewhere must follow the terms of each voice and give the same credit.`, licence: "Terms of VOICEVOX and of each voice library. Personal use is allowed with the credit. A company must ask the owner of 青山龍星 first", url: "https://voicevox.hiroshiba.jp/term/" },
+      { name: Object.values(VOICES).map((v) => `VOICEVOX:${v.name}`).join(", "), use: `The voices of the sound pairs are synthetic and were made with ${VOICE_ENGINE}. Anyone who uses the sounds elsewhere must follow the terms of each voice and give the same credit.`, licence: "Terms of VOICEVOX and of each voice library. Personal use is allowed with the credit. A company must ask the owner of 青山龍星 first", url: "https://voicevox.hiroshiba.jp/term/" },
       { name: "Kanji alive", use: `Recordings of ${said("Kanji alive")} words by native speakers, a woman and a man. Changed for this app: silence trimmed, loudness evened, saved as MP3.`, licence: "CC BY 4.0", url: "https://kanjialive.com/" },
       { name: "Tofugu and WaniKani", use: `Recordings of ${said("Tofugu and WaniKani")} words by a voice actor with a Tokyo accent. Changed for this app: silence trimmed, loudness evened, saved as MP3. The changed clips are shared under the same licence.`, licence: "CC BY-SA 4.0", url: "https://github.com/tofugu/japanese-vocabulary-pronunciation-audio" },
+      { name: SPEECH_MODEL, use: "The voices of sentences, dialogues and of the words without a recording. Made on a computer with this open model by Aratako. They belong to no real person.", licence: "MIT", url: "https://github.com/Aratako/Irodori-TTS" },
       { name: "Fluent Emoji", use: "Pictures of the words and small pictures on the screens, made by Microsoft. The people, scenes and the journey were drawn for this app.", licence: "MIT", url: "https://github.com/microsoft/fluentui-emoji" },
       { name: "JMdict and KANJIDIC2", use: `Readings, meanings, parts of speech, loanword origins and kanji readings. Property of the Electronic Dictionary Research and Development Group, used under its licence. Excerpts ${meta.jmdict.version}. Dictionary data in this app is shared under the same licence.`, licence: "CC BY-SA 3.0", url: "https://www.edrdg.org/edrdg/licence.html" },
       { name: "CC-CEDICT", use: `Chinese words and Mandarin readings, converted to tone marks. ${meta.cedict.version}.`, licence: "CC BY-SA 4.0", url: "https://cc-cedict.org/" },

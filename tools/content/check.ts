@@ -6,8 +6,10 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { COMPOUNDS, COUNTERS, NUMERALS } from "../../content/source/notes.ts";
+import { CHINESE, CLEARER } from "../../content/source/words.ts";
+import { CLEARER_NOTES, COMPOUNDS, COUNTERS, NUMERALS } from "../../content/source/notes.ts";
 import { RECORDINGS, SPEAKERS } from "../../content/source/recordings.ts";
+import { SPEECH_MODEL, SPEECH_VOICES } from "../../content/source/speech.ts";
 import { VOICES } from "../../content/source/voices.ts";
 import type { AudioManifest, Contrast, Course, Dialogue, Entry, Sentence } from "../../src/types.ts";
 import { analyser, type Analyser } from "./analyse.ts";
@@ -33,9 +35,9 @@ const SOURCE_REF = "Written by Claude (Opus 5.6), 2026-12-26";
 const KANA_ONLY = /^[ぁ-ゖァ-ヺー 、。？]+$/;
 const DIALOGUE_IDS = ["d1", "d2", "d3", "d4", "d5", "d6", "d7"];
 const CONTRASTS: Contrast[] = ["voicing", "long", "sokuon", "nasal", "ra-na"];
-/** VOICES keys by role. */
+/** Voices by role. */
 const ROLE = (use: string) => Object.keys(VOICES).filter((v) => VOICES[v]!.use === use);
-const TRAINING = ROLE("training"), HELD = ROLE("held-out test voice"), TEST_ONLY = ROLE("test dialogues only");
+const TRAINING = ROLE("training"), HELD = ROLE("held-out test voice"), SPEAKING = Object.keys(SPEECH_VOICES).filter((v) => SPEECH_VOICES[v]!.use === "training"), TEST_ONLY = Object.keys(SPEECH_VOICES).filter((v) => !SPEAKING.includes(v));
 
 /** Beats: small kana attach to the kana before; っ, ん and ー count. */
 export const moraCount = (kana: string) => kana.replace(/[^ぁ-ゖァ-ヺー]/g, "").replace(/[ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ]/g, "").length;
@@ -60,13 +62,13 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
     checkEntry(e, refs, lex, err);
     checkSentence(e.example, e.lesson, `example/${e.id}`, `${at} example`, true);
     if (!e.example.tokens.some((t) => t.word === e.id)) err("the example does not contain the word");
-    const people = RECORDINGS[e.id]?.map((r) => r.by), voices = people ?? ["f1", Number(e.id.slice(1)) % 2 ? "m2" : "m1"];
+    const people = RECORDINGS[e.id]?.map((r) => r.by), voices = people ?? ["s1", Number(e.id.slice(1)) % 2 ? "s3" : "s2"];
     if (people && (!people.length || new Set(people).size !== people.length || people.some((p) => !SPEAKERS[p]))) err("recordings must be of different known speakers");
     if (e.audio.word.join() !== voices.map((v) => `word/${e.id}/${v}`).join()) err("word audio must be its recordings, or two training voices, one of each kind");
     if (e.audio.example !== e.example.audio) err("example audio id differs");
     e.audio.word.forEach((id, i) => need(id, e.readings[0]!, [voices[i]!]));
-    need(e.example.audio, e.example.kana, ["f1"], e.example);
-    if (e.say) { checkSentence(e.say, e.lesson, `say/${e.id}`, `${at} say model`, true); need(e.say.audio, e.say.kana, ["f1"], e.say); }
+    need(e.example.audio, e.example.kana, ["s1"], e.example);
+    if (e.say) { checkSentence(e.say, e.lesson, `say/${e.id}`, `${at} say model`, true); need(e.say.audio, e.say.kana, ["s1"], e.say); }
     if (e.active && !e.context.trim()) err("a speaking card needs a situation");
   }
 
@@ -96,10 +98,10 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
   for (const t of [course.tests.a, course.tests.b]) for (const l of t.lines) if (training.has(l.ja)) errors.push(`${t.id}: a test line is also training material: ${l.ja}`);
 
   checkPairs();
-  need("check/hello", "こんにちは", TRAINING);
+  need("check/hello", "こんにちは", SPEAKING);
   checkAudio();
   if (!course.credits.length || course.credits.some((c) => !c.name || !c.licence || !/^https?:/.test(c.url))) errors.push("credits: every credit needs a name, a licence and a link");
-  for (const must of ["VOICEVOX", ...Object.values(VOICES).map((v) => v.name), ...Object.values(SPEAKERS).map((s) => s.from), "Fluent Emoji", "JMdict", "CC-CEDICT", "Unihan", "N5", "Irodori", "ts-fsrs", "Preact", "idb", "WanaKana"]) if (!course.credits.some((c) => c.name.includes(must))) errors.push(`credits: ${must} is missing`);
+  for (const must of ["VOICEVOX", ...Object.values(VOICES).map((v) => v.name), ...Object.values(SPEAKERS).map((s) => s.from), SPEECH_MODEL, "Fluent Emoji", "JMdict", "CC-CEDICT", "Unihan", "N5", "Irodori", "ts-fsrs", "Preact", "idb", "WanaKana"]) if (!course.credits.some((c) => c.name.includes(must))) errors.push(`credits: ${must} is missing`);
   const { contentVersion, ...rest } = course;
   if (contentVersion.slice(-8) !== createHash("sha256").update(JSON.stringify(rest)).digest("hex").slice(0, 8)) errors.push("course: contentVersion does not match the content. Run npm run content.");
   if (options.reviews) {
@@ -164,7 +166,7 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
       else if (!n.meaning.includes({ "o'clock": "o'clock", minute: "minute", yen: "yen", floor: "floor", "counter for books": "books", "counter for people": "people" }[counter.gloss] ?? counter.gloss)) err(`note ${n.written}: ${n.meaning} does not name the counter`);
       return;
     }
-    const e = Object.values(refs.jmdict).find((x) => writes(x, n.written) && readingsOf(x, n.written).includes(n.reading) && x.senses.some((s) => glosses(n.meaning, s)));
+    const e = Object.values(refs.jmdict).find((x) => writes(x, n.written) && readingsOf(x, n.written).includes(n.reading) && x.senses.some((s) => glosses(plain(n.meaning, CLEARER_NOTES[n.written]), s)));
     if (!e) return err(`note ${n.written} (${n.reading}) "${n.meaning}" does not match one JMdict sense`);
     const parts = COMPOUNDS[n.written], listed = parts ? parts.every((p) => refs.n5.some((r) => r.written.split(/[;,] ?/).includes(p))) : lex.onN5(e) !== null;
     if (!listed && !exceptionReason(n.written)) err(`${n.written} is outside the 100 words and not on the N5 list`);
@@ -172,7 +174,7 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
 
   function cast(d: Dialogue) { return Object.values(d.speakers).map((s) => s.voice); }
   function checkDialogue(d: Dialogue, questions: number) {
-    const training = DIALOGUE_IDS.includes(d.id), allowed = training ? TRAINING : TEST_ONLY;
+    const training = DIALOGUE_IDS.includes(d.id), allowed = training ? SPEAKING : TEST_ONLY;
     for (const [k, s] of Object.entries(d.speakers)) if (!allowed.includes(s.voice)) errors.push(`${d.id}: speaker ${k} uses voice ${s.voice}, which is not ${training ? "a training" : "a test-dialogue"} voice`);
     if (new Set(cast(d)).size !== Object.keys(d.speakers).length) errors.push(`${d.id}: two speakers share a voice`);
     d.lines.forEach((l, i) => {
@@ -294,7 +296,7 @@ function checkEntry(e: Entry, refs: Refs, lex: Lexicon, err: (m: string) => void
     else if (r !== e.readings[0] && isRareReading(jm, r)) err(`${r} is rare in JMdict. It belongs in typedOnly, where it is never shown`);
   }
   for (const r of e.typedOnly ?? []) if (e.readings.includes(r) || !readingsOf(jm, e.written).includes(r)) err(`typed-only reading ${r} is not another JMdict reading of ${e.written}`);
-  if (!glosses(e.meaning, sense)) err(`"${e.meaning}" is not made of glosses from JMdict ${jm.seq} sense ${e.jmdict.sense} (${sense.gloss.join(", ")})`);
+  if (!glosses(plain(e.meaning, CLEARER[e.id]), sense)) err(`"${e.meaning}" is not made of glosses from JMdict ${jm.seq} sense ${e.jmdict.sense} (${sense.gloss.join(", ")})`);
   if (e.pos !== posLabel(sense.pos) || !e.pos || e.pos.includes("?")) err(`part of speech "${e.pos}", JMdict says ${sense.pos.join("; ")}`);
   if (e.hasKanji !== hasKanji(e.written)) err("hasKanji is wrong");
   if (!lex.onN5(jm) && !exceptionReason(e.written)) err("not on the open N5 list and no exception is written down");
@@ -329,9 +331,11 @@ function checkEntry(e: Entry, refs: Refs, lex: Lexicon, err: (m: string) => void
   if (zh) {
     const all = mandarinReadings(refs.cedict, zh.simp, zh.trad);
     if (!refs.cedictAsked.includes(zh.simp) || !refs.cedictAsked.includes(zh.trad)) err(`${zh.trad} was never looked up in CC-CEDICT. Run npm run refs.`);
-    if ([...all].sort().join("/") !== [...zh.mandarin].sort().join("/")) err(`Mandarin ${zh.mandarin.join(", ") || "none"}, CC-CEDICT gives ${all.length} reading(s): ${all.join(", ") || "none"}`);
+    // One reading is shown. Where the character has several, the one that fits the word is chosen by hand.
+    if (zh.mandarin.length !== Math.min(1, all.length) || zh.mandarin.some((m) => !all.includes(m))) err(`Mandarin ${zh.mandarin.join(", ") || "none"}, CC-CEDICT gives ${all.length} reading(s): ${all.join(", ") || "none"}`);
     if (!all.length && !/^Not an? .*Chinese/.test(zh.note)) err(`${zh.trad} is not in CC-CEDICT and the note does not say so`);
     if (zh.cantonese.length === 0) { if (!/Unihan/.test(e.checks.cantonese?.source ?? "")) err("no Cantonese reading and no reason"); }
+    else if (CHINESE[e.id]?.cantonese) { if (zh.cantonese.join() !== CHINESE[e.id]!.cantonese || !/by hand/.test(e.checks.cantonese?.source ?? "")) err("the Cantonese reading differs from the one written by hand"); }
     else {
       const parts = zh.cantonese.map((c) => c.split(" "));
       if (parts.some((p) => p.length !== [...zh.trad].length || p.some((r, i) => !refs.unihan[[...zh.trad][i]!]?.includes(r)))) err(`Cantonese ${zh.cantonese.join(", ")} is not Unihan's`);
@@ -344,6 +348,8 @@ function checkEntry(e: Entry, refs: Refs, lex: Lexicon, err: (m: string) => void
   if (!e.checks.reading?.source.includes(`JMdict ${jm.seq}`) || !e.checks.meaning?.source.includes(`JMdict ${jm.seq}, sense ${e.jmdict.sense}`)) err("reading and meaning must name their JMdict entry and sense");
 }
 
+/** The meaning without the bracket that the course itself adds. */
+const plain = (meaning: string, added: string | undefined) => (added && meaning.endsWith(` (${added})`) ? meaning.slice(0, -added.length - 3) : meaning);
 /** Every comma-separated part of `meaning` is a gloss of this one sense. */
 const glosses = (meaning: string, s: JmEntry["senses"][number]) => hasGloss(s, meaning) || meaning.split(", ").every((g) => hasGloss(s, g));
 const spells = (kanji: string[], reading: string, options: (k: string) => string[]): boolean => {

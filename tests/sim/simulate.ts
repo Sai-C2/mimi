@@ -61,7 +61,7 @@ export function simulate(plan: Plan): Result {
     for (const x of r.shown) if (x.phase === "review" && x.card.dueDay! > day) bad(`${x.card.id} was shown early`);
     const cardDays = new Set(before.reviews.filter((x) => x.day === day).map((x) => x.cardId));
     if (cardDays.size) bad("a second session on one day");
-    const heard = heardOnDayZero(p);
+    const heard = heardOnDayZero(p, course);
     if (r.shown.some((x) => x.phase === "new" && x.card.type === "ear" && heard.has(x.card.entryId))) bad("a word from day 0 was introduced");
     const newWords = r.shown.filter((x) => x.phase === "new" && x.card.type === "ear").length;
     if (limit > 0 && eligible > 0 && newWords === 0) bad("no new word");

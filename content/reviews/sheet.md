@@ -73,21 +73,21 @@ meaning: to see, to look, to watch
 forms: 見ます / 見る
 example: テレビを見ますか。 | テレビを みますか。 | Do you watch television?
 speaking prompt: Ask a friend whether they watch television. [used as a prompt]
-chinese: 见/見 [jiàn, xiàn] [gin3] partial: 見る covers 看 for watching and looking. Reading a book is 読む. To meet a person, use 会う.
+chinese: 见/見 [jiàn] [gin3] partial: 見る covers 看 for watching and looking. Reading a book is 読む. To meet a person, use 会う.
 
 ## w014 食べる (たべる) lesson 1 wago pos=る-verb
 meaning: to eat
 forms: 食べます / 食べる
 example: 何を食べますか。 | なにを たべますか。 | What are you going to eat?
 speaking prompt: You are both looking at the menu. Ask your friend what they will eat. [used as a prompt]
-chinese: 食/食 [shí, sì] [sik6] same: Cantonese still says 食 for eating. Mandarin says 吃.
+chinese: 食/食 [shí] [sik6] same: Cantonese still says 食 for eating. Mandarin says 吃.
 
 ## w015 行く (いく/ゆく) lesson 1 wago pos=う-verb
 meaning: to go
 forms: 行きます / 行く
 example: 駅へ行きます。 | えきへ いきます。 | I'm going to the station.
 speaking prompt: A neighbour asks where you are going. Say you are going to the station. [used as a prompt]
-chinese: 行/行 [háng, héng, xíng] [hang4] partial: 行く is to go, like Mandarin 去. In Cantonese 行 means to walk and is read haang4.
+chinese: 行/行 [xíng] [haang4] partial: 行く is to go, like Mandarin 去. In Cantonese 行 means to walk.
 
 ## w016 近く (ちかく) lesson 2 wago pos=noun, adverb
 meaning: near, neighbourhood
@@ -101,12 +101,12 @@ speaking prompt: Stop someone in the street and ask where the station is. [used 
 chinese: 驿/驛 [yì] [jik6] partial: 駅 is the Japanese form of 驿, an old post station. Chinese today says 车站.
 
 ## w018 ＡＴＭ (エーティーエム) lesson 2 loan:English pos=noun
-meaning: automated teller machine
+meaning: automated teller machine (cash machine)
 example: 駅の中にＡＴＭがあります。 | えきの なかに エーティーエムが あります。 | There is a cash machine inside the station.
 speaking prompt: Someone needs cash. Tell them there is a cash machine in the station. [used as a prompt]
 
 ## w019 ある (ある) lesson 2 wago pos=う-verb
-meaning: to be, to exist
+meaning: to be, to exist (things, not people or animals)
 forms: あります / ある
 example: 近くにデパートはありますか。 | ちかくに デパートは ありますか。 | Is there a department store nearby?
 speaking prompt: Ask whether there is a department store nearby. [used as a prompt]
@@ -183,7 +183,7 @@ example: 小さいかばんを買いました。 | ちいさい かばんを か
 speaking prompt: Say you bought a small bag. [used as a prompt]
 
 ## w033 軽い (かるい/かろい) lesson 3 wago pos=い-adjective
-meaning: light
+meaning: light (not heavy)
 example: このかばんはとても軽いです。 | この かばんは とても かるいです。 | This bag is very light.
 speaking prompt: Comparing bags in a shop.
 chinese: 轻/輕 [qīng] [hing1] same: Same idea for weight.
@@ -202,7 +202,7 @@ speaking prompt: Ask the shop assistant whether they have a black bag. [used as 
 meaning: colour
 example: どんな色が好きですか。 | どんな いろが すきですか。 | What colour do you like?
 speaking prompt: Choosing something together.
-chinese: 色/色 [sè, shǎi] [sik1] same: Same idea. Chinese usually says 颜色; Japanese 顔色 means the colour of someone's face.
+chinese: 色/色 [sè] [sik1] same: Same idea. Chinese usually says 颜色; Japanese 顔色 means the colour of someone's face.
 
 ## w037 丈夫 (じょうぶ) lesson 3 kango pos=な-adjective
 meaning: strong, durable
@@ -317,7 +317,7 @@ meaning: to drink
 forms: 飲みます / 飲む
 example: 水を飲みますか。 | みずを のみますか。 | Would you like some water?
 speaking prompt: Your friend looks hot. Ask whether they will drink some water. [used as a prompt]
-chinese: 饮/飲 [yǐn, yìn] [jam2] same: Cantonese still says 飲. Mandarin says 喝. Japanese also uses 飲む for taking medicine.
+chinese: 饮/飲 [yǐn] [jam2] same: Cantonese still says 飲. Mandarin says 喝. Japanese also uses 飲む for taking medicine.
 
 ## w057 コーヒー (コーヒー) lesson 4 loan:English or Dutch pos=noun
 meaning: coffee
@@ -414,7 +414,7 @@ speaking prompt: You didn't catch it. Ask the person to say it once more. [used 
 meaning: heavy
 example: この荷物はとても重いです。 | この にもつは とても おもいです。 | This luggage is very heavy.
 speaking prompt: Warn the porter that this luggage is very heavy. [used as a prompt]
-chinese: 重/重 [chóng, zhòng] [cung5] partial: Heavy, as in zhòng. The chóng reading, to repeat, is a different idea.
+chinese: 重/重 [zhòng] [cung5] partial: Heavy, as in zhòng. The chóng reading, to repeat, is a different idea.
 
 ## w074 番号 (ばんごう) lesson 5 kango pos=noun
 meaning: number
@@ -426,7 +426,7 @@ chinese: 番号/番號 [fān hào] [faan1 hou6] partial: Chinese 番号 is mainl
 meaning: telephone call, phone call
 example: ホテルに電話してください。 | ホテルに でんわして ください。 | Please call the hotel.
 speaking prompt: Ask someone to phone the hotel. [used as a prompt]
-chinese: 电话/電話 [diàn huà] [din6 waa6] same: Same word. Spoken Cantonese says din6 waa2. Add する to make the verb: 電話する.
+chinese: 电话/電話 [diàn huà] [din6 waa2] same: Same word. Add する to make the verb: 電話する.
 
 ## w076 エレベーター (エレベーター) lesson 5 loan:English pos=noun
 meaning: elevator, lift
@@ -508,7 +508,7 @@ example: 弟はゲームをしている。 | おとうとは ゲームを して
 speaking prompt: Your friend asks about your younger brother. Say he is playing a game. [used as a prompt]
 
 ## w091 兄 (あに) lesson 7 wago pos=noun
-meaning: older brother, elder brother
+meaning: older brother, elder brother (my own)
 example: 兄は銀行で働いている。 | あには ぎんこうで はたらいて いる。 | My older brother works at a bank.
 speaking prompt: Talking about family.
 
@@ -537,7 +537,7 @@ chinese: 练习/練習 [liàn xí] [lin6 zaap6] same: Same word. Add する to m
 meaning: car, automobile
 example: 兄は車を洗っている。 | あには くるまを あらって いる。 | My older brother is washing the car.
 speaking prompt: Saying what someone is doing.
-chinese: 车/車 [chē, jū] [ce1] same: On its own, 車 is a car. A bicycle is 自転車 and a train is 電車.
+chinese: 车/車 [chē] [ce1] same: On its own, 車 is a car. A bicycle is 自転車 and a train is 電車.
 
 ## w097 雪 (ゆき) lesson 7 wago pos=noun
 meaning: snow
@@ -558,7 +558,7 @@ speaking prompt: A close friend asks about your older brother. Say he is married
 chinese: 结婚/結婚 [jié hūn] [git3 fan1] same: Same word, different grammar. 結婚している means already married, not in the middle of a wedding.
 
 ## w100 奥さん (おくさん) lesson 7 wago pos=noun
-meaning: wife
+meaning: wife (someone else's)
 example: 奥さんは今、何をしている？ | おくさんは いま、なにを して いる？ | What is your wife doing now?
 speaking prompt: Asking a close friend about his wife.
 

@@ -2,17 +2,19 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { recordingFile } from "../../content/source/recordings.ts";
+import { SPEECH, SPEECH_VOICES, speechFile, type Speech } from "../../content/source/speech.ts";
 import { VOICE_ENGINE, VOICES } from "../../content/source/voices.ts";
 import type { AudioItem } from "../content/sentences.ts";
 import type { Mora, Phrase } from "./engine.ts";
-import TAKES from "./takes.json" with { type: "json" };
-import { COMMA_FOR, FIXES, PAIR_LENGTHS, PAIR_SOUND, PAUSE, RISE_RANGE, RISES } from "./overrides.ts";
+import { PAIR_LENGTHS, PAIR_SOUND } from "./overrides.ts";
 
 /** Bump when trimming, levelling or encoding changes, so every clip is rebuilt. */
 export const RECIPE = 3;
 export const TARGET_LUFS = -18;
 /** How recordings of people are cut and saved. They keep more of the natural fade at the end than computer voices, and twice the data rate, because they were already compressed once. */
 export const PEOPLE = { below: 46, /** Longest breath kept before the word, in seconds. */ breath: 0.04, lead: 0.05, tail: 0.12, kbps: 128, /** Most that a clip may stay under the common loudness, in LU. */ quieter: 1.2, limiter: "soft, 14 passes" } as const;
+/** The voices of speech.ts are cut and levelled in the same way. They were never compressed, so less data is enough. */
+export const SPEAKING = { ...PEOPLE, kbps: 96 } as const;
 /** Margins around the sound in seconds. */
 export const MARGIN = { lead: 0.05, tail: 0.12 } as const;
 
@@ -32,45 +34,30 @@ export function pairNotation(kana: string, accent: number): string {
   if (at > said.length) throw new Error(`accent ${accent} is outside ${kana}`);
   return said.map((m, i) => m + (i + 1 === at ? "'" : "")).join("");
 }
-export function applyFixes(notation: string): { notation: string; fixes: string[] } {
-  const fixes: string[] = [];
-  let out = notation;
-  for (const f of FIXES) {
-    const next = out.replace(f.from, f.to);
-    if (next !== out) fixes.push(f.id);
-    out = next;
-  }
-  return { notation: out, fixes };
-}
-/** One entry per pause inside the line, in order. Marks at the very end make no pause. */
-export function pauses(text: string): number[] {
-  const inside = text.replace(/[、。？！]+$/, "");
-  return [...inside.matchAll(/[、。？！]+/g)].map((m) => (/[。？！]/.test(m[0]) ? PAUSE.sentence : (COMMA_FOR[text] ?? PAUSE.comma)));
-}
-type Take = { speed: number; pitch: number; /** Replaces the voice's own stretch where that one makes it crack. */ melody?: number };
 export type Job = {
-  item: AudioItem; style: number; /** Stretch of the melody. */ melody: number; /** Lone words are said more calmly, and in the smoothest of several takes. See takes.py. */ take?: Take; notation: string; pauses: number[]; fixes: string[]; key: string;
+  item: AudioItem; notation: string; key: string; /** Engine style, pairs only. */ style: number; /** A finished sound to cut and level instead of making one. */ source?: { file: URL; as: typeof PEOPLE | typeof SPEAKING; asks?: [number, number][] };
   /** Minimal pairs: notation of the other word, and the length of the trained sound when set by hand. */ pair?: { side: "a" | "b"; contrast: string; other: string; sameAccent: boolean; sound?: number; pitches?: number[] };
 };
 
-/** `analysed` is the engine's own notation for each text. Pairs ignore it and use the authored accent. */
-export function makeJobs(items: AudioItem[], analysed: Record<string, string>): Job[] {
+/** Pairs are said by the engine with the authored accent. Everything else is a file in content/source. */
+export function makeJobs(items: AudioItem[], speech: Record<string, Speech> = SPEECH): Job[] {
   const byId = new Map(items.map((i) => [i.id, i]));
   return items.map((item) => {
-    // The source file's own hash is part of the key, so a replaced recording is made again.
-    if (item.recording) return { item, style: 0, melody: 1, notation: katakana(item.kana), pauses: [], fixes: [], key: hash([createHash("sha256").update(readFileSync(recordingFile(item.recording))).digest("hex"), PEOPLE]) };
-    const voice = VOICES[item.voiceKey];
-    if (!voice) throw new Error(`${item.id}: unknown voice ${item.voiceKey}`);
-    if (item.accent !== undefined) {
-      const [, id, side, v] = item.id.split("/") as [string, string, "a" | "b", string], other = byId.get(`pair/${id}/${side === "a" ? "b" : "a"}/${v}`);
-      if (other?.accent === undefined) throw new Error(`${item.id}: the other word is missing`);
-      const { seconds: sound, pitches } = PAIR_SOUND[`${id}/${side}/${v}`] ?? {}, notation = pairNotation(item.kana, item.accent);
-      const pair = { side, contrast: id.replace(/-\d+$/, ""), other: pairNotation(other.kana, other.accent), sameAccent: other.accent === item.accent, ...(sound !== undefined && { sound }), ...(pitches && { pitches }) };
-      return { item, style: voice.style, melody: 1, notation, pauses: [], fixes: [], pair, key: hash([voice.style, notation, item.speed, pair, PAIR_LENGTHS]) };
+    // The source file's own hash is part of the key, so a replaced file is cut again.
+    const from = (file: URL, as: typeof PEOPLE | typeof SPEAKING, asks?: [number, number][]): Job => ({ item, style: 0, notation: katakana(item.kana), source: { file, as, ...(asks && { asks }) }, key: hash([createHash("sha256").update(readFileSync(file)).digest("hex"), as, ...(asks ? [asks] : [])]) });
+    if (item.recording) return from(recordingFile(item.recording), PEOPLE);
+    if (item.voiceKey in SPEECH_VOICES) {
+      const s = speech[item.id];
+      if (!s || s.text !== item.text || s.voice !== item.voiceKey || s.speed !== item.speed) throw new Error(`${item.id}: ${s ? `the sound in content/source/speech says ${s.text} (${s.voice}, ${s.speed}×), the course wants ${item.text} (${item.voiceKey}, ${item.speed}×)` : "no sound in content/source/speech"}. Make it with tools/voice/irodori.py`);
+      return from(speechFile(s.file), SPEAKING, s.asks);
     }
-    const { notation, fixes } = applyFixes(analysed[item.text] ?? ""), gaps = pauses(item.text);
-    const chosen = (TAKES as Record<string, Take>)[item.id], take: Take | undefined = chosen && { speed: chosen.speed, pitch: chosen.pitch, ...(chosen.melody && { melody: chosen.melody }) };
-    return { item, style: voice.style, melody: take?.melody ?? voice.melody, ...(take && { take }), notation, pauses: gaps, fixes, key: hash([voice.style, voice.melody, item.text, notation, item.speed, gaps, notation.includes("？") ? [RISES, RISE_RANGE] : 0, ...(take ? [take] : [])]) };
+    const voice = VOICES[item.voiceKey];
+    if (!voice || item.accent === undefined) throw new Error(`${item.id}: unknown voice ${item.voiceKey}`);
+    const [, id, side, v] = item.id.split("/") as [string, string, "a" | "b", string], other = byId.get(`pair/${id}/${side === "a" ? "b" : "a"}/${v}`);
+    if (other?.accent === undefined) throw new Error(`${item.id}: the other word is missing`);
+    const { seconds: sound, pitches } = PAIR_SOUND[`${id}/${side}/${v}`] ?? {}, notation = pairNotation(item.kana, item.accent);
+    const pair = { side, contrast: id.replace(/-\d+$/, ""), other: pairNotation(other.kana, other.accent), sameAccent: other.accent === item.accent, ...(sound !== undefined && { sound }), ...(pitches && { pitches }) };
+    return { item, style: voice.style, notation, pair, key: hash([voice.style, notation, item.speed, pair, PAIR_LENGTHS]) };
   });
 }
 const hash = (parts: unknown[]) => createHash("sha256").update(JSON.stringify([VOICE_ENGINE, RECIPE, TARGET_LUFS, MARGIN, ...parts])).digest("hex").slice(0, 24);
@@ -120,8 +107,8 @@ export function alignPair(contrast: string, a: Phrase[], b: Phrase[], sameAccent
   return { a: contrast === "long" ? short : onlyA[0], b: contrast === "sokuon" ? onlyB.find((s) => s.symbol === "cl") : contrast === "nasal" ? onlyB.find((s) => s.symbol === "N") : onlyB[0] };
 }
 export type LockItem = {
-  key: string; file: string; ms: number; bytes: number; sha256: string; voice: string; reading: string; notation: string; fixes?: string[];
+  key: string; file: string; ms: number; bytes: number; sha256: string; voice: string; reading: string; notation: string;
   /** Pairs: sound, beat, start and end in seconds. */ phones?: [string, number, number, number][];
-  /** Questions: which entry of RISES was used, and where each question starts and ends in seconds. */ rise?: { setting: number; asks: [number, number][] };
+  /** Where each question starts and ends in the finished clip, in seconds. */ asks?: [number, number][];
 };
-export type Lock = { engine: string; recipe: number; /** What the engine's analyser proposed for each text. */ analysed: Record<string, string>; items: Record<string, LockItem> };
+export type Lock = { engine: string; recipe: number; items: Record<string, LockItem> };

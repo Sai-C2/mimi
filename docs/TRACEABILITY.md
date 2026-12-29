@@ -91,8 +91,8 @@ Updated after the final test run. The numbers are kept, because the tables refer
 |---|---|---|---|
 | Two buttons, instant feedback, 40 trials, weakest first | `lib/pairs`, `screens/session/practice` | `evidence` (minimal pairs), `e2e/a-pairs-answer` | automated |
 | Five contrasts, 8 pairs each, real words | `content/source/pairs` | `check` | automated |
-| 4 training voices, a fifth only for the tests | `content/source/voices` | `check` (held-out voice fails), `evidence/audio/VOICES.md` | automated |
-| Five suitable voices confirmed | `tools/voice/voices.ts` | Measured only. Nobody has listened | needs owner |
+| 4 training voices, a fifth only for the tests | `content/source/voices` | `check` (held-out voice fails), `evidence/audio/report.json` | automated |
+| Five suitable voices confirmed | `evidence/audio/report.json` | Measured only. Nobody has listened | needs owner |
 | Same pitch pattern where possible | `content/source/pairs` | `check`: 39 of 40 | automated |
 | Dictation, mora by mora, standard spelling, spaces ignored | `lib/answer` | `typed`, `course`, `session-a.e2e` | automated |
 | Shadowing: loop, 0.75×, record, play beside the model | `screens/session/shadowing`, `platform/recorder` | `session-b.e2e`, `recorder`, `e2e/b-recorded`. No test for loop | seen in screenshots |
@@ -188,7 +188,7 @@ Row numbers refer to [IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md). "Works on iP
 | Gate | Evidence | State |
 |---|---|---|
 | Traceability list | this file | seen by reading, with the gaps above |
-| Voices, rights and access checked early | `evidence/audio/VOICES.md`, credits in Settings | automated |
+| Voices, rights and access checked early | `content/source/voices`, `content/source/speech`, credits in Settings | automated |
 | No secrets, full datasets, exports or recordings in the site | `.gitignore`, `content/reference` holds excerpts only | seen by reading |
 | First flow with 予約, with real intervals | `store` (vertical slice), `scheduler` (worked example) | automated |
 | Double taps, reload, background, 4 a.m. | `store`, `session` | automated |

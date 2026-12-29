@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { RECORDINGS, recordingFile, SPEAKERS } from "../../content/source/recordings.ts";
+import { SPEECH_VOICES } from "../../content/source/speech.ts";
 import { VOICES } from "../../content/source/voices.ts";
 import type { AudioManifest, Course, Sentence } from "../../src/types.ts";
 import { analyser, type Analyser } from "../../tools/content/analyse.ts";
@@ -51,12 +52,13 @@ describe("planted dictionary errors", () => {
     });
     expect(errors.join("\n")).toContain("KANJIDIC2 has no on'yomi ヤク for 易 (it has エキ, イ)");
   });
-  it("便宜 with only one of its two readings", () => {
+  it("便宜 with a reading it does not have, or with two at once", () => {
     const zh = (mandarin: string[]) => (c: Course) => {
       word(c, "安い").chinese = { simp: "便宜", trad: "便宜", mandarin, cantonese: ["bin6 ji4"], relation: "partial", note: "Two words in one spelling." };
     };
-    expect(plant(zh(["pián yi"])).join("\n")).toMatch(/便宜|安い.*CC-CEDICT gives 2 reading\(s\): biàn yí, pián yi/);
-    expect(plant(zh(["pián yi", "biàn yí"]))).toEqual([]);
+    expect(plant(zh(["pián yí"])).join("\n")).toMatch(/安い.*CC-CEDICT gives 2 reading\(s\): biàn yí, pián yi/);
+    expect(plant(zh(["pián yi", "biàn yí"])).join("\n")).toMatch(/安い.*CC-CEDICT gives 2/);
+    expect(plant(zh(["pián yi"]))).toEqual([]);
   });
   it("心中 is read しんじゅう and しんちゅう in different JMdict entries", () => {
     const kana = Object.values(refs.jmdict).filter((e) => e.kanji.some((k) => k.text === "心中")).map((e) => e.kana[0]!.text).sort();
@@ -148,9 +150,9 @@ describe("audio", () => {
     expect(check((m) => { m.items["line/d1/0"]!.sha256 = "0".repeat(64); })).toContain("hash differs");
     expect(check((m) => { m.items["line/d1/0"]!.bytes = 4; })).toContain("manifest says 4");
   });
-  it("the held-out voice in training material fails", () => expect(check((m) => { m.items["word/w005/f1"]!.voice = "held"; })).toContain("voice held, expected f1"));
-  it("a leftover item fails", () => expect(check((m) => { m.items["word/w999/f1"] = m.items["word/w005/f1"]!; })).toContain("not used by the course"));
-  it("a computer voice under a real person's word fails", () => expect(check((m) => { m.items["word/w032/kw"]!.voice = "f1"; })).toContain("voice f1, expected kw"));
+  it("the held-out voice in training material fails", () => expect(check((m) => { m.items["word/w005/s1"]!.voice = "held"; })).toContain("voice held, expected s1"));
+  it("a leftover item fails", () => expect(check((m) => { m.items["word/w999/s1"] = m.items["word/w005/s1"]!; })).toContain("not used by the course"));
+  it("a computer voice under a real person's word fails", () => expect(check((m) => { m.items["word/w032/kw"]!.voice = "s1"; })).toContain("voice s1, expected kw"));
   it("every recording belongs to a word, has a known speaker and is in the repository", () => {
     for (const [id, all] of Object.entries(RECORDINGS)) for (const r of all) {
       expect(id).toMatch(/^w\d{3}$/);
@@ -161,7 +163,7 @@ describe("audio", () => {
   });
   it("no manifest fails a release", () => expect(plant(() => {}, { requireAudio: true }).join()).toContain("Audio: no manifest"));
   it("the audio list and the check ask for the same sounds and voices", () => {
-    for (const a of allAudioItems()) expect(a.recording ? SPEAKERS[a.voiceKey] : VOICES[a.voiceKey], a.id).toBeDefined();
+    for (const a of allAudioItems()) expect(a.recording ? SPEAKERS[a.voiceKey] : a.accent === undefined ? SPEECH_VOICES[a.voiceKey] : VOICES[a.voiceKey], a.id).toBeDefined();
     expect(new Set(allAudioItems().map((a) => a.id)).size).toBe(allAudioItems().length);
   });
 });

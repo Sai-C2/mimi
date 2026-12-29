@@ -106,7 +106,8 @@ export default async function baseline() {
       if (i === 4) await p.getByRole("button", { name: "I can’t tell" }).click(); else { await p.getByRole("textbox").fill(i === 5 ? l.kana.slice(0, 3) : l.kana); await p.getByRole("button", { name: "Check" }).click(); equal(await verdict(p), i !== 5, "The line is marked"); if (i === 5) { ok(!(await p.locator("body").innerText()).includes(l.kana), "The line itself stays hidden"); await accessible(p, "line, wrong"); await r.shot("line-wrong"); } }
       await p.getByRole("button", { name: i + 1 === lines.length ? "See the result" : "Next line" }).click();
     }
-    await p.getByRole("heading", { name: "The tests in the app are finished" }).waitFor(); await r.shot("finished");
+    await p.getByRole("heading", { name: "The tests in the app are finished" }).waitFor(); await accessible(p, "finished"); await r.shot("finished");
+    { const text = await p.locator("main").innerText(); ok(course.tests.a.lines.every((l) => text.includes(l.en)) && course.tests.a.questions.every((q) => text.includes(q.options[q.answer]!)), "After the last test the conversation and the right answers can be read"); }
     const ta = await row(r, "base-dialogue");
     equal([Object.values(ta.results).filter(Boolean).length, !!ta.finishedAt], [7, true], "The dialogue score is saved, and typing does not change it");
     equal([Object.keys(ta.typed!).length, ta.typed!.line4], [lines.length, ""], "Every line is kept");

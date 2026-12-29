@@ -8,6 +8,12 @@ const LOOKS: Record<string, Look> = {
   Sato: { hair: "part", tone: "#33302e", top: "#39465e", collar: "tie", glasses: true },
   "Hotel staff": { hair: "bun", tone: "#1f2023", top: "#8a2f3b", collar: "scarf" },
   Mai: { hair: "long", tone: "#2b211f", top: "#e2a23a", collar: "round" },
+  // The people of the two unseen dialogues.
+  "Station staff": { hair: "bob", tone: "#26221f", top: "#2f4a6d", collar: "tie" },
+  Friend: { hair: "short", tone: "#4a3324", top: "#7a5aa0", collar: "round" },
+  "Restaurant staff": { hair: "bun", tone: "#3a2a26", top: "#7a2f2f", collar: "shirt" },
+  Man: { hair: "part", tone: "#2a2622", top: "#5d7a45", collar: "shirt" },
+  Sister: { hair: "long", tone: "#4a3026", top: "#c65f86", collar: "scarf" },
 };
 const BACK: Partial<Record<Look["hair"], string>> = {
   bob: "M15 41C11 18 18 5 32 5s21 13 17 36c-4 2-8 2-11 0H26c-3 2-7 2-11 0z", wavy: "M13 46c-3-3 0-6-1-10C9 17 18 4 32 4s23 13 20 32c-1 4 2 7-1 10-3 3-9 2-12-1H25c-3 3-9 4-12 1z",

@@ -72,7 +72,8 @@ export function liveKana(text: string): string {
     if (c === "m" && (next === "b" || next === "p")) { out += "ん"; i += 1; continue; }
     out += c; i += 1;
   }
-  return out;
+  // The letters themselves are how most people write this word. The marking knows what they sound like.
+  return out.replace(/あtm/g, "ATM");
 }
 
 /** What gets checked on submit: a trailing n becomes ん, widths are normalised and the ends are trimmed. */

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { audio } from "../../platform/audio.ts";
 import { Button, Choice, PlayButton, useAudio, useOnce } from "../../ui/ui.tsx";
 import { checkDictation } from "../../lib/answer.ts";
-import { someone, Talk } from "../../ui/Buddy.tsx";
+import { sayer, someone, Talk } from "../../ui/Buddy.tsx";
 import { feedback } from "../../ui/feedback.ts";
 import { Verdict } from "../session/parts.tsx";
 import { lineKey } from "../../lib/measures.ts";
@@ -27,12 +27,12 @@ export function DialogueTest(props: TestProps) {
       listens && !done ? `You have used ${listens} of ${LISTENS} listens.` : "You listen twice, all the way through, with no text.",
       `Then you answer ${total} questions from memory. `,
       `Last, you hear the ${lines} lines one at a time and type them. You can play each line again.`,
-      "Mimi marks each answer. When you miss, the right answer and the transcript stay hidden, so that day 15 stays a fair comparison.",
+      "Mimi marks each answer. After the last test, you can read the whole conversation and the right answers.",
     ]} />
   );
   if (typing) {
     if (line < 0) return <LastStep finish={finish} leave={leave} />;
-    return <TypeLine key={line} sound={d.lines[line]!.audio} kana={d.lines[line]!.kana} n={line} total={lines} leave={leave}
+    return <TypeLine key={line} who={sayer(app.course, d.lines[line]!.audio)} sound={d.lines[line]!.audio} kana={d.lines[line]!.kana} n={line} total={lines} leave={leave}
       answer={async (text) => { holdLine(line); const ok = await save({ typed: { ...typed, [lineKey(line)]: text } }); if (!ok) holdLine(null); return ok; }}
       next={async () => { if (line + 1 === lines) await finish(); holdLine(null); }} />;
   }
@@ -43,7 +43,7 @@ export function DialogueTest(props: TestProps) {
     answer={(i) => items.keep(key, { results: { ...a.results, [key]: i === q.answer }, choices: { ...a.choices, [key]: i } })} />;
 }
 
-function TypeLine({ sound, kana, n, total, leave, answer, next }: { sound: string; kana: string; n: number; total: number; leave(): void; answer(text: string): Promise<boolean>; next(): Promise<void> }) {
+function TypeLine({ who, sound, kana, n, total, leave, answer, next }: { who: string; sound: string; kana: string; n: number; total: number; leave(): void; answer(text: string): Promise<boolean>; next(): Promise<void> }) {
   const { snap, stateOf } = useAudio(), once = useOnce();
   const [heard, setHeard] = useState(false);
   const play = () => { void audio.unlock(); void audio.play(sound).then((r) => r === "ended" && setHeard(true)); };
@@ -56,7 +56,7 @@ function TypeLine({ sound, kana, n, total, leave, answer, next }: { sound: strin
     return (
       <TestFrame title="Type the lines" count={`${n + 1} of ${total}`} done={n + 1} total={total} leave={leave} footer={<div ref={go}><Button onClick={() => { if (n + 1 < total) keepKeyboard(); void once(next); }}>{n + 1 === total ? "See the result" : "Next line"}</Button></div>}>
         <div class="stage">
-          <Talk who={someone(n)} right={typed ? r.correct : undefined} title={<h1>{!typed ? "No problem." : r.correct ? "Right! Every sound." : <>Not quite. <span class="num">{r.right} of {r.total}</span> sounds right.</>}</h1>}><p class="small">{typed ? <>You typed <span lang="ja">{typed}</span></> : "On to the next line."}</p></Talk>
+          <Talk who={who} right={typed ? r.correct : undefined} title={<h1>{!typed ? "No problem." : r.correct ? "Right! Every sound." : <>Not quite. <span class="num">{r.right} of {r.total}</span> sounds right.</>}</h1>}><p class="small">{typed ? <>You typed <span lang="ja">{typed}</span></> : "On to the next line."}</p></Talk>
           <PlayButton size="md" state={stateOf(sound)} played onPress={play} />
         </div>
       </TestFrame>
@@ -64,7 +64,7 @@ function TypeLine({ sound, kana, n, total, leave, answer, next }: { sound: strin
   }
   return (
     <TestFrame class="typing by-ear dictation" title="Type the lines" count={`${n + 1} of ${total}`} done={n} total={total} leave={leave}>
-      <HearAndType multiline who={someone(n)} state={stateOf(sound)} heard={heard} error={snap.error} onPlay={play} onType={(text) => void send(text)} />
+      <HearAndType multiline who={who} state={stateOf(sound)} heard={heard} error={snap.error} onPlay={play} onType={(text) => void send(text)} />
     </TestFrame>
   );
 }
@@ -118,7 +118,7 @@ function Ask({ n, total, q, options, right, leave, answer, next }: { n: number; 
       <div class="choices" role="group" aria-label={q}>
         {options.map((o, i) => <Choice key={i} disabled={pick !== null} tone={pick === null ? undefined : i !== pick ? "dim" : i === right ? "right" : "wrong"} onPress={() => void choose(i)}>{o}</Choice>)}
       </div>
-      {pick === null ? <p class="small muted">If you don't know, choose your best guess.</p> : <Verdict right={pick === right} n={n}>{pick !== right && <p class="small muted">The tests don't show the right answer.</p>}</Verdict>}
+      {pick === null ? <p class="small muted">If you don't know, choose your best guess.</p> : <Verdict right={pick === right} n={n}>{pick !== right && <p class="small muted">You see the right answers after the last test.</p>}</Verdict>}
     </TestFrame>
   );
 }

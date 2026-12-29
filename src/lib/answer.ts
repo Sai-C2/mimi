@@ -140,6 +140,8 @@ function sameSound(t: string, e: string, particle: boolean, expectedBefore: stri
   if (particle && ((e === "は" && t === "わ") || (e === "へ" && t === "え") || (e === "を" && t === "お"))) return true;
   const homophone = (a: string, b: string) => [["じ", "ぢ"], ["ず", "づ"]].some(([x, y]) => a.replace(x!, y!) === b || b.replace(x!, y!) === a);
   if (homophone(t, e)) return true;
+  // The Roman letters "ti" give ち, and a learner has no way to know that ティ is typed "thi".
+  if ((e === "てぃ" && t === "ち") || (e === "でぃ" && t === "ぢ")) return true;
   return typedBefore !== undefined && expectedBefore !== undefined && vowelOf(typedBefore) === vowelOf(expectedBefore)
     && longVowel(expectedBefore, e) !== null && longVowel(typedBefore, t) !== null;
 }
@@ -150,9 +152,11 @@ export const checkDictation = (typed: string, expectedKana: string): Heard => co
 /** One heard word, typed. It judges the ear, so another spelling of the same sound is right. A single word has no particles. 言う is written いう and said ゆう. */
 export const checkHeard = (typed: string, reading: string): Heard => compareSound(reading === "いう" && hira(finalKana(typed).trim()) === "ゆう" ? reading : typed, morae(reading.replace(/\s+/g, "")).map((mora) => ({ mora, particle: false })), reading);
 
+/** How the letters are said. */
+const ATM = "エーティーエム";
 function compareSound(typed: string, theirs: { mora: string; particle: boolean }[], subject: string): Heard {
   const clean = [...finalKana(typed)].filter((c) => !IGNORED.test(c)).join("");
-  const mine = morae(clean);
+  const mine = morae(clean.replace("ATM", ATM));
   const { marks } = align(mine, theirs.map((x) => x.mora), (t, j, tb) => {
     const e = theirs[j]!;
     if (hira(t) === hira(e.mora)) return "ok";

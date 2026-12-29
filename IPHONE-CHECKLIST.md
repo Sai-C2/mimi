@@ -48,7 +48,8 @@ No person has listened to all 839 clips. Listen with headphones, on a computer, 
 | `pair/voicing-2/a/f2` and `/b/f2`; `pair/long-1/a/f2` and `/b/f2`; `pair/ra-na-4/a/f1` and `/b/f1` | Can you hear two different words? These are the smallest differences measured. | ☐ |
 | `pair/sokuon-6/a/m1` and `/b/m1` (きた, きった) | Does the melody give it away, not the っ? | ☐ |
 | `word/w032/kw`, `word/w024/tm`, `word/w006/tm`, `word/w072/km` | 小さい, 中, 家 and 言う by real people. Smooth from start to end? | ☐ |
-| `word/w037/f1`, `word/w040/f1`, `word/w018/f1` | じょうぶ, しずか, エーティーエム? The engine first said these wrongly. | ☐ |
-| `line/d1/0` to `line/d1/7`, and one line each of the other dialogues | Natural? Is Li too fast? Do questions rise at the end? | ☐ |
+| `word/w018/s1`, `word/w054/s1`, `word/w091/s1` | Three of the 23 words nobody has recorded. Clear, and not cut at the end? | ☐ |
+| `line/d1/0` to `line/d1/7`, and one line each of the other dialogues | Natural, or like "underwater"? Do Li and Sato stay the same person in every line? Do questions rise at the end? | ☐ |
+| `line/d1/3`, then `slow/d1/3` | Is the slow one still natural? | ☐ |
 
 A native speaker should do this list if you can find one. If a sound is wrong, do not start day 0 before it is fixed.
