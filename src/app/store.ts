@@ -313,7 +313,7 @@ export function createAppStore(deps: Deps) {
       publish({ k: "fatal", title: "The lessons did not load", message: "Your progress is safe. Check your connection and try again." }); return;
     }
     try {
-      await deps.takeOver?.(() => { closed = true; publish({ k: "fatal", title: "Mimi is open in another window", message: "Everything you answered here is saved. To go on in this window, press Try again. The other one then stops." }); });
+      await deps.takeOver?.(() => { closed = true; publish({ k: "fatal", title: "Mimi is open in another window", message: "Your progress is safe. To go on in this window, press Try again. The other one then stops." }); });
       closed = false; route = "today"; assessmentId = null;
       db ??= await deps.openStore();
       progress = await db.load(); unsure = false;

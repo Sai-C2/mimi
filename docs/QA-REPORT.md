@@ -1,13 +1,13 @@
 # QA report
 
-Build `@BUILD@` (the App version in Settings), content `@CONTENT@`, tested on 2026-12-29. Compared with build `c126ee8209e1`, all sentences, dialogues, unseen dialogues and the 23 words without a recording have new voices, made with Irodori-TTS v5 Small. The sound pairs did not change. 40 of the 43 findings of two critics are fixed, see Reviews.
+Build `@BUILD@` (the App version in Settings), content `@CONTENT@`, tested on 2026-12-29. Compared with build `c126ee8209e1`, all sentences, dialogues, unseen dialogues and the 23 words without a recording have new voices, made with Irodori-TTS v5 Small. The sound pairs did not change. What the two critics found is fixed or listed under Known limits, see Reviews.
 
 ## Verdict
 
 **M1 is not complete.** The app is built and every automatic check passes. It is online at <https://sai-c2.github.io/mimi/>. These release gates are open, and only the owner can close them:
 
 1. None of the nine iPhone rows of section 8 has been run ([IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md)).
-2. No person has listened to all 839 sounds. They were measured, and speech recognisers heard them. The owner chose the woman's voice from samples, and has not yet heard the sentences.
+2. No person has listened to all 839 sounds. All were measured. Speech recognisers heard the 317 new files and the 114 recordings of people. For the 400 pair sounds the engine reported what it read. The owner chose the woman's voice from samples, and has not yet heard the sentences.
 
 No native speaker has checked the Japanese. The spec allows that for the pilot if the sentences are marked, and they are.
 
@@ -39,7 +39,7 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 
 - **Second model (Sonnet 5.6; the course was written by Opus 5.6).** First pass on 297 items: 269 fine, 22 small points, 6 to fix. Changed texts were judged again. No fix is open. Three small points were kept, with the reason in `content/reviews/second-model.json`. A model is not a native speaker.
 - **Code review by a separate agent of the same model family.** It found 8 defects and some smaller points. All were fixed. It is not an independent audit.
-- **Two critics, round 1 and 2 (2026-12-29).** A Claude agent and Codex (gpt-6.3-astra, effort high) worked apart from the same brief, [CRITIC.md](CRITIC.md). Reports: [docs/audits/](audits/). They found real faults, among them lost answers after closing the app at the wrong moment, and right answers marked wrong. Neither could listen or had an iPhone.
+- **Two critics (2026-12-29).** A Claude agent and Codex (gpt-6.3-astra, effort high) worked apart from the same brief, [CRITIC.md](CRITIC.md). Reports: [docs/audits/](audits/). They found real faults, among them lost answers after closing the app at the wrong moment, right answers marked wrong, and a stray sound before a word. Neither could listen or had an iPhone. @CRITIC@
 - **Pictures.** A selection of the fresh screenshots was looked at in all three sizes. No clipped text and no overlaps were seen.
 
 ## Where the app differs from the spec
@@ -63,7 +63,12 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 - In dictation a missing kanji suggestion can hint at a mistake. Dictation is not graded.
 - The session length in Progress comes from the app's own clock, which stops when the app is not on screen. Only row 12 of the checklist tests the real time.
 - The owner began the day 0 word check with earlier builds. Its first words were heard with older voices and marked by the owner, the rest are chosen among four and marked by the app.
-- The new voices come from one model run per sentence. A checker looks for wrong words, dull sound, questions that do not rise and wrong lengths. It cannot tell whether a sentence sounds natural.
+- The new voices are made by a model, one to ten takes per sentence. Checks look for wrong words, stray sounds, dull sound, questions that do not rise and wrong lengths. They cannot tell whether a sentence sounds natural.
+- 82 of the 317 new files have a note because one recogniser wrote something else, mostly kanji read another way. 入ります was made from kana, yet is written いります by it. ＡＴＭ from Li is the least certain word.
+- Voices have little sound above 8 kHz in sentences without s, sh, ch, ts or z. Whether 見る？, 電話、終わった？ or どんなゲーム？ sound dull needs an ear.
+- ち is accepted for ティ in ＡＴＭ, with a message that names the right sound.
+- In the pair test each word keeps its side on day 15.
+- Before iOS 15.4 a second window is not stopped, only joined.
 - The accents of the new sentences follow the model, not the written accents. The pitch curves were compared and clear differences made again, but nobody has confirmed them.
 - 40 of the 77 recorded words have one speaker, so a card always sounds the same. Kanji alive does not say which accent its speakers have.
 - In pair practice the second woman (`f2`, 琴詠ニア) is close in pitch to the test voice `held`. They are different speakers.

@@ -24,6 +24,13 @@ export default async function backup() {
     equal(JSON.parse(text).cards.length, before.cards.length, "The file holds every card");
     equal(JSON.parse(text).settings.effects, false, "The file holds the sound effects switch");
 
+    /* A second window takes over. The first one says so, and can take over again. */
+    const second = await r.context.newPage(); await second.goto(r.site.url); await second.getByRole("button", { name: "Settings" }).waitFor();
+    await r.page.getByRole("heading", { name: "Mimi is open in another window" }).waitFor(); await accessible(r.page, "another window"); await r.shot("other-window");
+    await r.page.getByRole("button", { name: "Try again" }).click(); await r.page.getByRole("button", { name: "Settings" }).waitFor();
+    await second.getByRole("heading", { name: "Mimi is open in another window" }).waitFor(); await second.close();
+    equal(await r.page.getByRole("heading", { name: "Mimi is open in another window" }).count(), 0, "The window in use stays");
+
     const empty = await openWith("backup-restore", { ...(await played(course, [])) }, { at: "2027-01-15T20:30:00" });
     try {
       await empty.page.getByRole("button", { name: "Settings" }).click();
