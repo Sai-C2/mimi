@@ -190,6 +190,27 @@ try {
     assert.deepEqual(r, ["recording", true, "ended", "idle"]);
   });
 
+  if (!dist) await step("a damaged stored sound is fetched again, and back online Mimi asks for an update by itself", async () => {
+    const file = JSON.parse(readFileSync(join(v1.dir, "audio-manifest.json"), "utf8")).items.tone.file, name = `mimi-${v1.version}`;
+    const damage = () => page.evaluate(async ([name, file]) => { await (await caches.open(name)).put(new URL(file, location.href).href, new Response("damaged")); }, [name, file]);
+    const played = async () => { await page.click("#play"); return until("an answer", () => page.evaluate(() => document.body.dataset.played)); };
+    await page.reload(); await damage();
+    assert.equal(await page.evaluate(() => globalThis.fixture.checkForUpdate()), "failed"); // the site is gone, the phone is not offline
+    assert.equal(await played(), "error");
+    await up(v1);
+    assert.equal(await played(), "ended");
+    await page.reload(); await damage();
+    assert.equal(await played(), "ended");
+    assert.deepEqual(await allFiles(page, v1), []);
+    assert.equal(await page.evaluate(() => globalThis.fixture.checkForUpdate()), "newest");
+    await down(); await page.evaluate(() => globalThis.fixture.checkForUpdate());
+    await up(v2, { cutAfter: 0 });
+    await page.evaluate(() => { dispatchEvent(new Event("online")); });
+    await until("the update was tried", async () => server.log.length > 0);
+    await until("and given up", async () => { const w = await worker(page); return !w.installing && !w.waiting; });
+    await down();
+  });
+
   const failsWith = (name, how, message) => step(name, async () => {
     await up(v2, how);
     page = await launch();

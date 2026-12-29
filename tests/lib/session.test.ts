@@ -184,6 +184,29 @@ describe("finish and limits", () => {
   });
 });
 
+describe("what a day B keeps and shadows", () => {
+  const toEnd = (sessions: number) => run(steps(toDialogue(sessions)), min(10), { e: "leaveDialogue" });
+  it("counts the right gaps in the finished record, also those answered before an update", () => {
+    const a = toEnd(1), closed = closeSession(a, now);
+    expect(closed.gaps).toEqual({ correct: 2, total: 5 }); // every choice was 0, and the answers are 0, 1, 2, 0, 1
+    expect(closeSession(toEnd(0), now)).not.toHaveProperty("gaps");
+    let old = run(toDialogue(1), { e: "dialogueStep", from: "listen1" }, { e: "gap", index: 0, choice: 0 });
+    const { gapScore: _new, ...before } = old;
+    old = run(before, { e: "gap", index: 1, choice: 0 });
+    expect(old.gapScore).toEqual({ correct: 1, total: 2 });
+  });
+  it("shadows an earlier dialogue after a day B that ended with shadowing", () => {
+    const shadowed = Array.from({ length: 24 }, (_, i) => i).filter((i) => i % 3 === 2).map((i) => { const a = toEnd(i), s = at(a) as Extract<Step, { k: "practice" }>; return { kind: s.kind, same: s.dialogueId === a.dialogueId, day: a.dialogueDay }; });
+    expect(shadowed.every((x) => x.kind === "shadowing" && x.same === (x.day === "A"))).toBe(true);
+    expect(shadowed.some((x) => x.day === "B")).toBe(true);
+  });
+  it("takes another task when there is no earlier dialogue", () => {
+    const p = emptyProgress({ assessments: baselineDone(), sessions: done(5).map((s) => ({ ...s, dialogueId: "d3" })) });
+    const { active } = startSession(p, course, D, now);
+    expect([active.dialogueId, active.dialogueDay, active.practice, active.ear2]).toEqual(["d3", "B", "dictation", "pairs"]);
+  });
+});
+
 describe("across sessions", () => {
   it("rotates practice, never repeats it as the second ear task, and advances dialogues by completed session", () => {
     const plan = Array.from({ length: 16 }, (_, i) => begin(0, i));

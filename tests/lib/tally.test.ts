@@ -14,7 +14,7 @@ describe("a session's result", () => {
   it("keeps listening, reading and speaking apart and counts first showings as met", () => {
     expect(cardRows(p, { id: "s2", newLimit: 3 })).toEqual([
       { name: "Listening reviews", value: "1 of 2", note: "understood" }, { name: "Reading reviews", value: "1 of 1", note: "typed right" },
-      { name: "Speaking reviews", value: "0 of 1", note: "said" }, { name: "New prompts", value: "2 of 3", note: "met" },
+      { name: "Words for a sentence", value: "0 of 1", note: "recalled" }, { name: "New prompts", value: "2 of 3", note: "met" },
     ]);
   });
   it("says why there were no new prompts", () => {

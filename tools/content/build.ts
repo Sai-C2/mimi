@@ -192,23 +192,24 @@ export async function buildCourse(verdicts: ReviewFile | undefined = loadReviews
     tests: { a: tests[0]!, b: tests[1]! }, pairs,
     credits: [
       { name: Object.values(VOICES).map((v) => `VOICEVOX:${v.name}`).join(", "), use: `The voices of the sound pairs are synthetic and were made with ${VOICE_ENGINE}. Anyone who uses the sounds elsewhere must follow the terms of each voice and give the same credit.`, licence: "Terms of VOICEVOX and of each voice library. Personal use is allowed with the credit. A company must ask the owner of 青山龍星 first", url: "https://voicevox.hiroshiba.jp/term/" },
-      { name: "Kanji alive", use: `Recordings of ${said("Kanji alive")} words by native speakers, a woman and a man. Changed for this app: silence trimmed, loudness evened, saved as MP3.`, licence: "CC BY 4.0", url: "https://kanjialive.com/" },
-      { name: "Tofugu and WaniKani", use: `Recordings of ${said("Tofugu and WaniKani")} words by a voice actor with a Tokyo accent. Changed for this app: silence trimmed, loudness evened, saved as MP3. The changed clips are shared under the same licence.`, licence: "CC BY-SA 4.0", url: "https://github.com/tofugu/japanese-vocabulary-pronunciation-audio" },
+      { name: "Kanji alive", use: `Recordings of ${said("Kanji alive")} words by native speakers, a woman and a man. Changed for this app: silence trimmed, loudness evened, saved as MP3. ${LIST}`, licence: "CC BY 4.0", url: "https://kanjialive.com/" },
+      { name: "Tofugu and WaniKani", use: `Recordings of ${said("Tofugu and WaniKani")} words by a voice actor with a Tokyo accent. Changed for this app: silence trimmed, loudness evened, saved as MP3. The changed clips are shared under the same licence. ${LIST}`, licence: "CC BY-SA 4.0", url: "https://github.com/tofugu/japanese-vocabulary-pronunciation-audio" },
       { name: SPEECH_MODEL, use: "The voices of sentences, dialogues and of the words without a recording. Made on a computer with this open model by Aratako. They belong to no real person.", licence: "MIT", url: "https://github.com/Aratako/Irodori-TTS" },
       { name: "Fluent Emoji", use: "Pictures of the words and small pictures on the screens, made by Microsoft. The people, scenes and the journey were drawn for this app.", licence: "MIT", url: "https://github.com/microsoft/fluentui-emoji" },
-      { name: "JMdict and KANJIDIC2", use: `Readings, meanings, parts of speech, loanword origins and kanji readings. Property of the Electronic Dictionary Research and Development Group, used under its licence. Excerpts ${meta.jmdict.version}. Dictionary data in this app is shared under the same licence.`, licence: "CC BY-SA 3.0", url: "https://www.edrdg.org/edrdg/licence.html" },
+      { name: "JMdict and KANJIDIC2", use: `Readings, meanings, parts of speech, loanword origins and kanji readings. Property of the Electronic Dictionary Research and Development Group, used in conformance with its licence. Excerpts ${meta.jmdict.version}. The Group now releases these files under version 4.0, and the dictionary data in this app is shared under 4.0 too.`, licence: meta.jmdict.licence, url: "https://www.edrdg.org/edrdg/licence.html" },
       { name: "CC-CEDICT", use: `Chinese words and Mandarin readings, converted to tone marks. ${meta.cedict.version}.`, licence: "CC BY-SA 4.0", url: "https://cc-cedict.org/" },
       { name: "Unihan Database", use: "Cantonese readings. Unicode 18.0.0.", licence: "Unicode License v3", url: "https://www.unicode.org/charts/unihan.html" },
-      { name: "Open N5 word list", use: "Choice of words. From open-anki-jlpt-decks by Jamie Sinclair, based on the JLPT lists of Jonathan Waller at tanos.co.uk.", licence: "MIT (repository)", url: "https://github.com/jamsinclair/open-anki-jlpt-decks" },
+      { name: "Open N5 word list", use: "Choice of words. From open-anki-jlpt-decks by Jamie Sinclair. Its page says that the words go back to decks from tanos.co.uk, the site of Jonathan Waller. It names no terms for them. Another project says they are Creative Commons BY, which could not be confirmed. JLPT publishes no official word list, so this one is an estimate.", licence: "MIT for the repository. The terms of the list behind it are not confirmed", url: "https://github.com/jamsinclair/open-anki-jlpt-decks" },
       { name: "Irodori: Japanese for Life in Japan", use: "Cited as the source for grammar points. No text or audio is copied.", licence: "© The Japan Foundation", url: "https://www.irodori.jpf.go.jp/en/" },
       { name: "ts-fsrs", use: "Review scheduling", licence: "MIT", url: "https://github.com/open-spaced-repetition/ts-fsrs" },
       { name: "Preact", use: "Interface", licence: "MIT", url: "https://preactjs.com/" },
       { name: "idb", use: "Storage on this device", licence: "ISC", url: "https://github.com/jakearchibald/idb" },
-      { name: "WanaKana", use: "Romaji to kana", licence: "MIT", url: "https://wanakana.com/" },
     ],
   };
 }
 
+/** Where each single recording is named, with its file name in the collection. */
+const LIST = "The list of single files: https://github.com/Sai-C2/mimi/blob/main/content/source/recordings/index.json";
 /** How many words have a recording from one collection. */
 const said = (from: string) => Object.values(RECORDINGS).filter((r) => r.some((x) => SPEAKERS[x.by]!.from === from)).length;
 

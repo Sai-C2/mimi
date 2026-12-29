@@ -15,7 +15,7 @@ export function InstallScreen({ ios = isIOS() }: { ios?: boolean }) {
       <div class="brand"><Mark size={30} /><span>Mimi</span></div>
       <div class="page-title">
         <h1 class="h1">{ios ? "Add Mimi to your Home Screen" : "Open Mimi on your iPhone"}</h1>
-        <p class="muted measure">{ios ? "Mimi is a Japanese listening practice that runs from your Home Screen and works offline." : "Mimi is a Japanese listening practice made for iPhone. Open this address in Safari there, then follow the steps."}</p>
+        <p class="muted measure">{ios ? "Mimi is a Japanese listening practice that runs from your Home Screen. On its first start it downloads all its sounds. When it says “Ready for offline use”, you can study without a connection." : "Mimi is a Japanese listening practice made for iPhone. Open this address in Safari there, then follow the steps."}</p>
       </div>
       {!ios && (
         <div class="stack g2">

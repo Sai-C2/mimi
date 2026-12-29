@@ -96,7 +96,7 @@ export function typedWords(a: Assessment | undefined, course: Course, only?: str
   return a?.finishedAt && list.length ? { right: list.filter(Boolean).length, of: list.length } : null;
 }
 export const lineKey = (i: number) => `line${i}`;
-/** Sounds typed right in the lines of an unseen dialogue. */
+/** Sounds typed right in the lines of an unseen dialogue. Extra sounds count against the line they are in. */
 export function typedLines(a: Assessment | undefined, d: Dialogue): Ratio | null {
   if (!a?.finishedAt || !a.typed) return null;
   const all = d.lines.map((l, i) => checkDictation(a.typed![lineKey(i)] ?? "", l.kana));
@@ -134,7 +134,7 @@ export function evidence(progress: Progress, course: Course, day: Day): Evidence
       value: medianLength === null ? null : `${(medianLength / 60).toFixed(1)} minutes`, basis: medianLength === null ? null : `${completed.length} completed ${completed.length === 1 ? "session" : "sessions"}, active time`,
     }, medianLength === null ? null : medianLength <= 1800, !pilotOver),
     row({
-      id: "words", label: "Words from sessions 1 to 7, heard on day 15", target: "80%", ifMissed: "Lower the new prompts and check the audio quality.",
+      id: "words", label: "Words from sessions 1 to 7, heard in the last tests", target: "80%", ifMissed: "Lower the new prompts and check the audio quality.",
       value: words && percent(words), basis: words && `${ratio(words)} words`, ...(words ? { result: words } : {}),
     }, words && atLeast(share(words), 80), !words),
     row({

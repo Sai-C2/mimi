@@ -5,6 +5,7 @@ import { finalKana, hasKanji } from "../../lib/kana.ts";
 import { trialPlan } from "../../lib/pairs.ts";
 import { blockRemaining, dictationPool } from "../../lib/session.ts";
 import { audio } from "../../platform/audio.ts";
+import type { NewTrial } from "../../app/contract.ts";
 import { pairAudio, type Contrast, type Pair, type Sentence, type Step } from "../../types.ts";
 import { sayer, speaker, Talk, verdict } from "../../ui/Buddy.tsx";
 import { Icon } from "../../ui/icons.tsx";
@@ -37,32 +38,40 @@ function Pairs({ block, left, done, phase }: TaskProps) {
   const { app } = useKit(), active = app.progress.active!;
   // Planned from the trials before this session, so answering does not reshuffle what is left.
   const plan = useMemo(() => trialPlan(app.progress.trials.filter((t) => t.at < active.startedAt), app.course, `${active.id}.${phase}`), []);
-  const at = Math.min(active.practicePos, plan.length);
+  /** The answered trial. Its position is already stored, but it stays on screen until Next. */ const [held, hold] = useState<number | null>(null);
+  const at = held ?? Math.min(active.practicePos, plan.length);
   useEffect(() => { if (at >= plan.length) void done(); }, [at >= plan.length]);
   const t = plan[at], pair = t && app.course.pairs.find((p) => p.id === t.pairId);
   if (!t || !pair) return null;
   const soon = plan[at + 1];
   return <PairTrial key={at} {...{ block, left, pair }} side={t.side as "a" | "b"} voice={t.voice} n={at + 1} total={plan.length}
-    preload={soon ? pairAudio(soon.pairId, soon.side, soon.voice) : undefined} onNext={() => (at + 1 >= plan.length ? done() : app.actions.event({ e: "practicePos", pos: at + 1 }))} />;
+    preload={soon ? pairAudio(soon.pairId, soon.side, soon.voice) : undefined}
+    save={(x) => { hold(at); return app.actions.trial({ ...x, id: `${active.id}/${phase}/${at}` }, at + 1); }}
+    onNext={async () => { if (at + 1 >= plan.length) return done(); if (held === null) await app.actions.event({ e: "practicePos", pos: at + 1 }); hold(null); }} />;
 }
-function PairTrial({ block, left, pair, side, voice, n, total, preload, onNext }: { block: string; left: number; pair: Pair; side: "a" | "b"; voice: Parameters<typeof pairAudio>[2]; n: number; total: number; preload?: string; onNext(): Promise<void> }) {
-  const { app, announce } = useKit(), once = useOnce(), { stateOf } = useAudio();
+function PairTrial({ block, left, pair, side, voice, n, total, preload, save, onNext }: { block: string; left: number; pair: Pair; side: "a" | "b"; voice: Parameters<typeof pairAudio>[2]; n: number; total: number; preload?: string; save(t: Omit<NewTrial, "id">): Promise<boolean>; onNext(): Promise<void> }) {
+  const { announce } = useKit(), once = useOnce(), { stateOf } = useAudio();
   const clip = useClip([pairAudio(pair.id, side, voice)], { auto: true }), who = speaker(voice);
-  const [picked, setPicked] = useState<"a" | "b" | null>(null);
+  /** `ms` is taken when it is chosen, so a second try to save it is not a slow answer. */ const [choice, setChoice] = useState<{ side: "a" | "b"; ms: number } | null>(null);
+  const [state, setState] = useState<"open" | "stored" | "failed">("open"), picked = choice?.side ?? null;
   const head = useFocusOn<HTMLHeadingElement>(n), go = useRef<HTMLDivElement>(null);
-  const ready = clip.heard > 0, answered = picked !== null, correct = picked === side;
+  const ready = clip.heard > 0, answered = state === "stored", correct = picked === side;
   useEffect(() => { if (preload) audio.preload([preload]); }, []);
   useEffect(() => { if (answered) go.current?.querySelector("button")?.focus({ preventScroll: true }); }, [answered]);
-  const choose = (s: "a" | "b") => {
-    if (!ready || answered) return;
-    setPicked(s); feedback.answer(s === side);
-    announce(s === side ? "Correct." : `Not this one. You heard ${pair[side].kana}.`);
-    void app.actions.trial({ contrast: pair.contrast, pairId: pair.id, voice, side, correct: s === side, heldOut: false, ms: Math.max(0, Math.round(performance.now() - clip.firstEnd.current!)), task: "practice" });
-  };
+  /** No verdict before the answer is on disk. If that fails, the same answer can only be sent again. */
+  const send = (c: { side: "a" | "b"; ms: number }) => once(async () => {
+    setChoice(c);
+    const right = c.side === side, ok = await save({ contrast: pair.contrast, pairId: pair.id, voice, side, correct: right, heldOut: false, ms: c.ms, task: "practice" });
+    setState(ok ? "stored" : "failed");
+    if (!ok) return announce("Your answer is not saved yet.");
+    feedback.answer(right); announce(right ? "Correct." : `Not this one. You heard ${pair[side].kana}.`);
+  });
+  const choose = (s: "a" | "b") => { if (ready && !choice) void send({ side: s, ms: Math.max(0, Math.round(performance.now() - clip.firstEnd.current!)) }); };
   const tone = (s: "a" | "b"): Tone => (!answered ? undefined : s === side ? "right" : s === picked ? "wrong" : "dim");
   return (
     <Frame block={block} sub={`Minimal pairs · ${n} of ${total}`} left={left} class="pairs"
       footer={clip.failed && !ready ? <Button variant="secondary" block onClick={() => void once(onNext)}>Skip this one</Button>
+        : state === "failed" ? <Button onClick={() => void send(choice!)}>Save my answer again</Button>
         : <div ref={go}><Button aria-disabled={!answered} class={answered ? "" : "waiting"} onClick={() => { if (answered) void once(onNext); }}>{n === total ? "Finish" : "Next"}</Button></div>}>
       <Meter value={(n - (answered ? 0 : 1)) / total} label={`${n - (answered ? 0 : 1)} of ${total} answered`} />
       <Talk who={who} busy={clip.state === "playing"} right={answered ? correct : undefined} mood={answered ? undefined : "ask"} title={<h1 tabIndex={-1} ref={head}>{answered ? verdict(correct, n) : "Which one did you hear?"}</h1>}>
@@ -75,7 +84,7 @@ function PairTrial({ block, left, pair, side, voice, n, total, preload, onNext }
           const id = pairAudio(pair.id, s, voice), w = pair[s];
           // Once answered, each side plays its own word.
           return (
-            <Choice key={s} tone={tone(s)} disabled={!ready} label={answered ? `Play ${w.kana}, ${w.meaning}. ${s === side ? "This is what you heard." : "The other word."}` : undefined} onPress={() => (answered ? void audio.play(id) : choose(s))}>
+            <Choice key={s} tone={tone(s)} disabled={!ready || (!!choice && !answered)} label={answered ? `Play ${w.kana}, ${w.meaning}. ${s === side ? "This is what you heard." : "The other word."}` : undefined} onPress={() => (answered ? void audio.play(id) : choose(s))}>
               <span lang="ja" class="pair-kana" style={{ "--n": [...w.kana].length }}>{w.kana}</span>
               <span class="pair-more">{answered && <>{w.written !== w.kana && <span lang="ja">{w.written} </span>}{w.meaning}</>}</span>
               <span class="pair-icon" data-on={stateOf(id) === "playing"}>{answered && <Icon name="wave" />}</span>
@@ -83,6 +92,7 @@ function PairTrial({ block, left, pair, side, voice, n, total, preload, onNext }
           );
         })}
       </div>
+      {state === "failed" && <p class="small rust" role="alert">You chose <span lang="ja">{pair[picked!].kana}</span>, but that is not saved yet.</p>}
       <div class="pair-tip">{answered && <><p class="cap faint">Tap a word to hear it.</p><WrongButton target={{ ref: `pair/${pair.id}`, label: `${pair.a.kana} / ${pair.b.kana}` }} /></>}</div>
     </Frame>
   );

@@ -1,10 +1,11 @@
 {
- "passed": true,
+ "passed": false,
  "engine": "VOICEVOX Engine 0.27.0",
+ "speechModel": "Irodori-TTS v5 Small",
  "heardByAPerson": false,
  "clips": 839,
  "files": 831,
- "bytes": 9562944,
+ "bytes": 12083904,
  "kinds": {
   "word": 160,
   "example": 100,
@@ -17,9 +18,39 @@
   "check": 1
  },
  "voices": {
+  "s1": {
+   "clips": 189,
+   "medianPitchHz": 250,
+   "medianLufs": -18
+  },
+  "s2": {
+   "clips": 93,
+   "medianPitchHz": 127,
+   "medianLufs": -18
+  },
+  "s3": {
+   "clips": 23,
+   "medianPitchHz": 149,
+   "medianLufs": -18
+  },
+  "ta1": {
+   "clips": 8,
+   "medianPitchHz": 220,
+   "medianLufs": -18
+  },
+  "ta2": {
+   "clips": 6,
+   "medianPitchHz": 168,
+   "medianLufs": -18
+  },
+  "ta3": {
+   "clips": 6,
+   "medianPitchHz": 140,
+   "medianLufs": -18
+  },
   "f1": {
-   "clips": 269,
-   "medianPitchHz": 230,
+   "clips": 80,
+   "medianPitchHz": 226,
    "medianLufs": -18
   },
   "f2": {
@@ -28,33 +59,18 @@
    "medianLufs": -18
   },
   "m1": {
-   "clips": 173,
-   "medianPitchHz": 205,
-   "medianLufs": -18.1
+   "clips": 80,
+   "medianPitchHz": 197,
+   "medianLufs": -18
   },
   "m2": {
-   "clips": 103,
-   "medianPitchHz": 95,
+   "clips": 80,
+   "medianPitchHz": 94,
    "medianLufs": -18
   },
   "held": {
    "clips": 80,
    "medianPitchHz": 221,
-   "medianLufs": -18
-  },
-  "ta1": {
-   "clips": 8,
-   "medianPitchHz": 311,
-   "medianLufs": -18
-  },
-  "ta2": {
-   "clips": 6,
-   "medianPitchHz": 315,
-   "medianLufs": -18
-  },
-  "ta3": {
-   "clips": 6,
-   "medianPitchHz": 173,
    "medianLufs": -18
   },
   "kw": {
@@ -77,41 +93,41 @@
  "loudness": {
   "target": -18,
   "min": -19.45,
-  "median": -18.01,
+  "median": -18,
   "max": -17.84,
   "mean": -18.07,
-  "sd": 0.24
+  "sd": 0.26
  },
  "truePeak": {
   "min": -9.05,
-  "median": -3.7,
-  "max": -1.23
+  "median": -3.77,
+  "max": -1.46
  },
  "leadMs": {
   "min": 40,
-  "median": 50,
+  "median": 53,
   "max": 90
  },
  "tailMs": {
   "min": 97,
   "median": 137,
-  "max": 210
+  "max": 894
  },
  "questions": {
-  "clips": 93,
-  "questions": 96,
+  "clips": 92,
+  "questions": 95,
   "riseSemitones": {
-   "min": 2.6,
-   "median": 7.45,
-   "max": 10.9
+   "min": -0.2,
+   "median": 8,
+   "max": 23
   }
  },
  "slow": {
   "clips": 54,
   "timesLonger": {
-   "min": 1.23,
-   "median": 1.33,
-   "max": 1.41
+   "min": 0.7,
+   "median": 1.2,
+   "max": 1.69
   }
  },
  "contrasts": {
@@ -164,303 +180,6 @@
    "smallestIn": "ra-na-6/f1",
    "weak": [],
    "medianMelodyGapSemitones": 0.4
-  }
- },
- "corrections": {
-  "joubu": {
-   "kind": "reading",
-   "reason": "丈夫 alone was read じょうふ. The course teaches じょうぶ (flat).",
-   "clips": [
-    "word/w037/f1",
-    "word/w037/m2"
-   ]
-  },
-  "shizuka": {
-   "kind": "reading",
-   "reason": "静か alone was read しずかか.",
-   "clips": [
-    "word/w040/f1",
-    "word/w040/m1"
-   ]
-  },
-  "atm": {
-   "kind": "reading",
-   "reason": "ＡＴＭ is said エーティーエム with a long e.",
-   "clips": [
-    "word/w018/f1",
-    "word/w018/m1",
-    "example/w018",
-    "line/d2/0",
-    "slow/d2/0",
-    "gap/d2/0"
-   ]
-  },
-  "kirei": {
-   "kind": "reading",
-   "reason": "きれい is said with a long e in normal speech, like えいが, which the analyser already does.",
-   "clips": [
-    "word/w038/f1",
-    "word/w038/m1",
-    "example/w038",
-    "line/d3/4",
-    "slow/d3/4"
-   ]
-  },
-  "nanji": {
-   "kind": "accent",
-   "reason": "何時 drops after な. ん cannot carry the drop.",
-   "clips": [
-    "example/w005",
-    "example/w043",
-    "example/w044",
-    "line/d1/6",
-    "slow/d1/6",
-    "line/d4/1",
-    "slow/d4/1",
-    "line/d6/6",
-    "slow/d6/6",
-    "line/tb/2"
-   ]
-  },
-  "juuji": {
-   "kind": "accent",
-   "reason": "十時 drops after じゅ. The second half of a long vowel cannot carry the drop.",
-   "clips": [
-    "line/d1/7",
-    "slow/d1/7",
-    "gap/d1/4"
-   ]
-  },
-  "senen": {
-   "kind": "accent",
-   "reason": "八千円 and 三千円 drop after せ / ぜ. ん cannot carry the drop.",
-   "clips": [
-    "line/d3/1",
-    "slow/d3/1",
-    "line/d3/5",
-    "slow/d3/5"
-   ]
-  },
-  "sanjuppun": {
-   "kind": "accent",
-   "reason": "三十分 drops after じゅ. っ cannot carry the drop.",
-   "clips": [
-    "line/d4/6",
-    "slow/d4/6"
-   ]
-  },
-  "sannin": {
-   "kind": "accent",
-   "reason": "三人 drops after に.",
-   "clips": [
-    "line/tb/3"
-   ]
-  },
-  "juuichiji": {
-   "kind": "accent",
-   "reason": "十一時 is one word with one drop, after ち.",
-   "clips": [
-    "example/w008"
-   ]
-  },
-  "juuniji": {
-   "kind": "accent",
-   "reason": "十二時 is one word with one drop, after に.",
-   "clips": [
-    "line/d4/4",
-    "slow/d4/4"
-   ]
-  },
-  "hirugohan": {
-   "kind": "accent",
-   "reason": "昼ご飯 is one word with one drop, after ご.",
-   "clips": [
-    "word/w048/f1",
-    "word/w048/m1",
-    "example/w048",
-    "example/w054",
-    "line/d4/3",
-    "slow/d4/3",
-    "gap/d4/3"
-   ]
-  },
-  "mainichi-nihongo": {
-   "kind": "accent",
-   "reason": "毎日 and 日本語 are separate phrases.",
-   "clips": [
-    "example/w058"
-   ]
-  },
-  "mainichi-game": {
-   "kind": "accent",
-   "reason": "毎日 and ゲーム are separate phrases.",
-   "clips": [
-    "example/w094"
-   ]
-  },
-  "mainichi-renshuu": {
-   "kind": "accent",
-   "reason": "毎日 and 練習 are separate phrases, and 練習 is flat.",
-   "clips": [
-    "line/d7/3",
-    "slow/d7/3"
-   ]
-  },
-  "chizu": {
-   "kind": "accent",
-   "reason": "地図 lost its own drop when joined to ありません.",
-   "clips": [
-    "line/d2/5",
-    "slow/d2/5",
-    "gap/d2/3"
-   ]
-  },
-  "ano-kuroi": {
-   "kind": "accent",
-   "reason": "黒い drops after ろ.",
-   "clips": [
-    "gap/d3/0"
-   ]
-  },
-  "osake": {
-   "kind": "accent",
-   "reason": "お酒 is flat.",
-   "clips": [
-    "example/w093"
-   ]
-  },
-  "dete": {
-   "kind": "accent",
-   "reason": "出て drops after で.",
-   "clips": [
-    "line/ta/6",
-    "line/tb/6"
-   ]
-  },
-  "mai": {
-   "kind": "accent",
-   "reason": "The name Mai drops after ま.",
-   "clips": [
-    "line/d7/0",
-    "slow/d7/0"
-   ]
-  },
-  "yama": {
-   "kind": "accent",
-   "reason": "The restaurant's name must be heard as レストラン plus やま.",
-   "clips": [
-    "line/tb/0"
-   ]
-  },
-  "kotoba-nai": {
-   "kind": "accent",
-   "reason": "ない needs its own phrase so the question can rise on it.",
-   "clips": [
-    "line/d6/4",
-    "slow/d6/4"
-   ]
-  },
-  "noun-suru": {
-   "kind": "phrasing",
-   "reason": "Noun plus する is one phrase.",
-   "clips": [
-    "example/w058",
-    "example/w060",
-    "say/w060",
-    "example/w075",
-    "example/w095",
-    "example/w099",
-    "line/d7/3",
-    "slow/d7/3",
-    "line/d7/6",
-    "slow/d7/6",
-    "gap/d7/1",
-    "gap/d7/3",
-    "gram/d7/1",
-    "line/tb/1"
-   ]
-  },
-  "te-iru-flat": {
-   "kind": "phrasing",
-   "reason": "て-form plus いる is one phrase. After a flat verb it stays flat.",
-   "clips": [
-    "example/w090",
-    "example/w091",
-    "example/w094",
-    "example/w095",
-    "example/w096",
-    "example/w099",
-    "example/w100",
-    "line/d7/0",
-    "slow/d7/0",
-    "line/d7/1",
-    "slow/d7/1",
-    "line/d7/3",
-    "slow/d7/3",
-    "line/d7/6",
-    "slow/d7/6",
-    "gap/d7/0",
-    "gap/d7/1",
-    "gap/d7/3",
-    "gram/d7/1",
-    "line/tb/9"
-   ]
-  },
-  "te-iru-drop": {
-   "kind": "phrasing",
-   "reason": "て-form plus いる is one phrase. The verb's own drop is the only one.",
-   "clips": [
-    "example/w097",
-    "example/w098",
-    "line/d7/5",
-    "slow/d7/5",
-    "gap/d7/2",
-    "gap/d7/4",
-    "gram/d7/0",
-    "line/ta/9"
-   ]
-  },
-  "te-kudasai": {
-   "kind": "phrasing",
-   "reason": "A flat て-form plus ください is one phrase.",
-   "clips": [
-    "example/w061",
-    "example/w066",
-    "example/w068",
-    "example/w072",
-    "example/w075",
-    "line/d5/3",
-    "slow/d5/3",
-    "line/d5/6",
-    "slow/d5/6",
-    "gap/d5/4"
-   ]
-  },
-  "kono-ano": {
-   "kind": "phrasing",
-   "reason": "この and あの lean on the next word.",
-   "clips": [
-    "example/w029",
-    "example/w033",
-    "example/w046",
-    "example/w068",
-    "example/w073",
-    "example/w080",
-    "example/w086",
-    "line/d2/3",
-    "slow/d2/3",
-    "line/d2/4",
-    "slow/d2/4",
-    "line/d3/0",
-    "slow/d3/0",
-    "line/d3/3",
-    "slow/d3/3",
-    "gap/d3/3",
-    "line/d5/2",
-    "slow/d5/2",
-    "line/d6/0",
-    "slow/d6/0"
-   ]
   }
  },
  "pairLengths": {
@@ -2879,5 +2598,258 @@
    }
   }
  ],
- "failures": []
+ "failures": [
+  {
+   "id": "word/w019/s3",
+   "problem": "dull: only -54.1 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "word/w020/s2",
+   "problem": "dull: only -52.1 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "word/w025/s3",
+   "problem": "dull: only -43.1 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "word/w028/s2",
+   "problem": "dull: only -51.4 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "word/w034/s2",
+   "problem": "dull: only -46.7 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "word/w048/s2",
+   "problem": "dull: only -49.9 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "word/w054/s2",
+   "problem": "dull: only -53.5 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "word/w076/s2",
+   "problem": "dull: only -57.9 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "example/w076",
+   "problem": "question rises only 0.7 semitones"
+  },
+  {
+   "id": "word/w079/s3",
+   "problem": "dull: only -47 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "example/w086",
+   "problem": "question rises only 1.6 semitones"
+  },
+  {
+   "id": "word/w090/s2",
+   "problem": "dull: only -58.7 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "slow/d2/0",
+   "problem": "question rises only 0 semitones"
+  },
+  {
+   "id": "slow/d2/6",
+   "problem": "894 ms of silence at the end"
+  },
+  {
+   "id": "gap/d2/0",
+   "problem": "question rises only 1.8 semitones"
+  },
+  {
+   "id": "slow/d3/0",
+   "problem": "question rises only 0 semitones"
+  },
+  {
+   "id": "line/d3/4",
+   "problem": "question rises only 1.5 semitones"
+  },
+  {
+   "id": "slow/d4/1",
+   "problem": "question rises only 0 semitones"
+  },
+  {
+   "id": "slow/d4/3",
+   "problem": "question rises only 0 semitones"
+  },
+  {
+   "id": "line/d4/5",
+   "problem": "question rises only 0 semitones"
+  },
+  {
+   "id": "slow/d4/5",
+   "problem": "question rises only 1.3 semitones"
+  },
+  {
+   "id": "slow/d4/7",
+   "problem": "0 questions measured, the text has 1"
+  },
+  {
+   "id": "gap/d4/4",
+   "problem": "question rises only 0.9 semitones"
+  },
+  {
+   "id": "line/d5/4",
+   "problem": "question rises only 0 semitones"
+  },
+  {
+   "id": "slow/d5/4",
+   "problem": "question rises only 0.4 semitones"
+  },
+  {
+   "id": "line/d6/5",
+   "problem": "dull: only -45.5 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "line/d7/0",
+   "problem": "question rises only -0.1 semitones"
+  },
+  {
+   "id": "gram/d6/1",
+   "problem": "dull: only -59 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "line/d7/4",
+   "problem": "dull: only -58.3 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "slow/d7/4",
+   "problem": "dull: only -58.4 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "line/ta/7",
+   "problem": "dull: only -45.7 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "line/tb/7",
+   "problem": "dull: only -58.5 dB from 8 to 10 kHz"
+  },
+  {
+   "id": "line/tb/9",
+   "problem": "question rises only -0.2 semitones"
+  },
+  {
+   "id": "slow/d1/1",
+   "problem": "1.49 times the normal length"
+  },
+  {
+   "id": "slow/d1/2",
+   "problem": "1.14 times the normal length"
+  },
+  {
+   "id": "slow/d1/5",
+   "problem": "1.13 times the normal length"
+  },
+  {
+   "id": "slow/d2/0",
+   "problem": "1.14 times the normal length"
+  },
+  {
+   "id": "slow/d2/1",
+   "problem": "1.18 times the normal length"
+  },
+  {
+   "id": "slow/d2/2",
+   "problem": "0.93 times the normal length"
+  },
+  {
+   "id": "slow/d2/3",
+   "problem": "1.52 times the normal length"
+  },
+  {
+   "id": "slow/d2/5",
+   "problem": "1.19 times the normal length"
+  },
+  {
+   "id": "slow/d2/6",
+   "problem": "1.05 times the normal length"
+  },
+  {
+   "id": "slow/d3/0",
+   "problem": "1.08 times the normal length"
+  },
+  {
+   "id": "slow/d3/1",
+   "problem": "1.1 times the normal length"
+  },
+  {
+   "id": "slow/d3/4",
+   "problem": "1.5 times the normal length"
+  },
+  {
+   "id": "slow/d3/6",
+   "problem": "1.07 times the normal length"
+  },
+  {
+   "id": "slow/d4/1",
+   "problem": "1.11 times the normal length"
+  },
+  {
+   "id": "slow/d4/3",
+   "problem": "0.98 times the normal length"
+  },
+  {
+   "id": "slow/d4/4",
+   "problem": "1.16 times the normal length"
+  },
+  {
+   "id": "slow/d4/6",
+   "problem": "1.17 times the normal length"
+  },
+  {
+   "id": "slow/d4/7",
+   "problem": "0.7 times the normal length"
+  },
+  {
+   "id": "slow/d5/0",
+   "problem": "1.14 times the normal length"
+  },
+  {
+   "id": "slow/d5/2",
+   "problem": "1.17 times the normal length"
+  },
+  {
+   "id": "slow/d5/3",
+   "problem": "1.15 times the normal length"
+  },
+  {
+   "id": "slow/d5/7",
+   "problem": "1.18 times the normal length"
+  },
+  {
+   "id": "slow/d6/2",
+   "problem": "1.11 times the normal length"
+  },
+  {
+   "id": "slow/d6/3",
+   "problem": "1.04 times the normal length"
+  },
+  {
+   "id": "slow/d6/7",
+   "problem": "1.69 times the normal length"
+  },
+  {
+   "id": "slow/d7/0",
+   "problem": "1.2 times the normal length"
+  },
+  {
+   "id": "slow/d7/2",
+   "problem": "0.93 times the normal length"
+  },
+  {
+   "id": "slow/d7/3",
+   "problem": "1.1 times the normal length"
+  },
+  {
+   "id": "slow/d7/4",
+   "problem": "0.89 times the normal length"
+  },
+  {
+   "id": "slow/d7/5",
+   "problem": "1.13 times the normal length"
+  }
+ ]
 }

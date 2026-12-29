@@ -56,6 +56,16 @@ describe("store", () => {
     expect((await a.load()).assessments).toEqual([test({ w001: true, w002: false, w003: true }, { typed: { w002: "うみ", w003: "えき" } })]);
   });
 
+  it("lets a word that is only typed here not touch the finished answer of the other window", async () => {
+    const name = fresh(), a = await store(name), b = await store(name), test = (more: object) => ({ id: "base-audio" as const, startedAt: "2026-12-26T10:00:00.000Z", finishedAt: null, order: ["w001", "w002"], results: {}, ...more });
+    const whole = test({ results: { w001: true }, choices: { w001: 2 }, typed: { w001: "うみ" } });
+    await a.commit({ put: { assessments: [whole] } });
+    await b.commit({ put: { assessments: [test({ typed: { w001: "ふみ" } })] } });
+    expect((await a.load()).assessments).toEqual([whole]);
+    await b.commit({ put: { assessments: [test({ typed: { w002: "や" } })] } });
+    expect((await a.load()).assessments).toEqual([{ ...whole, typed: { w001: "うみ", w002: "や" } }]);
+  });
+
   it("clears the active session only when told to", async () => {
     const s = await store(fresh()), { active } = fullProgress();
     await s.commit({ active });

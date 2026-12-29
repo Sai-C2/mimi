@@ -54,5 +54,6 @@ describe("what was typed in the tests", () => {
     const d = { lines: [{ kana: "うみへ いきます。" }, { kana: "いいね。" }] } as Dialogue;
     expect(typedLines(test(), d)).toBeNull();
     expect(typedLines(test({ [lineKey(0)]: "うみえいきます", [lineKey(1)]: "" }), d)).toEqual({ right: 7, of: 10 });
+    expect(typedLines(test({ [lineKey(0)]: "うみえいきますああ", [lineKey(1)]: "いいね" }), d)).toEqual({ right: 8, of: 10 });
   });
 });

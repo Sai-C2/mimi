@@ -12,6 +12,7 @@ export type TodayState =
   | { k: "ready"; n: number; dialogueDay: "A" | "B"; dialogueNumber: number; dueCount: number; newCount: number; newPausedReason?: string; missedDays: number; lastWasPartial: boolean; pilotDay: number; minutes: { block: string; label: string; minutes: number }[] }
   | { k: "done"; session: Session; tomorrow: { due: number; fresh: number; minutes: number } };
 
+export type NewTrial = Omit<Trial, "at">;
 /** Passed to every screen. `progress` is a fresh object after each change, so components can compare by reference. */
 export type App = {
   course: Course; progress: Progress; route: Route; offline: OfflineState; today: TodayState; step: Step | null;
@@ -24,10 +25,11 @@ export type App = {
     grade(cardId: string, grade: Grade, info: { ms: number; replays: number; typed?: string }, advance?: boolean): Promise<boolean>;
     next(cardId: string): Promise<void>;
     event(e: SessionEvent): Promise<void>;
-    trial(t: Omit<Trial, "id" | "at">): Promise<void>;
+    /** Stores a practice trial and moves the task to item `pos`, in one write. `id` names the planned attempt, so one question never has two trials. Resolves to whether it is on disk: on false, show no verdict and let the learner send the same answer again. */
+    trial(t: NewTrial, pos: number): Promise<boolean>;
     startAssessment(id: AssessmentId): Promise<void>;
-    /** Resolves to whether it was stored. On false the previous record stands. */
-    saveAssessment(a: Assessment): Promise<boolean>;
+    /** Resolves to whether it was stored. On false the previous record stands. A pair test hands over its trial too, in the same write. */
+    saveAssessment(a: Assessment, trial?: NewTrial): Promise<boolean>;
     /** Suspends the card when there is one, and logs the note. Resolves to whether it was stored. */
     report(ref: string, label: string, note: string, cardId?: string): Promise<boolean>;
     resolveIssue(id: string): Promise<void>;

@@ -35,8 +35,10 @@ export const sessionId = (day: Day): string => `s-${day}`;
 export function startSession(progress: Progress, course: Course, day: Day, now: Date): { active: ActiveSession; newCards: Card[] } {
   const id = sessionId(day);
   if (progress.sessions.some((s) => s.id === id || s.date === day)) throw new Error(`There is already a session on ${day}.`);
-  const { n, practice } = practiceFor(progress);
-  const next = nextDialogue(progress, course);
+  const { n, practice: turn } = practiceFor(progress);
+  const next = nextDialogue(progress, course), earlier = earlierDialogues(progress, course, next.dialogueId);
+  // Day B ends with shadowing its dialogue. Practice then shadows an earlier one (see currentStep), or without one it is another task.
+  const practice: PracticeKind = turn === "shadowing" && next.day === "B" && !earlier.length ? "dictation" : turn;
   const entries = new Set(course.entries.map((e) => e.id));
   const reviews = dueList(progress.cards, progress.reviews, day).filter((c) => entries.has(c.entryId));
   const plan = planNew(progress, course, day, next.dialogueId);
@@ -44,7 +46,6 @@ export function startSession(progress: Progress, course: Course, day: Day, now: 
   const newCards = plan.cards.filter((c) => !known.has(c.id)).map((c) => ({ ...c, unlockedAt: now.toISOString() }));
   // The second ear task is never today's practice. On shadowing days pairs and dictation take turns.
   const ear2: PracticeKind = practice === "pairs" ? "dictation" : practice === "dictation" ? "pairs" : (n / 3) % 2 === 1 ? "pairs" : "dictation";
-  const earlier = earlierDialogues(progress, course, next.dialogueId);
   const dialogue = dialogueOf(course, next.dialogueId)!;
   const active: ActiveSession = {
     id, day, n, startedAt: now.toISOString(), dialogueId: next.dialogueId, dialogueDay: next.day,
@@ -184,10 +185,14 @@ export function reduce(a: ActiveSession, e: SessionEvent, course: Course): Activ
       s.score = { correct: (s.score?.correct ?? 0) + (e.choice === question.answer ? 1 : 0), total: (s.score?.total ?? 0) + 1 };
       return s;
     }
-    case "gap":
+    case "gap": {
       if (stepNow(s) !== "gaps" || e.index < 0 || e.index >= s.gapAnswers.length || s.gapAnswers[e.index] !== null) return a;
       s.gapAnswers[e.index] = e.choice;
+      // Counted from all answers, so a session that an older version began is counted in full.
+      const gaps = dialogueOf(course, s.dialogueId)?.gaps ?? [];
+      s.gapScore = { correct: s.gapAnswers.filter((x, i) => x !== null && x === gaps[i]?.answer).length, total: s.gapAnswers.filter((x) => x !== null).length };
       return s;
+    }
     case "shadowLine":
       if ((stepNow(s) !== "shadow" && doing(s) !== "shadowing") || e.index < 0 || e.index === s.shadowLine) return a;
       s.shadowLine = e.index;
@@ -242,7 +247,8 @@ export function currentStep(a: ActiveSession, _course: Course): Step {
     if (!step || a.dialogueDone) return { k: "stay", dialogueId: id, day: a.dialogueDay, remainingMs: Math.max(0, BUDGET_MS.dialogue - a.ms.dialogue) };
     return { k: "dialogue", dialogueId: id, day: a.dialogueDay, step };
   }
-  if (a.block === "practice") return { k: "practice", phase: "practice", kind: a.practice, dialogueId: id };
+  // Nobody shadows the same dialogue twice in a row: on day B it was the last step of the dialogue block.
+  if (a.block === "practice") return { k: "practice", phase: "practice", kind: a.practice, dialogueId: a.practice === "shadowing" && a.dialogueDay === "B" ? (a.replayId ?? id) : id };
   const miss = currentCard(a);
   return miss ? { k: "card", phase: "reask", cardId: miss, index: a.reaskPos, total: a.misses.length } : { k: "summary" };
 }

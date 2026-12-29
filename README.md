@@ -1,6 +1,6 @@
 # Mimi
 
-Mimi (耳, "ear") is a Japanese listening app for one learner. It runs from the iPhone Home Screen and works without a connection. The learner already reads Chinese, so kanji stays hidden until the ear has done its work.
+Mimi (耳, "ear") is a Japanese listening app for one learner. It runs from the iPhone Home Screen. After its first download it is built to work without a connection: Settings, Offline use then says "Ready". This was tested in Chrome on a computer and is **not confirmed on an iPhone yet**. The learner already reads Chinese, so kanji stays hidden until the ear has done its work.
 
 This is the pilot: 100 words, 7 dialogues, 40 minimal pairs, two unseen test dialogues, 14 sessions of 30 minutes. The rules are in [SPEC.md](SPEC.md).
 
@@ -114,7 +114,7 @@ Upload the **content of `dist/`** after `npm run build`. Two rules:
 - **Change nothing in `dist/` after the build.** The phone checks every file against its hash and refuses a changed one. Turn off anything at the host that rewrites pages, such as Cloudflare Web Analytics, minifying or e-mail protection.
 - **Keep one address.** Progress belongs to the address. A new address starts empty. To move, save a backup at the old address first and restore it at the new one.
 
-The site works at the top of a domain and in a folder such as `/mimi/`. Whoever has the address can open the site, but no progress leaves the phone.
+The site works at the top of a domain and in a folder such as `/mimi/`. Whoever has the address can open the site. Progress and recordings stay on the phone, unless the owner saves a backup file. The app contacts only its own address: to load itself, to look for updates and to fetch missing files.
 
 **The host is GitHub Pages.** The source is on `main` of `Sai-C2/mimi`, the finished site on `gh-pages`, and the address is <https://sai-c2.github.io/mimi/>. A push to `gh-pages` publishes it. To put a new build online:
 
@@ -146,20 +146,20 @@ Upload it, run row 18 of the checklist, then build and upload again without the 
 
 ## Licences
 
-The credits page in the app (Settings, Credits and licences) lists every source. A public site counts as sharing, so keep that page.
+The credits page in the app (Settings, Credits and licences) lists every source, and "Full licence texts" there opens [public/notices.txt](public/notices.txt), which is stored offline with the app. A public site counts as sharing, so keep both. After an update of a package or a data source, update the texts in that file from the real licence files.
 
 | Part | Terms |
 |---|---|
-| JMdict and KANJIDIC2 data (EDRDG) | CC BY-SA 4.0 |
+| JMdict and KANJIDIC2 data (EDRDG), from `jamdict-data` 1.5, compiled 17 April 2021 | CC BY-SA 4.0. That package names CC BY-SA 3.0, the version of its time. The [present statement of the EDRDG](https://www.edrdg.org/edrdg/licence.html) says 4.0 and replaces the earlier ones. It also asks apps to have a way to update the data regularly. Here that is "Dictionary excerpts" above, by hand. The data is from 2021 and has not been updated yet |
 | CC-CEDICT data | CC BY-SA 4.0 |
 | Course data derived from them (`public/course.json`, `content/reference/`) | CC BY-SA 4.0 |
 | Unihan data | Unicode License v3 |
-| N5 word list | MIT. The list is a community estimate, not an official one |
-| 114 word recordings (`content/source/recordings/`, and the files made from them) | Names ending in `-kw` and `-km`: Kanji alive, CC BY 4.0. Names ending in `-tm`: Tofugu and WaniKani, CC BY-SA 4.0, also for our trimmed versions. All were trimmed, evened in loudness and saved as MP3 |
+| N5 word list | The repository `open-anki-jlpt-decks` is MIT. Its README says that the words go back to decks from tanos.co.uk, through `chyyran/jlpt-anki-decks`. That site is by Jonathan Waller. We found no terms on it. Another repository, [JLPT_Vocabulary](https://github.com/Bluskyo/JLPT_Vocabulary), says he released the lists under Creative Commons BY, without a version. We could not confirm that. The list is a community estimate, not an official one |
+| 114 word recordings (`content/source/recordings/`, and the files made from them) | Names ending in `-kw` and `-km`: Kanji alive, CC BY 4.0. Names ending in `-tm`: Tofugu and WaniKani, CC BY-SA 4.0, also for our trimmed versions. All were trimmed, evened in loudness and saved as MP3. [index.json](content/source/recordings/index.json) names the original file of each one |
 | Sentences, dialogues and 23 words (`content/source/speech/`) | Made with Irodori-TTS v5 Small by Aratako, MIT. The voices were made from written descriptions, not from a real person |
 | Sound pairs | Terms of VOICEVOX and of each voice library. The credit "VOICEVOX:" with the name of each voice is required. A company must ask the owner of 青山龍星 before using that voice |
 | Pictures (`public/p/`) | Fluent Emoji by Microsoft, MIT. People, scenes and the journey were drawn for Mimi |
 | Irodori (Japan Foundation) | Cited by page only. No text is copied |
-| ts-fsrs, Preact, WanaKana, idb | MIT, MIT, MIT, ISC |
+| ts-fsrs, Preact, idb | MIT, MIT, ISC. WanaKana (MIT) is used only by a browser test and is not in the app |
 
 The code itself has no licence file yet. The owner decides that.

@@ -1,5 +1,6 @@
 /** Plays the session screen the way a learner would, checking each screen on the way. */
 import type { Locator, Page } from "playwright-core";
+import { optionOrder } from "../../src/lib/options.ts";
 import { dictationPool } from "../../src/lib/session.ts";
 import type { ActiveSession, Assessment, Card, Course, Entry, Progress } from "../../src/types.ts";
 import { accessible, disk, equal, noAnswer, noKanji, ok, rig, seed, type Options, type Rig } from "./harness.ts";
@@ -84,18 +85,16 @@ export async function study(r: Rig, course: Course, o: Play = {}): Promise<Seen>
       const id = a.block === "finish" ? a.misses[a.reaskPos] : a.block === "reviews" ? a.reviews[a.reviewPos] : a.fresh[a.freshPos];
       const card = d.cards.find((c) => c.id === id) as Card, entry = course.entries.find((e) => e.id === card.entryId)!;
       if (kind === "Listen") {
-        // A repeat at the end of the session goes straight to the meaning.
-        if (a.block !== "finish") {
-          const n = checked.has("ear-wrong") ? (checked.has("ear-right") ? 2 : 1) : 0, sound = entry.readings[0];
-          await p.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor({ timeout: 60_000 });
-          await noAnswer(p, `ear card before typing ${where}`, [entry.meaning]); await once("ear-type");
-          if (n === 2) await press(p, "I can’t tell"); else { await p.getByRole("textbox").fill(n === 0 ? `${sound}ん` : sound); await press(p, "Check"); }
-          await p.getByRole("heading", { name: "What does it mean?" }).waitFor();
-          equal(await p.locator(".choice[data-tone]").count(), 0, "Typing does not point to the meaning");
-          ok((await stored(p)).reviews.length === d.reviews.length, "Typing grades nothing");
-          await once(["ear-wrong", "ear-right", "ear-cant"][n]);
-          if (n === 0) equal(await p.locator(".mora.extra").allTextContents(), ["ん"], "The extra sound is marked");
-        }
+        // A repeat at the end of the session is typed too.
+        const n = checked.has("ear-wrong") ? (checked.has("ear-right") ? 2 : 1) : 0, sound = entry.readings[0];
+        await p.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor({ timeout: 60_000 });
+        await noAnswer(p, `ear card before typing ${where}`, [entry.meaning]); await once("ear-type");
+        if (n === 2) await press(p, "I can’t tell"); else { await p.getByRole("textbox").fill(n === 0 ? `${sound}ん` : sound); await press(p, "Check"); }
+        await p.getByRole("heading", { name: "What does it mean?" }).waitFor();
+        equal(await p.locator(".choice[data-tone]").count(), 0, "Typing does not point to the meaning");
+        ok((await stored(p)).reviews.length === d.reviews.length, "Typing grades nothing");
+        await once(["ear-wrong", "ear-right", "ear-cant"][n]);
+        if (n === 0) equal(await p.locator(".mora.extra").allTextContents(), ["ん"], "The extra sound is marked");
         await p.locator(".meanings").waitFor({ timeout: 60_000 }); await noKanji(p, `ear card, choosing ${where}`); await once("ear-meanings");
         const right = o.grade?.(entry, card) ?? true; await pickMeaning(p, entry, right);
         await p.getByRole("heading", { name: entry.meaning, exact: true }).waitFor(); equal(await verdict(p), right, `Mimi marks “${entry.meaning}”`); await once(right ? "ear-good" : "ear-missed");
@@ -137,7 +136,7 @@ export async function study(r: Rig, course: Course, o: Play = {}): Promise<Seen>
     } else if (/Question (\d) of (\d)/.test(where)) {
       const x = course.dialogues.find((y) => y.id === a.dialogueId)!, i = Number(/Question (\d)/.exec(where)![1]) - 1, q = x.questions[i];
       await noKanji(p, where); await once("question");
-      await p.locator(".choice").nth(i === 1 ? (q.answer + 1) % 3 : q.answer).click(); await noKanji(p, `${where}, answered`); await once("question-answer");
+      await p.locator(".choice").nth(optionOrder(`${x.id}/${i}`, 3).indexOf(i === 1 ? (q.answer + 1) % 3 : q.answer)).click(); await noKanji(p, `${where}, answered`); await once("question-answer");
       await main(p).getByRole("button").first().click(); await same();
     } else if (/Listen with kana/.test(where)) { await noKanji(p, where); await once("kana-listen"); await press(p, "Show kanji and notes"); await same(); }
     else if (/Kanji and notes/.test(where)) { ok(await p.locator("ruby").count(), "Kanji has readings above it"); await once("kanji"); await press(p, "Finish the dialogue"); await same(); }

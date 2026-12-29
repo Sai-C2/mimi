@@ -4,14 +4,14 @@ export type AudioSnapshot = { state: PlayState; id: string | null; error?: strin
 export type Effect = "right" | "wrong" | "done";
 /** Implemented by src/platform/audio.ts as `export const audio: AudioEngine`. One sound at a time. */
 export interface AudioEngine {
-  /** Call inside a user gesture. Lets the players start by themselves from then on. Safe to call repeatedly. */
+  /** Call inside a user gesture. Lets the players start by themselves from then on. Safe to call repeatedly. A sound started right after it, in the same gesture, was asked for by the learner: it silences an older effect. */
   unlock(): Promise<void>;
   /** Fetches, opens and plays. Resolves "ended", "stopped" (replaced or stopped) or "error". Never rejects. */
   play(id: string, opts?: { rate?: number }): Promise<"ended" | "stopped" | "error">;
   /** Plays a list with a pause between items. onItem runs as each starts. */
   playAll(ids: string[], opts?: { gapMs?: number; onItem?: (index: number) => void }): Promise<"ended" | "stopped" | "error">;
   playBlob(blob: Blob, id?: string): Promise<"ended" | "stopped" | "error">;
-  /** Right, wrong or finished. Speech that starts right after waits until it ends, about half a second. `step` raises the pitch. */
+  /** Right, wrong or finished. Never sounds together with speech: it waits for the end of speech, and speech waits for its end. Left out when the learner has moved on. `step` raises the pitch. */
   effect(name: Effect, step?: number): void;
   stop(): void;
   preload(ids: string[]): void;

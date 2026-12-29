@@ -20,8 +20,8 @@ Short names: `year`, `session`, `check` and so on are `year.test.ts`, `session.t
 Updated after the final test run. The numbers are kept, because the tables refer to them. Results are in [QA-REPORT.md](QA-REPORT.md).
 
 1. **Nothing has been run on an iPhone.** All nine iPhone rows are open.
-2. **No person has listened to the 839 clips**, and no native speaker has checked a sentence.
-3. The site is on GitHub Pages at <https://sai-c2.github.io/mimi/> since 2026-12-26. Closed: all 885 live files are identical to the build.
+2. **No person has listened to all the clips** (`npm run voice:verify` counts them), and no native speaker has checked a sentence.
+3. The site is on GitHub Pages at <https://sai-c2.github.io/mimi/> since 2026-12-26. Closed for the build of that day: `evidence/logs/live-site.log`. The number of files changes with each build, so it is not repeated here. The last line of `npm run build` prints it.
 4. Closed. The logs of the final run are in `evidence/logs/`.
 5. Closed. Every changed item has a new verdict and no fix is open.
 6. **Reviews can last 10 minutes and new prompts 4**, not 9 and 3, because an open card gets one more minute. The year test accepts these longer limits.
@@ -136,12 +136,13 @@ Updated after the final test run. The numbers are kept, because the tables refer
 |---|---|---|---|
 | Static app that also works in a sub-folder | `vite.config.ts` | `gate.e2e` | automated |
 | Hosted | | GitHub Pages, `evidence/logs/live-site.log` | automated |
+| Licence texts shipped and stored offline | `public/notices.txt`, Settings | `notices` compares them with the packages | automated |
 | Audio made at build time and credited | `tools/voice`, Settings | `evidence/audio/report.json` | automated |
 | Sound from the cached file, unlocked by the first tap (an audio element instead of Web Audio, see DECISIONS) | `platform/audio` | `audio` with a stand-in for the phone | needs iPhone |
 | Update complete, checked, used on next launch | `src/sw`, `platform/offline` | `update.mjs` | automated |
 | Schema change: snapshot, one transaction, restore | `platform/db`, `platform/migrations` | `db` (schema changes) | automated |
 | One backup file by the share sheet | `platform/backup` | `backup`, `backup.e2e` | needs iPhone |
-| Reminder every 7 days | `screens/today/BackupNudge` | `backup-nudge`, `other/390/today-paused` | automated |
+| Reminder every 7 days, and on day 0 after 20 answers of the word check | `screens/today/BackupNudge` | `backup-nudge`, `other/390/today-paused` | automated |
 | Restore checks first, all or nothing | `platform/backup`, `platform/db` | `backup`, `db` (replaceAll), `backup.e2e` | automated |
 | A tab shows install steps and blocks study | `main.tsx`, `screens/install` | `gate.e2e`, `e2e/gate-install` | automated |
 | Persistent storage asked for, not promised | `platform/env`, `app/store` | `env`, `e2e/baseline-welcome-keep` | automated |

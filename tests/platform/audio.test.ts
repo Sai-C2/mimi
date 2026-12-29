@@ -32,6 +32,9 @@ class FakeAudio extends EventTarget {
 /** The clips are opened as one second of speech, and Mimi puts a tenth of a second of silence before them. */
 const speech = () => phone.started.filter((s) => s.player === 0), chimes = () => phone.started.filter((s) => s.player === 1);
 
+/** The offline store. A file whose text is "bad" cannot be opened. */
+const store = new Map<string, string>();
+let damaged = new Set<string>();
 let audio: AudioEngine, seen: AudioSnapshot[];
 const page = () => Object.assign(new EventTarget(), { baseURI: "https://mimi.test/app/", visibilityState: "visible" });
 let doc = page();
@@ -49,12 +52,16 @@ beforeEach(async () => {
   let n = 0;
   vi.spyOn(URL, "createObjectURL").mockImplementation((b) => { const url = `blob:${n++}`; blobs.set(url, { seconds: (b as Blob).type === "audio/wav" ? ((b as Blob).size - 44) / 2 / 48_000 : 0.3 }); return url; });
   vi.spyOn(URL, "revokeObjectURL").mockImplementation((u) => { phone.revoked.push(u); });
-  vi.stubGlobal("OfflineAudioContext", class { decodeAudioData = async (b: ArrayBuffer) => { if (!b.byteLength) throw new Error("bad"); return { sampleRate: 48_000, getChannelData: () => new Float32Array(phone.seconds * 48_000) }; }; });
+  vi.stubGlobal("OfflineAudioContext", class { decodeAudioData = async (b: ArrayBuffer) => { if (!b.byteLength || new TextDecoder().decode(b) === "bad") throw new Error("bad"); return { sampleRate: 48_000, getChannelData: () => new Float32Array(phone.seconds * 48_000) }; }; });
+  store.clear(); damaged = new Set();
+  vi.stubGlobal("caches", { keys: async () => ["mimi-old", "other"], open: async (name: string) => ({ match: async (u: string) => (name === "mimi-old" && store.has(u) ? new Response(store.get(u)) : undefined), delete: async (u: string) => store.delete(u) }) });
   vi.stubGlobal("fetch", async (url: string) => {
     phone.fetches.push(url);
+    // What the service worker does: the stored copy first, and otherwise the site.
+    if (store.has(url)) return new Response(store.get(url));
     if (phone.offline) throw new TypeError("offline");
     if (url.endsWith("audio-manifest.json")) return Response.json({ engine: "x", items: { ...Object.fromEntries(ids.map((id, i) => [id, { file: `a/${i}.mp3` }])), broken: { file: "a/broken.mp3" } } });
-    return new Response(url.includes("broken") ? "" : "bytes");
+    return new Response(url.includes("broken") ? "" : damaged.has(url) ? "bad" : "bytes");
   });
   vi.resetModules();
   ({ audio } = await import("../../src/platform/audio.ts"));
@@ -113,6 +120,23 @@ describe("playing", () => {
       expect(o.r).toBe("error");
       expect(audio.snapshot().error).not.toContain(id);
     }
+  });
+
+  it("throws a damaged stored file away and fetches it once more", async () => {
+    const url = "https://mimi.test/app/a/0.mp3";
+    store.set(url, "bad");
+    const o = outcome(audio.play(ids[0])); await wait(1200);
+    expect(o.r).toBe("ended"); expect(store.has(url)).toBe(false);
+    expect(phone.fetches.filter((f) => f === url)).toHaveLength(2);
+  });
+
+  it("reports an error when the second copy is damaged too, or cannot be fetched, and works later", async () => {
+    const url = "https://mimi.test/app/a/0.mp3";
+    store.set(url, "bad"); damaged.add(url);
+    const a = outcome(audio.play(ids[0])); await wait(100);
+    expect(a.r).toBe("error"); expect(phone.fetches.filter((f) => f === url)).toHaveLength(2);
+    damaged.clear();
+    const b = outcome(audio.play(ids[0])); await wait(1200); expect(b.r).toBe("ended");
   });
 
   it("drops the oldest decoded sounds when they take too much memory", async () => {
@@ -223,6 +247,41 @@ describe("sound effects", () => {
     await wait(500); expect(speech()).toHaveLength(1); expect(phone.players[1]!.ended).toBe(false);
     await wait(20); expect(speech()).toHaveLength(2); expect(phone.players[1]!.ended).toBe(true);
     await wait(1200); expect(o.r).toBe("ended");
+  });
+  it("waits for the end of the word that is playing", async () => {
+    const o = outcome(audio.play(ids[0])); await wait(500);
+    audio.effect("right", 0); await wait(550); expect(chimes()).toHaveLength(0); expect(o.r).toBeUndefined();
+    await wait(100); expect(o.r).toBe("ended"); expect(chimes()).toHaveLength(1);
+  });
+  it("rings between a word that is cut short and the same word again", async () => {
+    void audio.play(ids[0]); await wait(500);
+    audio.effect("wrong"); const o = outcome(audio.play(ids[0]));
+    await wait(0); expect(phone.players[0]!.paused).toBe(true); expect(chimes()).toHaveLength(1); expect(speech()).toHaveLength(1);
+    await wait(700); expect(speech()).toHaveLength(2); expect(phone.players[1]!.ended).toBe(true);
+    await wait(1200); expect(o.r).toBe("ended");
+  });
+  it("lets a quick second effect wait for the first, and the word for both", async () => {
+    audio.effect("right", 0); const o = outcome(audio.play(ids[0])); await wait(216);
+    audio.effect("right", 1); await wait(200); expect(chimes()).toHaveLength(1);
+    await wait(400); expect(chimes()).toHaveLength(2); expect(speech()).toHaveLength(0);
+    await wait(1800); expect(speech()).toHaveLength(1); expect(o.r).toBe("ended");
+  });
+  it("gives way at once when the learner presses Play, but not to the replay that comes with a verdict", async () => {
+    audio.effect("right", 0); await wait(200);
+    void audio.unlock(); void audio.play(ids[0]); await wait(0);
+    expect(phone.players[1]!.paused).toBe(true); expect(phone.players[1]!.ended).toBe(false); expect(speech()).toHaveLength(1);
+    await wait(1200);
+    audio.effect("right", 0); void audio.unlock(); void audio.play(ids[0]);
+    await wait(400); expect(speech()).toHaveLength(1); await wait(200); expect(speech()).toHaveLength(2);
+  });
+  it("is left out when the learner has gone on to the next word", async () => {
+    void audio.play(ids[0]); await wait(300); audio.effect("right", 0); await wait(500);
+    const o = outcome(audio.play(ids[1])); await wait(1200);
+    expect(o.r).toBe("ended"); await wait(1000); expect(chimes()).toHaveLength(0);
+  });
+  it("never holds the word back when the phone does not report the end of the effect", async () => {
+    audio.effect("right", 0); phone.players[1]!.freeze();
+    const o = outcome(audio.play(ids[0])); await wait(2500); expect(o.r).toBe("ended");
   });
   it("climbs with a run of right answers and stops climbing at the fifth", async () => {
     for (const step of [0, 1, 4, 9]) { audio.effect("right", step); await wait(800); }

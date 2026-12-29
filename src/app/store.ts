@@ -56,7 +56,7 @@ const applied = (p: Progress, c: Change): Progress => {
   return n;
 };
 
-/** Both minimal-pair tests use the same seed: day 15 repeats the day 0 test exactly. */
+/** Both minimal-pair tests play the same sounds. Day 15 has its own order, so the order of day 0 cannot help. */
 export const PAIR_TEST_SEED = 20260;
 
 export function createAppStore(deps: Deps) {
@@ -180,7 +180,7 @@ export function createAppStore(deps: Deps) {
     const order =
       id === "base-audio" ? shuffle(course.entries.map((e) => e.id), rng(seed))
       : id === "final-audio" ? shuffle(wordsMet(progress).filter((w) => course.entries.some((e) => e.id === w)), rng(seed))
-      : id === "base-pairs" || id === "final-pairs" ? testPlan(course, PAIR_TEST_SEED)
+      : id === "base-pairs" || id === "final-pairs" ? testPlan(course, id === "final-pairs" ? `${PAIR_TEST_SEED}.final` : PAIR_TEST_SEED)
       : id === "base-dialogue" ? course.tests.a.questions.map((_, i) => String(i))
       : id === "final-dialogue" ? course.tests.b.questions.map((_, i) => String(i))
       : [];
@@ -229,17 +229,21 @@ export function createAppStore(deps: Deps) {
       else if (Math.abs(deps.now().getTime() - savedTickAt) >= TICK_SAVE_MS) await commit({ active: b });
       else { progress = { ...progress, active: b }; emit(); }
     }, e.e === "tick"),
-    trial: (t) => inQueue(async () => { await commit({ put: { trials: [{ ...t, id: uid(), at: iso() }] } }); }),
+    trial: (t, pos) => inQueue(async () => {
+      if (progress.trials.some((x) => x.id === t.id)) return true;
+      const put = { trials: [{ ...t, at: iso() }] }, a = progress.active;
+      return a ? saveActive(reduce(a, { e: "practicePos", pos }, course), put) : commit({ put });
+    }),
     startAssessment: (id) => inQueue(async () => {
       await checkDay();
       const old = progress.assessments.find((x) => x.id === id);
       if (!old && !(await commit({ put: { assessments: [newAssessment(id)] } }))) return;
       assessmentId = id; route = "assessment"; emit();
     }),
-    saveAssessment: (a) => inQueue(async () => {
+    saveAssessment: (a, trial) => inQueue(async () => {
       const old = progress.assessments.find((x) => x.id === a.id);
       if (old?.finishedAt) return true;
-      return commit({ put: { assessments: [a] } });
+      return commit({ put: { assessments: [a], ...(trial ? { trials: [{ ...trial, at: iso() }] } : {}) } });
     }),
     report: (ref, label, note, cardId) => inQueue(async () => {
       const card = cardId ? progress.cards.find((c) => c.id === cardId) : undefined;

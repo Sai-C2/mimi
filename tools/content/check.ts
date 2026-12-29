@@ -101,7 +101,10 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
   need("check/hello", "こんにちは", SPEAKING);
   checkAudio();
   if (!course.credits.length || course.credits.some((c) => !c.name || !c.licence || !/^https?:/.test(c.url))) errors.push("credits: every credit needs a name, a licence and a link");
-  for (const must of ["VOICEVOX", ...Object.values(VOICES).map((v) => v.name), ...Object.values(SPEAKERS).map((s) => s.from), SPEECH_MODEL, "Fluent Emoji", "JMdict", "CC-CEDICT", "Unihan", "N5", "Irodori", "ts-fsrs", "Preact", "idb", "WanaKana"]) if (!course.credits.some((c) => c.name.includes(must))) errors.push(`credits: ${must} is missing`);
+  for (const must of ["VOICEVOX", ...Object.values(VOICES).map((v) => v.name), ...Object.values(SPEAKERS).map((s) => s.from), SPEECH_MODEL, "Fluent Emoji", "JMdict", "CC-CEDICT", "Unihan", "N5", "Irodori", "ts-fsrs", "Preact", "idb"]) if (!course.credits.some((c) => c.name.includes(must))) errors.push(`credits: ${must} is missing`);
+  // One truth: the credit says what the excerpt says about its licence and its version.
+  const { jmdict } = loadRefs().meta, dictionary = course.credits.find((c) => c.name.includes("JMdict"));
+  if (dictionary && (dictionary.licence !== jmdict.licence || !dictionary.use.includes(jmdict.version))) errors.push("credits: JMdict does not name the licence and the version of its excerpt");
   const { contentVersion, ...rest } = course;
   if (contentVersion.slice(-8) !== createHash("sha256").update(JSON.stringify(rest)).digest("hex").slice(0, 8)) errors.push("course: contentVersion does not match the content. Run npm run content.");
   if (options.reviews) {
@@ -265,7 +268,7 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
       const got = manifest.items[id];
       if (!got) { errors.push(`audio ${id}: missing`); continue; }
       if (!want.voices.includes(got.voice)) errors.push(`audio ${id}: voice ${got.voice}, expected ${want.voices.join(" or ")}`);
-      if (!readingsMatch(want.kana, got.reading, want.sentence)) errors.push(`audio ${id}: the engine reads ${got.reading}, the course says ${want.kana}`);
+      if (!(got.voice in SPEECH_VOICES) && !readingsMatch(want.kana, got.reading, want.sentence)) errors.push(`audio ${id}: the engine reads ${got.reading}, the course says ${want.kana}`);
       if (!(got.ms > 100)) errors.push(`audio ${id}: ${got.ms} ms is too short`);
       const bytes = readFile?.(got.file);
       if (!readFile) continue;
@@ -334,6 +337,7 @@ function checkEntry(e: Entry, refs: Refs, lex: Lexicon, err: (m: string) => void
     // One reading is shown. Where the character has several, the one that fits the word is chosen by hand.
     if (zh.mandarin.length !== Math.min(1, all.length) || zh.mandarin.some((m) => !all.includes(m))) err(`Mandarin ${zh.mandarin.join(", ") || "none"}, CC-CEDICT gives ${all.length} reading(s): ${all.join(", ") || "none"}`);
     if (!all.length && !/^Not an? .*Chinese/.test(zh.note)) err(`${zh.trad} is not in CC-CEDICT and the note does not say so`);
+    if (/^Not a word in modern Chinese/.test(zh.note) && zh.mandarin.length + zh.cantonese.length) err("the note says it is not a Chinese word, but a Chinese reading is shown");
     if (zh.cantonese.length === 0) { if (!/Unihan/.test(e.checks.cantonese?.source ?? "")) err("no Cantonese reading and no reason"); }
     else if (CHINESE[e.id]?.cantonese) { if (zh.cantonese.join() !== CHINESE[e.id]!.cantonese || !/by hand/.test(e.checks.cantonese?.source ?? "")) err("the Cantonese reading differs from the one written by hand"); }
     else {

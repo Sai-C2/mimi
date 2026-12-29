@@ -1,4 +1,5 @@
 /** Day 15: the second set of tests, from Today to the results on Progress. The first and last items run on screen, the rest is written to the database. */
+import { optionOrder } from "../../src/lib/options.ts";
 import { testPlan } from "../../src/lib/pairs.ts";
 import { PAIR_TEST_SEED } from "../../src/app/store.ts";
 import type { Assessment, Course } from "../../src/types.ts";
@@ -58,7 +59,7 @@ export default async function final() {
     await press(p, "Go to the questions");
     for (const [i, q] of course.tests.b.questions.entries()) {
       await p.getByRole("heading", { name: q.q }).waitFor(); if (!i) { await noKanji(p, "final questions"); await r.shot("dialogue-question"); }
-      await p.locator(".choice").nth(i < 8 ? q.answer : (q.answer + 1) % q.options.length).click();
+      await p.locator(".choice").nth(optionOrder(`tb/${i}`, q.options.length).indexOf(i < 8 ? q.answer : (q.answer + 1) % q.options.length)).click();
       await p.getByRole("button", { name: i === 9 ? "Go on to the lines" : "Next question" }).click();
     }
     for (const [i, l] of course.tests.b.lines.entries()) {

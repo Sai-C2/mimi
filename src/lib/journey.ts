@@ -26,7 +26,7 @@ export function closeSession(a: ActiveSession, now: Date): Session {
     id: a.id, date: a.day, startedAt: a.startedAt, endedAt: now.toISOString(), n: a.n, dialogueId: a.dialogueId, dialogueDay: a.dialogueDay,
     blocks: names.map((name) => ({ name, seconds: Math.floor(a.ms[name] / 1000) })),
     completed: a.dialogueDone && a.block === "finish", dialogueCompleted: a.dialogueDone,
-    ...(a.score ? { questions: a.score } : {}),
+    ...(a.score ? { questions: a.score } : {}), ...(a.gapScore ? { gaps: a.gapScore } : {}),
     newIntroduced: a.freshPos + (a.block === "new" && a.pending ? 1 : 0), newLimit: a.newLimit, ...(a.newPausedReason ? { newPausedReason: a.newPausedReason } : {}),
   };
 }

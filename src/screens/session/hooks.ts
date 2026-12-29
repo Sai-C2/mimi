@@ -42,24 +42,31 @@ export function useFocusOn<T extends HTMLElement>(key: unknown): RefObject<T | n
 
 /**
  * Room for the keyboard. Mimi's own is pinned to the bottom and part of `form`. The phone's slides over the page without resizing it,
- * so the submit button (the last element of `form`) is moved above it. The page tightens up in both cases.
+ * so the submit button is moved above it, with "I can't tell" where there is one. The page tightens up in both cases,
+ * and once more (`tight`: no figure, smaller words) when large text or a small phone leaves too little room.
  */
 export function useKeyboardRoom(form: RefObject<HTMLFormElement | null>, own: boolean, change: unknown) {
   useEffect(() => {
     const vv = window.visualViewport, screen = form.current?.closest<HTMLElement>(".screen"), keys = form.current?.querySelector<HTMLElement>(".keys");
     if (!screen) return;
     const fit = () => {
+      screen.classList.remove("tight");
       const open = own || !!vv && vv.height < 560;
       screen.classList.toggle("kb", open); screen.classList.toggle("own", own);
       screen.style.setProperty("--kb", `${own ? keys?.offsetHeight ?? 0 : Math.max(0, Math.round(window.innerHeight - (vv?.height ?? 0)))}px`);
-      const b = form.current?.querySelector<HTMLElement>(own ? ".field" : "button[type=submit]")?.getBoundingClientRect();
-      if (!open || !b) return;
-      const below = b.bottom + 12 - (own ? keys?.getBoundingClientRect().top ?? 0 : vv!.offsetTop + vv!.height);
-      if (below > 0) window.scrollBy(0, below);
+      const last = screen.querySelector<HTMLElement>(".cant") ?? form.current?.querySelector<HTMLElement>(own ? ".field" : "button[type=submit]");
+      if (!open || !last) return;
+      // From the height of the keys and not from their place: they are still sliding in.
+      const below = () => last.getBoundingClientRect().bottom + 8 - (own ? window.innerHeight - (keys?.offsetHeight ?? 0) : vv!.offsetTop + vv!.height);
+      if (below() + window.scrollY > 0) screen.classList.add("tight");
+      if (below() > 0) window.scrollBy(0, below());
     };
     fit();
+    // A message above the field, such as a sound that failed, pushes everything down.
+    const body = form.current?.parentElement, seen = new MutationObserver(fit);
+    if (body) seen.observe(body, { childList: true });
     vv?.addEventListener("resize", fit);
-    return () => { vv?.removeEventListener("resize", fit); screen.classList.remove("kb", "own"); };
+    return () => { seen.disconnect(); vv?.removeEventListener("resize", fit); screen.classList.remove("kb", "own", "tight"); };
   }, [change, own]);
 }
 

@@ -69,19 +69,23 @@
   "w013": {
    "verdict": "ok",
    "note": "",
-   "textSha": "1de356860aadb0932134f93a758214e6ed80f6a8c8a7d10acdecfa55e5d44383",
-   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)"
+   "textSha": "988e263147ac3a6588ae3f81b86e887df3a210204748da5537cc5b84e5c34927",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w014": {
    "verdict": "ok",
    "note": "",
-   "textSha": "8088f70b3b22af1b34388da16f3d62524671369ed0ddd064e1cb4cbbca9562ce"
+   "textSha": "449adb38d7cd70af5392398669247f1c00dc72526a8dcdaf689c852128a4cc3a",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w015": {
-   "verdict": "minor",
-   "note": "Everything else is right, and the note (haang4 = walk) is true. But the reading line shows only [hang4] labelled Cantonese, right above a note saying haang4. Show [hang4, haang4], or haang4 first.",
-   "textSha": "30ba6bb6145f75e5717e2c36aff351a8d3e456676fa2178792618dfed2173ba4",
-   "resolution": "kept: the spec takes Cantonese readings from Unihan, which gives hang4; the note adds the spoken haang4"
+   "verdict": "ok",
+   "note": "",
+   "textSha": "159aa7345ca62a5a57a2b173deb439e39f1d889631e38679b3b5a61f5ef6d248",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w016": {
    "verdict": "ok",
@@ -96,12 +100,16 @@
   "w018": {
    "verdict": "ok",
    "note": "",
-   "textSha": "dc0c52fe4b3ca36d2e67502bab3d22be60e12d08113ca0465f717d5463b2a591"
+   "textSha": "f0906399d47af31e101379ecc1e863eb6188a096583c1e0b1e389c455a713dfc",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w019": {
    "verdict": "ok",
    "note": "",
-   "textSha": "8d5643dc4d188202560d78f09fd4b482cecb70841e704edf0c25bd6cb47c60b7"
+   "textSha": "231f7c8e306de894ffdda583ab82e78ff22413c3265a68672a6ecb3816790cf8",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w020": {
    "verdict": "ok",
@@ -111,7 +119,9 @@
   "w021": {
    "verdict": "ok",
    "note": "",
-   "textSha": "2ac0647c371a58908466aefec1710a73c093a35b04c04fb739454216c1a057bf"
+   "textSha": "76e146dba459b1c86f209b41d9d265fd525674b43f7c55d9681cd3c259ca5141",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w022": {
    "verdict": "ok",
@@ -170,10 +180,11 @@
    "textSha": "699256f7fae0c3b29f911b8b608cc90137e31ca890c467e30007a3decfa6c5a5"
   },
   "w033": {
-   "verdict": "minor",
-   "note": "かろい is dialectal/old; remove it from the readings and keep かるい.",
-   "textSha": "69e18f0697ffa06a5422164cd7e5cd83e497decf572770cd2e5473fdf7034442",
-   "resolution": "applied: かろい is no longer among the readings the app shows or plays. JMdict lists it, so it is still accepted when typed."
+   "verdict": "ok",
+   "note": "",
+   "textSha": "ba0e2387b843d3b2469838040d53f3554d8c5d8aa122fc89cf8f0804cd069954",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w034": {
    "verdict": "ok",
@@ -189,7 +200,9 @@
   "w036": {
    "verdict": "ok",
    "note": "",
-   "textSha": "3a32800603e89f018c7e5b60485f48ab7680fa0a47e79b66399e9cf0e54db091"
+   "textSha": "b08bb4c38543bfcce2c601f6b5b1f4d5005571a1865b5a0fd88ccd024b29ab74",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w037": {
    "verdict": "ok",
@@ -220,7 +233,9 @@
   "w042": {
    "verdict": "ok",
    "note": "",
-   "textSha": "3c2a345d8b00ac2448657fd22cf399f1b8ee260d57aaae9feb6cf1b9e3c39d2a"
+   "textSha": "323d8d9ae58554c065cd4be2046f72a8770cc3b7ea6c5eb31494dae39da5f31f",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w043": {
    "verdict": "ok",
@@ -291,7 +306,9 @@
   "w056": {
    "verdict": "ok",
    "note": "",
-   "textSha": "452ea259086981a27c5d8f63bacf741b971ed990f7e5621eedafec37ad44ebd3"
+   "textSha": "5f37e05e60b16213476f46410c4ae84135a1d51840019d3fa9f3de3897032161",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w057": {
    "verdict": "ok",
@@ -377,7 +394,9 @@
   "w073": {
    "verdict": "ok",
    "note": "",
-   "textSha": "ca4e9a3b4e675adc522aef2ca82e2178910846baf71b4e886bb973aa0e9d5687"
+   "textSha": "2319b25c0d776593dc401a1cd36c837c574e6fc3a3ebb34833f0429debee25e1",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w074": {
    "verdict": "ok",
@@ -385,9 +404,12 @@
    "textSha": "abc34d81e97daff1fdeb42f925bf7f5a79c80fa4136926dcf943d5a174378c21"
   },
   "w075": {
-   "verdict": "ok",
-   "note": "",
-   "textSha": "572ffd5e64796fd3e9bb97a26ad1f62c0c96d5f73d0c49a157ce9262f8029b05"
+   "verdict": "minor",
+   "note": "The meaning gives only the call sense. 電話 is also the telephone itself (as is 电话, which the note calls the same word). Suggest \"telephone; phone call\".",
+   "resolution": "kept: the course teaches the call, which is what the example and the verb 電話する use",
+   "textSha": "c21bcd4fb9f540101b9c0dc55a21f08edc87aec648f512d77ca9e23368ed7af4",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w076": {
    "verdict": "ok",
@@ -415,9 +437,12 @@
    "textSha": "e37b5c3a5d36306b98f674036c0beb8c8b5b4dbe5f41ec17c440ff2612f86661"
   },
   "w081": {
-   "verdict": "ok",
-   "note": "",
-   "textSha": "cd51f21ed436fd739d4fc9ae92c14bc2f9e632ca1de7c499d475f0365cafe0dc"
+   "verdict": "minor",
+   "note": "The gloss \"truth, reality\" is noun-only, but the item is also a な-adjective and the example means \"Is that true?\". Suggest \"true, real; truth\".",
+   "resolution": "kept: the first sense of the dictionary. The example shows its use as an adjective",
+   "textSha": "3cf2b5c22870b04977f7361a016aab6d693eebeb0ae9337c4fa7cf5c0d064b42",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w082": {
    "verdict": "ok",
@@ -467,7 +492,9 @@
   "w091": {
    "verdict": "ok",
    "note": "",
-   "textSha": "5c2a64e82fe69ac8f881e9a6f9a687bb0f8e3c7e99d43e706c12f251e938dd40"
+   "textSha": "ad760910bd95ff6cedcab8e65edb47d1ff0a9bf3b52dad451e47a34afaf88105",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w092": {
    "verdict": "ok",
@@ -492,7 +519,9 @@
   "w096": {
    "verdict": "ok",
    "note": "",
-   "textSha": "0b584bb57b571156949f3b333a809f94ce1e0461f7888add667084bc33d42e54"
+   "textSha": "7a04dbf2502a6ecd416c57f157571f77cb3070a6d2f426a81ab4d7660703ccee",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "w097": {
    "verdict": "ok",
@@ -512,7 +541,9 @@
   "w100": {
    "verdict": "ok",
    "note": "",
-   "textSha": "1220a0a563f66ffce65bad4429e77a3227ff05779ec66850f80d2b4d1a3f811e"
+   "textSha": "d85625716e29fa773e1ec34bace37e7ee243276b8bd94c056d538455b74ccc45",
+   "reviewer": "Claude Sonnet 5.6 (claude-sonnet-5-6)",
+   "date": "2026-12-29"
   },
   "d1.line0": {
    "verdict": "ok",

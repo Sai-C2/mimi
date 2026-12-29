@@ -36,11 +36,9 @@ export function PairTest(props: TestProps) {
   const [pairId, side] = key.split("/") as [string, "a" | "b"];
   const pair = app.course.pairs.find((p) => p.id === pairId);
   if (!pair) return <FinishEmpty title="This pair was removed" text="It is no longer part of the course. Go on to the next one." finish={async () => { if (await items.keep(key, { results: { ...a.results, [key]: false } })) await items.next(); }} leave={leave} />;
-  return <TrialView key={key} pair={pair} side={side} sound={soundOf(key)} n={done} total={total} leave={leave} next={() => items.next()} answer={async (chosen, ms) => {
+  return <TrialView key={key} pair={pair} side={side} sound={soundOf(key)} n={done} total={total} leave={leave} next={() => items.next()} answer={(chosen, ms) => {
     const correct = chosen === side;
-    if (!(await items.keep(key, { results: { ...a.results, [key]: correct } }))) return false;
-    await app.actions.trial({ contrast: pair.contrast, pairId, voice: HELD_OUT_VOICE, side, correct, heldOut: true, ms, task: a.id });
-    return true;
+    return items.keep(key, { results: { ...a.results, [key]: correct } }, { id: `${a.id}/${key}`, contrast: pair.contrast, pairId, voice: HELD_OUT_VOICE, side, correct, heldOut: true, ms, task: a.id });
   }} />;
 }
 const soundOf = (key: string) => { const [p, s] = key.split("/") as [string, "a" | "b"]; return pairAudio(p, s, HELD_OUT_VOICE); };

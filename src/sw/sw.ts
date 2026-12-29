@@ -61,10 +61,10 @@ async function tell(force = false) {
 
 /* ───────── Filling the cache ───────── */
 const transfers = new Set<AbortController>();
-async function download([path, sha256]: SiteFile, tries = TRIES): Promise<ArrayBuffer> {
+async function download([path, sha256]: SiteFile, last = TRIES, first = 0): Promise<ArrayBuffer> {
   let why: Problem = "network";
-  for (let n = 0; n < tries; n++) {
-    if (n) await sleep(800 * n);
+  for (let n = first; n < last; n++) {
+    if (n > first) await sleep(800 * n);
     const url = new URL(keyOf(path));
     // A second try goes around any stale or damaged copy held by the browser or the host.
     if (n) url.searchParams.set("v", sha256.slice(0, 12));
@@ -182,7 +182,8 @@ async function serve(f: SiteFile, request: Request): Promise<Response> {
   if (hit) return ranged(request, hit);
   // The phone removed this file. Get the same one again, and never a different version of it.
   try {
-    const bytes = await download(f, 1), fresh = response(f[0], bytes);
+    // A damaged answer is asked for again at once, around every copy on the way. Somebody may be waiting for this sound.
+    const bytes = await download(f, 1).catch((e: unknown) => { if ((e as FillError).problem !== "corrupt") throw e; return download(f, 2, 1); }), fresh = response(f[0], bytes);
     await cache.put(keyOf(f[0]), fresh.clone()).catch(() => {});
     return ranged(request, fresh);
   } catch {

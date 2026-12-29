@@ -8,7 +8,7 @@ import { Icon } from "../../ui/icons.tsx";
 import { Journey } from "../../ui/Journey.tsx";
 import { Picture } from "../../ui/Picture.tsx";
 import { Meter, Screen, plural } from "../../ui/ui.tsx";
-import { stamp } from "../today/shared.tsx";
+import { FINAL_TESTS, stamp } from "../today/shared.tsx";
 import "../../styles/screens.css";
 
 const CONTRAST: Record<Contrast, { name: string; example: string }> = {
@@ -93,6 +93,9 @@ function Tests({ app, contrasts }: { app: App; contrasts: ContrastRow[] }) {
   const get = (id: AssessmentId) => app.progress.assessments.find((a) => a.id === id);
   const words = get("final-audio")?.finishedAt ? get("final-audio")!.order : null;
   const paper = get("base-paper");
+  // The real days: the tests may be late or split over several days.
+  const taken = FINAL_TESTS.flatMap((id) => get(id)?.finishedAt ?? []).sort(), date = (iso: string) => stamp(iso).split(",")[0]!;
+  const last = taken.length ? [...new Set([date(taken[0]!), date(taken.at(-1)!)])].join(" to ") : null;
   const rows: { label: string; sub?: boolean; ja?: string; a: Ratio | null; b: Ratio | null; once?: boolean }[] = [
     { label: "All 100 words", a: scored(get("base-audio")), b: null, once: true },
     { label: "Words from sessions 1–7", a: words ? scored(get("base-audio"), words) : null, b: scored(get("final-audio")) },
@@ -106,7 +109,7 @@ function Tests({ app, contrasts }: { app: App; contrasts: ContrastRow[] }) {
   const cell = (r: Ratio | null, none: string) => (r ? <td><Num r={r} /></td> : <td class="none">{none}</td>);
   return (
     <section class="sect" aria-labelledby="p-t">
-      <div class="sect-head"><Picture name="bar-chart" size={40} /><div><h2 class="sect-h" id="p-t">Baseline and final</h2><p class="small muted">Before session 1, and again on day 15.</p></div></div>
+      <div class="sect-head"><Picture name="bar-chart" size={40} /><div><h2 class="sect-h" id="p-t">Baseline and final</h2><p class="small muted">Before session 1, and again {last ? `on ${last}` : "from day 15"}.</p></div></div>
       {!any ? <p class="empty muted measure">No test is finished yet. The baseline results appear here first.</p> : (
         <table class="tbl cmp">
           <caption class="vh">Right answers in the baseline and final tests</caption>
@@ -115,6 +118,7 @@ function Tests({ app, contrasts }: { app: App; contrasts: ContrastRow[] }) {
             : <tr key={r.label} class={r.sub ? "sub" : ""}><th scope="row">{r.label}</th>{cell(r.a, r.label.startsWith("Words") && !words ? "Day 15" : "Not taken")}{r.once ? <td class="none">Not repeated</td> : cell(r.b, "Day 15")}</tr>))}</tbody>
         </table>
       )}
+      {any && <p class="small muted measure">The sessions teach the words you missed on day 0. So the first number for the words from sessions 1–7 is low by design, and a part of the rise comes from that choice.</p>}
       <p class="small muted measure">{paper?.finishedAt ? <>Paper test marked as done on {stamp(paper.finishedAt).split(",")[0]}. {paper.note ? <>Your note: <span class="ink">{paper.note}</span></> : "No score was written down."}</> : "The official paper test isn't marked as done."}</p>
     </section>
   );

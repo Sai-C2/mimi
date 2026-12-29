@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { audio } from "../../platform/audio.ts";
 import { Button, Choice, PlayButton, useAudio, useOnce } from "../../ui/ui.tsx";
 import { checkDictation } from "../../lib/answer.ts";
+import { optionOrder } from "../../lib/options.ts";
 import { sayer, someone, Talk } from "../../ui/Buddy.tsx";
 import { feedback } from "../../ui/feedback.ts";
 import { Verdict } from "../session/parts.tsx";
@@ -39,7 +40,7 @@ export function DialogueTest(props: TestProps) {
   if (listens < LISTENS || !asking) return <Listen lines={d.lines.map((l) => l.audio)} listens={listens} leave={leave} onHeard={() => save({ choices: { ...a.choices, listens: listens + 1 } })} onAsk={() => setAsking(true)} />;
   const key = items.key!;
   const q = d.questions[Number(key)];
-  return <Ask key={key} n={done} total={total} q={q.q} options={q.options} right={q.answer} leave={leave} next={() => items.next(true)}
+  return <Ask key={key} n={done} total={total} q={q.q} options={q.options} order={optionOrder(`${d.id}/${key}`, q.options.length)} right={q.answer} leave={leave} next={() => items.next(true)}
     answer={(i) => items.keep(key, { results: { ...a.results, [key]: i === q.answer }, choices: { ...a.choices, [key]: i } })} />;
 }
 
@@ -50,13 +51,13 @@ function TypeLine({ who, sound, kana, n, total, leave, answer, next }: { who: st
   /** null until it is typed and stored. */ const [typed, setTyped] = useState<string | null>(null), go = useRef<HTMLDivElement>(null);
   useEffect(play, []);
   useEffect(() => { if (typed !== null) go.current?.querySelector("button")?.focus({ preventScroll: true }); }, [typed]);
-  const send = (text: string) => once(async () => { if (await answer(text)) { setTyped(text); if (text) feedback.answer(checkDictation(text, kana).correct); } });
+  const send = (text: string) => once(async () => { if (await answer(text)) { setTyped(text); feedback.answer(!!text && checkDictation(text, kana).correct); } });
   if (typed !== null) {
     const r = checkDictation(typed, kana);
     return (
       <TestFrame title="Type the lines" count={`${n + 1} of ${total}`} done={n + 1} total={total} leave={leave} footer={<div ref={go}><Button onClick={() => { if (n + 1 < total) keepKeyboard(); void once(next); }}>{n + 1 === total ? "See the result" : "Next line"}</Button></div>}>
         <div class="stage">
-          <Talk who={who} right={typed ? r.correct : undefined} title={<h1>{!typed ? "No problem." : r.correct ? "Right! Every sound." : <>Not quite. <span class="num">{r.right} of {r.total}</span> sounds right.</>}</h1>}><p class="small">{typed ? <>You typed <span lang="ja">{typed}</span></> : "On to the next line."}</p></Talk>
+          <Talk who={who} right={!!typed && r.correct} title={<h1>{!typed ? "No problem." : r.correct ? "Right! Every sound." : <>Not quite. <span class="num">{r.right} of {r.total}</span> sounds right.</>}</h1>}><p class="small">{typed ? <>You typed <span lang="ja">{typed}</span></> : "This line counts as a miss."}</p></Talk>
           <PlayButton size="md" state={stateOf(sound)} played onPress={play} />
         </div>
       </TestFrame>
@@ -106,7 +107,7 @@ function Listen({ lines, listens, leave, onHeard, onAsk }: { lines: string[]; li
   );
 }
 
-function Ask({ n, total, q, options, right, leave, answer, next }: { n: number; total: number; q: string; options: string[]; right: number; leave(): void; answer(i: number): Promise<boolean>; next(): Promise<void> }) {
+function Ask({ n, total, q, options, order, right, leave, answer, next }: { n: number; total: number; q: string; options: string[]; /** How they are shown. Every index that is stored or compared is the authored one. */ order: number[]; right: number; leave(): void; answer(i: number): Promise<boolean>; next(): Promise<void> }) {
   const [pick, setPick] = useState<number | null>(null), go = useRef<HTMLDivElement>(null);
   const once = useOnce();
   useEffect(() => { if (pick !== null) go.current?.querySelector("button")?.focus({ preventScroll: true }); }, [pick]);
@@ -116,7 +117,7 @@ function Ask({ n, total, q, options, right, leave, answer, next }: { n: number; 
       footer={pick !== null && <div ref={go}><Button onClick={() => { if (n + 1 === total) keepKeyboard(); void once(next); }}>{n + 1 === total ? "Go on to the lines" : "Next question"}</Button></div>}>
       <Talk who={someone(n)} mood={pick === null ? "ask" : pick === right ? "right" : "wrong"}><h1 class="h2">{q}</h1></Talk>
       <div class="choices" role="group" aria-label={q}>
-        {options.map((o, i) => <Choice key={i} disabled={pick !== null} tone={pick === null ? undefined : i !== pick ? "dim" : i === right ? "right" : "wrong"} onPress={() => void choose(i)}>{o}</Choice>)}
+        {order.map((i) => <Choice key={i} disabled={pick !== null} tone={pick === null ? undefined : i !== pick ? "dim" : i === right ? "right" : "wrong"} onPress={() => void choose(i)}>{options[i]}</Choice>)}
       </div>
       {pick === null ? <p class="small muted">If you don't know, choose your best guess.</p> : <Verdict right={pick === right} n={n}>{pick !== right && <p class="small muted">You see the right answers after the last test.</p>}</Verdict>}
     </TestFrame>

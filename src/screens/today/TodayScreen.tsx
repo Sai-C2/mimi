@@ -3,7 +3,7 @@ import type { App, TodayState } from "../../app/contract.ts";
 import type { AssessmentId, BlockName } from "../../types.ts";
 import { completedCount } from "../../lib/journey.ts";
 import { diffDays } from "../../lib/days.ts";
-import { PILOT_DAYS, pilotStart } from "../../lib/measures.ts";
+import { pilotStart } from "../../lib/measures.ts";
 import { cardRows, heardRow, pairRow, type TallyRow } from "../../lib/tally.ts";
 import { audio } from "../../platform/audio.ts";
 import { Icon } from "../../ui/icons.tsx";
@@ -14,7 +14,7 @@ import { Roleplay } from "../session/Roleplay.tsx";
 import { Tally } from "../session/Tally.tsx";
 import { BackupNudge } from "./BackupNudge.tsx";
 import { Hero } from "./Hero.tsx";
-import { BASE_IN_APP, FINAL_TESTS, TESTS, finished, longDay, started } from "./shared.tsx";
+import { BASE_IN_APP, FINAL_TESTS, SPLIT, TESTS, TESTS_NEXT, finished, longDay, minutesOf, pilotFinished, started, testsNext } from "./shared.tsx";
 import { TestList } from "./TestList.tsx";
 import { Timeline, type Part } from "./Timeline.tsx";
 import "../../styles/screens.css";
@@ -42,11 +42,10 @@ function OfflineLine({ app }: { app: App }) {
 }
 /** The first tap also unlocks the sound, so the first word plays by itself. */
 const withSound = <T,>(fn: () => T) => { void audio.unlock(); return fn(); };
-const pilotFinished = (app: App) => finished(app.progress, "final-pairs") && finished(app.progress, "final-dialogue") && finished(app.progress, "final-audio");
 
 function Ready({ app, t }: { app: App; t: Of<"ready"> }) {
   const once = useOnce();
-  const over = pilotFinished(app);
+  const over = pilotFinished(app.progress);
   const again = completedCount(app.progress) >= app.course.dialogues.length * 2;
   const notes = [
     t.missedDays > 0 && `You were away for ${plural(t.missedDays, "day")}. Nothing was reset.`,
@@ -104,15 +103,13 @@ function Done({ app, t }: { app: App; t: Of<"done"> }) {
   const minutes = Math.max(1, Math.round(s.blocks.reduce((a, b) => a + b.seconds, 0) / 60));
   const rows: TallyRow[] = [...cardRows(app.progress, s), ...heardRow(app.progress, app.course, s.id), ...(s.questions ? [{ name: "Dialogue questions", value: `${s.questions.correct} of ${s.questions.total}`, note: "right" }] : []), ...pairRow(app.progress, s.startedAt, s.endedAt)];
   const m = t.tomorrow, dialogue = app.course.dialogues.find((d) => d.id === s.dialogueId);
-  const start = pilotStart(app.progress);
-  const testsNext = start !== null && diffDays(start, s.date) + 1 >= PILOT_DAYS && !pilotFinished(app);
   return (
     <Page>
       <Hero over={longDay(app.day)} title={s.completed ? "Done" : "Saved"} under={<p>{s.completed ? `Session ${s.n} took ${plural(minutes, "minute")}.` : `Session ${s.n} ended early, after ${plural(minutes, "minute")}. Your answers count.`}</p>} />
       <Journey done={completedCount(app.progress)} />
       <section class="sect" aria-labelledby="tm">
         <h2 class="sect-h" id="tm">Tomorrow</h2>
-        {testsNext ? <p class="measure">The 14 days are over. Next comes the second set of tests, about 25 minutes. They open at 4 a.m.</p> : <><dl class="facts">
+        {testsNext(app.progress, s.date) ? <p class="measure">{TESTS_NEXT} They open at 4 a.m.</p> : <><dl class="facts">
           <div class="fact"><dt>Reviews</dt><dd class="val">{m.due}</dd></div>
           <div class="fact"><dt>New prompts, at most</dt><dd class="val">{m.fresh}</dd></div>
           <div class="fact"><dt>Time for these cards</dt><dd class="val">{m.minutes < 1 ? "Under 1 min" : `About ${Math.round(m.minutes)} min`}</dd></div>
@@ -143,9 +140,9 @@ function Baseline({ app, t }: { app: App; t: Of<"baseline"> }) {
       <div class="page-title"><p class="small muted">Before session 1</p><h1 class="h1">Find your starting point</h1><p class="muted measure">You take matching tests after the pilot. Comparing the two shows what the sessions changed.</p></div>
       <Journey done={0} />
       <section class="sect" aria-labelledby="inapp">
-        <h2 class="h3" id="inapp">In the app</h2>
+        <h2 class="h3" id="inapp">In the app, about {minutesOf(BASE_IN_APP)} minutes</h2>
         <TestList ids={BASE_IN_APP} done={done} next={next} label="Tests in the app" />
-        <p class="small muted">Stop whenever you like. Your place is saved.</p>
+        <p class="small muted">{SPLIT}</p>
       </section>
       <section class="sheet-paper" aria-labelledby="paper">
         <div class="stack g1">
@@ -157,6 +154,7 @@ function Baseline({ app, t }: { app: App; t: Of<"baseline"> }) {
           ? <span class="status pine" style={{ minHeight: "44px" }}><Icon name="check" class="i16" />Done</span>
           : <Button variant="secondary" small onClick={() => once(() => app.actions.startAssessment("base-paper"))}>How to do it</Button>}</div>
       </section>
+      <BackupNudge app={app} />
       <OfflineLine app={app} />
     </Page>
   );
@@ -171,9 +169,9 @@ function Final({ app, t }: { app: App; t: Of<"final"> }) {
       <Hero over={longDay(app.day)} title={`Day ${start === null ? 15 : diffDays(start, app.day) + 1}`} under={<p>{plural(sessions, "session")} completed.</p>} />
       <p class="muted measure">Take the second set of tests. They match the ones from before session 1, so answer the same way, without looking anything up.</p>
       <section class="sect" aria-labelledby="fin">
-        <h2 class="h3" id="fin">About 25 minutes, in three parts</h2>
+        <h2 class="h3" id="fin">About {minutesOf(FINAL_TESTS)} minutes, in three parts</h2>
         <TestList ids={FINAL_TESTS} done={t.done} next={next} label="Second set of tests" />
-        <p class="small muted">Stop whenever you like. Your place is saved. Sessions open again after the third part.</p>
+        <p class="small muted">{SPLIT} Sessions open again after the third part.</p>
       </section>
       <BackupNudge app={app} />
       <OfflineLine app={app} />

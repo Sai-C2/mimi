@@ -118,14 +118,15 @@ export function Example({ s, view = "ruby" }: { s: Sentence; view?: JaView }) {
     </div>
   );
 }
+/** A form without a reading gets no row: Chinese has no such word, or the reading is not certain. The note says it. */
 function Chinese({ c }: { c: NonNullable<Entry["chinese"]> }) {
   return (
     <section class="chinese" aria-label="Compared with Chinese">
       <p class="chinese-head"><span class="cap">In Chinese</span><span class={`cap rel ${c.relation}`}>{RELATION[c.relation]}</span></p>
-      <div class="zh">
-        <p><span lang="zh-Hans" class="han">{c.simp}</span><span class="rd" lang="zh-Latn-pinyin">{c.mandarin.join(", ")}</span><span class="cap faint">Mandarin</span></p>
-        <p><span lang="zh-Hant" class="han">{c.trad}</span>{c.cantonese.length > 0 && <><span class="rd" lang="yue-Latn-jyutping">{c.cantonese.join(", ")}</span><span class="cap faint">Cantonese</span></>}</p>
-      </div>
+      {c.mandarin.length + c.cantonese.length > 0 && <div class="zh">
+        {c.mandarin.length > 0 && <p><span lang="zh-Hans" class="han">{c.simp}</span><span class="rd" lang="zh-Latn-pinyin">{c.mandarin.join(", ")}</span><span class="cap faint">Mandarin</span></p>}
+        {c.cantonese.length > 0 && <p><span lang="zh-Hant" class="han">{c.trad}</span><span class="rd" lang="yue-Latn-jyutping">{c.cantonese.join(", ")}</span><span class="cap faint">Cantonese</span></p>}
+      </div>}
       {c.note && <p class="small"><Mixed text={c.note} han="zh-Hans" /></p>}
     </section>
   );

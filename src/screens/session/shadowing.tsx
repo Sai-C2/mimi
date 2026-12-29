@@ -22,8 +22,11 @@ function ShadowLine({ block, sub, left, line, dialogue, i, footer }: { block: st
   const [on, setOn] = useState(false), [failed, setFailed] = useState(false), [played, setPlayed] = useState(false);
   const head = useFocusOn<HTMLHeadingElement>(i);
   const run = useRef(0), want = useRef({ loop, slow });
+  /** The model would end up in the learner's recording. */
+  const busy = takes(take);
   want.current = { loop, slow };
   const start = async (gesture = true) => {
+    if (busy) return;
     const t = ++run.current;
     if (gesture) void audio.unlock();
     setOn(true); setFailed(false); setPlayed(true);
@@ -45,7 +48,7 @@ function ShadowLine({ block, sub, left, line, dialogue, i, footer }: { block: st
     if ((navigator as { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true) void start(false);
     return () => { run.current++; audio.stop(); };
   }, []);
-  useEffect(() => { if (take.recording || take.state === "asking") { run.current++; setOn(false); } }, [take.state]);
+  useEffect(() => { if (busy) { run.current++; setOn(false); } }, [take.state]);
   const state = on ? (snap.state === "loading" ? "loading" : "playing") : failed ? "error" : "idle";
   return (
     <Frame block={block} sub={sub} left={left} over={block === "Dialogue" ? "Extra time" : undefined} class="shadowing" footer={footer}>
@@ -56,22 +59,24 @@ function ShadowLine({ block, sub, left, line, dialogue, i, footer }: { block: st
         <AiMark origin={line.origin} />
       </div>
       <div class="row wrap chips">
-        <Toggle icon="loop" on={loop} onChange={(v) => { keepLoop = v; setLoop(v); }}>Loop</Toggle>
-        <Toggle icon="slow" on={slow} onChange={(v) => { keepSlow = v; setSlow(v); }}>0.75×</Toggle>
+        <fieldset class="contents" disabled={busy}><Toggle icon="loop" on={loop} onChange={(v) => { keepLoop = v; setLoop(v); }}>Loop</Toggle>
+        <Toggle icon="slow" on={slow} onChange={(v) => { keepSlow = v; setSlow(v); }}>0.75×</Toggle></fieldset>
         <Toggle on={english} onChange={setEnglish}>English</Toggle>
       </div>
       {failed && <AudioTrouble error={snap.error} />}
       <div class="compare">
-        <div class="side">
+        <fieldset class="side" disabled={busy}>
           <p class="cap side-name">Model</p>
           <PlayButton size="md" state={state} played={played} label={on && loop ? "Stop" : undefined} whilePlaying={loop ? "stop" : "again"} onPress={() => (on && loop ? halt() : void start())} />
-        </div>
+        </fieldset>
         <Mine take={take} />
       </div>
       <MicTrouble take={take} />
     </Frame>
   );
 }
+/** Recording, or about to. */
+const takes = (t: Take) => t.recording || t.state === "asking";
 /** The learner's side: record, then play back and record again. */
 function Mine({ take }: { take: Take }) {
   const { stateOf } = useAudio(), s = stateOf(MINE);
@@ -94,7 +99,7 @@ function Mine({ take }: { take: Take }) {
 export function Compare({ clip, take }: { clip: Clip; take: Take }) {
   return (
     <div class="compare">
-      <div class="side"><p class="cap side-name">Model</p><PlayButton size="md" state={clip.state} played={clip.starts > 0} onPress={press(clip)} /></div>
+      <fieldset class="side" disabled={takes(take)}><p class="cap side-name">Model</p><PlayButton size="md" state={clip.state} played={clip.starts > 0} onPress={press(clip)} /></fieldset>
       <Mine take={take} />
     </div>
   );

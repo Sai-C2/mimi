@@ -44,7 +44,7 @@ A **prompt** is one card with its own independent schedule. A word can have up t
 - **Order:** due cards run lowest predicted recall first. Leftovers wait for tomorrow.
 - **Known** means `ear` has passed after a gap of 14 days or more, and so has `eye` if the word has kanji. Show the two separately. Never merge them into one score.
 
-**Typing on `ear` cards** (owner's change, 26 December 2026). The typed word trains the ear and shows which sounds are misheard. It never changes the schedule, because a word can be typed right without being understood. "I can't tell" skips it. The repeat at the end of a session asks for the meaning only.
+**Typing on `ear` cards** (owner's change, 26 December 2026). The typed word trains the ear and shows which sounds are misheard. It never changes the schedule, because a word can be typed right without being understood. "I can't tell" skips it. The repeat at the end of a session asks for both again (29 December 2026).
 
 **Typing in the tests** (owner's change, 26 December 2026). In the word checks of day 0 and day 15, type each word as heard, then choose its meaning among four. In the unseen dialogues, type the 10 lines after the 10 questions. What was typed is stored and shown in Progress. It never changes a result, so the section 10 targets keep their meaning. The minimal-pair test stays a choice between two spellings.
 

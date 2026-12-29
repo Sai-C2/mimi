@@ -55,7 +55,10 @@ function inTime<T>(work: Promise<T>, ms: number): Promise<T> {
 function bothTests(old: Assessment | undefined, now: Assessment): Assessment {
   if (!old || old.startedAt !== now.startedAt) return now;
   if (old.finishedAt && !now.finishedAt) return old;
-  return { ...now, results: { ...old.results, ...now.results }, ...((old.choices || now.choices) && { choices: { ...old.choices, ...now.choices } }), ...((old.typed || now.typed) && { typed: { ...old.typed, ...now.typed } }) };
+  // An item the other window finished keeps all of its answer. Here it may only have been typed so far.
+  const theirs = <T>(x: Record<string, T> | undefined) => Object.fromEntries(Object.entries(x ?? {}).filter(([k]) => k in old.results && !(k in now.results)));
+  const join = <T>(x: Record<string, T> | undefined, y: Record<string, T> | undefined): Record<string, T> => ({ ...x, ...y, ...theirs(x) });
+  return { ...now, results: { ...old.results, ...now.results }, ...((old.choices || now.choices) && { choices: join(old.choices, now.choices) }), ...((old.typed || now.typed) && { typed: join(old.typed, now.typed) }) };
 }
 
 /* ───────── Opening ───────── */

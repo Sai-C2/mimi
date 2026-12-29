@@ -41,7 +41,7 @@ function useCard({ step, card }: P) {
   const active = app.progress.active;
   /** Called in the tap that leaves this card. The next one may start with a field. */
   const ahead = () => {
-    const [list, at] = step.phase === "review" ? [active?.reviews, active?.reviewPos] : step.phase === "new" ? [active?.fresh, active?.freshPos] : [];
+    const [list, at] = step.phase === "review" ? [active?.reviews, active?.reviewPos] : step.phase === "new" ? [active?.fresh, active?.freshPos] : [active?.misses, active?.reaskPos];
     if (list && at !== undefined && /:(ear|eye)$/.test(list[at + 1] ?? "")) keepKeyboard();
   };
   const reasked = () => app.actions.event({ e: "reasked", cardId: card.id });
@@ -64,17 +64,17 @@ const OnceMore = () => <p class="once-more cap">Once more. This does not change 
 const target = (entry: Entry, card: Card) => ({ ref: `entry/${entry.id}`, label: `${entry.written} (${card.type})`, cardId: card.id });
 
 /* ───────── Ear: a sound, typed as heard, then its meaning ───────── */
-/** Typing trains and checks the ear. Only the chosen meaning counts for the schedule. A repeat at the end of the session goes straight to the meaning. */
+/** Typing trains and checks the ear. Only the chosen meaning counts for the schedule. A repeat at the end of the session asks for both again and counts for nothing. */
 function EarCard(p: P) {
   const { entry, card, step } = p, c = useCard(p), { app, announce } = useKit(), reading = entry.readings[0]!, once = useOnce();
   const sound = useWordAudio(entry, card.id), clip = useClip([sound], { auto: !step.graded }), who = speaker(sound);
-  const [at, setAt] = useState<"type" | "recall" | "shown">(step.graded ? "shown" : c.again ? "recall" : "type");
+  const [at, setAt] = useState<"type" | "recall" | "shown">(step.graded ? "shown" : "type");
   /** null when the learner could not tell. */ const [heard, setHeard] = useState<ReturnType<typeof checkHeard> | null>(null), [hint, setHint] = useState("");
   const [options] = useState(() => meaningOptions(app.course, entry, `${card.id}.${app.progress.reviews.length}`));
   const [answer, setAnswer] = useState<{ right: boolean; chosen?: string; /** "I don't know". */ gaveUp?: boolean } | null>(c.before === null ? null : { right: c.before });
   const head = useFocusOn<HTMLHeadingElement>(at);
   const ready = clip.heard > 0;
-  const info = () => ({ ms: clip.firstEnd.current ? performance.now() - clip.firstEnd.current : 0, replays: Math.max(0, clip.starts - (c.again ? 1 : 2)), ...(c.again ? {} : { typed: heard?.typed ?? "" }) });
+  const info = () => ({ ms: clip.firstEnd.current ? performance.now() - clip.firstEnd.current : 0, replays: Math.max(0, clip.starts - 2), typed: heard?.typed ?? "" });
   const skip = clip.failed && !ready && <Button variant="secondary" block onClick={() => void c.skip()}>Skip this one without a grade</Button>;
 
   /** Shows what was said and plays it again, so the correction is heard and not only read. */
@@ -96,6 +96,7 @@ function EarCard(p: P) {
 
   if (at === "type") return (
     <Frame {...c.frame} class="typing by-ear" footer={skip || undefined}>
+      {c.again && <OnceMore />}
       <h1 class="vh" tabIndex={-1}>What did you hear?</h1>
       <SoundTalk clip={clip} who={who}><p class="lead">Type what you hear.</p></SoundTalk>
       {clip.failed && <AudioTrouble error={clip.error} />}
@@ -105,14 +106,13 @@ function EarCard(p: P) {
   );
   if (at === "recall") return (
     <Frame {...c.frame} class="meaning-step" footer={skip || undefined}>
-      {c.again ? <OnceMore /> : (
-        <div class="correction reveal">
-          {heard ? <Moras marks={heard.marks} typed={heard.typed} /> : <p class="moras"><span lang="ja">{reading}</span></p>}
-          {!heard ? <p class="muted">This is how it sounds.</p>
-            : heard.correct && heard.message === "Right." ? <p class="verdict pine"><Icon name="check" /><span>You heard every sound.</span></p>
-            : <p class={heard.correct ? "small muted" : "rust"}><Mixed text={heard.message} /></p>}
-        </div>
-      )}
+      {c.again && <OnceMore />}
+      <div class="correction reveal">
+        {heard ? <Moras marks={heard.marks} typed={heard.typed} /> : <p class="moras"><span lang="ja">{reading}</span></p>}
+        {!heard ? <p class="muted">This is how it sounds.</p>
+          : heard.correct && heard.message === "Right." ? <p class="verdict pine"><Icon name="check" /><span>You heard every sound.</span></p>
+          : <p class={heard.correct ? "small muted" : "rust"}><Mixed text={heard.message} /></p>}
+      </div>
       <SoundTalk clip={clip} who={who} mood={heard && !heard.correct ? "wrong" : "ask"}><h1 class="h2" tabIndex={-1} ref={head}>What does it mean?</h1></SoundTalk>
       {clip.failed && <AudioTrouble error={clip.error} />}
       <Meanings options={options} disabled={!ready} onPick={(e) => void choose(e)} />

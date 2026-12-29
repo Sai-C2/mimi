@@ -308,6 +308,47 @@ describe("storage failures", () => {
     expect(await rig.app.actions.report("pair/long-1", "x", "")).toBe(true);
     expect((await rig.disk()).issues.map((i) => [i.ref, i.cardId])).toEqual([["pair/long-1", undefined]]);
   });
+  it("keeps a typed word without counting it as answered", async () => {
+    at(0, 20); const name = `t${n++}`, rig = await launch(name);
+    await rig.app.actions.startAssessment("base-audio");
+    const a = rig.app.progress.assessments[0], word = a.order[0];
+    expect(await rig.app.actions.saveAssessment({ ...a, typed: { [word]: "うみ" } })).toBe(true);
+    const again = await reload(name, rig), b = again.app.progress.assessments[0];
+    expect([b.typed, b.results, b.finishedAt]).toEqual([{ [word]: "うみ" }, {}, null]);
+    expect(again.app.today).toMatchObject({ next: "base-audio", resume: true });
+    const file = await readBackup(JSON.stringify(await makeBackup(again.app.progress, "x", clock.toISOString())));
+    expect(file.ok && file.backup.assessments).toEqual([b]);
+  });
+  it("stores a practice trial with its place, once per planned attempt, or neither", async () => {
+    at(1, 20); const { name, rig } = await fresh();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await rig.app.actions.startSession();
+    for (let i = 0; i < 400 && !(rig.app.step?.k === "practice" && rig.app.step.kind === "pairs"); i++) await forward(rig);
+    const t = { id: `${rig.app.progress.active!.id}/practice/0`, contrast: "long", pairId: "long-1", voice: "f1", side: "a", correct: true, heldOut: false, ms: 900, task: "practice" } as const;
+    vi.spyOn(rig.db, "commit").mockRejectedValueOnce(new DOMException("full", "QuotaExceededError"));
+    expect(await rig.app.actions.trial(t, 1)).toBe(false);
+    let d = await rig.disk(); expect([d.trials.length, d.active!.practicePos]).toEqual([0, 0]);
+    expect(await rig.app.actions.trial(t, 1)).toBe(true);
+    // Closed before Next: the next question comes, and the first one cannot be stored again.
+    const again = await reload(name, rig);
+    expect(again.app.progress.active!.practicePos).toBe(1);
+    expect(await again.app.actions.trial({ ...t, correct: false }, 1)).toBe(true);
+    d = await again.disk(); expect(d.trials.map((x) => [x.id, x.correct])).toEqual([[t.id, true]]);
+  });
+  it("stores a pair test's answer and its trial together, or neither", async () => {
+    at(0, 20); const rig = await launch(`t${n++}`);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await rig.app.actions.startAssessment("base-pairs");
+    const a = rig.app.progress.assessments[0], key = a.order[0], one = { ...a, results: { [key]: true } };
+    const t = { id: `base-pairs/${key}`, contrast: "long", pairId: "long-1", voice: "held", side: "a", correct: true, heldOut: true, ms: 900, task: "base-pairs" } as const;
+    const spy = vi.spyOn(rig.db, "commit").mockRejectedValueOnce(new DOMException("full", "QuotaExceededError"));
+    expect(await rig.app.actions.saveAssessment(one, t)).toBe(false);
+    expect((await rig.disk()).trials).toEqual([]);
+    spy.mockClear();
+    expect(await rig.app.actions.saveAssessment(one, t)).toBe(true);
+    expect(spy).toHaveBeenCalledTimes(1);
+    const d = await rig.disk(); expect([d.trials.map((x) => x.id), d.assessments[0].results]).toEqual([[t.id], { [key]: true }]);
+  });
   it("shows the database's own message when it cannot open", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const message = "Your progress was saved by a newer version of Mimi. It is safe.";

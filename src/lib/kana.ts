@@ -37,9 +37,16 @@ export function morae(kana: string): string[] {
   return out;
 }
 
-/** Full-width letters and half-width katakana to their usual form, straight apostrophes, one kind of hyphen. Kana is left alone. */
+/**
+ * A long vowel typed with a length mark, as in ō or ô. The letters do not say whether the kana is おう or おお, so it is kept
+ * apart from a typed ー, and the marking accepts either. It is the half-width bar, which looks the same and is not typed after hiragana.
+ */
+export const LONG = "\uFF70";
+
+/** Full-width letters and half-width katakana to their usual form, straight apostrophes, one kind of hyphen, length marks to LONG. Kana is left alone. */
 function widths(s: string): string {
-  return s.replace(/[Ａ-Ｚａ-ｚ＇]|[\uFF66-\uFF9F]+/g, (c) => c.normalize("NFKC")).replace(/[’‘`]/g, "'").replace(/[-－−–—‐]/g, "ー").replace(/[A-Z]/g, (c) => c.toLowerCase());
+  return s.replace(/[ぁ-ゖ]\uFF70|[Ａ-Ｚａ-ｚ＇]|[\uFF66-\uFF9F]+/g, (c) => (c[0]! <= "ゖ" ? c : c.normalize("NFKC")))
+    .replace(/[āâīîūûēêōô]/gi, (c) => c.normalize("NFD")).replace(/[\u0302\u0304]/g, LONG).replace(/[’‘`]/g, "'").replace(/[-－−–—‐]/g, "ー").replace(/[A-Z]/g, (c) => c.toLowerCase());
 }
 
 /**

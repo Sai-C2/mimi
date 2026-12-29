@@ -1,5 +1,6 @@
 import { Component, type ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { startOffline } from "../platform/offline.ts";
 import { keepScreenOn } from "../platform/wakelock.ts";
 import { AssessmentScreen } from "../screens/assessment/AssessmentScreen.tsx";
 import { InstallScreen } from "../screens/install/InstallScreen.tsx";
@@ -38,7 +39,7 @@ function Main({ store }: { store: AppStore }) {
   useEffect(() => (studying ? keepScreenOn() : undefined), [studying]);
 
   if (view.k === "loading") return <Launch />;
-  if (view.k === "fatal") return <Fatal title={view.title} message={view.message} retry={() => void store.start()} />;
+  if (view.k === "fatal") return <Fatal title={view.title} message={view.message} retry={() => void store.start()}><Newer /></Fatal>;
   const { app, problem } = view;
   const tabs = where === "today" || where === "progress" || where === "settings";
   return (
@@ -79,13 +80,28 @@ function useFocusOnChange(box: { current: HTMLElement | null }, where: string) {
 }
 
 function Launch() {
-  return <main class="launch" aria-busy="true"><Mark size={56} /><p class="small" role="status">Opening Mimi</p></main>;
+  return <main class="launch" aria-busy="true"><Mark size={56} /><p class="small" role="status">Opening Mimi</p><Newer after={4000} /></main>;
 }
 
-function Fatal({ title, message, retry, extra }: { title: string; message: string; retry(): void; extra?: ComponentChildren }) {
+/**
+ * Looks for a newer version while the app itself cannot open. An old version may miss a file that the site no longer has,
+ * and then only the newer one helps. Never shown in a browser tab, where nothing is stored.
+ */
+function Newer({ after = 0 }: { /** Milliseconds to give the normal start first. */ after?: number }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let off = () => {};
+    const t = setTimeout(() => { off = startOffline((s) => setReady(s.updateReady)).off; }, after);
+    return () => { clearTimeout(t); off(); };
+  }, []);
+  return <div role="status">{ready && <p class="note good">A new version is ready. Close Mimi and open it again. To close it, swipe up from the bottom of the screen and hold, then swipe Mimi up. Your progress stays.</p>}</div>;
+}
+
+function Fatal({ title, message, retry, extra, children }: { title: string; message: string; retry(): void; extra?: ComponentChildren; children?: ComponentChildren }) {
   return (
     <Screen footer={<><Button onClick={retry}>Try again</Button>{extra}</>}>
       <div class="stack g3" role="alert"><h1 class="h1">{title}</h1><p>{message}</p></div>
+      {children}
     </Screen>
   );
 }
@@ -99,6 +115,6 @@ class Guard extends Component<{ store: AppStore | null; children: ComponentChild
     const { store } = this.props;
     if (!this.state.failed) return <>{this.props.children}</>;
     const save = store?.view().k === "ready" && <Button variant="secondary" block onClick={async () => { const r = await store.actions.exportBackup(); this.setState({ note: r.message }); }}>Save a backup</Button>;
-    return <Fatal title="This screen stopped working" message="Your recorded answers are safe on this iPhone." retry={() => location.reload()} extra={<>{save}{this.state.note && <p class="small" role="status">{this.state.note}</p>}</>} />;
+    return <Fatal title="This screen stopped working" message="Your recorded answers are safe on this iPhone." retry={() => location.reload()} extra={<>{save}{this.state.note && <p class="small" role="status">{this.state.note}</p>}</>}>{store && <Newer />}</Fatal>;
   }
 }

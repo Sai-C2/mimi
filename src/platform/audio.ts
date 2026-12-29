@@ -38,6 +38,8 @@ const emit = (s: AudioSnapshot) => { snap = s; for (const f of [...listeners]) f
 
 let current: Run | null = null;
 function begin(): Run {
+  // The learner pressed Play: that wins at once. An effect of the same press (a verdict that replays the word) still rings first.
+  if (byHand && performance.now() - askedAt > SAME_PRESS) silenceEffects();
   finish();
   let end!: () => void;
   const ended = new Promise<"stopped">((r) => { end = () => r("stopped"); });
@@ -68,6 +70,8 @@ let hush: Sound | null = null;
 /** The speech player stopped answering. The next tap makes a new one. */
 let dead = false;
 
+/** True while the code of a tap that called `unlock` runs: a sound that starts now was asked for by the learner. */
+let byHand = false;
 const isTap = () => navigator.userActivation?.isActive ?? true;
 const quietly = (el: HTMLAudioElement) => { try { void el.play()?.catch(() => {}); } catch { /* the caller watches the clock */ } };
 const player = (): Player => ({ el: new Audio(), open: false });
@@ -125,16 +129,57 @@ export function strike(notes: Note[], rate = FULL_RATE): Float32Array {
   return out;
 }
 const struck = new Map<string, Sound>();
-/** Time until which speech waits: the end of the effect. Two players never sound at once, so neither can disturb the other. */
-let quiet = 0;
+/*
+ * Speech and effects take turns, by the real end of each. An effect that comes during speech waits for its end, and speech that comes
+ * during an effect waits too. When the speech is cut short, a fresh effect rings before what follows (a verdict, then the word again).
+ * An older one is left out, because the learner has moved on.
+ */
+const SAME_PRESS = 100, FRESH = 300, LATE = 3000;
+/** Speech is coming out now. */
+let speaking = false;
+/** Set while an effect rings. It fires when the phone never reports the end. */
+let ringing: ReturnType<typeof setTimeout> | null = null;
+let queued: Sound | null = null, askedAt = -Infinity;
+/** Speech that starts when the effect is over. */
+let next: (() => void) | null = null;
+
+function ring(s: Sound) {
+  const { el } = chime!, mine = (ringing = setTimeout(rung, s.seconds * 1000 + 700));
+  el.src = s.url;
+  el.onended = () => { if (el.ended) rung(); }; el.onerror = rung;
+  const refused = () => { if (ringing === mine) rung(); };
+  try { el.play()?.catch(refused); } catch { refused(); }
+}
+function hushEffect() {
+  if (ringing === null) return;
+  clearTimeout(ringing); ringing = null;
+  const { el } = chime!;
+  el.onended = el.onerror = null;
+  if (!el.ended) el.pause();
+}
+function rung() {
+  hushEffect();
+  const s = queued, go = next;
+  queued = null;
+  if (s) return ring(s);
+  next = null; go?.();
+}
+function silenceEffects() { queued = null; hushEffect(); }
+/** Speech is over, at its end or cut short. */
+function spoken(whole: boolean) {
+  speaking = false;
+  const s = queued;
+  queued = null;
+  if (s && performance.now() - askedAt < (whole ? LATE : FRESH)) ring(s);
+}
 
 /* ───────── Files ───────── */
 let manifest: Promise<AudioManifest> | null = null;
 const ready = new Map<string, Sound>(), pending = new Map<string, Promise<Sound>>();
 let readyBytes = 0;
 
-async function get(url: string): Promise<Response> {
-  const r = await fetch(url).catch(() => null);
+async function get(url: string, cache?: RequestCache): Promise<Response> {
+  const r = await fetch(url, cache && { cache }).catch(() => null);
   if (!r?.ok) throw new SoundError(MISSING);
   return r;
 }
@@ -144,6 +189,25 @@ const open = async (bytes: ArrayBuffer, rate: number): Promise<Sound> => {
   const b = await new OfflineAudioContext(1, 1, rate).decodeAudioData(bytes).catch(() => { throw new SoundError(DAMAGED); });
   return wav(b.getChannelData(0), b.sampleRate);
 };
+/** Removes a damaged file from the offline store. Another version's store may hold a good copy, so only the same bytes go. */
+async function discard(url: string, bad: ArrayBuffer) {
+  if (typeof caches === "undefined") return;
+  const x = new Uint8Array(bad);
+  for (const name of await caches.keys()) {
+    if (!name.startsWith("mimi-")) continue;
+    const cache = await caches.open(name), hit = await cache.match(url);
+    const y = hit && new Uint8Array(await hit.arrayBuffer());
+    if (y && y.length === x.length && y.every((v, i) => v === x[i])) await cache.delete(url);
+  }
+}
+/** A file that cannot be opened is thrown away and fetched once more. The service worker checks what arrives against its list. */
+async function clip(url: string): Promise<Sound> {
+  const bytes = await (await get(url)).arrayBuffer();
+  // Opening empties the buffer, so it gets a copy. The second try is for a phone that was only short of memory: offline, a good file would be lost.
+  for (let n = 0; n < 2; n++) try { return await open(bytes.slice(0), CLIP_RATE); } catch { /* damaged */ }
+  await discard(url, bytes).catch(() => {});
+  return open(await (await get(url, "reload")).arrayBuffer(), CLIP_RATE);
+}
 
 function remember(id: string, s: Sound) {
   ready.set(id, s); readyBytes += s.bytes;
@@ -161,7 +225,7 @@ function load(id: string): Promise<Sound> {
     job = within((async () => {
       const item = (await readManifest()).items[id];
       if (!item) throw new SoundError(MISSING);
-      return open(await (await get(baseUrl(item.file))).arrayBuffer(), CLIP_RATE);
+      return clip(baseUrl(item.file));
     })(), LOAD_MS, MISSING).then((s) => { remember(id, s); return s; }).finally(() => pending.delete(id));
     pending.set(id, job);
   }
@@ -180,18 +244,21 @@ const fail = (run: Run, id: string, error: string): Result => {
 function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED): Promise<Result> {
   return new Promise((done) => {
     const { el } = speech!;
-    let last = 0, stuck = 0, wait: ReturnType<typeof setTimeout> | undefined, over = false;
+    let last = 0, stuck = 0, waiting = true, over = false;
     const drop = () => {
       if (over) return;
-      over = true; clearInterval(timer); clearTimeout(wait); el.onended = el.onerror = null;
-      if (!el.ended) el.pause();
+      over = true; clearInterval(timer); el.onended = el.onerror = null;
+      const whole = el.ended;
+      if (!whole) el.pause();
       run.silence = run.again = () => {}; run.sounding = null;
+      if (next === go) next = null;
+      if (!waiting) spoken(whole);
     };
     const end = (r: Result) => { drop(); done(r); };
     const load = (at: number) => { el.src = s.url; el.defaultPlaybackRate = el.playbackRate = rate; if (at) el.currentTime = at; };
-    const go = () => { wait = undefined; if (document.visibilityState !== "hidden") quietly(el); };
+    const go = () => { waiting = false; speaking = true; if (document.visibilityState !== "hidden") quietly(el); };
     const timer = setInterval(() => {
-      if (wait !== undefined) return;
+      if (waiting) return;
       if (el.ended) return end("ended"); // the event was lost
       if (el.currentTime !== last || document.visibilityState === "hidden") { last = el.currentTime; stuck = 0; return; }
       stuck++;
@@ -200,11 +267,10 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED): 
       else if (stuck === STUCK * 2) { load(last); go(); }
       else if (stuck >= GIVE_UP) { dead = true; end(fail(run, id, PAUSED)); }
     }, POLL_MS);
-    run.sounding = s; run.silence = drop; run.again = () => { stuck = 0; if (wait === undefined && el.paused && !el.ended) go(); };
+    run.sounding = s; run.silence = drop; run.again = () => { stuck = 0; if (!waiting && el.paused && !el.ended) go(); };
     el.onended = () => end("ended"); el.onerror = () => end(fail(run, id, broken));
     load(0);
-    const hold = quiet - performance.now();
-    if (hold > 0) wait = setTimeout(go, hold); else go();
+    if (ringing !== null) next = go; else go();
   });
 }
 
@@ -228,7 +294,7 @@ async function settle(run: Run, work: Promise<Result>): Promise<Result> {
 }
 
 export const audio: AudioEngine = {
-  async unlock() { wake(); },
+  async unlock() { byHand = true; queueMicrotask(() => { byHand = false; }); wake(); },
 
   play(id, opts) {
     const run = begin();
@@ -272,8 +338,8 @@ export const audio: AudioEngine = {
       if (!s) struck.set(key, (s = wav(strike(EFFECTS[name](n)), FULL_RATE, 0.01)));
       wake();
       if (!chime!.open) return;
-      chime!.el.src = s.url; quietly(chime!.el);
-      quiet = performance.now() + s.seconds * 1000;
+      askedAt = performance.now();
+      if (speaking || ringing !== null) queued = s; else ring(s);
     } catch { /* left out */ }
   },
 

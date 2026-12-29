@@ -16,12 +16,17 @@ describe("the choices for a meaning", () => {
     }
   });
   it("never offer a second right answer", () => {
-    for (const [a, b] of [["ある", "いる"], ["大変", "難しい"], ["丈夫", "強い"], ["小さい", "少し"], ["食堂", "レストラン"]]) expect(clash(entry(a!), entry(b!)), `${a} ${b}`).toBe(true);
+    for (const [a, b] of [["ある", "いる"], ["大変", "難しい"], ["丈夫", "強い"], ["小さい", "少し"], ["食堂", "レストラン"], ["勉強", "練習"], ["かばん", "荷物"], ["映画", "アニメ"], ["行く", "出かける"]]) expect(clash(entry(a!), entry(b!)), `${a} ${b}`).toBe(true);
     for (const [a, b] of [["土曜日", "日曜日"], ["右", "左"], ["行く", "来る"], ["電車", "車"]]) expect(clash(entry(a!), entry(b!)), `${a} ${b}`).toBe(false);
   });
-  it("are of the same kind as the word", () => {
-    const kinds = ["土曜日", "日曜日", "毎朝", "今晩", "昨日", "毎日", "昼ご飯"], same = seeds.flatMap((s) => meaningOptions(course, entry("土曜日"), s)).filter((e) => kinds.includes(e.written)).length;
-    expect(same / (seeds.length * OPTIONS)).toBeGreaterThan(0.85);
+  it.each([
+    ["昼ご飯", "魚 カレー コーヒー"], ["土曜日", "日曜日 毎朝 今晩 昨日 毎日"], ["兄", "友達 お巡りさん 子供 奥さん"], ["一緒", "少し 大丈夫 近く まっすぐ"], ["駅", "家 レストラン 交番 デパート トイレ 食堂 部屋"], ["行く", "泳ぐ 走る 来る 曲がる"], ["練習", "仕事 予約 電話 結婚"], ["ある", "分かる 始まる 終わる 待つ"],
+  ])("%s only stands beside words of its kind", (w, kind) => {
+    for (const s of seeds) for (const o of meaningOptions(course, entry(w), s)) expect([w, ...kind.split(" ")]).toContain(o.written);
+  });
+  it("every word has a kind that can fill the choices: no adjective beside a verb or a noun", () => {
+    const form = (e: Course["entries"][number]) => (/^.-adjective(, noun)?$/.test(e.pos) && e.written !== "大丈夫" ? "adjective" : /verb$/.test(e.pos) && !/する|ad/.test(e.pos) ? "verb" : "other");
+    for (const e of course.entries) for (const s of seeds) expect(new Set(meaningOptions(course, e, s).map(form)).size, e.written).toBe(1);
   });
   it("stay the same for one showing, and the right one has no favourite place", () => {
     const e = entry("海"), ids = (s: string) => meaningOptions(course, e, s).map((x) => x.id);

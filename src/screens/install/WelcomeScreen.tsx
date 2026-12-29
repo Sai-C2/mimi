@@ -54,7 +54,7 @@ function Download({ app, head, next }: { app: App; head: Head; next(): void }) {
         {!ready && o.status !== "error" && o.status !== "unsupported" && (stalled || o.error) && <div class="note" role="status">{o.error && <p class="small">{o.error}</p>}{stalled && <p class="small">Nothing has arrived for 30 seconds. Check your connection, then try again. What has already arrived is kept.</p>}</div>}
         {o.status !== "unsupported" && <p class="small muted num" aria-live="off">{o.total ? `${o.done} of ${o.total} files` : "Counting files"}{o.bytesTotal ? ` · ${mb(o.bytesDone)} of ${mb(o.bytesTotal)} MB` : ""}</p>}
       </section>
-      <p class="small muted measure">All the audio is stored on this iPhone. After this you can study without a connection. Keep Mimi open and use Wi-Fi if you can.</p>
+      <p class="small muted measure">All the audio is stored on this iPhone. When you see “Ready for offline use”, you can study without a connection. Until then, keep Mimi open and use Wi-Fi if you can.</p>
     </Screen>
   );
 }

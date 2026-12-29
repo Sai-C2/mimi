@@ -166,9 +166,12 @@ export const CHINESE: Record<string, Zh> = {
   w099: { simp: "结婚", trad: "結婚", relation: "same", note: "Same word, different grammar. 結婚している means already married, not in the middle of a wedding." },
 };
 
-/** Unihan gives one Cantonese reading per character. Where that is not the reading used in this word, show none. */
+/** Unihan gives one Cantonese reading per character. Where that is not the reading used in this word, or Chinese has no such word, show none. */
 export const NO_CANTONESE: Record<string, string> = {
   w058: "Unihan gives only koeng4 for 強. That is not the reading used in 勉強, so none is shown.",
+  w021: "交番 is not a word in modern Chinese. A reading put together from Unihan would be made up, so none is shown.",
+  w042: "仕事 is not a word in modern Chinese. A reading put together from Unihan would be made up, so none is shown.",
+  w081: "本当 is not a word in everyday Chinese. A reading put together from Unihan would be made up, so none is shown.",
 };
 
 /** Second everyday readings of the same kanji that JMdict keeps under another number. Typed answers accept them. */

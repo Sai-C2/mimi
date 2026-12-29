@@ -3,7 +3,7 @@ import { heardWords } from "./measures.ts";
 
 /** One line of a session's result, ready to print. */
 export type TallyRow = { name: string; value: string; note?: string };
-const KIND: Record<CardType, { name: string; did: string }> = { ear: { name: "Listening reviews", did: "understood" }, eye: { name: "Reading reviews", did: "typed right" }, say: { name: "Speaking reviews", did: "said" } };
+const KIND: Record<CardType, { name: string; did: string }> = { ear: { name: "Listening reviews", did: "understood" }, eye: { name: "Reading reviews", did: "typed right" }, /** Said aloud, but what Mimi marks is the typed word. */ say: { name: "Words for a sentence", did: "recalled" } };
 
 /**
  * The cards of one session, for its summary and for Today afterwards. Listening, reading and speaking stay apart.

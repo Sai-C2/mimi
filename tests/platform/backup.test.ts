@@ -112,7 +112,7 @@ describe("shareBackup", () => {
   it("shares one file and nothing else", async () => {
     const share = vi.fn(async (_d?: unknown) => {}), b = await made();
     nav(share);
-    expect((await shareBackup(b)).ok).toBe(true);
+    expect(await shareBackup(b)).toEqual({ ok: true, message: expect.stringMatching(/handed over.*check/) });
     const data = share.mock.calls[0][0] as { files: File[] };
     expect(Object.keys(data)).toEqual(["files"]);
     expect(data.files[0].name).toBe("mimi-backup-2026-12-22-1030.json");
@@ -131,7 +131,7 @@ describe("shareBackup", () => {
   it("downloads where files cannot be shared", async () => {
     const a = page(), b = await made(), share = vi.fn(async () => {});
     nav(share, false);
-    expect((await shareBackup(b)).ok).toBe(true);
+    expect(await shareBackup(b)).toEqual({ ok: true, message: expect.stringMatching(/has started.*check/) });
     expect(share).not.toHaveBeenCalled();
     expect(a.click).toHaveBeenCalledOnce();
     expect(a.download).toBe(backupName(b));

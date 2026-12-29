@@ -156,3 +156,10 @@ mark.gap { background: var(--pine-tint); color: var(--pine); font-weight: 700; b
 /* Keys have a fixed size, so their letters stop growing where they would no longer fit. The suggestions above them keep growing. */
 .key > span { font-size: min(1.24rem, 25px); } .key.space > span { font-size: min(var(--f-small), 17px); } .keys .btn, .kb .keys .btn { font-size: min(1.0625rem, 19px); } .key.phone, .keys .btn { flex-shrink: 0; }
 @media (max-width: 350px) { .keys .btn, .kb .keys .btn { font-size: min(0.94rem, 15px); } }
+/* A fieldset only to switch its buttons off together: the model stays silent while the learner records. */
+fieldset.side, fieldset.contents { border: 0; padding: 0; margin: 0; min-width: 0; } fieldset:disabled :is(.play, .chip) { opacity: 0.4; cursor: default; } fieldset:disabled .play-label { opacity: 0.6; }
+/* Still too little room above the keyboard: the figure goes, and the words that only repeat the task stop growing. */
+.tight .talk .buddy, .tight .say-it .play-label { display: none; } .tight .bubble { margin: 0; padding: 4px 12px; } .tight .talk { min-height: 0; } .tight .lead { font-size: min(var(--f-lead), 24px); line-height: 1.2; }
+.tight .screen-body { gap: var(--s2); padding-top: 0; } .tight .field { min-height: 48px; padding-block: 4px; font-size: min(var(--f-h2), 30px); } .tight textarea.field { font-size: min(var(--f-lead), 26px); line-height: 1.5; } .tight .cant { min-height: 44px; padding-block: 4px; }
+/* With the phone's keyboard, "I can't tell" comes before the switch to Mimi's. */
+.kb.by-ear:not(.own):has(.cant) .kana-form { display: contents; } .kb.by-ear:not(.own):has(.cant) .use-own { order: 1; }

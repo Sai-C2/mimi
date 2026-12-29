@@ -31,6 +31,8 @@ A complaint that can come back is a **blocker**.
 | 29 Dec | "Make it sound natural please" | Real people or natural voices, with the right words, accents and questions that rise |
 | 29 Dec | "its gonna cost hella money, so is there free methods" | Nothing that costs money, now or when the course grows to N1 |
 | 29 Dec | "why do the voices sound like they were recorded underwater" | No dull clips: energy above 8 kHz in every sentence |
+| 29 Dec | picked "Woman B" from four samples | Every woman's sentence has that voice. Li, Sato and the women keep one voice each |
+| 29 Dec | "speed the process up" | Audits run side by side, and a second round looks at what changed and at the old findings first |
 
 The owner also asked, more than once, whether the app needs updating and how. Updating must be plain, and must never lose answers: they are in the middle of the day 0 word check.
 

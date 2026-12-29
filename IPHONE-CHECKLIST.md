@@ -2,6 +2,8 @@
 
 For the owner, on the iPhone you will study on. It takes **two days**, because Mimi opens one session a day: about 80 minutes, then 60. These are your real sessions 1 and 2. Tick only what you saw or heard yourself. If a row fails, write down what happened.
 
+**Never delete the Mimi icon outside row 17.** Your answers are only on this phone and go with it. A backup file in the Files app is the only copy.
+
 **"Works on iPhone" may only be written after the owner has run this list.** Nobody has run it yet.
 
 First: iPhone Settings, Display & Brightness, Auto-Lock, **5 minutes**. iPhone model: ________ iOS: ________ Date: ________
@@ -28,7 +30,7 @@ First: iPhone Settings, Display & Brightness, Auto-Lock, **5 minutes**. iPhone m
 | 14 | Block the microphone in iPhone Settings (Apps, Safari, Microphone). Force-close and open Mimi. Tap Record. Allow it again later. | "The microphone is blocked." You can still go on. | ☐ |
 | 15 | In the dictation, choose a kanji suggestion once. Then tap the small keyboard key and type one sentence with the iPhone's keyboard. Go back with "Use Mimi's keyboard". | The kanji goes in and counts as its sounds. With the iPhone's keyboard, the field and "Check" stay above it. | ☐ |
 | 16 | **Recovery, part 1.** Finish the session. Settings, Save a backup file, Save to Files. Look in the Files app. | A file named `mimi-backup-` and the date. | ☐ |
-| 17 | **Recovery, part 2. Only after row 16.** Take screenshots of Today and Progress. Delete the Mimi icon. Install again. Settings, Restore from a backup, pick the file, Continue, Replace my progress. | Same numbers as in your screenshots. | ☐ |
+| 17 | **Recovery, part 2. Deleting the app deletes all your answers.** Do this only with a second, throw-away installation, or after you have checked your backup: Settings, Restore from a backup, pick the file, compare the numbers with "Here now", close the sheet. Then take screenshots of Today and Progress. Delete the Mimi icon. Install again. Settings, Restore from a backup, pick the file, Continue, Replace my progress. | Same numbers as in your screenshots. | ☐ |
 | 18 | **Interrupted update.** Ask for the test update described in the README. Open Mimi on Wi-Fi. After 3 seconds: airplane mode on, Wi-Fi off, force-close. Open it. | Old App version in Settings. Progress is there. Sounds play. | ☐ |
 | 19 | Go online and wait in Settings for "A new version is downloaded and checked". Force-close and open. | New App version. Progress is there. | ☐ |
 | 20 | Set iPhone text to large. Look at Today, Progress and Settings. | Nothing is cut off. | ☐ |
@@ -37,7 +39,7 @@ Rows with a **bold name** are the iPhone rows of section 8 of the spec (4, 6, 7,
 
 ## On the back: sounds to listen to first
 
-No person has listened to all 839 clips. Listen with headphones, on a computer, before day 0. This prints the file for an id: `node -p "require('./public/audio-manifest.json').items['check/hello'].file"`. The files are in `public/`.
+No person has listened to all the clips. Listen with headphones, on a computer, before day 0. This prints the file for an id: `node -p "require('./public/audio-manifest.json').items['check/hello'].file"`. The files are in `public/`.
 
 | Ids | Ask yourself | OK |
 |---|---|:-:|

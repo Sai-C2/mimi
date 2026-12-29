@@ -159,6 +159,30 @@ export function bandLevel(x: Float32Array, rate: number, from: number, to: numbe
   }
   return 10 * Math.log10(sum + 1e-14);
 }
+/** How much of the energy lies between two frequencies, in dB below the whole, over the parts that sound. Real windows go into one FFT, so it takes a millisecond. */
+export function bandShare(x: Float32Array, rate: number, lo: number, hi: number, win = 1024): number {
+  const re = new Float64Array(win), im = new Float64Array(win), power = new Float64Array(win / 2), frames: number[] = [];
+  for (let at = 0; at + win <= x.length; at += win / 2) { let e = 0; for (let i = 0; i < win; i++) e += x[at + i]! ** 2; frames.push(e); }
+  const top = Math.max(...frames) * 1e-4;
+  frames.forEach((e, n) => {
+    if (e < top || !e) return;
+    for (let i = 0, j = 0; i < win; i++) {
+      re[j] = x[n * (win / 2) + i]! * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / win)); im[j] = 0;
+      let bit = win >> 1; while (j & bit) { j ^= bit; bit >>= 1; } j |= bit;
+    }
+    for (let len = 2; len <= win; len *= 2) for (let k = 0; k < len / 2; k++) {
+      const c = Math.cos((2 * Math.PI * k) / len), d = -Math.sin((2 * Math.PI * k) / len);
+      for (let a = k; a < win; a += len) {
+        const b = a + len / 2, r = re[b]! * c - im[b]! * d, i = re[b]! * d + im[b]! * c;
+        re[b] = re[a]! - r; im[b] = im[a]! - i; re[a]! += r; im[a]! += i;
+      }
+    }
+    for (let i = 0; i < win / 2; i++) power[i]! += re[i]! ** 2 + im[i]! ** 2;
+  });
+  let all = 0, band = 0;
+  power.forEach((v, i) => { const hz = (i * rate) / win; all += v; if (hz >= lo && hz < hi) band += v; });
+  return 10 * Math.log10(band / all + 1e-12);
+}
 /**
  * Cuts to the sound with fixed margins and short fades, so clips start promptly and never click.
  * `from` and `to` are the engine's own start and end of speech in seconds. Hum before the first and clicks after the last are artefacts and are dropped.

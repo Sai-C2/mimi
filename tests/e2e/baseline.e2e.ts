@@ -1,4 +1,5 @@
 /** First launch from the Home Screen: download, sound check, then the baseline with interruptions. */
+import { optionOrder } from "../../src/lib/options.ts";
 import type { Course, Entry } from "../../src/types.ts";
 import { accessible, close, disk, equal, failure, focusOrder, noAnswer, noKanji, ok, rig, seed } from "./harness.ts";
 import { assessment as row, pickMeaning, skipAhead, verdict } from "./learner.ts";
@@ -36,8 +37,11 @@ export default async function baseline() {
     await cant.waitFor(); await noAnswer(p, "word check", [meaning(words[0])]); await accessible(p, "word check"); await r.shot("word-type");
     await field.pressSequentially("ka"); equal(await field.inputValue(), "か", "Romaji becomes kana in the test"); await p.getByRole("button", { name: "Check" }).click();
     await p.getByText("That's not quite what was said.").waitFor(); await noKanji(p, "word check after typing"); ok(!(await p.locator("body").innerText()).includes(sound(words[0]!)), "The right sounds are not shown"); equal(await tones(), ["", "", "", ""], "Nothing points to the meaning"); await accessible(p, "word check meaning"); await r.shot("word-meanings");
+    // Closed before the meaning: the word comes back at its meaning, with what was typed.
+    equal([(await row(r, "base-audio")).typed, (await row(r, "base-audio")).results], [{ [words[0]!]: "か" }, {}], "What was typed is stored before its verdict");
+    p = await r.reopen(); await p.getByRole("button", { name: /^(Start|Resume)/ }).first().click(); await p.getByRole("button", { name: "Start", exact: true }).click(); await p.getByText("That's not quite what was said.").waitFor(); equal(await p.getByRole("textbox").count(), 0, "The word is not typed again");
     await p.getByRole("button", { name: "I don't know" }).click();
-    await p.getByRole("heading", { name: "No problem." }).waitFor(); equal(await tones(), ["dim", "dim", "dim", "dim"], "Not knowing does not show the answer"); equal(Object.keys((await row(r, "base-audio")).results), [words[0]], "The answer is stored at once");
+    await p.getByRole("heading", { name: "No problem." }).waitFor(); await p.getByText("This counts as a miss.").waitFor(); equal(await tones(), ["dim", "dim", "dim", "dim"], "Not knowing does not show the answer"); equal(Object.keys((await row(r, "base-audio")).results), [words[0]], "The answer is stored at once");
     await p.getByRole("button", { name: "Next word" }).click(); await p.getByText(`2 of ${words.length}`).waitFor(); await noAnswer(p, "word check after a miss", [meaning(words[0]), meaning(words[1])]);
     await cant.waitFor(); await field.fill(`${sound(words[1])}ん`); await p.keyboard.press("Enter");
     await pickMeaning(p, word(words[1]!)); equal(await verdict(p), true, "The right meaning is marked as right"); equal((await tones()).sort(), ["dim", "dim", "dim", "right"], "The chosen meaning is marked"); await p.waitForTimeout(400); await accessible(p, "word check, right"); await r.shot("word-right");
@@ -93,7 +97,7 @@ export default async function baseline() {
     await p.getByRole("button", { name: "Go to the questions", disabled: false }).click({ timeout: 60_000 });
     for (const [i, q] of course.tests.a.questions.entries()) {
       await p.getByRole("heading", { name: q.q }).waitFor(); if (!i) { await noKanji(p, "unseen questions"); await accessible(p, "unseen questions"); await r.shot("dialogue-question"); }
-      await p.locator(".choice").nth(i < 7 ? q.answer : (q.answer + 1) % q.options.length).click();
+      await p.locator(".choice").nth(optionOrder(`ta/${i}`, q.options.length).indexOf(i < 7 ? q.answer : (q.answer + 1) % q.options.length)).click();
       await p.locator(".choice[data-tone]").first().waitFor();
       equal(await p.locator(".choice").evaluateAll((x) => x.map((e) => (e as HTMLElement).dataset.tone).sort().join()), i < 7 ? "dim,dim,right" : "dim,dim,wrong", "The chosen answer is marked, and the right one is not pointed out"); if (i === 6 || i === 7) await r.shot(`dialogue-${i === 6 ? "right" : "wrong"}`);
       await p.getByRole("button", { name: i === 9 ? "Go on to the lines" : "Next question" }).click();

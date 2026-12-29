@@ -72,7 +72,7 @@ export type BlockName = "reviews" | "new" | "dialogue" | "practice" | "finish";
 export type Session = {
   id: string; date: Day; startedAt: string; endedAt: string; n: number; dialogueId: string; dialogueDay: "A" | "B";
   blocks: { name: BlockName; seconds: number }[]; completed: boolean; dialogueCompleted: boolean;
-  questions?: { correct: number; total: number }; newIntroduced: number; newLimit: number; newPausedReason?: string;
+  questions?: { correct: number; total: number }; /** Day B. Sessions from before 29 December 2026 have none. */ gaps?: { correct: number; total: number }; newIntroduced: number; newLimit: number; newPausedReason?: string;
 };
 
 export type PracticeKind = "pairs" | "dictation" | "shadowing";
@@ -100,6 +100,7 @@ export type ActiveSession = {
   misses: string[]; reaskPos: number;
   /** Card graded with advance=false and still on screen. `next` clears it. After a reload, send `next` for it. */ pending?: string | null;
   /** First answers to the Day A questions, kept by the reducer. */ score?: { correct: number; total: number };
+  /** The same for the Day B gaps. */ gapScore?: { correct: number; total: number };
   ended: null | "complete" | "incomplete";
 };
 export type SessionEvent =

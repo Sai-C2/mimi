@@ -18,6 +18,7 @@ export function RestoreSheet({ app, preview, onClose, sure: start = false }: { a
   return (
     <Sheet title={sure ? "Replace your progress?" : "Restore this backup?"} onClose={() => !busy && onClose()}>
       <p class="muted">The file is complete. It was saved on <span class="nb">{stamp(s.exportedAt)}</span>.</p>
+      {!sure && <p class="small muted">Only checking the file? Close this sheet. Nothing here changes.</p>}
       {!sure && <table class="tbl"><caption class="vh">Backup file compared with this iPhone</caption>
         <thead><tr><th scope="col"><span class="vh">Data</span></th><th scope="col">In the file</th><th scope="col">Here now</th></tr></thead>
         <tbody>{rows.map(([l, a, b]) => <tr key={l}><th scope="row">{l}</th><td>{a}</td><td class="muted">{b}</td></tr>)}</tbody>

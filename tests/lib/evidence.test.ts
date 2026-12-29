@@ -51,6 +51,16 @@ describe("minimal pairs", () => {
     }
     expect(testPlan(course, 3)).toEqual(testPlan(course, 3));
   });
+  it("plays every recording once before any comes back, and gives another seed another order", () => {
+    for (let seed = 0; seed < 50; seed += 1) {
+      const heard = testPlan(course, seed).map((x) => x.replace(/\/\d+$/, ""));
+      expect(new Set(heard.slice(0, 80)).size).toBe(80);
+      expect(Math.min(...heard.slice(0, 80).map((x, i) => heard.indexOf(x, i + 1) - i))).toBeGreaterThanOrEqual(65);
+      expect(heard.slice(80)).not.toEqual(heard.slice(0, 80));
+    }
+    const [a, b] = [testPlan(course, "x.base-pairs"), testPlan(course, "x.final-pairs")];
+    expect(a).not.toEqual(b); expect([...a].sort()).toEqual([...b].sort());
+  });
 });
 
 const learner: Learner = { seconds: () => 8, grade: (c) => (c.introducedDay === null ? "again" : "good") };

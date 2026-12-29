@@ -125,7 +125,7 @@ export async function shareBackup(b: Backup): Promise<{ ok: boolean; message: st
   // Files only: with a title or text, iOS saves a second text file next to the backup.
   const data = { files: [file] };
   if (navigator.canShare?.(data)) {
-    try { await navigator.share(data); return { ok: true, message: "Backup handed over. Check that the file is where you saved it." }; }
+    try { await navigator.share(data); return { ok: true, message: "The backup file was handed over. Mimi cannot see where it went, so check that it is in the Files app." }; }
     catch (e) {
       if (e instanceof Error && e.name === "AbortError") return { ok: false, message: "The backup was not saved because the share sheet was closed." };
       console.error("Sharing the backup failed", e);
@@ -138,6 +138,6 @@ export async function shareBackup(b: Backup): Promise<{ ok: boolean; message: st
     a.href = url; a.download = file.name; a.hidden = true;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    return { ok: true, message: `Backup downloaded as ${file.name}.` };
+    return { ok: true, message: `The download of ${file.name} has started. Mimi cannot see if it finished, so check that the file is in your downloads.` };
   } catch { return { ok: false, message: "The backup could not be saved. Your progress is still on this iPhone." }; }
 }

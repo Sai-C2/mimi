@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkDictation, checkReading } from "../../src/lib/answer.ts";
-import { finalKana, hasKanji, liveKana, morae, toHiragana } from "../../src/lib/kana.ts";
+import { checkDictation, checkHeard, checkReading, slips } from "../../src/lib/answer.ts";
+import { finalKana, hasKanji, liveKana, LONG, morae, toHiragana } from "../../src/lib/kana.ts";
 
 const typeKeys = (keys: string) => [...keys].reduce((v, k) => liveKana(v + k), "");
 const show = (r: { marks: { mora: string; kind: string }[] }) => r.marks.map((m) => (m.kind === "ok" ? m.mora : `[${m.kind} ${m.mora}]`)).join("");
@@ -17,6 +17,10 @@ describe("kana", () => {
   });
   it("keeps unfinished romaji while typing", () => {
     expect(["k", "ky", "n", "ny", "よn", "sh"].map(liveKana)).toEqual(["k", "ky", "n", "ny", "よn", "sh"]);
+  });
+  it("keeps a typed length mark apart from ー, typed in one go, key by key, decomposed or as a capital", () => {
+    for (const t of ["daijōbu", "daijôbu", "DAIJŌBU", "daijo\u0304bu", "daijo\u0302bu"]) { expect(finalKana(t), t).toBe(`だいじょ${LONG}ぶ`); expect(finalKana(typeKeys(t)), t).toBe(`だいじょ${LONG}ぶ`); }
+    expect(finalKana("ko-hi-")).not.toContain(LONG); expect(finalKana("ｺｰﾋｰ")).toBe("コーヒー"); expect(finalKana(typeKeys("ｺｰﾋｰ"))).toBe("コーヒー");
   });
   it("splits morae and folds katakana", () => {
     expect(morae("しゅっちょう")).toEqual(["しゅ", "っ", "ちょ", "う"]);
@@ -62,6 +66,14 @@ describe("checkReading", () => {
     expect(show(r)).toBe(marks);
     expect(r.message).toBe(message);
   });
+  it.each([["daijōbu", "だいじょうぶ"], ["Ōkii", "おおきい"], ["chīsai", "ちいさい"], ["chîsai", "ちいさい"], ["benkyō", "べんきょう"], ["kōhī", "コーヒー"], ["ēga", "えいが"], ["onēsan", "おねえさん"], ["kūki", "くうき"], ["okāsan", "おかあさん"], ["yūbin", "ゆうびん"]])("%s is %s, however the long vowel is written", (typed, reading) => {
+    expect(checkReading(typed, [reading])).toMatchObject({ correct: true, message: "Right." });
+    expect(checkHeard(typed, reading)).toMatchObject({ correct: true, message: "Right." });
+  });
+  it("a length mark on a short vowel, or none on a long one, is wrong", () => {
+    for (const [typed, reading] of [["yōyaku", "よやく"], ["daijobu", "だいじょうぶ"], ["ōbasan", "おばさん"], ["obāsan", "おばさん"], ["obasan", "おばあさん"], ["kūki", "こうき"]]) { expect(checkReading(typed!, [reading!]).correct, typed).toBe(false); expect(checkHeard(typed!, reading!).correct, typed).toBe(false); }
+    expect(checkReading("yōyaku", ["よやく"]).message).toBe("There is an extra ー. The vowel is short here.");
+  });
   it("handles nothing and kanji", () => {
     expect(checkReading("", ["よやく"])).toMatchObject({ correct: false, message: "Nothing was typed." });
     expect(checkReading("予約", ["よやく"])).toMatchObject({ correct: false, message: "Type the reading in kana, not kanji." });
@@ -93,5 +105,25 @@ describe("checkDictation", () => {
     expect(checkDictation("こおひいを のみます", "コーヒーを のみます。").correct).toBe(true);
     expect(checkDictation("こひを のみます", "コーヒーを のみます。")).toMatchObject({ correct: false, message: "This sentence has a long お, written ー. One more sound is different." });
     expect(checkDictation("", s)).toMatchObject({ correct: false, right: 0, message: "Nothing was typed." });
+  });
+  it("a vowel is only long inside a word", () => {
+    expect(checkDictation("ともだちとおみえいきます", s).correct).toBe(false);
+    const game = "あにと ゲームを して いるよ。";
+    for (const t of ["あにとげーむおしてーるよ", "anitogēmuoshitēruyo", "あにとげーむおしてえるよ"]) expect(checkDictation(t, game).correct, t).toBe(false);
+    for (const t of ["あにとげーむおしているよ", "anitogēmuoshiteiruyo", "あにとげえむをしているよ"]) expect(checkDictation(t, game).correct, t).toBe(true);
+    const lost = checkDictation("ともだちとみへいきます", s);
+    expect(lost.message).toBe("う is missing after と."); expect(slips(lost.marks)).toEqual(["other"]);
+  });
+  it("takes off a sound for each extra one, never below none", () => {
+    expect(checkDictation("ともだちとうみへいきますあああ", s)).toMatchObject({ correct: false, right: 9, total: 12 });
+    expect(checkDictation("うみ" + "か".repeat(9), "うみ。")).toMatchObject({ correct: false, right: 0, total: 2 });
+  });
+  it("hears ゆう for いう in a sentence, and not in its other forms", () => {
+    const say = "おかあさんに いうね。";
+    for (const t of ["おかあさんにゆうね", "okāsanniyūne", "おかあさんにゆーね", "おかあさんにいうね"]) expect(checkDictation(t, say).correct, t).toBe(true);
+    expect(checkDictation("おかあさんにゆね", say).correct).toBe(false);
+    expect(checkDictation("なんとゆうえきですか", "なんという えきですか。").correct).toBe(true);
+    expect(checkDictation("もういちどゆってください", "もう いちど いって ください。").correct).toBe(false);
+    expect(checkDictation("ゆえにいます", "いえに います。").correct).toBe(false);
   });
 });

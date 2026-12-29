@@ -121,7 +121,7 @@ speaking prompt: Tell someone you have a cat at home. [used as a prompt]
 meaning: police box
 example: 駅の前に交番があります。 | えきの まえに こうばんが あります。 | There is a police box in front of the station.
 speaking prompt: Giving directions to a lost visitor.
-chinese: 交番/交番 [] [gaau1 faan1] partial: Not a word in modern Chinese. It is a small neighbourhood police post, close to 派出所.
+chinese: 交番/交番 [] [] partial: Not a word in modern Chinese. It is a small neighbourhood police post, close to 派出所.
 
 ## w022 お巡りさん (おまわりさん) lesson 2 wago pos=noun
 meaning: police officer
@@ -186,7 +186,7 @@ speaking prompt: Say you bought a small bag. [used as a prompt]
 meaning: light (not heavy)
 example: このかばんはとても軽いです。 | この かばんは とても かるいです。 | This bag is very light.
 speaking prompt: Comparing bags in a shop.
-chinese: 轻/輕 [qīng] [hing1] same: Same idea for weight.
+chinese: 轻/輕 [qīng] [heng1] same: Same idea for weight.
 
 ## w034 かばん (かばん) lesson 3 wago pos=noun
 meaning: bag, briefcase
@@ -234,7 +234,7 @@ speaking prompt: Talking about your weekend.
 meaning: work, job
 example: 仕事は五時に終わります。 | しごとは ごじに おわります。 | Work ends at five.
 speaking prompt: A friend wants to meet. Say work ends at five. [used as a prompt]
-chinese: 仕事/仕事 [] [si6 si6] partial: Not a word in modern Chinese, which says 工作. Japanese 工作 means handicraft or construction work.
+chinese: 仕事/仕事 [] [] partial: Not a word in modern Chinese, which says 工作. Japanese 工作 means handicraft or construction work.
 
 ## w043 始まる (はじまる) lesson 4 wago pos=う-verb
 meaning: to begin, to start
@@ -458,7 +458,7 @@ speaking prompt: Ask a close friend whether this anime is interesting. [used as 
 meaning: truth, reality
 example: それは本当？ | それは ほんとう？ | Is that true?
 speaking prompt: A close friend tells you surprising news. Ask whether it is true. [used as a prompt]
-chinese: 本当/本當 [] [bun2 dong1] partial: Not a word in everyday Chinese. Japanese 本当 is truth, like 真的. Do not read it as 本应 (ought to).
+chinese: 本当/本當 [] [] partial: Not a word in everyday Chinese. Japanese 本当 is truth, like 真的. Do not read it as 本应 (ought to).
 
 ## w082 忙しい (いそがしい) lesson 6 wago pos=い-adjective
 meaning: busy

@@ -1,9 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { VOICES } from "../../content/source/voices.ts";
+import { SPEECH_VOICES } from "../../content/source/speech.ts";
 import { readingsMatch } from "../../tools/content/reading.ts";
 import { allAudioItems } from "../../tools/content/sentences.ts";
-import { bounds, clippedRuns, limit, loudness, pitchTrack, trim, truePeak, median } from "../../tools/voice/dsp.ts";
+import { bandShare, bounds, clippedRuns, limit, loudness, pitchTrack, trim, truePeak, median } from "../../tools/voice/dsp.ts";
 import { spokenText } from "../../tools/voice/overrides.ts";
 import type { Phrase } from "../../tools/voice/engine.ts";
 import { alignPair, makeJobs, pairNotation } from "../../tools/voice/plan.ts";
@@ -118,8 +119,16 @@ describe("measurements", () => {
 
 describe("the check fails on bad clips", () => {
   const item = { id: "line/d6/0", voiceKey: "s1", text: "見る？", kana: "みる？", speed: 1 };
-  const good: Facts = { ms: 900, leadMs: 50, tailMs: 120, insideMs: 60, lufs: -18, peak: -3, clipped: 0, f0: 200 };
+  const good: Facts = { ms: 900, leadMs: 50, tailMs: 120, insideMs: 60, lufs: -18, peak: -3, clipped: 0, f0: 200, high: -28 };
   it("passes a good one", () => expect(judge(item, good, [5])).toEqual([]));
+  it("refuses a dull sentence, but not a pair or an old recording", () => {
+    expect(judge({ ...item, voiceKey: "s1" }, { ...good, high: -47 }, [5])).toEqual(["dull: only -47 dB from 8 to 10 kHz"]);
+    expect(judge({ ...item, voiceKey: "f1" }, { ...good, high: -47 }, [5])).toEqual([]);
+  });
+  it("measures the share of a band", () => {
+    const tone = (hz: number, by: number) => Float32Array.from({ length: 24000 }, (_, i) => by * Math.sin((2 * Math.PI * hz * i) / 24000)), low = tone(500, 0.5), high = tone(9000, 0.005);
+    expect(bandShare(low.map((v, i) => v + high[i]!), 24000, 8000, 10000)).toBeCloseTo(-40, 0);
+  });
   it.each<[string, Partial<Facts>]>([
     ["late start", { leadMs: 300 }], ["long end", { tailMs: 900 }], ["long hole", { insideMs: 900 }], ["clipping", { clipped: 1 }],
     ["hot peak", { peak: -0.2 }], ["too quiet", { lufs: -25 }],
@@ -139,7 +148,7 @@ describe.runIf(existsSync(new URL("../../public/audio-manifest.json", import.met
     for (const i of items) {
       const got = m.items[i.id];
       expect(got.voice).toBe(i.voiceKey);
-      expect(readingsMatch(i.kana, got.reading), `${i.id} ${got.reading}`).toBe(true);
+      expect(i.voiceKey in SPEECH_VOICES || readingsMatch(i.kana, got.reading), `${i.id} ${got.reading}`).toBe(true);
       expect(got.file).toBe(`a/${got.sha256.slice(0, 16)}.mp3`);
     }
   });

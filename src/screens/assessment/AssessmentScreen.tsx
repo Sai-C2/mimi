@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { App } from "../../app/contract.ts";
+import type { App, NewTrial } from "../../app/contract.ts";
 import { audio } from "../../platform/audio.ts";
 import type { Assessment, AssessmentId, Dialogue } from "../../types.ts";
 import { Talk } from "../../ui/Buddy.tsx";
@@ -19,7 +19,7 @@ import "../../styles/screens.css";
 
 export type TestProps = {
   app: App; a: Assessment;
-  /** Writes the whole record. On false nothing was stored: the same item stays on screen and can be answered again. */ save(patch: Partial<Assessment>): Promise<boolean>;
+  /** Writes the whole record. On false nothing was stored: the same item stays on screen and can be answered again. */ save(patch: Partial<Assessment>, trial?: NewTrial): Promise<boolean>;
   finish(patch?: Partial<Assessment>): Promise<boolean>;
   leave(): void;
 };
@@ -28,7 +28,7 @@ export function AssessmentScreen({ app }: { app: App }) {
   // Always the stored record, so the screen can never run ahead of what is saved.
   const rec = app.progress.assessments.find((x) => x.id === app.assessmentId);
   useEffect(() => () => audio.stop(), []);
-  const save = (patch: Partial<Assessment>) => app.actions.saveAssessment({ ...rec!, ...patch });
+  const save = (patch: Partial<Assessment>, trial?: NewTrial) => app.actions.saveAssessment({ ...rec!, ...patch }, trial);
   const leave = () => { audio.stop(); app.actions.go("today"); };
   if (!rec) return <Screen footer={<Button onClick={leave}>Back to Today</Button>}><h1 class="h1">This test isn't open</h1></Screen>;
   const p: TestProps = { app, a: rec, save, finish: (patch) => save({ ...patch, finishedAt: new Date().toISOString() }), leave };
@@ -49,7 +49,7 @@ export function useItems({ a, save, finish }: TestProps) {
   now.current = { a, finish };
   return {
     key: held ?? open[0], done: a.order.length - open.length - (held !== null && held in a.results ? 1 : 0), over: held === null && !open.length,
-    keep: async (key: string, patch: Partial<Assessment>) => { hold(key); const ok = await save(patch); if (!ok) hold(null); return ok; },
+    keep: async (key: string, patch: Partial<Assessment>, trial?: NewTrial) => { hold(key); const ok = await save(patch, trial); if (!ok) hold(null); return ok; },
     /** `more`: another part follows, so the test does not end here. */
     next: async (more = false) => { const { a, finish } = now.current; if (!more && a.order.every((x) => x in a.results)) await finish(); hold(null); },
   };

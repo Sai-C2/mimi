@@ -64,13 +64,25 @@ export function trialPlan(trials: Trial[], course: Course, seed: number | string
   });
 }
 
-/** The day 0 and day 15 test: 32 trials per contrast in the held-out voice, both words of every pair equally often. */
+/** Repeats are mixed within blocks of this size, so two plays of one recording stay at least a round less a block apart. */
+const BLOCK = 16;
+/**
+ * The day 0 and day 15 test: 32 trials per contrast in the held-out voice, both words of every pair equally often.
+ * Every recording is played once before any is played again, and the second round keeps nearly the same order: with 80 recordings
+ * a repeat comes 65 trials later or more. Give the two tests different seeds, so day 15 is not the same list. The ids are the same for every seed.
+ */
 export function testPlan(course: Course, seed: number | string): string[] {
   const random = rng(seed);
-  const contrasts = [...new Set(course.pairs.map((p) => p.contrast))];
-  const items = contrasts.flatMap((contrast) => {
+  const rounds: string[][] = [];
+  for (const contrast of new Set(course.pairs.map((p) => p.contrast))) {
     const sides = course.pairs.filter((p) => p.contrast === contrast).flatMap((p) => [`${p.id}/a`, `${p.id}/b`]);
-    return Array.from({ length: TEST_TRIALS_PER_CONTRAST }, (_, i) => `${sides[i % sides.length]!}/${Math.floor(i / sides.length) + 1}`);
+    for (let i = 0; i < TEST_TRIALS_PER_CONTRAST; i += 1) (rounds[Math.floor(i / sides.length)] ??= []).push(sides[i % sides.length]!);
+  }
+  const order = shuffle([...new Set(rounds.flat())], random);
+  const items = rounds.flatMap((round, r) => {
+    const here = new Set(round), list = order.filter((x) => here.has(x));
+    const mixed = r === 0 ? list : Array.from({ length: Math.ceil(list.length / BLOCK) }, (_, b) => shuffle(list.slice(b * BLOCK, (b + 1) * BLOCK), random)).flat();
+    return mixed.map((x) => `${x}/${r + 1}`);
   });
-  return spread(shuffle(items, random), (id) => id.split("/")[0]!);
+  return spread(items, (id) => id.split("/")[0]!);
 }

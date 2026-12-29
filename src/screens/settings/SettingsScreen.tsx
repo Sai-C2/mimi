@@ -1,7 +1,8 @@
-import { useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
 import { diffDays, studyDay } from "../../lib/days.ts";
 import { audio } from "../../platform/audio.ts";
+import { checkForUpdate, type UpdateCheck } from "../../platform/offline.ts";
 import { feedback, setEffects } from "../../ui/feedback.ts";
 import { Icon } from "../../ui/icons.tsx";
 import { Button, Meter, Screen, Sheet, plural, useOnce } from "../../ui/ui.tsx";
@@ -46,21 +47,40 @@ function Backup({ app }: { app: App }) {
     <section class="sect" aria-labelledby="s-b">
       <h2 class="sect-h" id="s-b">Backup</h2>
       <div class="rows">
-        <div class="kv"><span>Last backup</span><span>{last ? <>{ago(days!)}<span class="small" style={{ display: "block" }}>{stamp(last)}</span></> : "Never"}</span></div>
+        <div class="kv"><span>Last backup file made</span><span>{last ? <>{ago(days!)}<span class="small" style={{ display: "block" }}>{stamp(last)}</span></> : "Never"}</span></div>
         <button type="button" class="act" onClick={() => once(async () => setMsg(await app.actions.exportBackup()))}><Icon name="share" /><span class="grow">Save a backup file</span><Icon name="chevron" /></button>
         <button type="button" class="act" disabled={reading} onClick={() => file.current?.click()}><Icon name="restore" /><span class="grow">{reading ? "Checking the file" : "Restore from a backup"}</span><Icon name="chevron" /></button>
       </div>
       <input ref={file} type="file" accept="application/json,.json" class="vh" tabIndex={-1} aria-hidden="true" onChange={(e) => void open(e.currentTarget.files?.[0])} />
       {msg && <p class={`note small ${msg.ok ? "good" : "warn"}`} role={msg.ok ? "status" : "alert"}>{msg.message}</p>}
-      <p class="small muted measure">Choose Save to Files or iCloud Drive in the share sheet. Mimi reminds you after 7 days.{app.progress.settings.persisted === false ? " iPhone did not promise to keep Mimi's data, so backups matter more." : ""}</p>
+      <p class="small muted measure">Choose Save to Files or iCloud Drive in the share sheet, then check in the Files app that the file is there. Mimi cannot see that. It reminds you after 7 days. To check a backup file, choose “Restore from a backup” and pick it. Nothing changes until you confirm.{app.progress.settings.persisted === false ? " iPhone did not promise to keep Mimi's data, so backups matter more." : ""}</p>
       {preview && <RestoreSheet app={app} preview={preview} onClose={(m) => { setPreview(null); if (m) setMsg(m); }} />}
     </section>
   );
 }
 
+const ANSWER: Record<UpdateCheck, string> = {
+  newest: "You have the newest version.",
+  ready: "A new version is ready. Close Mimi and open it again. Your progress stays.",
+  downloading: "A new version is downloading. You can keep studying.",
+  offline: "You are offline. Connect to the internet, then check again.",
+  failed: "Mimi could not check for updates. Check your connection, then try again.",
+};
+/** "Ready offline" says nothing about being up to date, so the two have a line each. */
+function Update({ ready }: { ready: boolean }) {
+  const [said, setSaid] = useState<UpdateCheck | "busy" | null>(null), once = useOnce();
+  const now = ready ? "ready" : said;
+  return (
+    <>
+      <div class="rows"><button type="button" class="act" aria-disabled={said === "busy"} onClick={() => once(async () => { setSaid("busy"); setSaid(await checkForUpdate()); })}><Icon name="replay" /><span class="grow">{said === "busy" ? "Checking" : "Check for updates"}</span></button></div>
+      <div role="status">{now && now !== "busy" && <p class={`note small ${now === "ready" || now === "newest" ? "good" : ""}`}>{ANSWER[now]}</p>}</div>
+    </>
+  );
+}
+
 function Offline({ app }: { app: App }) {
   const o = app.offline, part = o.bytesTotal ? o.bytesDone / o.bytesTotal : o.total ? o.done / o.total : 0;
-  const text = { ready: "Ready", starting: "Checking", downloading: `${Math.floor(part * 100)}%`, error: "Stopped", unsupported: "Not available" }[o.status];
+  const text = { ready: "Ready offline", starting: "Checking", downloading: `${Math.floor(part * 100)}%`, error: "Stopped", unsupported: "Not available" }[o.status];
   return (
     <section class="sect" aria-labelledby="s-o">
       <h2 class="sect-h" id="s-o">Offline use</h2>
@@ -72,8 +92,8 @@ function Offline({ app }: { app: App }) {
       {o.status === "error" && <div class="note warn stack g2" role="alert"><p>{o.error ?? "The connection was lost during the download."}</p><p class="small muted">Files that already arrived are kept. Connect to Wi-Fi and try again.</p><div><Button variant="secondary" small icon="replay" onClick={app.actions.retryOffline}>Try again</Button></div></div>}
       {o.status === "unsupported" && <p class="note warn small" role="alert">This browser can't store the course. Open Mimi from its Home Screen icon.</p>}
       {(o.status === "downloading" || (o.status === "ready" && !o.updateReady)) && o.error && <p class="note small" role="status">{o.error}</p>}
-      {o.updateReady && <p class="note good small" role="status">A new version is downloaded and checked. Close Mimi completely and open it again to use it. Your progress stays.</p>}
-      {o.status === "ready" && <p class="small muted">You can study in airplane mode.</p>}
+      {o.status === "ready" && <p class="small muted">Everything is stored, so you can study in airplane mode.</p>}
+      {o.status !== "unsupported" && <Update ready={o.updateReady} />}
     </section>
   );
 }
@@ -139,13 +159,27 @@ function Recordings() {
     </section>
   );
 }
+/** Read inside the app: a plain link would leave a Home Screen app on a page without a way back. The file is stored for offline use like every other. */
+function Notices({ onClose }: { onClose(): void }) {
+  const [text, setText] = useState("Loading");
+  useEffect(() => {
+    fetch(new URL("notices.txt", document.baseURI)).then((r) => { if (!r.ok) throw new Error(`notices.txt: ${r.status}`); return r.text(); })
+      .then(setText, (e) => { console.error("The licence texts did not load", e); setText("The licence texts did not load. Close this and try again."); });
+  }, []);
+  return <Sheet title="Licence texts" onClose={onClose}><p class="small" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{text}</p></Sheet>;
+}
+/** A web address inside a credit becomes a link that shows the file's name. */
+const Use = ({ text, name }: { text: string; name: string }) => <>{text.split(/(https:\/\/\S+)/).map((t, i) => (i % 2 ? <a key={i} class="link" href={t} target="_blank" rel="noopener noreferrer" aria-label={`${name}, list of files`}>{t.split("/").at(-1)}</a> : t))}</>;
 function Credits({ app }: { app: App }) {
+  const [texts, setTexts] = useState(false);
   const voice = app.course.credits.filter((c) => /voicevox/i.test(c.name)), rest = app.course.credits.filter((c) => !/voicevox/i.test(c.name));
   return (
     <section class="sect" aria-labelledby="s-c">
       <h2 class="sect-h" id="s-c">Credits and licences</h2>
       {voice.map((c) => <div key={c.name} class="lead-credit"><p class="cap muted">Voices</p><p class="lead"><b>{c.name}</b></p><p class="small muted">{c.use}</p><p class="small">{c.licence}</p><CreditLink url={c.url} name={c.name} /></div>)}
-      <ul class="rows">{rest.map((c) => <li key={c.name + c.use} class="credit"><p class="h3">{c.name}</p><p class="small muted">{c.use}</p><p class="small">{c.licence}</p><CreditLink url={c.url} name={c.name} /></li>)}</ul>
+      <ul class="rows">{rest.map((c) => <li key={c.name + c.use} class="credit"><p class="h3">{c.name}</p><p class="small muted"><Use text={c.use} name={c.name} /></p><p class="small">{c.licence}</p><CreditLink url={c.url} name={c.name} /></li>)}</ul>
+      <div class="rows"><button type="button" class="act" onClick={() => setTexts(true)}><span class="grow">Full licence texts</span><Icon name="chevron" /></button></div>
+      {texts && <Notices onClose={() => setTexts(false)} />}
     </section>
   );
 }
@@ -161,7 +195,7 @@ function About({ app }: { app: App }) {
         <div class="kv"><span>Content version</span><span class="num">{c.contentVersion}</span></div>
         <div class="kv"><span>Course</span><span>{plural(c.entries.length, "word")}, {plural(c.dialogues.length, "dialogue")}</span></div>
       </div>
-      <p class="small muted measure">No account, no tracking and no network use during study.</p>
+      <p class="small muted measure">No account and no tracking. Your progress and recordings stay on this device. Mimi contacts only its own web address: to load itself, to look for updates and to fetch missing files.</p>
     </section>
   );
 }
