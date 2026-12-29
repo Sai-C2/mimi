@@ -209,7 +209,7 @@ export function createAppStore(deps: Deps) {
     },
     startSession: () => inQueue(async () => {
       await checkDay();
-      if (progress.active) { route = "session"; emit(); return; }
+      if (progress.active) { if (!unsure) problem = null; route = "session"; emit(); return; }
       if (todayState(progress, course, day).k !== "ready") return;
       const { active, newCards } = startSession(progress, course, day, deps.now());
       if (await commit({ active, put: { cards: newCards } })) { route = "session"; emit(); }
@@ -253,11 +253,13 @@ export function createAppStore(deps: Deps) {
       try { const { assessments } = await db.load(); progress = { ...progress, assessments }; } catch (e) { console.error("The tests could not be read again", e); problem = plain(e, "The test could not be opened. Try again."); emit(); return; }
       const old = progress.assessments.find((x) => x.id === id);
       if (!old && !(await commit({ put: { assessments: [newAssessment(id)] } }))) return;
+      if (!unsure) problem = null;
       assessmentId = id; route = "assessment"; emit();
     }),
     saveAssessment: (a, trial) => inQueue(async () => {
       const old = progress.assessments.find((x) => x.id === a.id);
-      if (old?.finishedAt) return true;
+      // The paper score is the learner's own note, so the last one typed counts.
+      if (old?.finishedAt) return a.finishedAt && a.note !== old.note ? commit({ put: { assessments: [{ ...old, note: a.note }] } }) : true;
       // A save that seemed to fail may have reached the disk. Then that answer counts, and no verdict is shown for another one.
       const other = <T>(x: Record<string, T> | undefined, y: Record<string, T> | undefined) => Object.entries(x ?? {}).some(([k, v]) => y && k in y && y[k] !== v && k !== "listens" && k !== "skipped");
       if (old && (other(old.results, a.results) || other(old.typed, a.typed) || other(old.choices, a.choices))) return savedBefore();

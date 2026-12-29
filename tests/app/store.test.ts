@@ -467,7 +467,18 @@ describe("two windows", () => {
     // Another answer is refused, and the test opens again from what is stored.
     expect(await r.app.actions.saveAssessment({ ...test, results: { [key]: true } }, { ...trial, correct: true })).toBe(false);
     expect([r.app.route, r.problem]).toEqual(["today", "Your first answer was saved after all, so that one counts. Open it again to go on."]);
+    // The message is gone once the learner did what it says.
+    await r.app.actions.startAssessment("base-pairs"); expect([r.app.route, r.problem]).toEqual(["assessment", null]);
     const disk = await r.disk(); expect([disk.assessments[0]!.results[key], disk.trials.map((t) => t.correct)]).toEqual([false, [false]]);
+  });
+  it("a corrected paper score replaces the one whose save only seemed to fail", async () => {
+    at(1, 20); const r = await launch(`two${n++}`); vi.spyOn(console, "error").mockImplementation(() => {});
+    await r.app.actions.startAssessment("base-paper");
+    const test = { ...r.app.progress.assessments[0]!, finishedAt: clock.toISOString() }, commit = r.db.commit.bind(r.db);
+    vi.spyOn(r.db, "commit").mockImplementationOnce(async (c) => { await commit(c); throw new StoreError("stuck", "x"); });
+    expect(await r.app.actions.saveAssessment({ ...test, note: "12/21" })).toBe(false);
+    expect(await r.app.actions.saveAssessment({ ...test, note: "19/21" })).toBe(true);
+    expect((await r.disk()).assessments.map((a) => a.note)).toEqual(["19/21"]);
   });
   it("a window that lost its place restores nothing", async () => {
     at(1, 20); const over = lock(), name = `two${n++}`, a = await launch(name, over()), b0 = await makeBackup(a.app.progress, "x", clock.toISOString()), old = a.app;

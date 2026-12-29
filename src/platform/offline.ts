@@ -75,6 +75,8 @@ function start(): Engine {
   function news(s: SwStatus) {
     if (s.problem) problem = s.problem;
     // A newer version downloads quietly while the current one keeps working.
+    // Late news of a repair that is over must not take "ready" back for good, so the worker is asked how things are now.
+    if (s.task === "repair" && state.status === "ready") return void run();
     if (s.task === "install" || s.task === "repair") { if (!s.problem) set({ status: "downloading", version: s.version, ...counts(s) }); }
   }
   sw.addEventListener("message", (e) => { if ((e.data as SwStatus | null)?.mimi === "status") news(e.data as SwStatus); });

@@ -206,8 +206,9 @@ async function clip(url: string): Promise<Sound> {
   // Opening empties the buffer, so it gets a copy. The second try is for a phone that was only short of memory: offline, a good file would be lost.
   for (let n = 0; n < 2; n++) try { return await open(bytes.slice(0), CLIP_RATE); } catch { /* damaged */ }
   await discard(url, bytes).catch(() => {});
-  // Whether the new copy arrives or not, "Ready offline" has to be checked again.
-  try { return await open(await (await get(url, "reload")).arrayBuffer(), CLIP_RATE); } finally { if (typeof window !== "undefined") window.dispatchEvent(new Event("mimi:discarded")); }
+  // From this moment a file is missing, so "Ready offline" is taken back now and not when the new copy has arrived.
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("mimi:discarded"));
+  return open(await (await get(url, "reload")).arrayBuffer(), CLIP_RATE);
 }
 
 function remember(id: string, s: Sound) {

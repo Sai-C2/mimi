@@ -10,9 +10,12 @@ export function takeOver(lost: () => void): Promise<void> {
   if (!locks) return Promise.resolve(); // before iOS 15.4: the joined writes in db.ts are the only protection
   const mine = ++turn;
   return new Promise((ready) => {
+    /** The lock went to a later request while this one still waited for a restore. Then this start is over. */
+    let gone = false;
+    const go = () => { if (!gone) ready(); };
     // Asking again in the same window takes the lock from this window's own first request, which is no other window.
-    locks.request("mimi-window", { steal: true }, () => { void alone(async () => {}).then(ready, () => ready()); return new Promise<void>(() => {}); }).catch((e: unknown) => {
-      if (e instanceof DOMException && e.name === "AbortError") { if (mine === turn) lost(); } else { console.error("The window lock failed", e); ready(); }
+    locks.request("mimi-window", { steal: true }, () => { void alone(async () => {}).then(go, go); return new Promise<void>(() => {}); }).catch((e: unknown) => {
+      if (e instanceof DOMException && e.name === "AbortError") { gone = true; if (mine === turn) lost(); } else { console.error("The window lock failed", e); ready(); }
     });
   });
 }

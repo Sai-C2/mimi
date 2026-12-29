@@ -81,6 +81,16 @@ describe("looking for updates", () => {
     expect(seen).not.toContain("ready"); expect(state.status).toBe("error");
   });
 
+  it("stays ready when news of a finished repair comes late", async () => {
+    await start(); expect(state.status).toBe("ready");
+    const late = Object.assign(new Event("message"), { data: { mimi: "status", version: "v1", done: 3, total: 3, bytesDone: 0, bytesTotal: 0, task: "repair", problem: null } });
+    navigator.serviceWorker.dispatchEvent(late); await settle();
+    expect(state).toMatchObject({ status: "ready", done: 3 });
+    // If a file really is missing, the question finds it.
+    Object.assign(reg.active.status, { done: 2 }); navigator.serviceWorker.dispatchEvent(Object.assign(new Event("message"), { data: late.data })); await settle();
+    expect(state.status).toBe("error");
+  });
+
   it("finds the newer version while the running one misses a file that cannot come back", async () => {
     reg.active = new Worker("activated", { done: 2, total: 3 });
     const w = (net.newer = new Worker("installing", { done: 1, total: 3 }));

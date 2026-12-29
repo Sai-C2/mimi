@@ -15,4 +15,13 @@ it("tells this window when another one takes the lock, and not when it asks agai
   void locks.request("mimi-window", {}, async () => {}).catch(() => {}); await new Promise((r) => setTimeout(r, 0));
   expect(lost).toHaveBeenCalledTimes(1);
 });
+it("does not open when another window took over while it waited for a restore", async () => {
+  const locks = fakeLocks(), lost = vi.fn(), opened = vi.fn(); let restored: () => void = () => {};
+  const wait = new Promise<void>((ok) => { restored = ok; });
+  vi.stubGlobal("navigator", { locks: { request: (name: string, a: object | (() => Promise<void>), run?: () => Promise<void>) => (name === "mimi-restore" ? wait : locks.request(name, a, run)) } });
+  void takeOver(lost).then(opened);
+  void locks.request("mimi-window", {}, async () => {}).catch(() => {});
+  restored(); await new Promise((r) => setTimeout(r, 0));
+  expect([lost.mock.calls.length, opened.mock.calls.length]).toEqual([1, 0]);
+});
 it("opens without locks", async () => { vi.stubGlobal("navigator", {}); await expect(takeOver(() => {})).resolves.toBeUndefined(); });

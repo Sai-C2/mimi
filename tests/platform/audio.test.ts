@@ -130,6 +130,12 @@ describe("playing", () => {
     expect(phone.fetches.filter((f) => f === url)).toHaveLength(2);
   });
 
+  it("takes readiness back before the new copy arrives", async () => {
+    const url = "https://mimi.test/app/a/0.mp3", order: string[] = []; store.set(url, "bad");
+    vi.stubGlobal("window", { dispatchEvent: (e: Event) => { order.push(e.type, store.has(url) ? "still there" : "gone", String(phone.fetches.filter((f) => f === url).length)); } });
+    const o = outcome(audio.play(ids[0]!)); await wait(3000);
+    expect(o.r).toBe("ended"); expect(order).toEqual(["mimi:discarded", "gone", "1"]);
+  });
   it("reports an error when the second copy is damaged too, or cannot be fetched, and works later", async () => {
     const url = "https://mimi.test/app/a/0.mp3";
     store.set(url, "bad"); damaged.add(url);
