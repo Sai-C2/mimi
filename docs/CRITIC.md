@@ -32,6 +32,7 @@ A complaint that can come back is a **blocker**.
 | 29 Dec | "its gonna cost hella money, so is there free methods" | Nothing that costs money, now or when the course grows to N1 |
 | 29 Dec | "why do the voices sound like they were recorded underwater" | No dull clips: energy above 8 kHz in every sentence |
 | 29 Dec | picked "Woman B" from four samples | Every woman's sentence in the course has that voice, and Li and Sato keep one voice each. The two unseen test dialogues have other voices on purpose, because the test asks for voices never heard in practice |
+| 29 Dec | "the sounds are still choppy as fuck, especially in sound pairs", on the iPhone speaker | No computer-made pair voice that sounds broken, and a player that adds nothing of its own. Check both the clips and `src/platform/audio.ts`: the same voices sent as plain files were not called choppy. `dev/sound-test/` is the listening test for it |
 | 29 Dec | "speed the process up" | Audits run side by side, and a second round looks at what changed and at the old findings first |
 
 The owner also asked, more than once, whether the app needs updating and how. Updating must be plain, and must never lose answers: they are in the middle of the day 0 word check.
