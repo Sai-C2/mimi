@@ -1,20 +1,20 @@
 {
  "items": {
-  "pair/sokuon-1/b/held": {
-   "file": "a/kitte.mp3",
+  "pair/ra-na-3/a/f1": {
+   "file": "a/raisu.mp3",
    "ms": 722,
    "bytes": 6336,
-   "sha256": "b119a3cf8cd603b5795ec90d4c8b3a0b0b3a40d58ba494544ddcb9c00ac94a51",
-   "voice": "held",
-   "reading": "\u30ad\u30c3\u30c6"
+   "sha256": "ed4c05a94113c87bb542b7cb53b3ba6073eb77473a2b0f6da8e0589d21380119",
+   "voice": "f1",
+   "reading": "\u30e9\u30a4\u30b9"
   },
-  "word/w032/kw": {
-   "file": "a/chiisai.mp3",
-   "ms": 1082,
-   "bytes": 18432,
-   "sha256": "81ff9b81d1b1661ee745971b1785c8320242509a8beb12d7973b6ef47e78c42c",
-   "voice": "kw",
-   "reading": "\u30c1\u30a4\u30b5\u30a4"
+  "pair/long-1/b/held": {
+   "file": "a/obaasan.mp3",
+   "ms": 818,
+   "bytes": 7104,
+   "sha256": "aaf6d8f1b7c2ffa1b33ab3e07b3e5ea25c34f810c9017a2ff34bc8584f6a396b",
+   "voice": "held",
+   "reading": "\u30aa\u30d0\u30a2\u30b5\u30f3"
   },
   "word/w024/tm": {
    "file": "a/naka.mp3",
@@ -24,6 +24,14 @@
    "voice": "tm",
    "reading": "\u30ca\u30ab"
   },
+  "word/w032/kw": {
+   "file": "a/chiisai.mp3",
+   "ms": 1082,
+   "bytes": 18432,
+   "sha256": "81ff9b81d1b1661ee745971b1785c8320242509a8beb12d7973b6ef47e78c42c",
+   "voice": "kw",
+   "reading": "\u30c1\u30a4\u30b5\u30a4"
+  },
   "word/w057/s1": {
    "file": "a/koohii.mp3",
    "ms": 818,
@@ -31,14 +39,6 @@
    "sha256": "b8be87a4068f5f28548cbd16750fec6b94548722b8914b038a727f726d375b0a",
    "voice": "s1",
    "reading": "\u30b3\u30fc\u30d2\u30fc"
-  },
-  "pair/voicing-2/b/held": {
-   "file": "a/daigaku.mp3",
-   "ms": 818,
-   "bytes": 7104,
-   "sha256": "b130a3aa0bfd5b42ea62f10ce577c614281e833ed15562fbe6099f507e5a80c5",
-   "voice": "held",
-   "reading": "\u30c0\u30a4\u30ac\u30af"
   }
  }
 }

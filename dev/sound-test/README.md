@@ -4,12 +4,18 @@ A blind listening test for the owner's iPhone, 29 December 2026. The owner still
 
 | Way | What it is |
 |---|---|
-| `file` | the clip, played directly by a new `<audio>` element |
-| `mimi` | Mimi's own player (`src/platform/audio.ts`, bundled into `player.js` by `npx esbuild dev/sound-test/engine.ts --bundle --format=iife --target=safari16 --outfile=dev/sound-test/player.js`) |
+| `file` | the clip as it is in Mimi (MP3), in a new `<audio>` element |
+| `wav` | exactly the WAV that Mimi's player makes of the clip (24 kHz, 0.1 s of silence first), in a new element |
+| `mimi` | Mimi's own player (`src/platform/audio.ts`, bundled into `player.js`: `npx esbuild dev/sound-test/engine.ts --bundle --format=iife --target=safari16 --outfile=dev/sound-test/player.js`) |
 | `chime` | the same, after the right-answer sound |
-| `pad` | a WAV like Mimi's, with 0.7 s of silence before and 0.5 s after the word (Mimi has 0.1 s and none) |
-| `clean` | as `pad`, at 48 kHz and with `preservesPitch` off |
-| `original` | the untouched recording, only its volume matched |
+| `pad` | as `wav`, with 0.7 s of silence before and 0.5 s after the word |
+| `clean` | as `pad`, at 48 kHz and with `preservesPitch` off (two changes at once) |
+| `original` | the recording before our processing, at the clip's loudness and with its silences |
 | `broken` | three gaps of 45 ms cut in, to learn what "choppy" means to the listener |
+| `row` | `mimi` again, six sounds in a row at the end |
 
-Read-outs: `mimi` worse than `file`: the player. `pad` better than `mimi`: the speaker wakes or stops too late. `clean` better than `pad`: sample rate or speed control. `chime` worse than `mimi`: the change between two players. `file` choppy but `original` smooth: our encoding. All of one word choppy: that recording or voice.
+Two pair words (an everyday voice and the test voice), two recordings of people, one made voice. `make-sounds.py` makes the files.
+
+These are clues, not proof. `wav` worse than `file` points at the change to WAV, `mimi` worse than `wav` at the shared player, `pad` better than `wav` at the silence around the word (a speaker that wakes late or stops early), `clean` better than `pad` at the sample rate or the speed control, `chime` worse than `mimi` at the change between two players, `row` worse than `mimi` at wear over several sounds. `file` choppy but `original` smooth points at our processing. All of one word choppy points at that recording or voice.
+
+One answer per word and way is little: only large, repeated differences count, and a second run settles the rest. A chime only counts where the log shows that it ended. The page does not run inside the installed app, so "all smooth" means only that the fault was not reproduced here.

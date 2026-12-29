@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>Choppy sound test</title>
-<meta name="claude:search" content="A two-minute listening test for a phone. It plays short Japanese words one after another, and the listener taps Smooth, A little choppy or Very choppy after each one. One large play button on a warm paper ground with green. Also known as a blind audio quality test or sound check.">
+<meta name="claude:search" content="A three-minute listening test for a phone. It plays short Japanese words one after another, and the listener taps Smooth, A little choppy or Very choppy after each one. One large play button on a warm paper ground with green. Also known as a blind audio quality test or sound check.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f8f7f3,#101a17);--ink:light-dark(#192521,#eef2ee);--soft:light-dark(#4b5752,#b3beb8);--well:light-dark(#e1ebe5,#1d302a);--card:light-dark(#fffefa,#182521);--line:light-dark(#8a918b,#6d7a74);--pine:light-dark(#14594b,#8fd0bd);--on:light-dark(#fff,#0c1f1a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -23,11 +23,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pine);outline-o
 button:disabled{opacity:.45}
 .main{background:var(--pine);color:var(--on);border-color:var(--pine)}
 .bar{height:8px;border-radius:4px;background:var(--well);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--pine)}
-.stage{flex:1;min-height:210px;display:grid;place-items:center;align-content:center;gap:14px;background:var(--well);border-radius:20px;text-align:center;padding:20px}
+.stage{flex:1;min-height:190px;display:grid;place-items:center;align-content:center;gap:14px;background:var(--well);border-radius:20px;text-align:center;padding:20px}
 #play{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;padding:0}
 #play svg{width:54px;height:54px;fill:currentColor}
 #play.on{box-shadow:0 0 0 12px color-mix(in srgb,var(--pine) 22%,transparent)}
 .rate{display:grid;gap:10px}
+.plain{border:0;background:none;color:var(--soft);font-weight:400;min-height:44px;text-decoration:underline}
 input{width:100%;min-height:52px;font-size:17px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:10px 14px}
 label{display:grid;gap:8px;font-weight:600}
 #code{overflow-wrap:anywhere;font-size:13px;background:var(--well);padding:12px;border-radius:12px;max-height:150px;overflow:auto;user-select:all;-webkit-user-select:all}
@@ -40,12 +41,13 @@ label{display:grid;gap:8px;font-weight:600}
   <div class="stage" style="flex:0 1 auto;min-height:0;place-items:start;text-align:left">
     <ul>
       <li>Use the iPhone speaker, at your usual volume.</li>
-      <li>You hear 24 short sounds. After each one, tap how it sounded. The next one plays by itself.</li>
+      <li>You hear 32 short sounds. After each one, tap how it sounded. The next one plays by itself.</li>
+      <li>Choppy means the sound breaks up or crackles. If something else is wrong, tell me at the end.</li>
       <li>Words repeat on purpose. Judge each one as if it were new.</li>
       <li>Some have a chime first. Judge only the word.</li>
     </ul>
   </div>
-  <p class="soft">About two minutes. This doesn't touch your progress in Mimi.</p>
+  <p class="soft">About three minutes. Keep this page open until you press Send. It doesn't touch your progress in Mimi.</p>
   <button class="main" id="start" disabled>Loading sounds…</button>
 </section>
 
@@ -59,7 +61,9 @@ label{display:grid;gap:8px;font-weight:600}
     <button data-r="0">Smooth</button>
     <button data-r="1">A little choppy</button>
     <button data-r="2">Very choppy</button>
+    <button id="skip" hidden>It didn't play. Skip it</button>
   </div>
+  <button class="plain" id="stop">Stop here and send what I have</button>
 </section>
 
 <section id="done" hidden>
@@ -73,7 +77,7 @@ label{display:grid;gap:8px;font-weight:600}
   </label>
   <button class="main" id="send">Send</button>
   <p id="sent" aria-live="polite"></p>
-  <div id="fallback" hidden style="display:grid;gap:12px"><p id="code"></p><button id="copy">Copy results</button></div>
+  <div id="fallback" hidden style="display:grid;gap:12px"><p>Tap Copy. If that doesn't work, hold your finger on the results and choose Copy. Then paste them into our chat.</p><p id="code"></p><button id="copy">Copy results</button></div>
 </section>
 </main>
 
@@ -81,16 +85,18 @@ label{display:grid;gap:8px;font-weight:600}
 /* Watch every player on the page, Mimi's own included, before any is made. */
 let heard = null;
 {
+  let made = 0;
   const Real = window.Audio;
   window.Audio = function (src) {
     const el = src === undefined ? new Real() : new Real(src);
     const real = el.play.bind(el);
+    const n = ++made;
     let asked = 0, from = 0;
     el.play = () => { asked = performance.now(); return real(); };
-    const log = (e) => { if (heard) heard.push([e, Math.round(performance.now() - asked)]); };
+    const log = (e) => { if (heard) heard.push([e + n, Math.round(performance.now() - asked)]); };
     el.addEventListener("playing", () => { from = performance.now(); log("playing"); });
-    for (const n of ["waiting", "stalled", "pause", "error"]) el.addEventListener(n, () => log(n));
-    el.addEventListener("ended", () => { if (heard) heard.push(["ended", Math.round(performance.now() - from), Math.round(el.duration * 1000)]); });
+    for (const e of ["waiting", "stalled", "error"]) el.addEventListener(e, () => log(e));
+    el.addEventListener("ended", () => { if (heard) heard.push(["ended" + n, Math.round(performance.now() - from), Math.round(el.duration * 1000)]); });
     return el;
   };
 }
@@ -99,16 +105,20 @@ let heard = null;
 <script>
 {
 const $ = (id) => document.getElementById(id);
-const KEY = "mimi-sound-test-1";
-const IDS = { kitte: "pair/sokuon-1/b/held", chiisai: "word/w032/kw", naka: "word/w024/tm", koohii: "word/w057/s1" };
+const KEY = "mimi-sound-test-2";
+const IDS = { raisu: "pair/ra-na-3/a/f1", obaasan: "pair/long-1/b/held", naka: "word/w024/tm", chiisai: "word/w032/kw", koohii: "word/w057/s1" };
 /*
- * file: the sound file, played directly.  mimi: Mimi's own player.  chime: the same after a right-answer sound.
- * pad: Mimi's kind of sound with more silence before and after it.  clean: as pad, at 48 kHz and without the speed control.
- * original: the untouched recording.  broken: a sound with real gaps cut into it, to learn what "choppy" means to the listener.
+ * file: the sound file in a new player.  wav: exactly what Mimi's player makes of it, in a new player.  mimi: Mimi's own player.
+ * chime: the same after a right-answer sound.  pad: as wav, with more silence before and after.  clean: as pad, at 48 kHz and
+ * without the speed control.  original: the recording before our processing.  broken: real gaps cut in, to learn what "choppy" means here.
+ * row: Mimi's own player six times in a row, at the end.
  */
 const all = [];
-for (const w of Object.keys(IDS)) for (const how of ["file", "mimi", "chime", "pad", "clean"]) all.push([w, how]);
-all.push(["chiisai", "original"], ["naka", "original"], ["chiisai", "broken"], ["daigaku", "broken"]);
+const add = (w, ...ways) => { for (const how of ways) all.push([w, how]); };
+for (const w of ["raisu", "obaasan", "naka"]) add(w, "file", "wav", "mimi", "pad");
+for (const w of ["chiisai", "koohii"]) add(w, "file", "mimi", "pad");
+add("raisu", "clean", "chime", "broken"); add("naka", "clean", "chime", "original"); add("chiisai", "original", "broken");
+const ROW = ["raisu", "naka", "obaasan", "koohii", "raisu", "obaasan"].map((w) => [w, "row"]);
 const fileOf = ([w, how]) => `a/${w}${how === "original" || how === "broken" ? "-" + how : ""}.mp3`;
 
 /** Shuffled, and never the same word twice in a row. */
@@ -116,6 +126,7 @@ function order() {
   for (;;) {
     const a = [...all];
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    a.push(...ROW);
     if (a.every((t, i) => !i || t[0] !== a[i - 1][0])) return a;
   }
 }
@@ -126,7 +137,8 @@ if (!run || run.sent) run = { id: "r" + Date.now().toString(36), at: new Date().
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(run)); } catch { /* the page still works */ } };
 
 /* ── Sounds ── */
-const wavs = new Map(), files = new Map();
+const urls = new Map(), files = new Map();
+const MADE = { wav: [24000, 0.1, 0], pad: [24000, 0.7, 0.5], clean: [48000, 0.7, 0.5] };
 function wav(x, rate, lead, tail) {
   const skip = Math.round(lead * rate), n = skip + x.length + Math.round(tail * rate), v = new DataView(new ArrayBuffer(44 + n * 2));
   const text = (at, t) => { for (let i = 0; i < t.length; i++) v.setUint8(at + i, t.charCodeAt(i)); };
@@ -139,36 +151,39 @@ async function prepare() {
   for (const t of all) {
     const f = fileOf(t);
     if (!files.has(f)) { const r = await fetch(f); if (!r.ok) throw new Error(f); files.set(f, await r.arrayBuffer()); }
-    if (t[1] !== "pad" && t[1] !== "clean") continue;
-    const rate = t[1] === "pad" ? 24000 : 48000;
-    const b = await new OfflineAudioContext(1, 1, rate).decodeAudioData(files.get(f).slice(0));
-    wavs.set(t.join(), wav(b.getChannelData(0), b.sampleRate, 0.7, 0.5));
+    const made = MADE[t[1]];
+    if (made) {
+      const b = await new OfflineAudioContext(1, 1, made[0]).decodeAudioData(files.get(f).slice(0));
+      urls.set(t.join(), wav(b.getChannelData(0), b.sampleRate, made[1], made[2]));
+    } else urls.set(t.join(), URL.createObjectURL(new Blob([files.get(f)], { type: "audio/mpeg" })));
   }
   mimi.preload(Object.values(IDS));
 }
 
-let own = null, playing = 0;
+let own = null, playing = 0, late = 0;
 const face = (on, text) => { $("play").classList.toggle("on", on); $("hint").textContent = text; };
+const rates = () => $("rate").querySelectorAll("[data-r]");
 /** Runs inside a tap. */
 function sound(t) {
   const mine = ++playing, [w, how] = t;
   mimi.unlock(); mimi.stop();
-  own?.pause();
+  own?.pause(); clearTimeout(late);
   face(true, "Listen");
-  const over = (ok) => { if (mine === playing) { face(false, ok ? "Tap to hear it again" : "Tap to hear it"); for (const b of $("rate").children) b.disabled = !ok; } };
-  if (how === "mimi" || how === "chime") {
+  const over = (ok) => {
+    if (mine !== playing) return;
+    clearTimeout(late);
+    face(false, ok ? "Tap to hear it again" : "Tap to try again");
+    if (ok) for (const b of rates()) b.disabled = false;
+    $("skip").hidden = ok || !rates()[0].disabled;
+  };
+  late = setTimeout(over, 7000, false);
+  if (how === "mimi" || how === "chime" || how === "row") {
     if (how === "chime") mimi.effect("right", 0);
-    void mimi.play(IDS[w]).then((r) => over(r === "ended"));
+    void mimi.play(IDS[w]).then((r) => over(r === "ended"), () => over(false));
     return;
   }
-  let el;
-  if (how === "pad" || how === "clean") {
-    el = (sound.el ??= new Audio());
-    el.preservesPitch = how === "pad";
-    el.src = wavs.get(t.join());
-    if (how === "pad") el.defaultPlaybackRate = el.playbackRate = 1;
-  } else el = new Audio(fileOf(t));
-  own = el;
+  const el = (own = new Audio(urls.get(t.join())));
+  if (how === "clean") el.preservesPitch = false;
   el.onended = () => over(true); el.onerror = () => over(false);
   el.play().catch(() => over(false));
 }
@@ -178,11 +193,12 @@ const show = (id) => { for (const s of ["intro", "test", "done"]) $(s).hidden = 
 let log = [], plays = 0;
 function ask() {
   const n = run.answers.length;
-  if (n >= run.order.length) { ++playing; heard = null; mimi.stop(); own?.pause(); show("done"); return; }
+  if (run.stopped || n >= run.order.length) { ++playing; clearTimeout(late); heard = null; mimi.stop(); own?.pause(); show("done"); return; }
   show("test");
   $("count").textContent = `Sound ${n + 1} of ${run.order.length}`;
   $("fill").style.width = (n / run.order.length) * 100 + "%";
-  for (const b of $("rate").children) b.disabled = true;
+  for (const b of rates()) b.disabled = true;
+  $("skip").hidden = true;
   heard = log = []; plays = 1;
   sound(run.order[n]);
 }
@@ -192,13 +208,15 @@ $("rate").onclick = (e) => {
   const b = e.target.closest("button");
   if (!b || b.disabled) return;
   const [w, how] = run.order[run.answers.length];
-  run.answers.push({ w, how, r: Number(b.dataset.r), plays, log: log.slice(0, 40) });
+  run.answers.push({ w, how, r: b.id === "skip" ? null : Number(b.dataset.r), plays, log: log.slice(0, 40) });
   keep(); void save();
   ask();
 };
 
+$("stop").onclick = () => { run.stopped = true; keep(); ask(); };
+
 /* ── Results ── */
-const db = window.claude?.use ? window.claude.use("db").catch(() => null) : Promise.resolve(null);
+const db = (async () => { try { return (await window.claude.use("db")) ?? null; } catch { return null; } })();
 let chain = Promise.resolve(false);
 const save = () => (chain = chain.then(async () => {
   try { const d = await db; if (!d) return false; await d.doc("runs/" + run.id).set(JSON.parse(JSON.stringify({ ...run, saved: new Date().toISOString() }))); return true; } catch { return false; }
@@ -207,17 +225,34 @@ for (const id of ["ios", "note"]) { $(id).value = run[id]; $(id).oninput = () =>
 $("send").onclick = async () => {
   $("send").disabled = true; $("sent").textContent = "Sending…";
   const ok = await Promise.race([save(), new Promise((r) => setTimeout(r, 12000, false))]);
-  if (ok) { run.sent = true; keep(); $("sent").textContent = "Sent. Go back to the chat and write \"done\"."; $("fallback").hidden = true; return; }
+  if (ok) { run.sent = true; keep(); void save(); $("sent").textContent = "Sent. Go back to the chat and write \"done\"."; $("fallback").hidden = true; return; }
   $("send").disabled = false;
   $("sent").textContent = "Sending didn't work. Copy the results and paste them in the chat.";
-  $("code").textContent = JSON.stringify([run.ios, run.note, run.ua, ...run.answers.map((a) => [a.w, a.how, a.r, a.plays])]);
+  $("code").textContent = JSON.stringify([run.ios, run.note, run.ua, ...run.answers.map((a) => [a.w, a.how, a.r, a.plays, a.log.map((l) => l.join(" ")).join()])]);
   $("fallback").hidden = false;
 };
-$("copy").onclick = () => navigator.clipboard.writeText($("code").textContent).then(() => { $("copy").textContent = "Copied"; }, () => { $("copy").textContent = "Hold the text above to copy it"; });
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText($("code").textContent); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Hold the results above to copy them"; } };
 
-function ready() {
-  prepare().then(() => { $("start").disabled = false; $("start").textContent = run.answers.length ? "Carry on" : "Start"; },
-    () => { $("start").disabled = false; $("start").textContent = "Loading failed. Try again"; $("start").onclick = () => location.reload(); });
+/** Where the page may keep nothing itself, an unfinished run comes back from the saved results. */
+async function comeBack() {
+  if (run.answers.length) return;
+  const d = await Promise.race([db, new Promise((r) => setTimeout(r, 6000, null))]);
+  if (!d) return;
+  try {
+    const got = await Promise.race([d.collection("runs").get(), new Promise((r) => setTimeout(r, 5000, null))]);
+    const open = (got?.docs ?? []).map((x) => JSON.parse(JSON.stringify(x.data()))).filter((x) => !x.sent && x.order?.length === run.order.length && x.answers?.length).sort((a, b) => (a.saved < b.saved ? 1 : -1));
+    if (open[0]) { run = open[0]; for (const id of ["ios", "note"]) $(id).value = run[id] ?? ""; }
+  } catch { /* a new run */ }
+}
+const finished = () => run.stopped || run.answers.length >= run.order.length;
+async function ready() {
+  if (finished()) return ask();
+  try {
+    await Promise.race([Promise.all([prepare(), comeBack()]), new Promise((_, no) => setTimeout(no, 25000, new Error("slow")))]);
+    if (finished()) return ask();
+    $("start").textContent = run.answers.length ? "Carry on" : "Start";
+  } catch { $("start").textContent = "Loading failed. Try again"; $("start").onclick = () => location.reload(); }
+  $("start").disabled = false;
 }
 ready();
 }
