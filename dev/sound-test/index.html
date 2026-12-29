@@ -76,6 +76,8 @@ label{display:grid;gap:8px;font-weight:600}
     <input id="note" autocomplete="off">
   </label>
   <button class="main" id="send">Send</button>
+  <button class="plain" id="back" hidden>Go back to the test</button>
+  <button class="plain" id="again" hidden>Start another test</button>
   <p id="sent" aria-live="polite"></p>
   <div id="fallback" hidden style="display:grid;gap:12px"><p>Tap Copy. If that doesn't work, hold your finger on the results and choose Copy. Then paste them into our chat.</p><p id="code"></p><button id="copy">Copy results</button></div>
 </section>
@@ -133,7 +135,10 @@ function order() {
 
 let run = null;
 try { run = JSON.parse(localStorage.getItem(KEY) || "null"); } catch { /* a new run */ }
-if (!run || run.sent) run = { id: "r" + Date.now().toString(36), at: new Date().toISOString(), ua: navigator.userAgent, order: order(), answers: [], ios: "", note: "" };
+const fresh = () => ({ id: "r" + Date.now().toString(36), at: new Date().toISOString(), ua: navigator.userAgent, order: order(), answers: [], ios: "", note: "" });
+if (!run || run.sent) run = fresh();
+/** Tells answers given before and after a reload apart: the players are new then. */
+const visit = Date.now().toString(36);
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(run)); } catch { /* the page still works */ } };
 
 /* ── Sounds ── */
@@ -157,6 +162,7 @@ async function prepare() {
       urls.set(t.join(), wav(b.getChannelData(0), b.sampleRate, made[1], made[2]));
     } else urls.set(t.join(), URL.createObjectURL(new Blob([files.get(f)], { type: "audio/mpeg" })));
   }
+  if (!(await fetch("audio-manifest.json")).ok) throw new Error("list");
   mimi.preload(Object.values(IDS));
 }
 
@@ -193,7 +199,7 @@ const show = (id) => { for (const s of ["intro", "test", "done"]) $(s).hidden = 
 let log = [], plays = 0;
 function ask() {
   const n = run.answers.length;
-  if (run.stopped || n >= run.order.length) { ++playing; clearTimeout(late); heard = null; mimi.stop(); own?.pause(); show("done"); return; }
+  if (run.stopped || n >= run.order.length) { ++playing; clearTimeout(late); heard = null; mimi.stop(); own?.pause(); $("back").hidden = run.answers.length >= run.order.length; show("done"); return; }
   show("test");
   $("count").textContent = `Sound ${n + 1} of ${run.order.length}`;
   $("fill").style.width = (n / run.order.length) * 100 + "%";
@@ -208,24 +214,32 @@ $("rate").onclick = (e) => {
   const b = e.target.closest("button");
   if (!b || b.disabled) return;
   const [w, how] = run.order[run.answers.length];
-  run.answers.push({ w, how, r: b.id === "skip" ? null : Number(b.dataset.r), plays, log: log.slice(0, 40) });
+  run.answers.push({ w, how, r: b.id === "skip" ? null : Number(b.dataset.r), plays, visit, log: log.slice(0, 40) });
   keep(); void save();
   ask();
 };
 
 $("stop").onclick = () => { run.stopped = true; keep(); ask(); };
 
+$("back").onclick = async () => { run.stopped = false; keep(); if (!urls.size) { show("intro"); await ready(); } else ask(); };
+
+$("again").onclick = () => { run = fresh(); keep(); location.reload(); };
+
 /* ── Results ── */
 const db = (async () => { try { return (await window.claude.use("db")) ?? null; } catch { return null; } })();
 let chain = Promise.resolve(false);
 const save = () => (chain = chain.then(async () => {
-  try { const d = await db; if (!d) return false; await d.doc("runs/" + run.id).set(JSON.parse(JSON.stringify({ ...run, saved: new Date().toISOString() }))); return true; } catch { return false; }
+  try { const d = await db; if (!d) return false; const doc = d.doc("runs/" + run.id), old = await doc.get();
+    // An older tab never replaces a longer or finished result.
+    if (old.exists && (old.data().sent && !run.sent || old.data().answers.length > run.answers.length)) return false;
+    await doc.set(JSON.parse(JSON.stringify({ ...run, saved: new Date().toISOString() }))); return true; } catch { return false; }
 }));
 for (const id of ["ios", "note"]) { $(id).value = run[id]; $(id).oninput = () => { run[id] = $(id).value; keep(); }; }
 $("send").onclick = async () => {
-  $("send").disabled = true; $("sent").textContent = "Sending…";
+  $("send").disabled = true; $("sent").textContent = "Sending…"; run.sent = true;
   const ok = await Promise.race([save(), new Promise((r) => setTimeout(r, 12000, false))]);
-  if (ok) { run.sent = true; keep(); void save(); $("sent").textContent = "Sent. Go back to the chat and write \"done\"."; $("fallback").hidden = true; return; }
+  if (ok) { $("back").hidden = true; $("again").hidden = false; keep(); $("sent").textContent = "Sent. Go back to the chat and write \"done\"."; $("fallback").hidden = true; return; }
+  run.sent = false; $("again").hidden = false;
   $("send").disabled = false;
   $("sent").textContent = "Sending didn't work. Copy the results and paste them in the chat.";
   $("code").textContent = JSON.stringify([run.ios, run.note, run.ua, ...run.answers.map((a) => [a.w, a.how, a.r, a.plays, a.log.map((l) => l.join(" ")).join()])]);
@@ -240,8 +254,9 @@ async function comeBack() {
   if (!d) return;
   try {
     const got = await Promise.race([d.collection("runs").get(), new Promise((r) => setTimeout(r, 5000, null))]);
-    const open = (got?.docs ?? []).map((x) => JSON.parse(JSON.stringify(x.data()))).filter((x) => !x.sent && x.order?.length === run.order.length && x.answers?.length).sort((a, b) => (a.saved < b.saved ? 1 : -1));
-    if (open[0]) { run = open[0]; for (const id of ["ios", "note"]) $(id).value = run[id] ?? ""; }
+    const open = (got?.docs ?? []).map((x) => JSON.parse(JSON.stringify(x.data()))).sort((a, b) => (a.saved < b.saved ? 1 : -1));
+    // Only the latest run, and only if it was never sent.
+    if (open[0] && !open[0].sent && open[0].order?.length === run.order.length && open[0].answers?.length) { run = open[0]; for (const id of ["ios", "note"]) $(id).value = run[id] ?? ""; }
   } catch { /* a new run */ }
 }
 const finished = () => run.stopped || run.answers.length >= run.order.length;
