@@ -58,3 +58,8 @@ describe("what was typed in the tests", () => {
     expect(typedLines(test({ [lineKey(0)]: "うみえいきますああ", [lineKey(1)]: "いいね" }), d)).toEqual({ right: 8, of: 10 });
   });
 });
+
+it("ち for ティ passes, but never as if it were what was said", () => {
+  for (const typed of ["e-ti-emu", "えーちーえむ"]) { const r = checkHeard(typed, "エーティーエム"); expect(r.correct).toBe(true); expect(r.message).toMatch(/^Close enough: here the sound is ティ, not ち/); }
+  expect(checkHeard("e-thi-emu", "エーティーエム").message).toBe("Right.");
+});

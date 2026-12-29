@@ -131,7 +131,7 @@ describe("shareBackup", () => {
   it("downloads where files cannot be shared", async () => {
     const a = page(), b = await made(), share = vi.fn(async () => {});
     nav(share, false);
-    expect(await shareBackup(b)).toEqual({ ok: true, message: expect.stringMatching(/has started.*check/) });
+    expect(await shareBackup(b)).toEqual({ ok: true, unsure: true, message: expect.stringMatching(/has started.*check/) });
     expect(share).not.toHaveBeenCalled();
     expect(a.click).toHaveBeenCalledOnce();
     expect(a.download).toBe(backupName(b));

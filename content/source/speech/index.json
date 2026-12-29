@@ -68,7 +68,7 @@
 "example/w043": {"voice": "s1", "text": "映画は何時に始まりますか。", "speed": 1, "file": "example-w043.flac", "asks": [[0.13, 1.895]]},
 "example/w044": {"voice": "s1", "text": "仕事は何時に終わりますか。", "speed": 1, "file": "example-w044.flac", "asks": [[0.21, 1.859]]},
 "example/w045": {"voice": "s1", "text": "六時に家へ帰ります。", "speed": 1, "file": "example-w045.flac"},
-"example/w046": {"voice": "s1", "text": "この店に入りますか。", "speed": 1, "file": "example-w046.flac", "asks": [[0.17, 1.44]]},
+"example/w046": {"voice": "s1", "text": "この店に入りますか。", "speed": 1, "file": "example-w046.flac", "asks": [[0.17, 1.446]]},
 "example/w047": {"voice": "s1", "text": "毎朝公園で走ります。", "speed": 1, "file": "example-w047.flac"},
 "word/w048/s1": {"voice": "s1", "text": "昼ご飯", "speed": 1, "file": "word-w048-s1.flac"},
 "word/w048/s2": {"voice": "s2", "text": "昼ご飯", "speed": 1, "file": "word-w048-s2.flac"},

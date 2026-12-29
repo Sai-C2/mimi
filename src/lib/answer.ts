@@ -180,7 +180,7 @@ function compareSound(typed: string, theirs: Expected[], subject: string): Heard
   const right = Math.max(0, count("ok", "spelling") - count("extra"));
   const correct = mine.length > 0 && marks.every((m) => m.kind === "ok" || m.kind === "spelling");
   const spelling = marks.findIndex((m) => m.kind === "spelling");
-  const message = mine.length === 0 ? "Nothing was typed." : !correct ? summary(marks, subject) : spelling >= 0 ? `You heard it right. ${explain(marks, spelling, subject)}` : "Right.";
+  const message = mine.length === 0 ? "Nothing was typed." : !correct ? summary(marks, subject) : spelling < 0 ? "Right." : ((why) => (why.startsWith("Close") ? why : `You heard it right. ${why}`))(marks.map((_, i) => (marks[i]!.kind === "spelling" ? explain(marks, i, subject) : "")).find((w) => w.startsWith("Close")) ?? explain(marks, spelling, subject));
   return { correct, typed: clean, right, total: theirs.length, marks, message };
 }
 

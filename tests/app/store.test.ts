@@ -422,3 +422,32 @@ describe("backup", () => {
     expect(rig.app.progress.settings.lastBackupAt).toBeNull();
   });
 });
+
+describe("two windows", () => {
+  const lock = () => { let old: (() => void) | undefined; return () => ({ takeOver: async (lost: () => void) => { old?.(); old = lost; } }); };
+  it("the window that opens last takes over, and the first one shows it and writes nothing more", async () => {
+    at(1, 20); const over = lock(), name = `two${n++}`;
+    const a = await launch(name, over()); await a.app.actions.startAssessment("base-audio");
+    const test = a.app.progress.assessments[0]!, [w1, w2] = test.order as [string, string];
+    expect(await a.app.actions.saveAssessment({ ...test, typed: { [w1]: "うみ" } })).toBe(true);
+    const old = a.app, b = await launch(name, over());
+    expect(a.store.view()).toMatchObject({ k: "fatal", title: "Mimi is open in another window" });
+    expect(await old.actions.saveAssessment({ ...test, typed: { [w1]: "ふみ", [w2]: "え" } }), "no verdict for what is not stored").toBe(false);
+    await b.app.actions.startAssessment("base-audio");
+    expect(b.app.progress.assessments).toEqual([{ ...test, typed: { [w1]: "うみ" } }]);
+    await a.store.start(); // "Try again" brings this window back
+    expect(a.app.progress.assessments).toEqual([{ ...test, typed: { [w1]: "うみ" } }]);
+    expect(b.store.view().k).toBe("fatal");
+  });
+  it("opens no test while the stored ones cannot be read", async () => {
+    at(1, 20); const r = await launch(`two${n++}`); vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(r.db, "load").mockRejectedValueOnce(new Error("no"));
+    await r.app.actions.startAssessment("base-audio");
+    expect([r.app.route, r.app.progress.assessments, r.problem]).toEqual(["today", [], "The test could not be opened. Try again."]);
+  });
+  it("a download that only started does not count as a backup", async () => {
+    at(1, 20); const r = await launch(`two${n++}`, { shareBackup: async () => ({ ok: true, unsure: true, message: "Started" }) });
+    await r.app.actions.exportBackup();
+    expect(r.app.progress.settings).toMatchObject({ lastBackupAt: null, backupSnoozedAt: clock.toISOString() });
+  });
+});

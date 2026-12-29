@@ -120,7 +120,7 @@ export function progressOf(b: Backup): Progress {
 export const backupName = (b: Backup) => `mimi-backup-${b.exportedAt.slice(0, 16).replace("T", "-").replace(":", "")}.json`;
 
 /** Call from a tap. Uses the share sheet. The download is only for browsers that cannot share files. */
-export async function shareBackup(b: Backup): Promise<{ ok: boolean; message: string }> {
+export async function shareBackup(b: Backup): Promise<{ ok: boolean; message: string; /** Only started, and nobody can say whether it finished. */ unsure?: boolean }> {
   const file = new File([JSON.stringify(b)], backupName(b), { type: "application/json" });
   // Files only: with a title or text, iOS saves a second text file next to the backup.
   const data = { files: [file] };
@@ -138,6 +138,6 @@ export async function shareBackup(b: Backup): Promise<{ ok: boolean; message: st
     a.href = url; a.download = file.name; a.hidden = true;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    return { ok: true, message: `The download of ${file.name} has started. Mimi cannot see if it finished, so check that the file is in your downloads.` };
+    return { ok: true, unsure: true, message: `The download of ${file.name} has started. Mimi cannot see if it finished, so check that the file is in your downloads.` };
   } catch { return { ok: false, message: "The backup could not be saved. Your progress is still on this iPhone." }; }
 }

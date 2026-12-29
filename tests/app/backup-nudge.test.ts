@@ -12,11 +12,11 @@ test("a backup is due on the seventh day, not the eighth", () => {
   expect(backupDue(app(noon("2027-01-10")))).toBe("Your last backup was 8 days ago.");
 });
 test("without a backup the reminder waits for two sessions, and Later hides it for the day", () => {
-  expect([backupDue(app(null, null, 1)), backupDue(app(null, null, 2))]).toEqual([null, "Your progress has no backup yet."]);
-  expect([backupDue(app(null, noon("2027-01-18"), 2)), backupDue(app(null, noon("2027-01-17"), 2))]).toEqual([null, "Your progress has no backup yet."]);
+  expect([backupDue(app(null, null, 1)), backupDue(app(null, null, 2))]).toEqual([null, "Your progress has no confirmed backup yet."]);
+  expect([backupDue(app(null, noon("2027-01-18"), 2)), backupDue(app(null, noon("2027-01-17"), 2))]).toEqual([null, "Your progress has no confirmed backup yet."]);
 });
 test("day 0: a backup is offered after 20 answers of the word check, until one is made", () => {
-  const due = "Your word check has 20 answers and no backup yet.";
+  const due = "Your word check has 20 answers and no confirmed backup yet.";
   expect([backupDue(app(null, null, 0, 19)), backupDue(app(null, null, 0, 20)), backupDue(app(noon("2027-01-16"), null, 0, 20))]).toEqual([null, due, due]);
   expect([backupDue(app(noon("2027-01-18"), null, 0, 100)), backupDue(app(null, noon("2027-01-18"), 0, 100))]).toEqual([null, null]);
 });

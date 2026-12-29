@@ -109,11 +109,11 @@ function EarCard(p: P) {
       {c.again && <OnceMore />}
       <div class="correction reveal">
         {heard ? <Moras marks={heard.marks} typed={heard.typed} /> : <p class="moras"><span lang="ja">{reading}</span></p>}
-        {!heard ? <p class="muted">This is how it sounds.</p>
+        {!heard ? <p class="rust"><Icon name="cross" /> You couldn't tell the sounds. This is how it sounds.</p>
           : heard.correct && heard.message === "Right." ? <p class="verdict pine"><Icon name="check" /><span>You heard every sound.</span></p>
           : <p class={heard.correct ? "small muted" : "rust"}><Mixed text={heard.message} /></p>}
       </div>
-      <SoundTalk clip={clip} who={who} mood={heard && !heard.correct ? "wrong" : "ask"}><h1 class="h2" tabIndex={-1} ref={head}>What does it mean?</h1></SoundTalk>
+      <SoundTalk clip={clip} who={who} mood={heard?.correct ? "ask" : "wrong"}><h1 class="h2" tabIndex={-1} ref={head}>What does it mean?</h1></SoundTalk>
       {clip.failed && <AudioTrouble error={clip.error} />}
       <Meanings options={options} disabled={!ready} onPick={(e) => void choose(e)} />
     </Frame>

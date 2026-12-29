@@ -144,7 +144,7 @@ function DictationItem({ block, left, s, words, n, total, preload, onNext }: { b
     <Frame {...frame} class="revealed" footer={<Dock clip={clip} right={<Button onClick={() => { if (n < total) keepKeyboard(); void once(onNext); }}>{n === total ? "Finish" : "Next sentence"}</Button>} />}>
       <div class="reveal-page reveal">
         <div class="stack g3">
-          <Talk who={who} right={result.correct} title={<h1 tabIndex={-1} ref={head}>{result.correct ? "Every sound is right" : <><span class="num">{result.right} of {result.total}</span> sounds right</>}</h1>} />
+          <Talk who={who} right={result.correct} title={<h1 tabIndex={-1} ref={head}>{result.correct ? result.message.startsWith("Close") ? "Close enough" : "Every sound is right" : <><span class="num">{result.right} of {result.total}</span> sounds right</>}</h1>} />
           <div class="correction plain"><Moras marks={result.marks} typed={typed} />{!result.correct && <p><Mixed text={result.message} /></p>}{result.correct && result.marks.some((m) => m.kind === "spelling") && <p class="small muted"><Mixed text={result.message} /></p>}</div>
         </div>
         <hr class="rule" />

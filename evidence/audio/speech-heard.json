@@ -12,7 +12,7 @@
 "heard": "友達と映画を見ます",
 "said": "ともだち と えいが を けん ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w002.flac": {
 "sha256": "57abfa434fa441a73e417c87fd2360cdfd4cc7467a5c7b269ed64772a909cd83",
@@ -20,7 +20,7 @@
 "heard": "日曜日に海へ行きます",
 "said": "にちよう にち に うみ へ いき ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w003.flac": {
 "sha256": "83692e2740d1c833fbf3b5b6317686579902c3eb322110f56c582668552377dd",
@@ -35,7 +35,7 @@
 "heard": "土曜日に友達と出かけます",
 "said": "どよう にち に ともだち と でかけ ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w005.flac": {
 "sha256": "0ef8059d1e5595fef5f72493b6486973bd17c5e8e4272d68e5cc99ae5d01d896",
@@ -43,7 +43,7 @@
 "heard": "何時に出かけますか",
 "said": "なに とき に でかけ ます か",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w006.flac": {
 "sha256": "89df783016ae4f7e25559f6d64428d2689de645d932c9b37d26d148d940136a9",
@@ -51,7 +51,7 @@
 "heard": "日曜日は家にいます",
 "said": "にちよう にち は いえ に い ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w007.flac": {
 "sha256": "318c3610d3b4b3b4e11ea8384a68544713dab1540568f28ae02dd2539fe0cbfc",
@@ -59,7 +59,7 @@
 "heard": "7時におきます",
 "said": "ちち とき に おき ます",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w008.flac": {
 "sha256": "38e3d30b34e9c8ce80a67115f51759aa159988781630a4c53bafaaeadba835ae",
@@ -67,7 +67,7 @@
 "heard": "11時に寝ます",
 "said": "じゅう いち とき に ね ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w009.flac": {
 "sha256": "eaf4f1692c28654379520990266df2f0e4340b876b697a2a64d3c4e1855269e1",
@@ -89,7 +89,7 @@
 "heard": "家で映画を見ました",
 "said": "いえ で えいが を けん まし た",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w012.flac": {
 "sha256": "d8d20807e4ceab831a8ab66e2b53e3f98309136adc80d6c42fb42ee8d24c34db",
@@ -97,7 +97,7 @@
 "heard": "日曜日も仕事ですか",
 "said": "にちよう にち も しごと です か",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w013.flac": {
 "sha256": "5a9ae13c02a73fcee4525668dd52d26c38428e8300f3c1b91855431f62f62825",
@@ -105,7 +105,7 @@
 "heard": "テレビを見ますか",
 "said": "てれび を けん ます か",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w014.flac": {
 "sha256": "d98f7207ce80a597d67780db3a7794d5e2c234cdd88a05b52b5d9af155d224cd",
@@ -169,7 +169,7 @@
 "heard": "交番におまわりさんがいます",
 "said": "ごうばん に お まがり さん が い ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w023.flac": {
 "sha256": "9a3cdd801ee55d2084fe97c55fc54c97fdfce2d425c126cb77329eae19607cbe",
@@ -268,7 +268,7 @@
 "heard": "どんな色が好きですか",
 "said": "どんな しょく が すき です か",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w037.flac": {
 "sha256": "1eea1aee6bf4639e74e745baa70029b1d1153528401e68c9c8a805e7c345c48d",
@@ -304,7 +304,7 @@
 "heard": "新しい映画を見ました",
 "said": "あたらしい えいが を けん まし た",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w042.flac": {
 "sha256": "3266b9b4ab28731bf1f1bc308514fbcdd706c23a9981965a65134c8c1ce3cc81",
@@ -312,7 +312,7 @@
 "heard": "仕事は5時に終わります",
 "said": "しごと は ご とき に おわり ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w043.flac": {
 "sha256": "d87aa37b50159f1e7b45e0dad055dd9c0c4f8b56ff76bd87cde5f477ff33aaec",
@@ -320,7 +320,7 @@
 "heard": "映画は何時に始まりますか",
 "said": "えいが は なに とき に はじまり ます か",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w044.flac": {
 "sha256": "88d074ec61de57d04defef8c29be71aa49c6df37f4dd5e7ecfa7b4f1542d650c",
@@ -328,7 +328,7 @@
 "heard": "仕事は何時に終わりますか",
 "said": "しごと は なに とき に おわり ます か",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w045.flac": {
 "sha256": "bd70ad85d4861b0f05b02e199a4a633508039126be58167d4df58f9c3e65fed5",
@@ -338,12 +338,12 @@
 "off": 1
 },
 "example-w046.flac": {
-"sha256": "38dff30fc5119809f91ea607ac1345fc023bfeac42042673589654f382264c36",
+"sha256": "a65d85de3eb28c5bd2962bfdfa4a93e1dcbee02be071eb9ba64352e98ffd72ab",
 "kana": "この みせに はいりますか。",
 "heard": "この店に入りますか",
 "said": "この みせ に いり ます か",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w047.flac": {
 "sha256": "5ae3aa12e1d249a3c1fe6af63c4df2cf2cd698ef8f8fb96e3f5566c03c3a1ce6",
@@ -379,7 +379,7 @@
 "heard": "友達が家に来ます",
 "said": "ともだち が いえ に らい ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w052.flac": {
 "sha256": "e30a36c240db3bfdd71aaa84d7c85175c12e7c313e3a06d43de229029341df8a",
@@ -429,7 +429,7 @@
 "heard": "毎日日本語を勉強します",
 "said": "まいにち にっぽん ご を べんきょう し ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w059.flac": {
 "sha256": "d66c31e7f1e8aeee7aee99f58cb1000ee18b4e5375f4b742b034f8258468e8bf",
@@ -493,7 +493,7 @@
 "heard": "駅の前で右に曲がってください",
 "said": "えき の まえ で みり に まなっ て ください",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w068.flac": {
 "sha256": "39156e3d43b3992a607e979b9a80f62550571fb50dd2aa6e1ab992bdb529aab5",
@@ -501,7 +501,7 @@
 "heard": "この道をまっすぐ行ってください",
 "said": "この みち を まっせぐ いっっ て ください",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w069.flac": {
 "sha256": "0b91e604a29195a03ebddb72fea9cc1e7d075aa19843ec74b72953017bc11a93",
@@ -509,7 +509,7 @@
 "heard": "右を見てください",
 "said": "みぎ を けん て ください",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w070.flac": {
 "sha256": "7e2d40b14344a7f3bd46cdd9abb3e35af0b5ea187956b898d876c0ae51b7a85b",
@@ -580,7 +580,7 @@
 "heard": "昨日アニメを見た",
 "said": "きのう  あにめ を けん た",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w080.flac": {
 "sha256": "eee2214f8ffa5af6fd1aaa3e801c0fac97a4e1c2dcf2c921efc8f2b1fbcf7803",
@@ -602,7 +602,7 @@
 "heard": "今日は忙しい",
 "said": "きょう は いずましい",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w083.flac": {
 "sha256": "0e168890b9beb3ff2975ef2fdd6a2cdb8ea462b2ec07d9af44d9c5304c48249b",
@@ -624,7 +624,7 @@
 "heard": "日本語は難しい",
 "said": "にっぽん ご は むずかしい",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w086.flac": {
 "sha256": "5c885cef80fcb1a45dd78137d375b2fe4ef5e04365c24e94530d7b000930c555",
@@ -674,7 +674,7 @@
 "heard": "兄はゲームがとても強い",
 "said": "あに は げーむ が とても しい",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w093.flac": {
 "sha256": "ce0a08b6a4a623048ef30e5bd2a4d81dbab04fa6304ac2e0f8ed9b74be52b5f5",
@@ -696,7 +696,7 @@
 "heard": "今日本語を練習している",
 "said": "いま  にっぽん ご を れんしゅう し て いる",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w096.flac": {
 "sha256": "f572a1129d0bbe49191fe95a1146d66fc313bc1b87e94c071f03b9a6aed45b29",
@@ -718,7 +718,7 @@
 "heard": "山の写真を見ている",
 "said": "やま の しゃしん を けん て いる",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "example-w099.flac": {
 "sha256": "c8806c41d1792d6b8e955c6c3e38cf172952f4430e74d7bc5ac678d3d69285ac",
@@ -754,7 +754,7 @@
 "heard": "家で映画を見ます",
 "said": "いえ で えいが を けん ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "gap-d1-4.flac": {
 "sha256": "fc91c2280450b773feabf2d0649c9106c9f1b72e81ed19f1549c8074ab92231d",
@@ -762,7 +762,7 @@
 "heard": "10時に起きます",
 "said": "じゅう とき に おき ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "gap-d2-0.flac": {
 "sha256": "9c08c117120908ee914cfbc435bd04896b83a27408b7eda60ef574c8c7a519b7",
@@ -833,15 +833,15 @@
 "heard": "私は6時に帰ります",
 "said": "わたし は ろーく とき に かえり ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "gap-d4-1.flac": {
-"sha256": "359967d73d650d9e21a3c58534eb561f6027a836f56b4d84c90173ca24b3c1e3",
+"sha256": "82b7c984ba37c9abfde9a20e31c3f433c6e2dea5d4661c78ac2bd80e5327b98f",
 "kana": "しょくどうに はいります。",
 "heard": "食堂に入ります",
 "said": "しょくどう に いり ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "gap-d4-2.flac": {
 "sha256": "a68852d5fec1e96b7eda0ef3018bbce94a36df84ff0e6ab5082b0547b9a25e7e",
@@ -884,7 +884,7 @@
 "heard": "昨日アニメを見た",
 "said": "きのう  あにめ を けん た",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "gap-d6-1.flac": {
 "sha256": "1515498c4521a3db7bccd5ab1b31f4ce633df9134696c56ac67697de21206584",
@@ -892,7 +892,7 @@
 "heard": "私は見なかった",
 "said": "わたし は けん なかっ た",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "gap-d6-2.flac": {
 "sha256": "fab98f492ae4dfcf02ecb049714dbea46a45bdb762391478512e06ae233e9eea",
@@ -943,7 +943,7 @@
 "heard": "お兄さんは結婚しているよね",
 "said": "お あに さんま は けっこん し て いる よ ね",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "gap-d7-4.flac": {
 "sha256": "4fc47bd12b9861e07749f8ea7f4968a6092670846d9b9997c2a18128c07bfa9d",
@@ -993,7 +993,7 @@
 "heard": "毎朝6時に起きます",
 "said": "まいあさ ろっく とき に おき ます",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "gram-d4-1.flac": {
 "sha256": "8fc867b7ce41fc6f6ba13edb6d6009f8d6ec61a338749f92288701b76e54fbdd",
@@ -1001,7 +1001,7 @@
 "heard": "6時に帰ります",
 "said": "ろく とき に かえり ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "gram-d5-0.flac": {
 "sha256": "6ec2783cd0a07fc75524de50ed2204c65bc7c412c1dcd0c8a0dfd73a1db9bbf7",
@@ -1016,7 +1016,7 @@
 "heard": "見ますか",
 "said": "けん ます か",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "gram-d6-1.flac": {
 "sha256": "25a7aa7bee2ba72633d4e8baf4ed6823d8d4b7483700c8e7bbe97ad444196e1e",
@@ -1038,7 +1038,7 @@
 "heard": "李ーさん土曜日はどこへ行きますか",
 "said": "り さん  どよう にち は どこ へ いき ます か",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d1-1.flac": {
 "sha256": "6b54268f149aea9d2a1f946acb2f029ed38ad93b02581bd141c0e3380ee99037",
@@ -1067,7 +1067,7 @@
 "heard": "日曜日も出かけますか",
 "said": "にちよう にち も でかけ ます か",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d1-5.flac": {
 "sha256": "5c8f1c8ec9f58ccf75cab92f9356f412c6229854093e18546c586cbc2f652d97",
@@ -1075,7 +1075,7 @@
 "heard": "いいえ日曜日は家にいます家で映画を見ます",
 "said": "いいえ  にちよう にち は  いえ に い ますいえ で えいが を けん ます",
 "off": 4,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d1-6.flac": {
 "sha256": "288d0d4b3e9c5cf3924c5fab3489d4569125d895a1ccb982fde1a582b78d6ae1",
@@ -1083,7 +1083,7 @@
 "heard": "何時に起きますか",
 "said": "なに とき に おき ます か",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d1-7.flac": {
 "sha256": "e593d32e4b865793e9417e5c93ec43156d3955387aef8556dbfdda24e4a03726",
@@ -1091,7 +1091,7 @@
 "heard": "10時に起きますたくさん寝ます",
 "said": "じゅう とき に おき ます たくさん ね ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d2-0.flac": {
 "sha256": "c18c3187561a5ad59be4e17a4f734f607fa2ad7e50a89e2f3bcdd513852a47ee",
@@ -1134,7 +1134,7 @@
 "heard": "地図はありませんでもあそこに交番がありますおまわりさんがいますよ",
 "said": "しず は あり ませ ん  で も  あそこ に こうばん が あり ます  お まうり さん が い ます よ",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d2-6.flac": {
 "sha256": "72f0f32fcdd6b15984885e968f72793a5d36fb70554f2834c50fea6cbad34842",
@@ -1163,7 +1163,7 @@
 "heard": "いい色ですねでも少し大きいです",
 "said": "いい しょく です ね  で も  すこし おおきい です",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d3-3.flac": {
 "sha256": "88759839d18bbc9a6f430e95f2f058cc5c57a8b24578f8f20f9ab08a2fcedbb5",
@@ -1194,12 +1194,12 @@
 "off": 0
 },
 "line-d4-0.flac": {
-"sha256": "fc849c4966b08c819b8b6b8340039bc6111b01b334fdce5d12a02fd237add264",
+"sha256": "c15b2afe0cf4cd6045077011c76bd5d2b78164d9ce3541cbf332a6db0a05adde",
 "kana": "リーさん、しごとは くじに はじまります。",
-"heard": "0さ仕事は9時に始まります",
-"said": "りさん  しごと は く とき に はじまり ます",
-"off": 2,
-"note": "九時 is written 9時 by SenseVoice and くとき by the other, which reads 時 as とき. SenseVoice lost the first beat of リーさん, the other heard りさん."
+"heard": "リーさん仕事は9時に始まります",
+"said": "うり さん  しごと は きゅう とき に はじまり むす",
+"off": 6,
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d4-1.flac": {
 "sha256": "b10aade92cfef488e91e7cf016fc28479ad5dea6557f660b478528a13797f87b",
@@ -1207,7 +1207,7 @@
 "heard": "はい何時に終わりますか",
 "said": "はい  なに とき に おわり ます か",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d4-2.flac": {
 "sha256": "dfee5b274f967f06d91100c0f8d77b3f00f34f40ccbcc9422d0b67e731a099ba",
@@ -1215,7 +1215,7 @@
 "heard": "5時ですでも私は6時に帰ります",
 "said": "ごとき です で も  わたし は ろく とき に かいり ます",
 "off": 5,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d4-3.flac": {
 "sha256": "4a82110d758859358ee08edbd252015c6471168977c4c1b47ac4cf773f72824a",
@@ -1225,12 +1225,12 @@
 "off": 1
 },
 "line-d4-4.flac": {
-"sha256": "6e81c33a1243fdc89f53f75d7dac2d14f5acc705df8be7a844ca40268eefde5a",
+"sha256": "f251a451c99d5c8d632f1e25d6fdf491e43a1446e59727610c83f575606c8ab7",
 "kana": "しょくどうで たべます。じゅうにじに しょくどうに はいります。きょうは カレーですよ。",
 "heard": "食堂で食べます12時に食堂に入ります今日はカレーですよ",
-"said": "しょくどう で たべ ます  じゅう に とき に しょくどう に いり ます  きょう は かれうです よ",
+"said": "しょくどう で たべ ます  じゅう に とき に しょくどう に いり ま  きょう は かれー です よ",
 "off": 5,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d4-5.flac": {
 "sha256": "e09ab82c7a3b4a2106734a68f59c4d7368b2a4e56e0ac33a861939ec49434c51",
@@ -1315,7 +1315,7 @@
 "heard": "昨日あのアニメを見た",
 "said": "きのう  あの あにめ を けん た",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d6-1.flac": {
 "sha256": "e0402413ff939fd586894a4fea0cc506a304d931950219366fcfbf72e974d19a",
@@ -1323,7 +1323,7 @@
 "heard": "見たよとても面白かった",
 "said": "けん た よ  とても おもしろかっ た",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d6-2.flac": {
 "sha256": "f87648446927f94d87aeb27b06d95250d4c2b4650098e360ee3d245b04345da6",
@@ -1331,7 +1331,7 @@
 "heard": "本当私は見なかった昨日は忙しかった",
 "said": "ほんとう  わたし は けん なかっ た  きのう は いそがしかっ た",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d6-3.flac": {
 "sha256": "6d5649e2a6c2d6ddd7ca8ffc43f2f6e134a442533b801fb4b748b4327de9841c",
@@ -1361,7 +1361,7 @@
 "heard": "何時に始まる",
 "said": "なに とき に はじまる",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d6-7.flac": {
 "sha256": "c1b4f16c0cfd1e486139f17f703dcac86e2ab2b32cfe42138a7585eaa7c11716",
@@ -1390,7 +1390,7 @@
 "heard": "お兄さんは強い",
 "said": "お あに さん は しいい",
 "off": 4,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-d7-3.flac": {
 "sha256": "2377866373a98950b89f569afc4e943b1141979c3d8be143314e9e078ddc0a40",
@@ -1468,7 +1468,7 @@
 "heard": "ありがとうございます今日5時に行きます",
 "said": "ありがとう ござい ますひょう  ご とき に いき ます",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-ta-6.flac": {
 "sha256": "555fd84b0e9fc736d9ad8f120796726604492dcc38775d426a2bb7c3f5d4e899",
@@ -1476,7 +1476,7 @@
 "heard": "はい公園の前の出口を出て右に曲がってください",
 "said": "はい  こうえん の まえ の でぐち を しゅつ て  みぎ に まかっ て ください",
 "off": 4,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-ta-7.flac": {
 "sha256": "8fccae8b5dd3b4a15a28cbebd308773239b5d846dd891e6d73ebb2aeae973034",
@@ -1491,7 +1491,7 @@
 "heard": "あったよ5時に電車で行くよ",
 "said": "あっ た よ  ご とき に でんしゃ で いく よ",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-ta-9.flac": {
 "sha256": "6c7f0d1a146b5db81b1d1a2227ce040f0058932655609b8a30877460660d48ca",
@@ -1513,7 +1513,7 @@
 "heard": "すみません土曜日の予約をお願いします",
 "said": "すみ ませ ん  どよう にち の よやく を お ねがい し ます",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-tb-2.flac": {
 "sha256": "76f4ecdfb12ac2edf0c1616b4c68ae1e8f026a785eb9322259031d8320e821d8",
@@ -1528,7 +1528,7 @@
 "heard": "7時に行きます大人が三人と子供が一人です",
 "said": "しち とき に いき ます  おとな が さん にん と  こども が ひとり です",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-tb-4.flac": {
 "sha256": "0e337f498928f35582c2f22433b02e9a39890d115e92dfe639adb6e3ef53fb6e",
@@ -1550,7 +1550,7 @@
 "heard": "はい駅を出てまっすぐ来てください白い店です",
 "said": "はい  えき を しゅつ て  まっすぐ らい て ください  しろい みせ です",
 "off": 5,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-tb-7.flac": {
 "sha256": "46d9995af56432159ca611c39efbb92bfb24cc308492ea05243049343f16cfe9",
@@ -1565,7 +1565,7 @@
 "heard": "終わったよ土曜日はレストランで食べるよ",
 "said": "おあっ た よ  どよう にち は  れすとらん で たべる よ",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "line-tb-9.flac": {
 "sha256": "4ad937c9f222f624e78d26e4c70ca8d95e1bdc8fd1b3d8246a93833c1efe62dc",
@@ -1573,7 +1573,7 @@
 "heard": "本当じゃあお母さんに言うねお母さんは今買い物をしているよ",
 "said": "ほんと  じゃあ  お はは さん に いう ね  お はは さん は いま  かいもの を し て いる よ",
 "off": 4,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "say-w060.flac": {
 "sha256": "2e5e523fcf1d7fe9ececc40fd27bc9869a0b4a813b6469f407091babb1c56443",
@@ -1588,7 +1588,7 @@
 "heard": "李ーさん土曜日はどこへ行きますか",
 "said": "り さん  どよう にち は どこ へ いき ます か",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d1-1.flac": {
 "sha256": "e904bd69d125b11ac20b3fb00698b77b54fe0b9e625d89d29858606d5b26e90e",
@@ -1617,7 +1617,7 @@
 "heard": "日曜日も出かけますか",
 "said": "にちよう にち も  でかけ ます か",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d1-5.flac": {
 "sha256": "1d20ce6a4e8f7a09b4990c149346c436a4331933b2e55dd77710ccf97d6f7438",
@@ -1625,7 +1625,7 @@
 "heard": "いいえ日曜日は家にいます家で映画を見ます",
 "said": "いいえ  にちよう にち は いえ に い ますいえ で  えいが を けん ます",
 "off": 4,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d1-6.flac": {
 "sha256": "5fa9d1713388801384cff91323a3f8eda8fcdf91b2fb74acf5ef74f483eb0b53",
@@ -1633,7 +1633,7 @@
 "heard": "何時に起きますか",
 "said": "なに とき に お おき ます か",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d1-7.flac": {
 "sha256": "fc16fcfa248c4960ad958d38082a3e1e040a3cdbfc6cf69e7d94fc73da18e473",
@@ -1684,14 +1684,14 @@
 "heard": "地図はありませんでもあそこに交番がありますおまわりさんがいますよ",
 "said": "しず は  あり ませ ん  で も  あそこ に こうがん が あり ます  お まわり さん が い ます よ",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d2-6.flac": {
-"sha256": "eddfb6c294edb0da68993a8e4b9b5340ece76f31d944a367cea4ebf08dc9ca0e",
+"sha256": "be46d3ea166829e1e91887e74ab31f8cd51b716f3142ba364185e033fbc509fa",
 "kana": "わかりました。ありがとうございます。",
-"heard": "はわかりましたありがとうございます",
-"said": "は  いかり まし た  ありがとう ござい ます",
-"off": 1
+"heard": "わかりましたありがとうございます",
+"said": "わかり まし た  ありがとう ござい ます",
+"off": 0
 },
 "slow-d3-0.flac": {
 "sha256": "abea4fd6b588caa887e8aa8946996934bc641ffdc8f308f19230f53a0f9486c0",
@@ -1713,7 +1713,7 @@
 "heard": "いい色ですねでも少し大きいです",
 "said": "いいい しょく です ね  で も  すこし おおきい です",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d3-3.flac": {
 "sha256": "6629bce7b79fa4b0881ed6ab12f85c5e307e93fa0ec1f7316bfb0a86b55f971d",
@@ -1744,12 +1744,12 @@
 "off": 0
 },
 "slow-d4-0.flac": {
-"sha256": "11ad55c5d2f00dddf256da2c0fc3df6381e7c654776f4a1dac1192ca8fdea74d",
+"sha256": "a563518206cecf6bacdb85d789a4c9f724bf203a982c247d5138590c2caed90b",
 "kana": "リーさん、しごとは くじに はじまります。",
-"heard": "リさん仕事は9時に始まります",
-"said": "り さん  しごと は きゅう とき に はじまり ます",
-"off": 4,
-"note": "九時 is written 9時 by SenseVoice; the other reads the kanji as きゅう とき. リー is heard as a short り."
+"heard": "李さん仕事は9時に始まります",
+"said": "りー さん  しごと は くう とき に はじまり ます",
+"off": 2,
+"note": "SenseVoice wrote リー as 李 and 九時 as 9時. The other recogniser heard りー さん, and くう とき for 九時."
 },
 "slow-d4-1.flac": {
 "sha256": "0fb586d0bffd85300aa5e0160fce29153ebba3922727bbf18b6b7a24feb3a53a",
@@ -1757,7 +1757,7 @@
 "heard": "はい何時に終わりますか",
 "said": "はい  なに とき に おわり ます か",
 "off": 3,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d4-2.flac": {
 "sha256": "a5e52fbb2a8ce5a6776f5ba8966b944404e49388f08966b9b8a1a0f1e22eb8a3",
@@ -1765,7 +1765,7 @@
 "heard": "5時ですでも私は6時に帰ります",
 "said": "ごとき です れ も  わたし は ろく とき に かいり ます",
 "off": 6,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d4-3.flac": {
 "sha256": "034d90352ed839ad70ffde305aea9210cea49625de85642c1e2fc0ac74bc6de0",
@@ -1775,12 +1775,12 @@
 "off": 0
 },
 "slow-d4-4.flac": {
-"sha256": "cb3fd28e0a2f997925c16dc5554d7653b07a26cb12e0cf83d94cc74b35f8d721",
+"sha256": "e70aeca330a34365b69217bc6c98ed155b66a28ac804941973387c9627fe565d",
 "kana": "しょくどうで たべます。じゅうにじに しょくどうに はいります。きょうは カレーですよ。",
 "heard": "食堂で食べます12時に食堂に入ります今日はカレーですよ",
-"said": "そくどう で たべ ます  じゅう に とき に  そくどう に いり ます きょう は かれー です よ",
-"off": 8,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"said": "しょくどう で たべ ます じゅう に とき に ょくどう に はいり ますきょう は たれーれす よ",
+"off": 5,
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d4-5.flac": {
 "sha256": "4dfa55ce3d08031256e466dd362e85433a963342f2ebed73d4f9b7b15312ebce",
@@ -1788,7 +1788,7 @@
 "heard": "佐藤さんは電車で来ますか",
 "said": "さとう さん は  でんしゃ で らい ます か",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d4-6.flac": {
 "sha256": "f5a65f02e4cc97136a7f4aeaac01fdd07dc442ccc0c4c85c78c85df87a249ea9",
@@ -1866,7 +1866,7 @@
 "heard": "昨日あのアニメを見た",
 "said": "きのう  あの あにめ を けん た",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d6-1.flac": {
 "sha256": "5f89e81722a49e003c4e09afa9152eef3da39070b8d73a3c8bf0fa9424c48606",
@@ -1874,7 +1874,7 @@
 "heard": "見たよとても面白かった",
 "said": "けん た よ  とても  おもしろかっ た",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d6-2.flac": {
 "sha256": "4bc639dce1a72604459f55fea01e67f4115ebd8c530c7a307831b6a4260a5430",
@@ -1882,7 +1882,7 @@
 "heard": "本当私は見なかった昨日は忙しかった",
 "said": "ほんと  わたし は けん なかっ た  きのう は いそがしかっ た",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d6-3.flac": {
 "sha256": "78dc7259ce1c573f9fcc73a130b772acf587b5e6fcac1fd3d02348712a174319",
@@ -1911,7 +1911,7 @@
 "heard": "何時に始まる",
 "said": "なに とき に はじまえる",
 "off": 4,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d6-7.flac": {
 "sha256": "ce3ff9512222f7d59d42d589caed129c4b0106b475dba9f3c047e65600f15bfb",
@@ -1919,7 +1919,7 @@
 "heard": "8時に始まるよ",
 "said": "はち とき に  はじまる よ",
 "off": 2,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d7-0.flac": {
 "sha256": "a31bed55a1003ad032aaa2baf444ca436b2651feaed4a9fae9ea9daff09c61f2",
@@ -1941,7 +1941,7 @@
 "heard": "お兄さんは強い",
 "said": "お あに さん は ずしいい",
 "off": 4,
-"note": "SenseVoice heard exactly the sentence. The other recogniser writes some kanji words with another reading (見 as けん, 時 as とき)."
+"note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
 "slow-d7-3.flac": {
 "sha256": "b93e87a58832373093ece25018449ccde28fc89fb2ac7ccbffd8ca9201f89584",
@@ -2014,12 +2014,11 @@
 "off": 0
 },
 "word-w018-s2.flac": {
-"sha256": "6b5c542319235fde95a0568cf04ddda9ddc764631b15770cbad7e7e9a0382ff2",
+"sha256": "6f666b6211330e50586b7670c50d9cadc58717940fbb55b92fa3d867afaf8dd6",
 "kana": "エーティーエム",
-"heard": "エ",
-"said": "えーちー えむ",
-"off": 2,
-"note": "The weakest result: one recogniser heard えーちー えむ (ティー as ちー, normal for this one), SenseVoice only エ. The best of the takes, not confirmed by a person."
+"heard": "",
+"said": "えいてぃー えむ",
+"off": 0
 },
 "word-w019-s1.flac": {
 "sha256": "7121d7e91fea933324a965400b853ae48975ac6abee9d5b8c6c5d56ba4ef2a60",

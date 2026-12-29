@@ -95,7 +95,7 @@ Updated after the final test run. The numbers are kept, because the tables refer
 | Five suitable voices confirmed | `evidence/audio/report.json` | Measured only. Nobody has listened | needs owner |
 | Same pitch pattern where possible | `content/source/pairs` | `check`: 39 of 40 | automated |
 | Dictation, mora by mora, standard spelling, spaces ignored | `lib/answer` | `typed`, `course`, `session-a.e2e` | automated |
-| Shadowing: loop, 0.75×, record, play beside the model | `screens/session/shadowing`, `platform/recorder` | `session-b.e2e`, `recorder`, `e2e/b-recorded`. No test for loop | seen in screenshots |
+| Shadowing: loop, slow, record, play beside the model | `screens/session/shadowing`, `platform/recorder` | `session-b.e2e`, `recorder`, `e2e/b-recorded`. No test for loop | seen in screenshots |
 | No speech recognition, no pronunciation score | whole source | None found | seen by reading |
 
 ## 5. Pilot content

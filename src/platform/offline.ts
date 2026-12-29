@@ -42,7 +42,7 @@ function start(): Engine {
   if (import.meta.env.DEV || !("serviceWorker" in navigator) || typeof caches === "undefined") { set({ status: "unsupported" }); return { retry() {}, check: async () => "failed" }; }
 
   const sw = navigator.serviceWorker;
-  let reg: ServiceWorkerRegistration | undefined, running = false, fails = 0, timer: ReturnType<typeof setTimeout> | undefined, evicted = false;
+  let reg: ServiceWorkerRegistration | undefined, running = false, rerun = false, fails = 0, timer: ReturnType<typeof setTimeout> | undefined, evicted = false;
   /** When the site last answered whether there is a newer version. `missed`: the latest try got no answer. */
   let checkedAt = 0, missed = false, checking: Promise<UpdateCheck> | null = null;
   let problem: Problem | null = null;
@@ -152,11 +152,11 @@ function start(): Engine {
       if (!known?.active && flag.get()) evicted = true;
       if (state.status === "error" || evicted) set({ status: state.status === "error" ? "downloading" : state.status, error: evicted ? EVICTED : undefined });
       let r: ServiceWorkerRegistration;
-      try { r = await register(); } catch { return failed(navigator.onLine === false ? WHY.network : NO_WORKER); }
+      try { r = await register(); } catch { if (known?.active) return await look(known.active); return failed(navigator.onLine === false ? WHY.network : NO_WORKER); }
       if (!r.active) { if (state.status !== "error") set({ status: "downloading" }); return; }
       await look(r.active);
       void check();
-    } finally { running = false; }
+    } finally { running = false; if (rerun) { rerun = false; void run(); } }
   }
 
   const again = (online = false) => {
@@ -167,7 +167,8 @@ function start(): Engine {
     else if (state.status === "ready" && Date.now() - checkedAt > UPDATE_EVERY) void run();
   };
   addEventListener("online", () => again(true));
-  addEventListener("mimi:discarded", () => void run());
+  // A file is gone, so "ready" is not true until the worker has looked again.
+  addEventListener("mimi:discarded", () => { evicted = true; set({ status: "downloading", error: EVICTED }); if (running) rerun = true; else void run(); });
   document.addEventListener("visibilitychange", () => again());
 
   void run();

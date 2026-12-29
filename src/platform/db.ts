@@ -56,10 +56,11 @@ function bothTests(old: Assessment | undefined, now: Assessment): Assessment {
   if (!old) return now;
   // A test is started once. A window that did not know it and started its own must never replace the stored answers.
   if (old.startedAt !== now.startedAt || (old.finishedAt && !now.finishedAt)) return old;
-  // An item that is finished on the disk keeps all of its answer. This window may have asked it again without knowing.
-  const theirs = <T>(x: Record<string, T> | undefined) => Object.fromEntries(Object.entries(x ?? {}).filter(([k]) => k in old.results));
-  const join = <T>(x: Record<string, T> | undefined, y: Record<string, T> | undefined): Record<string, T> => ({ ...x, ...y, ...theirs(x) });
-  return { ...now, results: { ...now.results, ...old.results }, ...((old.choices || now.choices) && { choices: join(old.choices, now.choices) }), ...((old.typed || now.typed) && { typed: join(old.typed, now.typed) }) };
+  // What is on the disk stays. This window may have asked something again without knowing. Finished listens only go up.
+  const choices = { ...now.choices, ...old.choices }, listens = Math.max(old.choices?.listens ?? 0, now.choices?.listens ?? 0);
+  if (listens) choices.listens = listens;
+  if (old.choices?.skipped || now.choices?.skipped) choices.skipped = Math.max(old.choices?.skipped ?? 0, now.choices?.skipped ?? 0);
+  return { ...now, results: { ...now.results, ...old.results }, ...((old.choices || now.choices) && { choices }), ...((old.typed || now.typed) && { typed: { ...now.typed, ...old.typed } }) };
 }
 
 /* ───────── Opening ───────── */

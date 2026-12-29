@@ -76,6 +76,10 @@ describe("store", () => {
     // It asked a word again that was already answered.
     await b.commit({ put: { assessments: [test({ results: { w001: false }, choices: { w001: 0 }, typed: { w001: "ふみ" } })] } });
     expect((await a.load()).assessments).toEqual([whole]);
+    // A word that is typed and waits for its meaning, and listens that are used up.
+    await a.commit({ put: { assessments: [{ ...whole, typed: { w001: "うみ", w002: "や" }, choices: { w001: 2, listens: 2 } }] } });
+    await b.commit({ put: { assessments: [test({ typed: { w002: "ゆ" }, choices: { listens: 1 } })] } });
+    expect((await a.load()).assessments).toEqual([{ ...whole, typed: { w001: "うみ", w002: "や" }, choices: { w001: 2, listens: 2 } }]);
   });
 
   it("clears the active session only when told to", async () => {

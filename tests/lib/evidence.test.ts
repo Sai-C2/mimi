@@ -166,4 +166,7 @@ it("counts the steps of a test that a backup does not have, also when it holds m
   expect(stepsMissing(test(["w1", "w2"], ["w1"]), test(["w1", "w2"], ["w1"]))).toBe(0);
   expect(stepsMissing(test(["w1", "w2"], ["w1", "w2"]), test(["w1", "w2"], ["w1"])), "the meaning of w2").toBe(1);
   expect(stepsMissing(test(["w1"], ["w1"]), test(["w2", "w3", "w4"], ["w2", "w3", "w4"])), "other words").toBe(2);
+  const heard = test(["w1"], ["w1"]).map((a) => ({ ...a, choices: { listens: 2 } }));
+  expect(stepsMissing(heard, test(["w1"], ["w1"])), "two listens").toBe(2);
+  expect(stepsMissing(test(["w1"], ["w1"]), test(["w1"], ["w1"]).map((a) => ({ ...a, results: { w1: false } }))), "another answer").toBe(1);
 });

@@ -10,7 +10,7 @@ import { Picture } from "../../ui/Picture.tsx";
 import { WORD_PICTURES } from "../../ui/pictures.ts";
 import { Button, PlayButton, useAudio, useOnce } from "../../ui/ui.tsx";
 import { keepKeyboard } from "../session/hooks.ts";
-import { Meanings } from "../session/parts.tsx";
+import { Meanings, Mixed } from "../session/parts.tsx";
 import { HearAndType } from "./HearAndType.tsx";
 import { Intro, LastStep, TestFrame, useItems, type TestProps } from "./AssessmentScreen.tsx";
 import { FinishEmpty } from "./FinishEmpty.tsx";
@@ -76,7 +76,7 @@ function Item({ app, id, n, total, first, before, leave, type, answer, next }: {
     <TestFrame class="meaning-step" title="Word check" count={`${n + 1} of ${total}`} done={n + (done ? 1 : 0)} total={total} leave={leave}
       footer={done && <div ref={go}><Button onClick={() => { if (n + 1 < total) keepKeyboard(); void once(next); }}>{n + 1 === total ? "See the result" : "Next word"}</Button></div>}>
       <p class={`typed-mark ${check?.correct ? "pine" : "rust"}`}>
-        {check ? <><Icon name={check.correct ? "check" : "cross"} /><span>You typed <b lang="ja">{typed}</b>. {check.correct ? "That's what was said." : "That's not quite what was said."}</span></> : <><Icon name="cross" /><span>You couldn't tell the sounds. That is a miss for hearing, not for the meaning.</span></>}
+        {check ? <><Icon name={check.correct ? "check" : "cross"} /><span>You typed <b lang="ja">{typed}</b>. {check.correct ? check.message.startsWith("Close") ? <Mixed text={check.message} /> : "That's what was said." : "That's not quite what was said."}</span></> : <><Icon name="cross" /><span>You couldn't tell the sounds. That is a miss for hearing, not for the meaning.</span></>}
       </p>
       <Talk who={who} busy={state === "playing"} right={done ? right : undefined} mood={done ? undefined : "ask"}>
         <div class="say-it" tabIndex={-1} ref={top}><PlayButton size="md" state={state} played={heard} onPress={play} />

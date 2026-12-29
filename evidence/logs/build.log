@@ -19,12 +19,12 @@
 Content check passed.
 vite v8.4.6 building client environment for production...
 transforming...
-✓ 86 modules transformed.
+✓ 87 modules transformed.
 rendering chunks...
 computing gzip size...
 dist/index.html                   1.41 kB │ gzip:  0.60 kB
 dist/assets/index--9xTcxLO.css   43.73 kB │ gzip: 10.43 kB
-dist/assets/index-TfLRsNHz.js   262.41 kB │ gzip: 91.56 kB
+dist/assets/index-DD6T1sTJ.js   264.83 kB │ gzip: 92.27 kB
 
-✓ built in 262ms
-sw.js: version e02b0f8cca2c, 960 files, 13.2 MB offline
+✓ built in 273ms
+sw.js: version 1f7a83064002, 960 files, 13.2 MB offline

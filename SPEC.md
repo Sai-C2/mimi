@@ -83,7 +83,7 @@ Simulated under these rules (without the 3-minute cap on new prompts, which may 
 - Where possible, both words in a pair have the same pitch pattern, so the learner cannot answer from the melody.
 - Synthetic voices are a compromise, because the research mostly used human speakers. If day 15 shows no gain, get human recordings before expanding this.
 - Dictation: type a heard sentence in kana, compared mora by mora. Standard spelling counts (は, を, へ as particles); ignore spaces and punctuation.
-- Shadowing: loop, 0.75× speed, record, play back beside the model. No speech recognition and no pronunciation score.
+- Shadowing: loop, slow (its own recording, 1.2 to 1.5 times as long), record, play back beside the model. No speech recognition and no pronunciation score.
 
 ## 5. Pilot content
 

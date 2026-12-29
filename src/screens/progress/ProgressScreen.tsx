@@ -1,7 +1,7 @@
 import { useMemo } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
 import { completedCount } from "../../lib/journey.ts";
-import { evidence, typedLines, typedWords, type Measure, type Ratio, type SkillEvidence } from "../../lib/measures.ts";
+import { evidence, skippedNote, typedLines, typedWords, type Measure, type Ratio, type SkillEvidence } from "../../lib/measures.ts";
 import type { Slip } from "../../lib/answer.ts";
 import type { Assessment, AssessmentId, Contrast } from "../../types.ts";
 import { Icon } from "../../ui/icons.tsx";
@@ -119,6 +119,7 @@ function Tests({ app, contrasts }: { app: App; contrasts: ContrastRow[] }) {
         </table>
       )}
       {any && <p class="small muted measure">The sessions teach the words you missed on day 0. So the first number for the words from sessions 1–7 is low by design, and a part of the rise comes from that choice.</p>}
+      {([["Baseline", get("base-dialogue")], ["Final", get("final-dialogue")]] as const).map(([l, x]) => skippedNote(x ?? undefined) && <p key={l} class="small rust measure">{l} dialogue: {skippedNote(x ?? undefined)}</p>)}
       <p class="small muted measure">{paper?.finishedAt ? <>Paper test marked as done on {stamp(paper.finishedAt).split(",")[0]}. {paper.note ? <>Your note: <span class="ink">{paper.note}</span></> : "No score was written down."}</> : "The official paper test isn't marked as done."}</p>
     </section>
   );

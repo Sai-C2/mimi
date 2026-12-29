@@ -7,6 +7,7 @@ import { Talk } from "../../ui/Buddy.tsx";
 import { Icon } from "../../ui/icons.tsx";
 import { Party } from "../../ui/Party.tsx";
 import { Button, IconButton, Meter, Screen, plural, useOnce } from "../../ui/ui.tsx";
+import { skippedNote } from "../../lib/measures.ts";
 import { Script } from "../session/parts.tsx";
 import { BASE_IN_APP, FINAL_TESTS, TESTS, finished } from "../today/shared.tsx";
 import { FinishEmpty } from "./FinishEmpty.tsx";
@@ -117,7 +118,7 @@ function Finished({ app, a, leave }: TestProps) {
           ? "Below is the whole conversation. You see it only here, so take your time. Day 15 uses a new one."
           : "Your result is also in Progress, next to an empty place for the second test."}{next ? "" : " Session 1 can start whenever you like."}</p>}
       </div>
-      {!final && mine && mine.total > 0 && <div class="sect"><p class="big-num">{mine.right}<small class="muted"> of {mine.total}</small></p><p class="muted measure">{SCORE[a.id]}</p></div>}
+      {!final && mine && mine.total > 0 && <div class="sect"><p class="big-num">{mine.right}<small class="muted"> of {mine.total}</small></p><p class="muted measure">{SCORE[a.id]}</p>{skippedNote(a) && <p class="small rust">{skippedNote(a)}</p>}</div>}
       {talk && <Conversation d={final ? app.course.tests.b : app.course.tests.a} a={talk} />}
       {!final && <TestList ids={BASE_IN_APP} done={BASE_IN_APP.filter((x) => x === a.id || finished(app.progress, x))} next={next} label="Tests in the app" />}
       {final && mine && (a.id === "final-audio"
@@ -128,6 +129,7 @@ function Finished({ app, a, leave }: TestProps) {
               <tbody>{[["Before session 1", baseline] as const, ["Today", mine] as const].map(([l, s]) => <tr key={l}><th scope="row">{l}</th>{s && s.total ? <><td>{s.right} <span class="of">of {s.total}</span></td><td>{Math.round((s.right / s.total) * 100)}%</td></> : <td class="none" colSpan={2}>Not taken</td>}</tr>)}</tbody>
             </table>
             <p class="small muted measure">{a.id === "final-pairs" ? "With 160 trials, chance alone can move this by about 10 points." : "Ten questions give a rough signal. One or two answers either way can be luck."}</p>
+            {[a, app.progress.assessments.find((x) => x.id === a.id.replace("final", "base"))].map((x) => skippedNote(x) && <p key={x!.id} class="small rust">{TESTS[x!.id].name}, {x === a ? "today" : "before session 1"}: {skippedNote(x)}</p>)}
           </div>)}
     </Screen>
   );

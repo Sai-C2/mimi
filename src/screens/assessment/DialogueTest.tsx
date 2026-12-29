@@ -19,13 +19,13 @@ export function DialogueTest(props: TestProps) {
   const [on, setOn] = useState(false);
   const [asking, setAsking] = useState(false);
   /** The line whose verdict is on screen. It is already stored. */ const [heldLine, holdLine] = useState<number | null>(null);
-  const listens = a.choices?.listens ?? 0;
+  /** Listens that ended, and listens given up because the sound failed. The second kind is never counted as heard. */ const heard = a.choices?.listens ?? 0, skipped = a.choices?.skipped ?? 0, listens = heard + skipped;
   const total = d.questions.length, done = items.done;
   const typed = a.typed ?? {}, lines = d.lines.length, line = heldLine ?? d.lines.findIndex((_, i) => !(lineKey(i) in typed)), typing = items.over;
   if (!on) return (
     <Intro a={a} title="New dialogue" unit={typing ? "line" : "question"} total={typing ? lines : total} resume={typing ? Object.keys(typed).length : done} leave={leave} onStart={() => { if (typing) keepKeyboard(); setOn(true); if (done) setAsking(true); }} rules={[
       d.setting,
-      listens && !done ? `You have used ${listens} of ${LISTENS} listens.` : "You listen twice, all the way through, with no text.",
+      listens && !done ? `You have used ${listens} of ${LISTENS} listens.${skipped ? " The sound failed in one or more." : ""}` : "You listen twice, all the way through, with no text.",
       `Then you answer ${total} questions from memory. `,
       `Last, you hear the ${lines} lines one at a time and type them. You can play each line again.`,
       "Mimi marks each answer. After the last test, you can read the whole conversation and the right answers.",
@@ -37,7 +37,7 @@ export function DialogueTest(props: TestProps) {
       answer={async (text) => { holdLine(line); const ok = await save({ typed: { ...typed, [lineKey(line)]: text } }); if (!ok) holdLine(null); return ok; }}
       next={async () => { if (line + 1 === lines) await finish(); holdLine(null); }} />;
   }
-  if (listens < LISTENS || !asking) return <Listen lines={d.lines.map((l) => l.audio)} listens={listens} leave={leave} onHeard={() => save({ choices: { ...a.choices, listens: listens + 1 } })} onAsk={() => setAsking(true)} />;
+  if (listens < LISTENS || !asking) return <Listen lines={d.lines.map((l) => l.audio)} listens={listens} skipped={skipped} leave={leave} onHeard={() => save({ choices: { ...a.choices, listens: heard + 1 } })} onSkip={() => save({ choices: { ...a.choices, skipped: skipped + 1 } })} onAsk={() => setAsking(true)} />;
   const key = items.key!;
   const q = d.questions[Number(key)];
   return <Ask key={key} n={done} total={total} q={q.q} options={q.options} order={optionOrder(`${d.id}/${key}`, q.options.length)} right={q.answer} leave={leave} next={() => items.next(true)}
@@ -57,7 +57,7 @@ function TypeLine({ who, sound, kana, n, total, leave, answer, next }: { who: st
     return (
       <TestFrame title="Type the lines" count={`${n + 1} of ${total}`} done={n + 1} total={total} leave={leave} footer={<div ref={go}><Button onClick={() => { if (n + 1 < total) keepKeyboard(); void once(next); }}>{n + 1 === total ? "See the result" : "Next line"}</Button></div>}>
         <div class="stage">
-          <Talk who={who} right={!!typed && r.correct} title={<h1>{!typed ? "No problem." : r.correct ? "Right! Every sound." : <>Not quite. <span class="num">{r.right} of {r.total}</span> sounds right.</>}</h1>}><p class="small">{typed ? <>You typed <span lang="ja">{typed}</span></> : "This line counts as a miss."}</p></Talk>
+          <Talk who={who} right={!!typed && r.correct} title={<h1>{!typed ? "No problem." : r.correct ? r.message.startsWith("Close") ? "Close enough!" : "Right! Every sound." : <>Not quite. <span class="num">{r.right} of {r.total}</span> sounds right.</>}</h1>}><p class="small">{typed ? <>You typed <span lang="ja">{typed}</span></> : "This line counts as a miss."}</p></Talk>
           <PlayButton size="md" state={stateOf(sound)} played onPress={play} />
         </div>
       </TestFrame>
@@ -70,7 +70,7 @@ function TypeLine({ who, sound, kana, n, total, leave, answer, next }: { who: st
   );
 }
 
-function Listen({ lines, listens, leave, onHeard, onAsk }: { lines: string[]; listens: number; leave(): void; onHeard(): Promise<boolean>; onAsk(): void }) {
+function Listen({ lines, listens, skipped, leave, onHeard, onSkip, onAsk }: { lines: string[]; /** Heard and skipped ones together. */ listens: number; skipped: number; leave(): void; onHeard(): Promise<boolean>; onSkip(): Promise<boolean>; onAsk(): void }) {
   const { snap } = useAudio();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -96,14 +96,14 @@ function Listen({ lines, listens, leave, onHeard, onAsk }: { lines: string[]; li
   return (
     <TestFrame title="New dialogue" leave={leave} footer={<Button disabled={!over} onClick={onAsk}>Go to the questions</Button>}>
       <div class="stage">
-        <h1 class="h2">{over ? "You have listened twice" : listens ? "Listen once more" : "Listen to the whole conversation"}</h1>
+        <h1 class="h2">{over ? skipped ? "Go on to the questions" : "You have listened twice" : listens ? "Listen once more" : "Listen to the whole conversation"}</h1>
         <div style={{ opacity: over ? 0.35 : 1 }} aria-hidden={over}><PlayButton state={state} onPress={play} whilePlaying="wait" label={owed ? "Save this listen" : busy ? "Playing" : failed ? "Try again" : over ? " " : "Play"} /></div>
         <div class="stack g2" style={{ alignItems: "center" }}>
           <span class="listens" aria-hidden="true">{Array.from({ length: LISTENS }, (_, i) => <i key={i} data-on={i < listens ? "" : undefined} />)}</span>
-          <p class="small muted num">{busy ? `Listen ${listens + 1} of ${LISTENS}` : `${listens} of ${LISTENS} listens finished`}</p>
+          <p class="small muted num">{busy ? `Listen ${listens + 1} of ${LISTENS}` : `${listens - skipped} of ${LISTENS} listens finished${skipped ? `, ${skipped} skipped` : ""}`}</p>
         </div>
-        {failed && fails > 1 && !over && <Button variant="quiet" small onClick={() => void (async () => { setBusy(true); const ok = await onHeard(); if (live.current) { setBusy(false); if (ok) { setFailed(false); setFails(0); } } })()}>Go on without this listen</Button>}
-        {failed ? <p class="small rust" role="alert">The sound stopped. {snap.error ?? ""} This listen wasn't counted.{fails > 1 && " Close Mimi and open it again, or go on without this listen. Then you answer from what you heard."}</p> : <p class="muted measure" style={{ minHeight: "3em" }}>{owed ? "You heard it to the end, but that could not be saved. Press again to save it." : cut ? "The sound was interrupted. This listen wasn't counted, so start it again." : over ? "Answer from memory now." : "It plays to the end without a pause. Nothing is written on the screen."}</p>}
+        {failed && fails > 1 && !over && <Button variant="quiet" small onClick={() => void (async () => { setBusy(true); const ok = await onSkip(); if (live.current) { setBusy(false); if (ok) { setFailed(false); setFails(0); } } })()}>Go on without this listen</Button>}
+        {failed ? <p class="small rust" role="alert">The sound stopped. {snap.error ?? ""} This listen wasn't counted.{fails > 1 && " Close Mimi and open it again, or go on without this listen. Then you answer from what you heard."}</p> : <p class="muted measure" style={{ minHeight: "3em" }}>{owed ? "You heard it to the end, but that could not be saved. Press again to save it." : cut ? "The sound was interrupted. This listen wasn't counted, so start it again." : over ? skipped ? "The sound failed, so you heard less than the test plans. Mimi notes that beside the result." : "Answer from memory now." : "It plays to the end without a pause. Nothing is written on the screen."}</p>}
       </div>
     </TestFrame>
   );

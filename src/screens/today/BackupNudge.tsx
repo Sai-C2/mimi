@@ -12,8 +12,8 @@ export function backupDue(app: App): string | null {
   if (backupSnoozedAt && studyDay(new Date(backupSnoozedAt)) === app.day) return null;
   const check = app.progress.assessments.find((a) => a.id === "base-audio"), answers = check ? testAnswers([check]) : 0;
   // A backup from before the word check holds none of its answers.
-  if (check && answers >= WORTH_SAVING && (!lastBackupAt || lastBackupAt < check.startedAt)) return `Your word check has ${answers} answers and no backup yet.`;
-  if (!lastBackupAt) return app.progress.sessions.length >= 2 ? "Your progress has no backup yet." : null;
+  if (check && answers >= WORTH_SAVING && (!lastBackupAt || lastBackupAt < check.startedAt)) return `Your word check has ${answers} answers and no confirmed backup yet.`;
+  if (!lastBackupAt) return app.progress.sessions.length >= 2 ? "Your progress has no confirmed backup yet." : null;
   const age = diffDays(studyDay(new Date(lastBackupAt)), app.day);
   return age >= 7 ? `Your last backup was ${age} days ago.` : null;
 }

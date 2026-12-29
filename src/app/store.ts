@@ -17,6 +17,8 @@ export type Deps = {
   now(): Date;
   startOffline(cb: (s: OfflineState) => void): { retry(): void };
   requestPersist(): Promise<boolean | null>;
+  /** Makes this the only window that writes. `lost` is called when another one takes over. */
+  takeOver?(lost: () => void): Promise<void>;
   makeBackup: typeof makeBackup; readBackup: typeof readBackup; shareBackup: typeof shareBackup;
 };
 
@@ -65,6 +67,7 @@ export function createAppStore(deps: Deps) {
   let route: Route = "today", assessmentId: AssessmentId | null = null, day = "", problem: string | null = null;
   let offline = OFFLINE_START, retryOffline = () => {};
   let savedTickAt = 0, rolloverTimer: ReturnType<typeof setTimeout> | undefined, disposed = false;
+  /** Another window took over. This one shows that and writes nothing more. */ let closed = false, following = false;
   const subs = new Set<(v: View) => void>();
   const iso = () => deps.now().toISOString();
   const uid = () => crypto.randomUUID();
@@ -72,7 +75,7 @@ export function createAppStore(deps: Deps) {
   /* ── View ── */
   const publish = (v: View) => { view = v; for (const f of subs) f(v); };
   function emit() {
-    if (!progress || disposed) return;
+    if (!progress || disposed || closed) return;
     let today: App["today"] | undefined, step: Step | null | undefined;
     const p = progress, d = day;
     publish({
@@ -113,10 +116,12 @@ export function createAppStore(deps: Deps) {
   }
   /** Writes one transaction, then updates memory. On failure nothing changes and the screen stays. */
   async function commit(c: Change): Promise<boolean> {
-    if (unsure) return false;
+    if (unsure || closed) return false;
     try { await db.commit(c); }
     catch (e) { console.error("Commit failed", e); unsure = true; lookedAt = deps.now().getTime(); problem = plain(e, NOT_SAVED); emit(); return false; }
     progress = applied(progress, c); problem = null;
+    // Another window's answers were joined in, so memory takes what is really stored.
+    if (c.put?.assessments) try { progress = { ...progress, assessments: (await db.load()).assessments }; } catch (e) { console.error("The tests could not be read again", e); }
     if (c.active !== undefined) savedTickAt = deps.now().getTime();
     emit();
     return true;
@@ -236,8 +241,8 @@ export function createAppStore(deps: Deps) {
     }),
     startAssessment: (id) => inQueue(async () => {
       await checkDay();
-      // Another window may have started or answered this test, so the disk is asked first.
-      try { const { assessments } = await db.load(); progress = { ...progress, assessments }; } catch (e) { console.error("The tests could not be read again", e); }
+      // The disk is asked first. Without its answer no test opens, because a stored one could be started twice.
+      try { const { assessments } = await db.load(); progress = { ...progress, assessments }; } catch (e) { console.error("The tests could not be read again", e); problem = plain(e, "The test could not be opened. Try again."); emit(); return; }
       const old = progress.assessments.find((x) => x.id === id);
       if (!old && !(await commit({ put: { assessments: [newAssessment(id)] } }))) return;
       assessmentId = id; route = "assessment"; emit();
@@ -245,7 +250,8 @@ export function createAppStore(deps: Deps) {
     saveAssessment: (a, trial) => inQueue(async () => {
       const old = progress.assessments.find((x) => x.id === a.id);
       if (old?.finishedAt) return true;
-      return commit({ put: { assessments: [a], ...(trial ? { trials: [{ ...trial, at: iso() }] } : {}) } });
+      const ok = await commit({ put: { assessments: [a], ...(trial ? { trials: [{ ...trial, at: iso() }] } : {}) } });
+      return ok && progress.assessments.find((x) => x.id === a.id)?.startedAt === a.startedAt;
     }),
     report: (ref, label, note, cardId) => inQueue(async () => {
       const card = cardId ? progress.cards.find((c) => c.id === cardId) : undefined;
@@ -268,7 +274,8 @@ export function createAppStore(deps: Deps) {
         await tail;
         const at = iso(), stamped = { ...progress, settings: { ...progress.settings, lastBackupAt: at } };
         const r = await deps.shareBackup(await deps.makeBackup(stamped, course.contentVersion, at));
-        if (r.ok) await actions.saveSettings({ lastBackupAt: at });
+        // A download that only started is no backup yet, so Mimi asks again the next day.
+        if (r.ok) await actions.saveSettings(r.unsure ? { backupSnoozedAt: at } : { lastBackupAt: at });
         return r;
       } catch (e) { console.error("Backup failed", e); return { ok: false, message: "The backup could not be made. Your progress is still on this iPhone." }; }
     },
@@ -306,6 +313,8 @@ export function createAppStore(deps: Deps) {
       publish({ k: "fatal", title: "The lessons did not load", message: "Your progress is safe. Check your connection and try again." }); return;
     }
     try {
+      await deps.takeOver?.(() => { closed = true; publish({ k: "fatal", title: "Mimi is open in another window", message: "Everything you answered here is saved. To go on in this window, press Try again. The other one then stops." }); });
+      closed = false; route = "today"; assessmentId = null;
       db ??= await deps.openStore();
       progress = await db.load(); unsure = false;
     } catch (e) {
@@ -316,7 +325,7 @@ export function createAppStore(deps: Deps) {
     try { await inQueue(async () => { await checkDay(); await fitToCourse(); }); }
     catch (e) { console.error("Launch checks failed", e); publish({ k: "fatal", title: "Mimi could not start", message: "Nothing was deleted. Close Mimi completely and open it again." }); return; }
     emit();
-    retryOffline = deps.startOffline((s) => { offline = s; emit(); }).retry;
+    if (!following) { following = true; retryOffline = deps.startOffline((s) => { offline = s; emit(); }).retry; }
     if (progress.settings.persisted !== true) void deps.requestPersist().then((persisted) => { if (persisted !== progress.settings.persisted) void actions.saveSettings({ persisted }); }, () => {});
   }
 

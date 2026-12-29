@@ -22,25 +22,26 @@ import { makeJobs, PEOPLE, SPEAKING, TARGET_LUFS, type Lock } from "./plan.ts";
 export const LIMIT = {
   leadMs: [20, 110], tailMs: [60, 260], /** Quiet inside a clip, at normal speed. */ insideMs: 720, peakDb: -1, loudness: 1.5, loudnessSpread: 0.6,
   /** Semitones a question must climb at its end. */ rise: 2, slow: [1.15, 1.55], totalBytes: 14e6,
-  /** Least energy from 8 to 10 kHz in a made sentence, in dB of the whole. Voices the owner heard as "underwater" had -45 to -60, the ones they picked -20 to -33. Words without a hiss (s, sh, ch, ts, z) have little there from anyone, so they are not judged. */ clear: -43,
+  /** Least energy from 8 to 10 kHz in a made sentence, in dB of the whole. Voices the owner heard as "underwater" had -45 to -60, the ones they picked -20 to -33. Words without a hiss (s, sh, ch, ts, z) have little there from anyone, so they have a lower limit, only against sound that is missing altogether. */ clear: -43, clearQuiet: -65,
 } as const;
 const RATE = 24000;
 
-export type Facts = { ms: number; leadMs: number; tailMs: number; insideMs: number; lufs: number; peak: number; clipped: number; f0: number; /** Energy from 8 to 10 kHz. */ high: number; /** The last piece of sound after a pause of 0.25 s or more, in ms. */ lastMs?: number };
+export type Facts = { ms: number; leadMs: number; tailMs: number; insideMs: number; lufs: number; peak: number; clipped: number; f0: number; /** Energy from 8 to 10 kHz. */ high: number; /** The last piece of sound after a pause of 0.25 s or more, in ms. */ lastMs?: number; /** The first piece of sound before such a pause. */ firstMs?: number };
 export function examine(pcm: Float32Array): Facts {
   const { start } = bounds(pcm, RATE, 36), { end } = bounds(pcm, RATE), env = envelope(pcm.subarray(start, end), RATE, 5, 10), floor = Math.max(...env) - 45;
-  let quiet = 0, n = 0, last: number | undefined;
-  env.forEach((v, i) => { if (v >= floor && n >= 50) last = i; n = v < floor ? n + 1 : 0; quiet = Math.max(quiet, n); });
+  let quiet = 0, n = 0, last: number | undefined, first: number | undefined;
+  env.forEach((v, i) => { if (v >= floor && n >= 50) { last = i; first ??= i - n; } n = v < floor ? n + 1 : 0; quiet = Math.max(quiet, n); });
   return {
     ms: Math.round((pcm.length / RATE) * 1000), leadMs: Math.round((start / RATE) * 1000), tailMs: Math.round(((pcm.length - end) / RATE) * 1000), insideMs: quiet * 5,
     lufs: round(loudness(pcm, RATE)), peak: round(truePeak(pcm)), clipped: clippedRuns(pcm), f0: round(median(pitchTrack(pcm, RATE).map((p) => p.hz)), 1),
-    high: round(bandShare(pcm, RATE, 8000, 10000), 1), ...(last === undefined ? {} : { lastMs: (env.length - last) * 5 }),
+    high: round(bandShare(pcm, RATE, 8000, 10000), 1), ...(last === undefined ? {} : { lastMs: (env.length - last) * 5, firstMs: first! * 5 }),
   };
 }
-/** A made voice sometimes adds a stray syllable after a pause at the end. What follows the last pause must be long enough for the last word. */
+/** A made voice sometimes adds a stray syllable before or after a pause. What stands before the first and after the last pause must be long enough for its word. */
 export function stray(item: AudioItem, f: Facts): string | null {
-  const beats = item.kana.split(/[\s、。？！]+/).filter(Boolean).at(-1)!.replace(/[^ぁ-ゖァ-ヺー]|[ぁぃぅぇぉゃゅょァィゥェォャュョ]/g, "").length;
-  return f.lastMs !== undefined && f.lastMs < beats * (item.speed < 1 ? 100 : 60) ? `a stray sound of ${f.lastMs} ms after the end` : null;
+  const words = item.kana.split(/[\s、。？！]+/).filter(Boolean), least = (w: string) => w.replace(/[^ぁ-ゖァ-ヺー]|[ぁぃぅぇぉゃゅょァィゥェォャュョ]/g, "").length * (item.speed < 1 ? 100 : 60);
+  if (f.lastMs !== undefined && f.lastMs < least(words.at(-1)!)) return `a stray sound of ${f.lastMs} ms after the end`;
+  return f.firstMs !== undefined && f.firstMs < least(words[0]!) ? `a stray sound of ${f.firstMs} ms at the start` : null;
 }
 /** How many questions a line holds. */
 export const questionCount = (item: AudioItem): number => (item.accent === undefined ? (spokenText(item.text).match(/？/g)?.length ?? 0) : 0);
@@ -54,7 +55,7 @@ export function judge(item: AudioItem, f: Facts, rises: number[] = []): string[]
   if (f.clipped) bad.push(`${f.clipped} clipped runs`);
   if (f.peak > LIMIT.peakDb) bad.push(`true peak ${f.peak} dBFS`);
   if (Math.abs(f.lufs - TARGET_LUFS) > LIMIT.loudness) bad.push(`loudness ${f.lufs} LUFS`);
-  if (item.voiceKey in SPEECH_VOICES && /[さしすせそちつざじずぜぞ]/.test(item.kana) && f.high < LIMIT.clear) bad.push(`dull: only ${f.high} dB from 8 to 10 kHz`);
+  if (item.voiceKey in SPEECH_VOICES && f.high < (/[さしすせそちつざじずぜぞ]/.test(item.kana) ? LIMIT.clear : LIMIT.clearQuiet)) bad.push(`dull: only ${f.high} dB from 8 to 10 kHz`);
   const extra = item.voiceKey in SPEECH_VOICES ? stray(item, f) : null;
   if (extra) bad.push(extra);
   if (rises.length !== questionCount(item)) bad.push(`${rises.length} questions measured, the text has ${questionCount(item)}`);
@@ -65,7 +66,7 @@ export function judge(item: AudioItem, f: Facts, rises: number[] = []): string[]
 export type Heard = { sha256: string; kana: string; heard: string; said: string; off: number; /** Why a difference is the recogniser's and not the voice's. */ note?: string };
 /** A finished file has no engine that reports its reading, so it must have been heard, exactly this file and for exactly this kana. */
 export function heardRule(kana: string, sha256: string, h: Heard | undefined): string | null {
-  if (!h) return "speech recognition has not heard it";
+  if (!h || typeof h.off !== "number" || !(h.heard || h.said)) return "speech recognition has not heard it";
   if (h.sha256 !== sha256) return "the file changed after speech recognition heard it";
   if (h.kana !== kana) return `was heard for ${h.kana}, the course says ${kana}`;
   if (h.off > 1 && !h.note) return `recognisers heard ${h.said}, ${h.off} beats off, and nobody has explained it`;
