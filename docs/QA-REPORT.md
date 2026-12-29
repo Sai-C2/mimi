@@ -1,6 +1,6 @@
 # QA report
 
-Build `52ee3dd6be32` (the App version in Settings), content `2026-12-29-a046b2b6`, tested on 2026-12-29. Compared with build `c126ee8209e1`, all sentences, dialogues, unseen dialogues and the 23 words without a recording have new voices, made with Irodori-TTS v5 Small. The sound pairs did not change. What the two critics found is fixed or listed under Known limits, see Reviews.
+Build `beefc2819782` (the App version in Settings), content `2026-12-29-a046b2b6`, tested on 2026-12-29. Compared with build `c126ee8209e1`, all sentences, dialogues, unseen dialogues and the 23 words without a recording have new voices, made with Irodori-TTS v5 Small. The sound pairs did not change. What the two critics found is fixed or listed under Known limits, see Reviews.
 
 ## Verdict
 
@@ -16,7 +16,7 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | Check | Command | Result | Log |
 |---|---|---|---|
 | Content check, type check, build | `npm run build` | passed, 0 review items waiting | `evidence/logs/build.log` |
-| Unit and simulation, with 365 days | `npm test` | 498 of 498 | `evidence/logs/vitest.log` |
+| Unit and simulation, with 365 days | `npm test` | 502 of 502 | `evidence/logs/vitest.log` |
 | Sound files | `npm run voice:verify` | 839 clips in 831 files, 12.23 MB, 0 failures | `evidence/logs/voice-verify.log` |
 | The right word in each of the 114 finished recordings | two speech recognisers, SenseVoice and ReazonSpeech, on build `c126ee8209e1` (same files) | Both heard the word in 108. One of the two did in the other 6: 友達 (`km`), 家 (`tm`), 中 (`kw`), 予約, 置く, 重い. A recogniser does not judge how natural a clip sounds | `evidence/audio/recordings-heard.json` |
 | The right words in the 317 new clips | `tools/voice/listen.py`: SenseVoice and a hiragana recogniser, energy above 8 kHz, pitch curve | 317 files. The hiragana recogniser heard 195 exactly and 40 with one beat off. 82 have a written reason for a larger difference. Each entry names the file by its hash | `evidence/audio/speech-heard.json` |
@@ -27,11 +27,11 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | What leaves the app over many words, old way | recording of 12 words, each played twice, in Chrome | all 24 match their files (at least 34 dB above the difference), the last as well as the first. The fault was not in the app's own signal | not kept |
 | The same, new way | 30 words, 60 plays | 58 match (at least 33 dB). Two had one slip of 128 samples in one of their two plays, exactly one slice of the live recorder that the test itself adds. No live sound path is opened by the app | not kept |
 | Offline and update, this build | `update.mjs --dist dist` | 9 of 9 steps | `evidence/logs/update-dist.log` |
-| Offline and update, sample site with two versions | `update.mjs` | 13 of 13 steps | `evidence/offline-update-fixture.log` |
+| Offline and update, sample site with two versions | `update.mjs` | 14 of 14 steps | `evidence/offline-update-fixture.log` |
 | Update from build `c126ee8209e1`, with cards, reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps | `evidence/logs/upgrade-from-c126ee8209e1.log` |
 | The same update in the middle of the day 0 word check | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps: five old answers and word 6 are there | `evidence/logs/upgrade-word-check.log` |
 | Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | 29 of 29 | not kept |
-| Live address, 2026-12-29 | hash of every file, then install gate, download and offline reload in Chrome | 961 of 961 files identical, 960 of 960 stored, opens offline | `evidence/logs/live-site.log` |
+| Live address, 2026-12-29 | hash of every file, then install gate, download and offline reload in Chrome | @LIVE@ | `evidence/logs/live-site.log` |
 
 The browser scripts use a clock that can be moved forward and a fake microphone. They show that the steps work, not how a session feels.
 
@@ -39,7 +39,7 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 
 - **Second model (Sonnet 5.6; the course was written by Opus 5.6).** First pass on 297 items: 269 fine, 22 small points, 6 to fix. Changed texts were judged again. No fix is open. Three small points were kept, with the reason in `content/reviews/second-model.json`. A model is not a native speaker.
 - **Code review by a separate agent of the same model family.** It found 8 defects and some smaller points. All were fixed. It is not an independent audit.
-- **Two critics (2026-12-29).** A Claude agent and Codex (gpt-6.3-astra, effort high) worked apart from the same brief, [CRITIC.md](CRITIC.md). Reports: [docs/audits/](audits/). They found real faults, among them lost answers after closing the app at the wrong moment, right answers marked wrong, and a stray sound before a word. Neither could listen or had an iPhone. Codex's last verdict (round 4) was "ship after fixes", and Claude's (round 3) the same. What they asked for was fixed or is listed in the reports. The fixes after round 4 are covered by new tests, but no critic has read them.
+- **Two critics (2026-12-29).** A Claude agent and Codex (gpt-6.3-astra, effort high) worked apart from the same brief, [CRITIC.md](CRITIC.md). Reports: [docs/audits/](audits/). They found real faults, among them lost answers after closing the app at the wrong moment, right answers marked wrong, and a stray sound before a word. Neither could listen or had an iPhone. Seven rounds. Last verdicts, on commit 7ece551: Claude "ship", Codex "ship after fixes" with one line named. That line and one label were changed afterwards and tested.
 - **Pictures.** A selection of the fresh screenshots was looked at in all three sizes. No clipped text and no overlaps were seen.
 
 ## Where the app differs from the spec
