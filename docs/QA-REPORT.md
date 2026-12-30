@@ -32,7 +32,7 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | Update from builds `beefc2819782`, `52ee3dd6be32` and `c126ee8209e1`, with cards, reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, each | `evidence/logs/upgrade-from-*.log` |
 | The same three updates in the middle of the day 0 word check | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, each: five old answers and word 6 are there | `evidence/logs/upgrade-test-from-*.log` |
 | Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | 29 of 29 on build `beefc2819782`, not repeated | not kept |
-| Live address, 2026-12-30 | hash of every file, then install gate, download and offline reload in Chrome | @LIVE@ | `evidence/logs/live-site.log` |
+| Live address, 2026-12-30 | hash of every file, then install gate, download and offline reload in Chrome | 962 of 962 files identical, 961 of 961 stored, opens offline | `evidence/logs/live-site.log` |
 
 The browser scripts use a clock that can be moved forward and a fake microphone. They show that the steps work, not how a session feels.
 
