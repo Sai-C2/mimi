@@ -141,7 +141,7 @@ function SoundSheet({ app, onClose }: { app: App; onClose(): void }) {
 function Choppy() {
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading"), [on, setOn] = useState(-1), [heard, setHeard] = useState<number[]>([]), [silent, setSilent] = useState(false), [unsteady, setUnsteady] = useState(false);
   const last = useRef(0);
-  const load = () => { setState("loading"); prepareWays().then(() => setState("ready"), () => setState("failed")); };
+  const load = () => { setState("loading"); prepareWays().then((mine) => { if (mine) setState("ready"); }, () => setState("failed")); };
   useEffect(() => {
     load();
     const hidden = () => { if (document.visibilityState === "hidden") { last.current++; setOn(-1); leaveWays(); setState("loading"); } else load(); };
@@ -151,9 +151,9 @@ function Choppy() {
   const press = (n: number) => {
     const mine = ++last.current;
     setOn(n); setSilent(false);
-    void playWay(n).then((whole) => {
+    void playWay(n).then(({ whole, steady }) => {
       if (mine !== last.current) return;
-      setOn(-1); setUnsteady(!audio.steady());
+      setOn(-1); setUnsteady(!steady);
       if (whole) setHeard((h) => (h.includes(n) ? h : [...h, n])); else setSilent(true);
     });
   };
@@ -166,7 +166,7 @@ function Choppy() {
         </div>
       )}
       {silent && <p class="small rust" role="alert">That one did not play to its end. Tap it again.</p>}
-      {unsteady && <p class="small rust">Please also tell Claude: “steady sound off”.</p>}
+      {unsteady && <p class="small rust">This time the phone's sound did not stay on. Tap it again. If this stays, tell Claude: “steady sound off”.</p>}
       <p class="small muted">Then tell Claude which numbers were choppy. Your progress stays as it is.</p>
     </>
   );

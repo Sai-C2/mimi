@@ -1,4 +1,4 @@
-113 recordings, 20 lost any such piece, at most 20 ms
+113 recordings, 22 lost any such piece, at most 20 ms
 word/w073/kw: 20 ms at [840, 850] ms of the source, loudest -33.7 dB, measured from the peak
 word/w072/km: 20 ms at [80, 620] ms of the source, loudest -29.3 dB, measured from the peak
 word/w002/km: 20 ms at [80, 620] ms of the source, loudest -26.4 dB, measured from the peak
@@ -9,6 +9,7 @@ word/w081/kw: 10 ms at [1070] ms of the source, loudest -31.8 dB, measured from 
 word/w069/km: 10 ms at [80] ms of the source, loudest -33.2 dB, measured from the peak
 word/w064/km: 10 ms at [940] ms of the source, loudest -34.9 dB, measured from the peak
 word/w061/kw: 10 ms at [1040] ms of the source, loudest -33.0 dB, measured from the peak
+word/w056/kw: 10 ms at [80] ms of the source, loudest -27.8 dB, measured from the peak
 word/w047/km: 10 ms at [80] ms of the source, loudest -33.6 dB, measured from the peak
 word/w042/km: 10 ms at [880] ms of the source, loudest -33.7 dB, measured from the peak
 word/w039/km: 10 ms at [810] ms of the source, loudest -33.0 dB, measured from the peak
@@ -17,5 +18,6 @@ word/w030/kw: 10 ms at [880] ms of the source, loudest -31.8 dB, measured from t
 word/w029/km: 10 ms at [810] ms of the source, loudest -31.9 dB, measured from the peak
 word/w026/km: 10 ms at [750] ms of the source, loudest -34.7 dB, measured from the peak
 word/w011/kw: 10 ms at [940] ms of the source, loudest -31.2 dB, measured from the peak
+word/w010/kw: 10 ms at [330] ms of the source, loudest -29.7 dB, measured from the peak
 word/w006/kw: 10 ms at [720] ms of the source, loudest -33.4 dB, measured from the peak
 word/w001/kw: 10 ms at [940] ms of the source, loudest -34.7 dB, measured from the peak

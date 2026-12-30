@@ -99,7 +99,7 @@ function Listen({ lines, listens, skipped, leave, onHeard, onSkip, onAsk }: { li
     <TestFrame title="New dialogue" leave={leave} footer={<Button disabled={!over} onClick={onAsk}>Go to the questions</Button>}>
       <div class="stage">
         <h1 class="h2">{over ? skipped ? "Go on to the questions" : "You have listened twice" : listens ? "Listen once more" : "Listen to the whole conversation"}</h1>
-        <div style={{ opacity: over ? 0.35 : 1 }} aria-hidden={over}><PlayButton state={state} onPress={play} whilePlaying="wait" label={unsaved ? "Save this listen" : busy ? (owed ? "Saving" : "Playing") : failed ? "Try again" : over ? " " : "Play"} /></div>
+        <div style={{ opacity: over ? 0.35 : 1 }} aria-hidden={over}><PlayButton state={state} onPress={play} whilePlaying="wait" label={unsaved ? "Save this listen" : busy ? (owed ? "Saving" : snap.state === "loading" ? "Loading" : "Playing") : failed ? "Try again" : over ? " " : "Play"} /></div>
         <div class="stack g2" style={{ alignItems: "center" }}>
           <span class="listens" aria-hidden="true">{Array.from({ length: LISTENS }, (_, i) => <i key={i} data-on={i < listens ? "" : undefined} />)}</span>
           <p class="small muted num">{busy ? `Listen ${Math.min(listens + 1, LISTENS)} of ${LISTENS}` : `${heard} of ${LISTENS} listens finished${skipped ? `, ${skipped} skipped` : ""}`}</p>

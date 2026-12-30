@@ -27,46 +27,57 @@ const made = new Map<number, string>();
 /** Counts the visits to the sheet, so work of an earlier one leaves nothing behind. */
 let visit = 0;
 const LIMIT_MS = 15_000;
-/** Gets every sound ready before the first tap. Rejects when that takes too long. */
-export async function prepareWays(): Promise<void> {
+const inTime = <T>(p: Promise<T>) => { let t: ReturnType<typeof setTimeout>; return Promise.race([p, new Promise<never>((_, no) => { t = setTimeout(() => no(new Error("too slow")), LIMIT_MS); })]).finally(() => clearTimeout(t)); };
+/** Gets every sound ready before the first tap. Rejects when one takes too long, and resolves false when the sheet was left meanwhile. */
+export async function prepareWays(): Promise<boolean> {
   const mine = ++visit;
   const get = async (path: string) => { const r = await fetch(new URL(path, document.baseURI), { signal: AbortSignal.timeout(LIMIT_MS) }); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r; };
   const keep = (n: number, url: () => string) => { if (mine === visit && !made.has(n)) made.set(n, url()); };
-  items ??= ((await (await get("audio-manifest.json")).json()) as AudioManifest).items;
-  for (const [n, [way, id]] of WAYS.entries()) {
-    if (mine !== visit) return;
-    if (made.has(n)) continue;
-    if (way === "now" || way === "first") { await audio.preload([id]); keep(n, () => ""); continue; }
-    const bytes = await (await get(items[id]!.file)).arrayBuffer();
-    if (way === "file") { keep(n, () => URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }))); continue; }
-    const old = way === "before" || way === "awake", rate = old ? 24_000 : 48_000, x = (await new OfflineAudioContext(1, 1, rate).decodeAudioData(bytes)).getChannelData(0);
-    if (way === "broken") for (const at of [0.2, 0.35, 0.5]) x.fill(0, Math.round(at * rate), Math.round((at + 0.045) * rate));
-    keep(n, () => (old ? wav(x, rate, 0.1, 0) : wav(x, rate)).url);
-  }
+  try {
+    items ??= ((await inTime((await get("audio-manifest.json")).json())) as AudioManifest).items;
+    for (const [n, [way, id]] of WAYS.entries()) {
+      if (mine !== visit) return false;
+      if (made.has(n)) continue;
+      if (way === "now" || way === "first") { if (!await inTime(audio.preload([id]))) throw new Error(`${id} is missing`); keep(n, () => ""); continue; }
+      const bytes = await inTime((await get(items[id]!.file)).arrayBuffer());
+      if (way === "file") { keep(n, () => URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }))); continue; }
+      const old = way === "before" || way === "awake", rate = old ? 24_000 : 48_000, x = (await inTime(new OfflineAudioContext(1, 1, rate).decodeAudioData(bytes))).getChannelData(0);
+      if (way === "broken") for (const at of [0.2, 0.35, 0.5]) x.fill(0, Math.round(at * rate), Math.round((at + 0.045) * rate));
+      keep(n, () => (old ? wav(x, rate, 0.1, 0) : wav(x, rate)).url);
+    }
+  } catch (e) { if (mine !== visit) return false; throw e; }
+  return mine === visit;
 }
-/** Call inside a tap. Resolves true when the sound reached its end. */
-export async function playWay(n: number): Promise<boolean> {
-  const [way, id] = WAYS[n]!, url = made.get(n);
+/** Call inside a tap. `whole`: the sound reached its end. `steady`: the silent player ran all the time, or was not wanted. */
+export async function playWay(n: number): Promise<{ whole: boolean; steady: boolean }> {
+  const [way, id] = WAYS[n]!, url = made.get(n), wantsBase = !OFF.includes(way);
   hushWays();
   const mine = turn;
-  if (url === undefined) return false;
+  let steady = true, beat = -2;
+  if (url === undefined) return { whole: false, steady };
   // This tap lets both players sound later, by themselves.
   void audio.unlock();
   if (!el) { el = new Audio(); el.src = nothing ||= wav(new Float32Array(0), 48_000, 0.1, 0).url; el.play().catch((e: unknown) => { if ((e as Error | null)?.name === "NotAllowedError") el = null; }); }
-  if (OFF.includes(way)) audio.rest();
-  await new Promise<void>((go) => { waiting = setTimeout(go, SETTLE_MS); drop = go; });
-  if (mine !== turn) return false;
-  if (way === "now" || way === "first") return (await audio.play(id)) === "ended" && mine === turn;
-  const p = el;
-  if (!p) return false;
-  return new Promise((done) => {
-    const over = (whole: boolean) => { clearTimeout(limit); p.onended = p.onerror = null; if (!whole) p.pause(); done(whole && mine === turn); }, limit = setTimeout(over, 6000, false);
-    drop = () => over(false);
-    p.onended = () => over(true); p.onerror = () => over(false);
-    p.src = url;
-    // Started at once, without waiting until it is loaded, as before.
-    p.play().catch((e: unknown) => { if ((e as Error | null)?.name === "NotAllowedError") el = null; over(false); });
-  });
+  if (!wantsBase) audio.rest();
+  // The first second is for the phone to switch its sound on.
+  let looks = 0;
+  const watch = wantsBase ? setInterval(() => { const b = audio.beat(); if (++looks > 4 && (b < 0 || b === beat)) steady = false; beat = b; }, 250) : undefined;
+  try {
+    await new Promise<void>((go) => { waiting = setTimeout(go, SETTLE_MS); drop = go; });
+    if (mine !== turn) return { whole: false, steady };
+    if (way === "now" || way === "first") return { whole: (await audio.play(id)) === "ended" && mine === turn, steady };
+    const p = el;
+    if (!p) return { whole: false, steady };
+    const whole = await new Promise<boolean>((done) => {
+      const over = (all: boolean) => { clearTimeout(limit); p.onended = p.onerror = null; if (!all) p.pause(); done(all && mine === turn); }, limit = setTimeout(over, 6000, false);
+      drop = () => over(false);
+      p.onended = () => over(true); p.onerror = () => over(false);
+      p.src = url;
+      // Started at once, without waiting until it is loaded, as before.
+      p.play().catch((e: unknown) => { if ((e as Error | null)?.name === "NotAllowedError") el = null; over(false); });
+    });
+    return { whole, steady };
+  } finally { clearInterval(watch); }
 }
 export function hushWays() {
   turn++;

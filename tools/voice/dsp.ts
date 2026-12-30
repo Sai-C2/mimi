@@ -259,5 +259,12 @@ export function deepClean(x: Float32Array, rate: number, hz = 55): Float32Array 
   for (let pass = 0; pass < 2; pass++) y = filter(y, rate, "high", hz).reverse();
   const out = y.slice(pad, pad + x.length);
   if (last + 1 < out.length) out.fill(0, last + 1);
+  // What is left of a cut can be a lone tick before or after the word. No sound of speech is that short, that faint and that far from the rest.
+  const ms = (n: number) => Math.round((n / 1000) * rate), silent = (from: number, to: number) => { for (let i = Math.max(0, from); i < Math.min(out.length, to); i++) if (Math.abs(out[i]!) > top * 0.01) return false; return true; };
+  for (let side = 0; side < 2; side++) {
+    const tick = out.findIndex((v) => Math.abs(v) > top * 0.01);
+    if (tick >= 0 && silent(tick + ms(12), tick + ms(72)) && out.subarray(tick, tick + ms(12)).every((v) => Math.abs(v) < top * 0.1)) out.fill(0, 0, tick + ms(12));
+    out.reverse();
+  }
   return out;
 }

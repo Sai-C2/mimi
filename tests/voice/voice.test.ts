@@ -49,6 +49,10 @@ describe("recordings that wander off centre", () => {
       expect(power(high) / power(was)).toBeGreaterThan(0.5);
     }
   });
+  it("takes a lone tick before or after the word away", () => {
+    const x = join(quiet(0.05), tone(0.006, 400, 0.02), quiet(0.1), tone(0.4, 200, 0.4), quiet(0.1), tone(0.006, 400, 0.02), quiet(0.05)), y = deepClean(x, RATE);
+    expect(y.subarray(0, 0.14 * RATE).every((s) => Math.abs(s) < 0.005)).toBe(true); expect(y.subarray(0.67 * RATE).every((s) => Math.abs(s) < 0.005)).toBe(true);
+  });
   it("does not touch the quiet of a recording that is on centre", () => {
     const x = join(quiet(0.2), tone(0.4, 200, 0.3), quiet(0.2)), y = deepClean(x, RATE);
     expect(Math.max(...y.subarray(0, 0.15 * RATE).map(Math.abs))).toBeLessThan(0.003);
