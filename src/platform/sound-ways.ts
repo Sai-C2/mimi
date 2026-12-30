@@ -46,7 +46,7 @@ export async function playWay(n: number): Promise<boolean> {
   if (url === undefined) return false;
   // This tap lets both players sound later, by themselves.
   void audio.unlock();
-  if (!el) { el = new Audio(); el.src = nothing ||= wav(new Float32Array(0), 48_000, 0.1, 0).url; el.play().catch(() => { el = null; }); }
+  if (!el) { el = new Audio(); el.src = nothing ||= wav(new Float32Array(0), 48_000, 0.1, 0).url; el.play().catch((e: unknown) => { if ((e as Error | null)?.name === "NotAllowedError") el = null; }); }
   if (OFF.includes(way)) audio.rest();
   await new Promise<void>((go) => { waiting = setTimeout(go, SETTLE_MS); drop = go; });
   if (mine !== turn) return false;

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AudioEngine, AudioSnapshot } from "../../src/platform/audio.contract.ts";
 
 /** A stand-in for the iPhone's media player, with the ways it is known to misbehave. */
-const phone = { tap: true, slowLoad: false, refuses: false, session: { type: "auto" }, players: [] as FakeAudio[], fetches: [] as string[], offline: false, seconds: 1, live: 0, revoked: [] as string[], started: [] as { player: number; url: string; at: number; rate: number }[] };
+const phone = { tap: true, /** Seconds before a sound begins to move. */ slowStart: 0, slowLoad: false, refuses: false, session: { type: "auto" }, players: [] as FakeAudio[], fetches: [] as string[], offline: false, seconds: 1, live: 0, revoked: [] as string[], started: [] as { player: number; url: string; at: number; rate: number }[] };
 /** Seconds of sound behind each blob address, read from the WAV header. */
 const blobs = new Map<string, { seconds: number }>();
 class FakeAudio extends EventTarget {
@@ -18,16 +18,16 @@ class FakeAudio extends EventTarget {
   get currentTime() { this.#move(); return this.#t; }
   set currentTime(t: number) { this.#t = t; this.#from = Date.now(); }
   get #length() { return blobs.get(this.#src)?.seconds ?? 0; }
-  #move() { const n = Date.now(); if (!this.paused && !this.frozen) { const to = this.#t + (n - this.#from) / 1000 * this.playbackRate; this.#t = this.loop ? to % this.#length : Math.min(this.#length, to); } this.#from = n; }
+  #move() { const n = Date.now(); if (n < this.#from) return; if (!this.paused && !this.frozen) { const to = this.#t + (n - this.#from) / 1000 * this.playbackRate; this.#t = this.loop ? to % this.#length : Math.min(this.#length, to); } this.#from = n; }
   freeze() { this.#move(); this.frozen = true; clearTimeout(this.#timer); }
   /** What a call or the lock button does. */
   pause() { this.#move(); this.paused = true; clearTimeout(this.#timer); }
   play() {
     if (phone.refuses || (!phone.tap && !this.opened)) return Promise.reject(Object.assign(new Error("no"), { name: "NotAllowedError" }));
     if (phone.tap) this.opened = true;
-    this.#move(); if (this.loop) this.frozen = false; this.paused = false;
+    this.#move(); this.paused = false; this.#from = Date.now() + (this.loop ? 0 : phone.slowStart * 1000);
     if (this.#length > 0.15) phone.started.push({ player: this.index, url: this.#src, at: this.#t, rate: this.playbackRate });
-    if (!this.frozen && !this.loop) this.#timer = setTimeout(() => { this.#move(); this.paused = true; this.ended = true; this.onended?.(); }, (this.#length - this.#t) / this.playbackRate * 1000);
+    if (!this.frozen && !this.loop) this.#timer = setTimeout(() => { this.#move(); this.paused = true; this.ended = true; this.onended?.(); }, (this.#length - this.#t) / this.playbackRate * 1000 + phone.slowStart * 1000);
     return Promise.resolve();
   }
 }
@@ -43,7 +43,7 @@ const page = () => Object.assign(new EventTarget(), { baseURI: "https://mimi.tes
 let doc = page();
 const ids = ["word/1/f1", "word/2/f2", "word/3/f1"];
 beforeEach(async () => {
-  Object.assign(phone, { tap: true, slowLoad: false, refuses: false, session: { type: "auto" }, players: [], fetches: [], offline: false, seconds: 1, live: 0, revoked: [], started: [] });
+  Object.assign(phone, { tap: true, slowStart: 0, slowLoad: false, refuses: false, session: { type: "auto" }, players: [], fetches: [], offline: false, seconds: 1, live: 0, revoked: [], started: [] });
   blobs.clear();
   doc = page();
   vi.useFakeTimers();
@@ -205,6 +205,17 @@ describe("after the phone interrupts", () => {
     await wait(WORD); expect(o.r).toBeUndefined();
     await wait(1500); expect(o.r).toBe("ended"); expect(at()).toEqual([0, 0]);
   });
+  it.each([0.8, 1.3, 1.6])("waits for headphones that need %s s to wake", async (s) => {
+    phone.slowStart = s; const o = outcome(audio.play(ids[0])); await wait(WORD + s * 1000 + 100); expect(o.r).toBe("ended"); expect(speech()).toHaveLength(1);
+  });
+  it("leaves nothing in any player when the phone locks during a word or a chime", async () => {
+    const o = outcome(audio.play(ids[0])); await wait(500);
+    doc.visibilityState = "hidden"; doc.dispatchEvent(new Event("visibilitychange")); expect(phone.players.map((p) => p.src)).toEqual(["", "", ""]);
+    await wait(5000); expect(o.r).toBeUndefined(); doc.visibilityState = "visible"; doc.dispatchEvent(new Event("visibilitychange")); await wait(WORD); expect(o.r).toBe("ended");
+    audio.effect("right"); const p = outcome(audio.play(ids[1])); await wait(100);
+    doc.visibilityState = "hidden"; doc.dispatchEvent(new Event("visibilitychange")); expect(phone.players.map((p) => p.src)).toEqual(["", "", ""]);
+    doc.visibilityState = "visible"; doc.dispatchEvent(new Event("visibilitychange")); await wait(WORD); expect(p.r).toBe("ended");
+  });
   it("gives up with an error when nothing helps, and the next tap makes a new player", async () => {
     const o = outcome(audio.play(ids[0]));
     for (let i = 0; i < 60 && !o.r; i++) { await wait(100); if (!phone.players[0]!.paused) phone.players[0]!.freeze(); }
@@ -271,7 +282,13 @@ describe("keeping the phone's sound on", () => {
     void audio.play(ids[0]); await wait(WORD + 1000); base().pause();
     void audio.play(ids[1]); await wait(COLD - 10); expect(base().paused).toBe(false); expect(speech()).toHaveLength(1); await wait(WORD); expect(speech()).toHaveLength(2);
     void audio.play(ids[0]); await wait(WORD); base().freeze();
-    void audio.play(ids[1]); await wait(WORD); void audio.play(ids[0]); await wait(COLD - 10); const from = base().currentTime; await wait(100); expect(base().currentTime).toBeGreaterThan(from);
+    for (let i = 0; i < 2; i++) { void audio.play(ids[1]); await wait(WORD); }
+    const from = base().currentTime; await wait(500); expect(base().currentTime).toBeGreaterThan(from); expect(phone.players).toHaveLength(3);
+  });
+  it("replaces a silent player that stays stuck", async () => {
+    void audio.play(ids[0]); await wait(WORD);
+    for (let i = 0; i < 6; i++) { void audio.play(ids[i % 2]); base().freeze(); await wait(WORD); }
+    expect(phone.players.length).toBeGreaterThan(3); expect(phone.players.at(-1)!.paused).toBe(false);
   });
   it("drops a word that is replaced while it waits", async () => {
     phone.slowLoad = true; void audio.play(ids[0]); await wait(100); audio.stop(); await wait(2000); expect(speech()).toHaveLength(0);
@@ -342,7 +359,7 @@ describe("sound effects", () => {
   });
   it("never holds the word back when the phone does not report the end of the effect", async () => {
     audio.effect("right", 0); phone.players[1]!.freeze();
-    const o = outcome(audio.play(ids[0])); await wait(3000); expect(o.r).toBe("ended");
+    const o = outcome(audio.play(ids[0])); await wait(4000); expect(o.r).toBe("ended");
   });
   it("climbs with a run of right answers and stops climbing at the fifth", async () => {
     for (const step of [0, 1, 4, 9]) { audio.effect("right", step); await wait(800); }
