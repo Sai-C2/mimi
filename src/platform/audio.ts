@@ -16,7 +16,7 @@ import { sessionForPlayback } from "./audio-session.ts";
 type Result = "ended" | "stopped" | "error";
 type Run = { live: boolean; /** What the speech player holds. */ sounding: Sound | null; /** Silences whatever is sounding now. */ silence(): void; /** Carries on after a pause that the phone made. */ again(): void; end(): void; ended: Promise<"stopped"> };
 
-const LOAD_MS = 15_000, /** Longest wait for the player to say that a sound is loaded, and for the phone's sound to come on. */ HANDOVER_MS = 1000, POLL_MS = 250, /** Looks without any movement before a sound that was moving is started again. */ STUCK = 3, /** And before one that never moved is: headphones can take a second to wake. */ SLOW = 8, TRIES = 3;
+const LOAD_MS = 15_000, /** Longest wait for the player to say that a sound is loaded, and for the phone's sound to come on. */ HANDOVER_MS = 1000, /** And how much longer when the phone was asked for its sound and has not answered. */ SLOW_START_MS = 1500, POLL_MS = 250, /** Looks without any movement before a sound that was moving is started again. */ STUCK = 3, /** And before one that never moved is: headphones can take a second to wake. */ SLOW = 8, TRIES = 3;
 /** The usual rate of an iPhone. Sounds are opened at it, so the phone has least to convert while they play. */
 const FULL_RATE = 48_000;
 /** Silence before every sound, so a speaker or headphones that need a moment to wake never swallow the first consonant. */
@@ -76,8 +76,8 @@ let dead = false;
 /** True while the code of a tap that called `unlock` runs: a sound that starts now was asked for by the learner. */
 let byHand = false;
 const isTap = () => navigator.userActivation?.isActive ?? true;
-/** Starts a player. `refused` runs when iOS wants a tap first: the next tap has to open that player again. Other trouble is left to the caller, who watches the clock. */
-const quietly = (el: HTMLAudioElement, refused: () => void) => { try { void el.play()?.catch((e: unknown) => { if ((e as Error | null)?.name === "NotAllowedError") refused(); }); } catch { /* the same */ } };
+/** Starts a player. `no` runs when iOS wants a tap first: the next tap has to open that player again. Other trouble is left to the caller, who watches the clock. */
+const quietly = (el: HTMLAudioElement, no: () => void, yes = () => {}) => { try { void el.play()?.then(yes, (e: unknown) => { if ((e as Error | null)?.name === "NotAllowedError") no(); }); } catch { /* the same */ } };
 const player = (): Player => { const el = new Audio(); el.preload = "auto"; return { el, open: false }; };
 /** Leaves nothing in a player that the lock screen or a headphone button could start. */
 const strip = (el: HTMLAudioElement) => { el.pause(); el.removeAttribute("src"); el.load(); };
@@ -88,8 +88,9 @@ let base: Player | null = null, faint: Sound | null = null;
 const QUIET_MS = 45_000;
 /** When the phone's sound last came on. Infinity: it was asked for and has not come yet. */
 let cameOn = -Infinity;
-/** Where the silent player was at the last look. It has to move, or it keeps nothing on. */
-let seen = { at: -Infinity, time: 0 }, stalls = 0;
+/** How often in a row it said that it plays and did not move. After GIVE_UP times words no longer wait for it. */
+let stalls = 0;
+const GIVE_UP = 4;
 let resting: ReturnType<typeof setTimeout> | undefined;
 /** One step of 32,768 up or down is far below hearing. It is a minute long, because starting over could disturb a word that is playing. */
 const hum = () => {
@@ -103,23 +104,18 @@ const comingOn = () => awake() && performance.now() - cameOn < COLD_MS;
 function keepOn() {
   clearTimeout(resting); resting = setTimeout(rest, QUIET_MS);
   if (document.visibilityState === "hidden") return;
-  if (awake()) {
-    const now = performance.now(), { currentTime } = base!.el;
-    if (now - seen.at < 1000) return;
-    const moved = currentTime !== seen.time;
-    seen = { at: now, time: currentTime };
-    if (moved) { stalls = 0; return; }
-    // It says that it plays and does not. It gets its sound again, and when that did not help, the next tap makes a new one.
-    strip(base!.el);
-    if (++stalls > 1 && isTap()) { base = null; stalls = 0; }
-  }
+  if (awake() || stalls >= GIVE_UP) return;
+  // Its sound handed over again did not help, so this tap makes a new one.
+  if (stalls > 1 && isTap() && base) { strip(base.el); base = null; }
   base ??= player();
   if (!base.open && !isTap()) return;
   const mine = base;
-  mine.open = true; cameOn = Infinity; seen = { at: performance.now(), time: 0 };
+  mine.open = true; cameOn = Infinity;
   if (!mine.el.src) { mine.el.loop = true; mine.el.src = hum().url; }
   mine.el.play()?.then(() => { cameOn = performance.now(); }, (e: unknown) => { cameOn = -Infinity; if ((e as Error | null)?.name === "NotAllowedError") mine.open = false; });
 }
+/** The phone's sound is on: the silent player has moved on from `was`, and had its head start. True as well when there is nothing to wait for. */
+const isOn = (was: number) => !base?.open || stalls >= GIVE_UP || (awake() && performance.now() - cameOn >= COLD_MS && base.el.currentTime !== was);
 function rest() {
   clearTimeout(resting);
   if (current?.sounding) { resting = setTimeout(rest, QUIET_MS); return; }
@@ -243,7 +239,7 @@ async function get(url: string, cache?: RequestCache): Promise<Response> {
   if (!r?.ok) throw new SoundError(MISSING);
   return r;
 }
-const readManifest = () => (manifest ??= get(baseUrl("audio-manifest.json")).then((r) => r.json() as Promise<AudioManifest>).catch((e) => { manifest = null; throw e instanceof SoundError ? e : new SoundError(MISSING); }));
+const readManifest = () => (manifest ??= within(get(baseUrl("audio-manifest.json")).then((r) => r.json() as Promise<AudioManifest>), LOAD_MS, MISSING).catch((e) => { manifest = null; throw e instanceof SoundError ? e : new SoundError(MISSING); }));
 /** Opens a whole file at once, away from the live sound path, so damage shows before anything is played. */
 const open = async (bytes: ArrayBuffer, rate: number): Promise<Sound> => {
   const b = await new OfflineAudioContext(1, 1, rate).decodeAudioData(bytes).catch(() => { throw new SoundError(DAMAGED); });
@@ -302,15 +298,20 @@ const fail = (run: Run, id: string, error: string): Result => {
   return "error";
 };
 
+/** iOS refused to start a word by itself. The next one that a tap asks for starts inside that tap, without any preparation. */
+let refused = false;
 /** Plays one sound to its end and watches that it really moves. A sound that was interrupted starts again from its beginning: half a word teaches nothing. */
 function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, began = () => {}): Promise<Result> {
   return new Promise((done) => {
     const { el } = speech!;
-    let last = 0, stuck = 0, starts = 0, announced = false, waiting = true, loaded = false, by = 0, over = false;
+    let last = 0, stuck = 0, starts = 0, was = 0, by = 0, announced = false, waiting = true, loaded = false, over = false;
+    /** The phone paused it in the middle. */
+    let cut = false;
     let soon: ReturnType<typeof setTimeout> | undefined;
+    const hidden = () => document.visibilityState === "hidden";
     const drop = () => {
       if (over) return;
-      over = true; clearInterval(timer); clearTimeout(soon); el.oncanplaythrough = el.onended = el.onerror = null;
+      over = true; clearInterval(timer); clearTimeout(soon); el.oncanplaythrough = el.onpause = el.onended = el.onerror = null;
       const whole = !waiting && el.ended;
       if (!whole) el.pause();
       run.silence = run.again = () => {}; run.sounding = null;
@@ -318,38 +319,41 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, b
       if (speaking) spoken(whole);
     };
     const end = (r: "ended" | "stopped") => { drop(); done(r); }, bad = (error: string) => { drop(); done(fail(run, id, error)); };
+    const sounds = () => { refused = false; if (!announced && !over && !waiting) { announced = true; began(); } };
     const go = () => {
-      if (document.visibilityState === "hidden") return; // `again` prepares it once more
-      waiting = false; speaking = true;
-      starts++;
-      if (!announced) { announced = true; began(); }
-      if (over) return;
-      quietly(el, () => { speech!.open = false; if (!over && !waiting) bad(PAUSED); });
+      if (hidden()) return; // `again` prepares it once more
+      waiting = false; speaking = true; starts++;
+      quietly(el, () => { refused = true; speech!.open = false; if (!over && !waiting) bad(PAUSED); }, sounds);
     };
     /** Starts once the player holds the whole sound and the phone's sound is on, or when that takes too long. */
     const tryGo = () => {
       clearTimeout(soon);
-      if (over || !waiting || next === go || document.visibilityState === "hidden") return;
-      if (performance.now() < by && ((!loaded && el.readyState < 4) || comingOn())) { soon = setTimeout(tryGo, 20); return; }
+      if (over || !waiting || next === go || hidden()) return;
+      const now = performance.now(), on = isOn(was);
+      if (now < by + (cameOn === Infinity ? SLOW_START_MS : 0) && !((loaded || el.readyState >= 4) && on)) { soon = setTimeout(tryGo, 20); return; }
+      if (on) { if (stalls < GIVE_UP) stalls = 0; } else if (by && base) { stalls++; strip(base.el); }
       if (ringing !== null) next = go; else go();
     };
     const prepare = () => {
-      waiting = true; loaded = false; last = 0; by = performance.now() + HANDOVER_MS;
-      if (announced) keepOn();
+      keepOn();
+      waiting = true; loaded = cut = false; last = 0; was = base?.el.currentTime ?? 0;
+      by = refused && isTap() ? 0 : performance.now() + HANDOVER_MS;
       el.src = s.url; el.defaultPlaybackRate = el.playbackRate = rate;
-      tryGo();
+      if (by) tryGo(); else if (ringing !== null) next = go; else go();
     };
+    const repeat = () => { stuck = 0; if (starts < TRIES) prepare(); else { dead = true; bad(PAUSED); } };
+    const finished = () => { if (cut) repeat(); else end("ended"); };
     const timer = setInterval(() => {
-      if (waiting || document.visibilityState === "hidden") return;
-      if (el.ended) return end("ended"); // the event was lost
-      if (el.currentTime !== last) { last = el.currentTime; stuck = 0; return; }
-      if (++stuck < (last ? STUCK : SLOW)) return;
-      stuck = 0;
-      if (starts < TRIES) prepare(); else { dead = true; bad(PAUSED); }
+      if (waiting || hidden()) return;
+      if (el.ended) return finished(); // the event was lost
+      if (cut && !el.paused) return repeat(); // the phone went on by itself, from the middle
+      if (el.currentTime !== last) { last = el.currentTime; stuck = 0; if (!cut) sounds(); return; }
+      if (++stuck >= (last ? STUCK : SLOW)) repeat();
     }, POLL_MS);
     run.sounding = s; run.silence = () => end("stopped");
     run.again = () => { stuck = starts = 0; if (waiting ? next !== go : el.paused && !el.ended) prepare(); };
-    el.onended = () => { if (!waiting) end("ended"); }; el.onerror = () => bad(broken);
+    el.onpause = () => { if (!waiting && el.paused && !el.ended && el.currentTime < s.seconds - TAIL) cut = true; };
+    el.onended = () => { if (!waiting && !hidden()) finished(); }; el.onerror = () => bad(broken);
     el.oncanplaythrough = () => { loaded = true; tryGo(); };
     prepare();
   });
@@ -402,7 +406,7 @@ export const audio: AudioEngine = {
       wake();
       // A recording that cannot be opened in one piece may still play as it is.
       const s = await within(blob.arrayBuffer().then((b) => open(b, FULL_RATE)), LOAD_MS, DAMAGED).catch((): Sound => ({ url: URL.createObjectURL(blob), seconds: 0, bytes: 0 }));
-      const free = () => URL.revokeObjectURL(s.url);
+      const free = () => { if (speech?.el.src === s.url) strip(speech.el); URL.revokeObjectURL(s.url); };
       if (!run.live) { free(); return "stopped"; }
       return sound(run, id, s, 1, "Your recording could not be played. Record it again.", () => emit({ state: "playing", id })).finally(free);
     })());
@@ -414,6 +418,7 @@ export const audio: AudioEngine = {
       const n = name === "right" ? Math.min(step, CLIMB.length - 1) : 0, key = name + n;
       let s = struck.get(key);
       if (!s) struck.set(key, (s = wav(strike(EFFECTS[name](n)), FULL_RATE, 0.01, 0)));
+      if (document.visibilityState === "hidden") return;
       wake();
       if (!chime!.open) return;
       askedAt = performance.now();
@@ -425,7 +430,9 @@ export const audio: AudioEngine = {
 
   stop() { finish(); if (snap.state !== "idle") emit({ state: "idle", id: null }); },
 
-  preload(ids) { setTimeout(hum); void (async () => { for (const id of ids) await load(id).catch(() => {}); })(); },
+  async preload(ids) { setTimeout(hum); for (const id of ids) await load(id).catch(() => {}); },
+
+  steady: () => stalls === 0 && !!base?.open,
 
   subscribe(fn) { listeners.add(fn); return () => { listeners.delete(fn); }; },
   snapshot: () => snap,

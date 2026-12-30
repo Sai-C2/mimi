@@ -84,7 +84,7 @@ const score = (a: Assessment | undefined) => (a?.finishedAt ? { right: Object.va
 
 /** After the tests nothing has to stay secret: the second set has another dialogue. */
 function Conversation({ d, a }: { d: Dialogue; a: Assessment }) {
-  useEffect(() => { audio.preload(d.lines.map((l) => l.audio)); }, []);
+  useEffect(() => { void audio.preload(d.lines.map((l) => l.audio)); }, []);
   return (
     <>
       <section class="sect" aria-labelledby="t-q"><h2 class="sect-h" id="t-q">The questions</h2>

@@ -63,7 +63,7 @@ function PairTrial({ block, left, pair, side, voice, n, total, preload, save, on
   const [state, setState] = useState<"open" | "stored" | "failed">("open"), picked = choice?.side ?? null;
   const head = useFocusOn<HTMLHeadingElement>(n), go = useRef<HTMLDivElement>(null);
   const ready = clip.heard > 0, answered = state === "stored", correct = picked === side;
-  useEffect(() => { if (preload) audio.preload([preload]); }, []);
+  useEffect(() => { if (preload) void audio.preload([preload]); }, []);
   useEffect(() => { if (answered) go.current?.querySelector("button")?.focus({ preventScroll: true }); }, [answered]);
   /** No verdict before the answer is on disk. If that fails, the same answer can only be sent again. */
   const send = (c: { side: "a" | "b"; ms: number }) => once(async () => {
@@ -122,7 +122,7 @@ function DictationItem({ block, left, s, words, n, total, preload, onNext }: { b
   const clip = useClip([s.audio], { auto: true });
   const [result, setResult] = useState<ReturnType<typeof checkDictation> | null>(null), [typed, setTyped] = useState(""), [hint, setHint] = useState("");
   const head = useFocusOn<HTMLHeadingElement>(!!result);
-  useEffect(() => { if (preload) audio.preload([preload]); }, []);
+  useEffect(() => { if (preload) void audio.preload([preload]); }, []);
   const submit = (raw: string) => {
     const text = finalKana(raw);
     if (!text) return setHint("Type what you heard. Part of it is fine.");

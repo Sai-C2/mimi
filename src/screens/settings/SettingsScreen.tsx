@@ -139,7 +139,7 @@ function SoundSheet({ app, onClose }: { app: App; onClose(): void }) {
 }
 /** The same words played in different ways. Which numbers sound choppy shows what goes wrong on this iPhone. */
 function Choppy() {
-  const [state, setState] = useState<"loading" | "ready" | "failed">("loading"), [on, setOn] = useState(-1), [heard, setHeard] = useState<number[]>([]), [silent, setSilent] = useState(false);
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading"), [on, setOn] = useState(-1), [heard, setHeard] = useState<number[]>([]), [silent, setSilent] = useState(false), [unsteady, setUnsteady] = useState(false);
   const last = useRef(0);
   const load = () => { setState("loading"); prepareWays().then(() => setState("ready"), () => setState("failed")); };
   useEffect(() => {
@@ -153,7 +153,7 @@ function Choppy() {
     setOn(n); setSilent(false);
     void playWay(n).then((whole) => {
       if (mine !== last.current) return;
-      setOn(-1);
+      setOn(-1); setUnsteady(!audio.steady());
       if (whole) setHeard((h) => (h.includes(n) ? h : [...h, n])); else setSilent(true);
     });
   };
@@ -166,6 +166,7 @@ function Choppy() {
         </div>
       )}
       {silent && <p class="small rust" role="alert">That one did not play to its end. Tap it again.</p>}
+      {unsteady && <p class="small rust">Please also tell Claude: “steady sound off”.</p>}
       <p class="small muted">Then tell Claude which numbers were choppy. Your progress stays as it is.</p>
     </>
   );

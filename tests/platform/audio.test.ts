@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AudioEngine, AudioSnapshot } from "../../src/platform/audio.contract.ts";
 
 /** A stand-in for the iPhone's media player, with the ways it is known to misbehave. */
-const phone = { tap: true, /** Seconds before a sound begins to move. */ slowStart: 0, slowLoad: false, refuses: false, session: { type: "auto" }, players: [] as FakeAudio[], fetches: [] as string[], offline: false, seconds: 1, live: 0, revoked: [] as string[], started: [] as { player: number; url: string; at: number; rate: number }[] };
+const phone = { tap: true, /** iOS at its strictest: every start needs a tap of its own. */ strict: false, noManifest: false, /** Seconds before a sound begins to move. */ slowStart: 0, slowLoad: false, refuses: false, session: { type: "auto" }, players: [] as FakeAudio[], fetches: [] as string[], offline: false, seconds: 1, live: 0, revoked: [] as string[], started: [] as { player: number; url: string; at: number; rate: number }[] };
 /** Seconds of sound behind each blob address, read from the WAV header. */
 const blobs = new Map<string, { seconds: number }>();
 class FakeAudio extends EventTarget {
   #src = ""; #t = 0; #from = 0; #timer: ReturnType<typeof setTimeout> | undefined; paused = true; ended = false; frozen = false; opened = false; playbackRate = 1; defaultPlaybackRate = 1;
-  loop = false; oncanplaythrough: null | (() => void) = null; onended: null | (() => void) = null; onerror: null | (() => void) = null; index: number;
+  loop = false; oncanplaythrough: null | (() => void) = null; onpause: null | (() => void) = null; onended: null | (() => void) = null; onerror: null | (() => void) = null; index: number;
   constructor() { super(); this.index = phone.players.push(this) - 1; }
   get src() { return this.#src; }
   set src(u: string) { this.pause(); this.#src = u; this.#t = 0; this.ended = false; this.frozen = false; queueMicrotask(() => (blobs.has(u) ? phone.slowLoad || this.oncanplaythrough?.() : this.onerror?.())); }
@@ -21,9 +21,9 @@ class FakeAudio extends EventTarget {
   #move() { const n = Date.now(); if (n < this.#from) return; if (!this.paused && !this.frozen) { const to = this.#t + (n - this.#from) / 1000 * this.playbackRate; this.#t = this.loop ? to % this.#length : Math.min(this.#length, to); } this.#from = n; }
   freeze() { this.#move(); this.frozen = true; clearTimeout(this.#timer); }
   /** What a call or the lock button does. */
-  pause() { this.#move(); this.paused = true; clearTimeout(this.#timer); }
+  pause() { this.#move(); if (!this.paused) queueMicrotask(() => this.onpause?.()); this.paused = true; clearTimeout(this.#timer); }
   play() {
-    if (phone.refuses || (!phone.tap && !this.opened)) return Promise.reject(Object.assign(new Error("no"), { name: "NotAllowedError" }));
+    if (phone.refuses || (!phone.tap && (phone.strict || !this.opened))) return Promise.reject(Object.assign(new Error("no"), { name: "NotAllowedError" }));
     if (phone.tap) this.opened = true;
     this.#move(); this.paused = false; this.#from = Date.now() + (this.loop ? 0 : phone.slowStart * 1000);
     if (this.#length > 0.15) phone.started.push({ player: this.index, url: this.#src, at: this.#t, rate: this.playbackRate });
@@ -43,7 +43,7 @@ const page = () => Object.assign(new EventTarget(), { baseURI: "https://mimi.tes
 let doc = page();
 const ids = ["word/1/f1", "word/2/f2", "word/3/f1"];
 beforeEach(async () => {
-  Object.assign(phone, { tap: true, slowStart: 0, slowLoad: false, refuses: false, session: { type: "auto" }, players: [], fetches: [], offline: false, seconds: 1, live: 0, revoked: [], started: [] });
+  Object.assign(phone, { tap: true, strict: false, noManifest: false, slowStart: 0, slowLoad: false, refuses: false, session: { type: "auto" }, players: [], fetches: [], offline: false, seconds: 1, live: 0, revoked: [], started: [] });
   blobs.clear();
   doc = page();
   vi.useFakeTimers();
@@ -62,6 +62,7 @@ beforeEach(async () => {
     phone.fetches.push(url);
     // What the service worker does: the stored copy first, and otherwise the site.
     if (store.has(url)) return new Response(store.get(url));
+    if (phone.noManifest && url.endsWith("json")) return new Promise(() => {});
     if (phone.offline) throw new TypeError("offline");
     if (url.endsWith("audio-manifest.json")) return Response.json({ engine: "x", items: { ...Object.fromEntries(ids.map((id, i) => [id, { file: `a/${i}.mp3` }])), broken: { file: "a/broken.mp3" } } });
     return new Response(url.includes("broken") ? "" : damaged.has(url) ? "bad" : "bytes");
@@ -199,6 +200,23 @@ describe("after the phone interrupts", () => {
     await wait(1000); expect(base().paused).toBe(false);
     await wait(2000); expect(o.r).toBe("ended"); expect(at()).toEqual([0, 0]);
   });
+  it("does not count a word that the phone paused for a moment and went on with from the middle", async () => {
+    const o = outcome(audio.play(ids[0])); await wait(500); phone.players[0]!.pause(); base().pause();
+    await wait(370); void phone.players[0]!.play(); await wait(1100); expect(o.r).toBeUndefined();
+    await wait(WORD); expect(o.r).toBe("ended"); expect(at()[0]).toBe(0); expect(at().at(-1)).toBe(0); expect(base().paused).toBe(false);
+  });
+  it("brings the phone's sound back when Mimi was hidden while a word loaded", async () => {
+    void audio.play(ids[0]); await wait(WORD); phone.slowLoad = true; const o = outcome(audio.play(ids[1])); await wait(200);
+    doc.visibilityState = "hidden"; doc.dispatchEvent(new Event("visibilitychange")); await wait(500);
+    doc.visibilityState = "visible"; phone.slowLoad = false; doc.dispatchEvent(new Event("visibilitychange")); await wait(WORD);
+    expect(o.r).toBe("ended"); expect(base().paused).toBe(false); expect(speech()).toHaveLength(2);
+  });
+  it("starts the word inside the tap after a refusal, for a phone that wants a tap for every start", async () => {
+    void audio.unlock(); phone.strict = true; phone.tap = false;
+    const o = outcome(audio.play(ids[0])); await wait(3000); expect(o.r).toBe("error");
+    phone.tap = true; const b = outcome(audio.play(ids[0])); for (let i = 0; i < 30; i++) await Promise.resolve(); expect(speech()).toHaveLength(1);
+    phone.tap = false; await wait(WORD); expect(b.r).toBe("ended");
+  });
   it("hands the sound over again when nothing moves", async () => {
     const o = outcome(audio.play(ids[0]));
     await wait(500); phone.players[0]!.freeze();
@@ -261,7 +279,7 @@ describe("keeping the phone's sound on", () => {
     await wait(COLD - 10); expect(base().paused).toBe(false); expect(base().loop).toBe(true); expect(speech()).toHaveLength(0);
     await wait(20); expect(speech()).toHaveLength(1);
     await wait(WORD); expect(o.r).toBe("ended"); expect(base().paused).toBe(false);
-    void audio.play(ids[1]); await wait(5); expect(speech()).toHaveLength(2); // no wait while the sound is on
+    void audio.play(ids[1]); await wait(25); expect(speech()).toHaveLength(2); // hardly any wait while the sound is on
     expect(blobs.get(base().src)!.seconds).toBeGreaterThan(45); // starting over could disturb a word
   });
   it("lets it go after a quiet while, behind a locked screen and before the microphone opens", async () => {
@@ -285,6 +303,13 @@ describe("keeping the phone's sound on", () => {
     for (let i = 0; i < 2; i++) { void audio.play(ids[1]); await wait(WORD); }
     const from = base().currentTime; await wait(500); expect(base().currentTime).toBeGreaterThan(from); expect(phone.players).toHaveLength(3);
   });
+  it("notices before the next word that it stands still, says so, and in the end goes on without it", async () => {
+    void audio.play(ids[0]); await wait(200); base().freeze(); await wait(WORD); expect(audio.steady()).toBe(true);
+    void audio.play(ids[1]); await wait(900); expect(speech()).toHaveLength(1); await wait(200); expect(speech()).toHaveLength(2); expect(audio.steady()).toBe(false);
+    await wait(WORD); void audio.play(ids[0]); await wait(COLD + 40); expect(speech()).toHaveLength(3); expect(audio.steady()).toBe(true); await wait(WORD);
+    for (let i = 0; i < 4; i++) { const o = outcome(audio.play(ids[i % 2])); for (let k = 0; k < 14; k++) { for (const p of phone.players.slice(2)) p.freeze(); await wait(200); } expect(o.r).toBe("ended"); }
+    const n = speech().length; void audio.play(ids[0]); await wait(30); expect(speech()).toHaveLength(n + 1); expect(audio.steady()).toBe(false);
+  });
   it("replaces a silent player that stays stuck", async () => {
     void audio.play(ids[0]); await wait(WORD);
     for (let i = 0; i < 6; i++) { void audio.play(ids[i % 2]); base().freeze(); await wait(WORD); }
@@ -295,10 +320,15 @@ describe("keeping the phone's sound on", () => {
   });
 });
 
+it("asks for the list of sounds again after it got stuck", async () => {
+  phone.noManifest = true; const o = outcome(audio.play(ids[0])); await wait(15_100); expect(o.r).toBe("error");
+  phone.noManifest = false; const b = outcome(audio.play(ids[0])); await wait(WORD); expect(b.r).toBe("ended");
+});
+
 describe("recordings", () => {
   it("opens a recording like a clip, and plays one that cannot be opened as it is", async () => {
     const a = outcome(audio.playBlob(new Blob(["sound"]))); await wait(WORD); expect(a.r).toBe("ended");
-    const b = outcome(audio.playBlob(new Blob([]), "mine")); await wait(0);
+    const b = outcome(audio.playBlob(new Blob([]), "mine")); await wait(20);
     expect(audio.snapshot()).toMatchObject({ state: "playing", id: "mine" });
     await wait(400); expect(b.r).toBe("ended"); expect(phone.revoked).toHaveLength(2);
   });
@@ -346,7 +376,7 @@ describe("sound effects", () => {
   });
   it("gives way at once when the learner presses Play, but not to the replay that comes with a verdict", async () => {
     audio.effect("right", 0); await wait(200);
-    void audio.unlock(); void audio.play(ids[0]); await wait(0);
+    void audio.unlock(); void audio.play(ids[0]); await wait(20);
     expect(phone.players[1]!.paused).toBe(true); expect(phone.players[1]!.ended).toBe(false); expect(speech()).toHaveLength(1);
     await wait(WORD);
     audio.effect("right", 0); void audio.unlock(); void audio.play(ids[0]);

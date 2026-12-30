@@ -52,6 +52,7 @@ No person has listened to all the clips. Listen with headphones, on a computer, 
 | `pair/voicing-2/a/f2` and `/b/f2`; `pair/long-1/a/f2` and `/b/f2`; `pair/ra-na-4/a/f1` and `/b/f1` | Can you hear two different words? These are the smallest differences measured. | ☐ |
 | `pair/sokuon-6/a/m1` and `/b/m1` (きた, きった) | Does the melody give it away, not the っ? | ☐ |
 | `word/w032/kw`, `word/w024/tm`, `word/w006/tm`, `word/w072/km` | 小さい, 中, 家 and 言う by real people. Smooth from start to end? | ☐ |
+| `word/w006/kw`, `word/w065/kw` | 家 and 部屋. Speech recognisers sometimes hear いいえ and いや. Do you hear いえ and へや? | ☐ |
 | `word/w018/s1`, `word/w054/s1`, `word/w095/s1` | Three of the 24 words without a recording. Clear, and not cut at the end? | ☐ |
 | `line/d1/0` to `line/d1/7`, and one line each of the other dialogues | Natural, or like "underwater"? Do Li and Sato stay the same person in every line? Do questions rise at the end? | ☐ |
 | `line/d1/3`, then `slow/d1/3` | Is the slow one still natural? | ☐ |

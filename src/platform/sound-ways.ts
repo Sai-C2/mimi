@@ -24,18 +24,24 @@ const OFF: readonly Way[] = ["first", "before", "long", "file"];
 let el: HTMLAudioElement | null = null, items: AudioManifest["items"] | null = null, turn = 0, nothing = "", waiting: ReturnType<typeof setTimeout> | undefined;
 let drop = () => {};
 const made = new Map<number, string>();
-/** Gets every sound ready before the first tap. */
+/** Counts the visits to the sheet, so work of an earlier one leaves nothing behind. */
+let visit = 0;
+const LIMIT_MS = 15_000;
+/** Gets every sound ready before the first tap. Rejects when that takes too long. */
 export async function prepareWays(): Promise<void> {
-  const get = async (path: string) => { const r = await fetch(new URL(path, document.baseURI)); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r; };
+  const mine = ++visit;
+  const get = async (path: string) => { const r = await fetch(new URL(path, document.baseURI), { signal: AbortSignal.timeout(LIMIT_MS) }); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r; };
+  const keep = (n: number, url: () => string) => { if (mine === visit && !made.has(n)) made.set(n, url()); };
   items ??= ((await (await get("audio-manifest.json")).json()) as AudioManifest).items;
   for (const [n, [way, id]] of WAYS.entries()) {
+    if (mine !== visit) return;
     if (made.has(n)) continue;
-    if (way === "now" || way === "first") { audio.preload([id]); made.set(n, ""); continue; }
+    if (way === "now" || way === "first") { await audio.preload([id]); keep(n, () => ""); continue; }
     const bytes = await (await get(items[id]!.file)).arrayBuffer();
-    if (way === "file") { made.set(n, URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }))); continue; }
+    if (way === "file") { keep(n, () => URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }))); continue; }
     const old = way === "before" || way === "awake", rate = old ? 24_000 : 48_000, x = (await new OfflineAudioContext(1, 1, rate).decodeAudioData(bytes)).getChannelData(0);
     if (way === "broken") for (const at of [0.2, 0.35, 0.5]) x.fill(0, Math.round(at * rate), Math.round((at + 0.045) * rate));
-    made.set(n, (old ? wav(x, rate, 0.1, 0) : wav(x, rate)).url);
+    keep(n, () => (old ? wav(x, rate, 0.1, 0) : wav(x, rate)).url);
   }
 }
 /** Call inside a tap. Resolves true when the sound reached its end. */
@@ -59,7 +65,7 @@ export async function playWay(n: number): Promise<boolean> {
     p.onended = () => over(true); p.onerror = () => over(false);
     p.src = url;
     // Started at once, without waiting until it is loaded, as before.
-    p.play().catch(() => over(false));
+    p.play().catch((e: unknown) => { if ((e as Error | null)?.name === "NotAllowedError") el = null; over(false); });
   });
 }
 export function hushWays() {
@@ -70,6 +76,7 @@ export function hushWays() {
 }
 /** Nothing stays behind that the lock screen could start. */
 export function leaveWays() {
+  visit++;
   hushWays();
   if (el) { el.removeAttribute("src"); el.load(); el = null; }
   for (const url of made.values()) if (url) URL.revokeObjectURL(url);

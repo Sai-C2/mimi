@@ -81,7 +81,7 @@ function Listen({ lines, listens, skipped, leave, onHeard, onSkip, onAsk }: { li
   /** How many listens were heard to the end. A listen that is not stored yet is owed: the next press stores it and does not play again. If the save got through after all, nothing is owed. */
   const [ended, setEnded] = useState(0), owed = heard < ended;
   const live = useRef(true);
-  useEffect(() => { live.current = true; audio.preload(lines); return () => { live.current = false; }; }, []);
+  useEffect(() => { live.current = true; void audio.preload(lines); return () => { live.current = false; }; }, []);
   /** Only a save that is over can have failed. */ const unsaved = owed && !busy;
   const over = listens >= LISTENS;
   const play = async () => {

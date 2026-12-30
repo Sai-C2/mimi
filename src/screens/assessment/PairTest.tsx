@@ -16,7 +16,7 @@ export function PairTest(props: TestProps) {
   const [on, setOn] = useState(false);
   const [rested, setRested] = useState(-1);
   const total = a.order.length, done = items.done;
-  useEffect(() => { audio.preload(a.order.filter((x) => !(x in a.results)).slice(0, 3).map(soundOf)); }, [done]);
+  useEffect(() => { void audio.preload(a.order.filter((x) => !(x in a.results)).slice(0, 3).map(soundOf)); }, [done]);
   if (!total) return <FinishEmpty title="No sound pairs found" text="The course on this iPhone has no pairs to test." finish={() => finish()} leave={leave} />;
   if (items.over) return <LastStep finish={finish} leave={leave} />;
   if (!on) return (

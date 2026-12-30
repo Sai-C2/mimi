@@ -16,7 +16,9 @@ export interface AudioEngine {
   stop(): void;
   /** Lets the phone switch its sound off, for example before the microphone opens. It comes back with the next sound. */
   rest(): void;
-  preload(ids: string[]): void;
+  preload(ids: string[]): Promise<void>;
+  /** False when the silent player that keeps the phone's sound on does not run. */
+  steady(): boolean;
   subscribe(fn: (s: AudioSnapshot) => void): () => void;
   snapshot(): AudioSnapshot;
 }
