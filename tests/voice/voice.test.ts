@@ -118,6 +118,10 @@ describe("a creaky voice's last pulse", () => {
     expect(lastPulse(word, RATE)).not.toBeNull(); const soft = softEnd(word, RATE), start = Math.round(0.345 * RATE);
     expect(lastPulse(soft, RATE)).toBeNull(); expect(soft.length).toBe(word.length); expect(soft.slice(0, start)).toEqual(word.slice(0, start)); expect(click(word)).toMatch(/tick/);
   });
+  it("is left alone when several pulses make a creaky vowel, which belongs to the word", () => {
+    const pulses = join(...Array.from({ length: 6 }, () => join(tone(0.004, 500), quiet(0.008)))), creaky = join(quiet(0.05), faded, pulses, quiet(0.12));
+    expect(lastPulse(creaky, RATE)).toBeNull(); expect(softEnd(creaky, RATE)).toBe(creaky);
+  });
   it("is not seen in a word that simply fades or stops", () => { for (const x of [join(quiet(0.05), faded, quiet(0.12)), join(quiet(0.05), tone(0.3, 220), quiet(0.12))]) { expect(lastPulse(x, RATE)).toBeNull(); expect(softEnd(x, RATE)).toBe(x); } });
 });
 

@@ -1,4 +1,4 @@
-old c90659b65a49, new b4b5b701c1a0
+old c90659b65a49, new 68236093a323
 ok 1 the old version holds nine answers of the pair test
 ok 2 the new version opens offline at trial 10 with the nine answers as they were
 ok 3 trial 10 plays offline in the new voice and is stored beside the old answers

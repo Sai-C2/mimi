@@ -1,19 +1,19 @@
 Site: fixture
 v1 cb5088c3cabc 44 files, v2 7c54e7fa2059 68 files, 26 changed
-ok 1 a first download that breaks off reports an error and does not claim to be ready (3.3 s)
+ok 1 a first download that breaks off reports an error and does not claim to be ready (3.2 s)
 ok 2 retry carries on from the files that arrived (0.4 s)
 ok 3 v1 opens with the server gone, every file intact, with progress (1.2 s)
-ok 4 audio plays offline, and a recording plays back (3.2 s)
-ok 5 a damaged stored sound is fetched again, and back online Mimi asks for an update by itself (5.6 s)
+ok 4 audio plays offline, and a recording plays back (3.3 s)
+ok 5 a damaged stored sound is fetched again, and back online Mimi asks for an update by itself (5.7 s)
   kept 45 of 68 files of the unfinished version
-ok 6 an update cut off halfway leaves v1 working offline with progress intact (5.8 s)
-ok 7 closing the app in the middle of an update leaves v1 working offline with progress intact (3.2 s)
+ok 6 an update cut off halfway leaves v1 working offline with progress intact (5.7 s)
+ok 7 closing the app in the middle of an update leaves v1 working offline with progress intact (3.0 s)
   kept 67 of 68 files of the unfinished version
 ok 8 an update with a damaged file leaves v1 working offline with progress intact (5.4 s)
 ok 9 the finished update waits, and v1 keeps running even after a reload (2.9 s)
 ok 10 the next launch, offline, runs v2 with progress intact and removes v1 (0.6 s)
 ok 11 an old version is also removed when the phone starts a waiting worker without telling it, and a newer one never is (1.0 s)
 ok 12 files removed by the phone are noticed at launch and downloaded again (3.5 s)
-ok 13 losing every offline file is told apart from a first launch, and a retry frees requests that hang (5.0 s)
+ok 13 losing every offline file is told apart from a first launch, and a retry frees requests that hang (5.2 s)
 ok 14 a failed schema change in real IndexedDB leaves the old data, and a good one keeps a snapshot (0.0 s)
 PASS 14 steps

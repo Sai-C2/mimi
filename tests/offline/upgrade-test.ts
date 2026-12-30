@@ -47,7 +47,7 @@ try {
   await press(r.page, /^Resume/); await press(r.page, "Resume at word 6");
   equal(await check(), old, "Nothing changed in the word check");
   console.log("ok 2 the new version opens offline at word 6 with the five answers as they were");
-  const id = old.order[5]!, word = course.entries.find((e) => e.id === id)!;
+  const id = old.order[5]!, word = (JSON.parse(readFileSync(join(to, "course.json"), "utf8")) as typeof course).entries.find((e) => e.id === id)!; // the new wording: 奥さん and 兄 changed
   await r.page.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor(); await r.page.getByRole("textbox").fill(word.readings[0]!); await press(r.page, "Check");
   await pickMeaning(r.page, word); equal(await verdict(r.page), true, "The meaning is marked"); await press(r.page, "Next word"); await r.page.getByText("7 of 100").waitFor();
   const now = await check();

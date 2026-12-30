@@ -108,7 +108,7 @@
   "max": 90
  },
  "tailMs": {
-  "min": 122,
+  "min": 116,
   "median": 139,
   "max": 274
  },
@@ -145,8 +145,8 @@
    "what": "the end of the word comes later by",
    "neededMs": 60,
    "medianDifferenceMs": 161.3,
-   "smallestMs": 65,
-   "smallestIn": "long-3/m2",
+   "smallestMs": 70,
+   "smallestIn": "long-7/m1",
    "weak": [],
    "medianMelodyGapSemitones": 2.1
   },
@@ -1105,17 +1105,17 @@
     },
     "m2": {
      "a": 0,
-     "b": 65,
+     "b": 72.5,
      "unit": "ms",
      "what": "the end of the word comes later by",
-     "difference": 65,
+     "difference": 72.5,
      "needed": 60,
      "ok": true,
-     "pace": 1.08,
-     "melodyGapSemitones": 3.3,
+     "pace": 1.12,
+     "melodyGapSemitones": 3.1,
      "climbs": [
       3.1,
-      1.9
+      1.6
      ]
     },
     "held": {
@@ -1564,10 +1564,10 @@
      "difference": 230,
      "needed": 50,
      "ok": true,
-     "pace": 1.13,
-     "melodyGapSemitones": 1.9,
+     "pace": 1.07,
+     "melodyGapSemitones": 2.3,
      "climbs": [
-      -6.7,
+      -5.6,
       -4.7
      ]
     },
@@ -1677,10 +1677,10 @@
      "difference": 82.5,
      "needed": 50,
      "ok": true,
-     "pace": 1.51,
+     "pace": 1.41,
      "melodyGapSemitones": 1.7,
      "climbs": [
-      -5.1,
+      -6.2,
       -29.6
      ]
     },
@@ -2009,11 +2009,11 @@
      "difference": 137.5,
      "needed": 50,
      "ok": true,
-     "pace": 1.73,
-     "melodyGapSemitones": 2.3,
+     "pace": 1.12,
+     "melodyGapSemitones": 2.2,
      "climbs": [
       9,
-      8.5
+      -0.6
      ]
     },
     "m2": {
@@ -3218,13 +3218,13 @@
    "voices": {
     "f1": {
      "a": 65,
-     "b": 110,
+     "b": 107.5,
      "unit": "ms",
      "what": "murmur before the vowel",
-     "difference": 45,
+     "difference": 42.5,
      "needed": 15,
      "ok": true,
-     "pace": 1.11,
+     "pace": 1.14,
      "melodyGapSemitones": 0.6,
      "climbs": [
       5.1,

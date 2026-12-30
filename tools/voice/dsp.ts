@@ -218,18 +218,17 @@ export function deepClean(x: Float32Array, rate: number, hz = 55): Float32Array 
   return out;
 }
 
-/** A single pulse of a creaky voice that jumps up again in the last 30 ms, when the word has already faded. It sounds like a tick. */
+/** A single pulse of a creaky voice that jumps up again in the last 30 ms, when the word has already faded. It sounds like a tick. Several such pulses in a row are a creaky vowel and belong to the word. */
 export function lastPulse(x: Float32Array, rate: number, jump = 4, least = 0.45): { at: number; gain: number; msToEnd: number } | null {
-  const w = Math.round(rate * 0.002), peaks = Array.from({ length: Math.floor(x.length / w) }, (_, i) => x.subarray(i * w, (i + 1) * w).reduce((m, v) => Math.max(m, Math.abs(v)), 0)), top = Math.max(...peaks), end = peaks.findLastIndex((v) => v > top * 0.1);
-  const at = peaks.findIndex((v, i) => i > end - 15 && i > 0 && v > top * least && v > jump * peaks[i - 1]!);
-  return at < 0 ? null : { at: at * w, gain: (1.5 * peaks[at - 1]!) / Math.max(...peaks.slice(at, end + 1)), msToEnd: (end - at) * 2 };
+  const w = Math.round(rate * 0.002), peaks = Array.from({ length: Math.floor(x.length / w) }, (_, i) => x.subarray(i * w, (i + 1) * w).reduce((m, v) => Math.max(m, Math.abs(v)), 0)), top = Math.max(...peaks);
+  const find = (upTo: number, jump: number, least: number) => { const some = peaks.slice(0, upTo), end = some.findLastIndex((v) => v > top * 0.1); return [some.findIndex((v, i) => i > end - 15 && i > 0 && v > top * least && v > jump * some[i - 1]!), end] as const; };
+  const [at, end] = find(peaks.length, jump, least);
+  return at < 0 || find(at, 3, 0.3)[0] >= 0 ? null : { at: at * w, gain: (1.5 * peaks[at - 1]!) / Math.max(...peaks.slice(at, end + 1)), msToEnd: (end - at) * 2 };
 }
-/** Turns such a pulse and what follows down to where the word had faded to. Nothing is cut off. A little stricter than the check, because MP3 changes the peaks. */
+/** Turns such a pulse and what follows down to where the word had faded to. Nothing before it changes. A little stricter than the check, because MP3 changes the peaks. */
 export function softEnd(x: Float32Array, rate: number): Float32Array {
-  let y = x;
-  for (let n = 0, p = lastPulse(y, rate, 3.5, 0.4); p && n < 6; n++, p = lastPulse(y, rate, 3.5, 0.4)) {
-    const { at, gain } = p, ramp = Math.round(rate * 0.002), from = at - ramp;
-    y = y.map((v, i) => (i < from ? v : v * (1 + (gain - 1) * Math.min(1, (i - from) / ramp))));
-  }
-  return y;
+  const p = lastPulse(x, rate, 3.5, 0.4);
+  if (!p) return x;
+  const ramp = Math.round(rate * 0.002), from = p.at - ramp;
+  return x.map((v, i) => (i < from ? v : v * (1 + (p.gain - 1) * Math.min(1, (i - from) / ramp))));
 }
