@@ -105,12 +105,13 @@ function sameEnd(a: string, b: string): boolean {
 }
 /**
  * How much slower one word of a pair is said than the other, 1 for the same pace. Otherwise the pace gives the answer away.
- * The larger of two: the end both words share, and the length of one beat. Words of one beat, or two beats apart, stretch by themselves, so there only the end counts.
+ * The larger of two: the end both words share, and the length of one beat. A word of one beat (ご) stretches by itself, so there only the end can count. NaN when neither can be measured.
  */
 export function paceGap(a: Clip, b: Clip, kanaA: string, kanaB: string): number {
   const apart = (x: number, y: number) => Math.max(x / y, y / x), beat = (k: string) => k.replace(/[ゃゅょャュョァィゥェォ]/g, "").length, per = (c: Clip, k: string) => { const { start, end } = bounds(c.pcm, c.rate, 30); return (end - start) / beat(k); };
-  const ends = sameEnd(kanaA, kanaB) ? apart(endingMs(a), endingMs(b)) : 1, few = Math.min(beat(kanaA), beat(kanaB)) < 2 || Math.abs(beat(kanaA) - beat(kanaB)) > 1;
-  return round(Math.max(ends || 1, few ? 1 : apart(per(a, kanaA), per(b, kanaB))));
+  const ends = sameEnd(kanaA, kanaB) ? apart(endingMs(a), endingMs(b)) : NaN, few = Math.min(beat(kanaA), beat(kanaB)) < 2;
+  const known = [ends, few ? NaN : apart(per(a, kanaA), per(b, kanaB))].filter(Number.isFinite);
+  return known.length ? round(Math.max(...known)) : NaN;
 }
 /** How much higher the first word of a pair starts than the second, in semitones, over the first 80 ms of voice. */
 export function startGap(a: Clip, b: Clip): number {

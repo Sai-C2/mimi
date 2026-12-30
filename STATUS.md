@@ -3,7 +3,7 @@
 Updated 2026-12-30, with new voices for the sound pairs.
 
 ## State
-Built and tested on a computer. It is online at <https://sai-c2.github.io/mimi/> (branch `gh-pages` of `Sai-C2/mimi`). **M1 is not complete:** nobody has run the iPhone checklist or listened to all the audio. The version online is build `c90659b65a49` until this one is published. All automatic checks pass on build `d1062fd530d5`, the browser tests at 390 × 844. The two other screen sizes were last run on an older build. Results and known limits: [docs/QA-REPORT.md](docs/QA-REPORT.md).
+Built and tested on a computer. It is online at <https://sai-c2.github.io/mimi/> (branch `gh-pages` of `Sai-C2/mimi`). **M1 is not complete:** nobody has run the iPhone checklist or listened to all the audio. The version online is build `c90659b65a49` until this one is published. All automatic checks pass on build `b4b5b701c1a0`, the browser tests at 390 × 844. The two other screen sizes were last run on an older build. Results and known limits: [docs/QA-REPORT.md](docs/QA-REPORT.md).
 
 A copy of the repository with its history (`mimi-git-history.bundle`, open with `git clone`) and the finished site (`mimi-site.zip`) are in the project's shared files under `mimi/`.
 

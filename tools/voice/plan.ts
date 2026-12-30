@@ -11,7 +11,7 @@ export const TARGET_LUFS = -18;
 /** How recordings of people are cut and saved. They keep more of the natural fade at the end than computer voices, and twice the data rate, because they were already compressed once. */
 export const PEOPLE = { /** Everything below this many Hz is taken away: no voice reaches it. */ clean: 55, /** Bump when deepClean changes. */ cleaning: 5, below: 46, /** Longest breath kept before the word, in seconds. */ breath: 0.04, lead: 0.05, tail: 0.12, kbps: 128, /** Most that a clip may stay under the common loudness, in LU. */ quieter: 1.2, limiter: "soft, 14 passes" } as const;
 /** The voices of speech.ts are cut and levelled in the same way. They were never compressed, so less data is enough. */
-export const SPEAKING = { ...PEOPLE, clean: undefined, cleaning: undefined, kbps: 96 } as const;
+export const SPEAKING = { ...PEOPLE, clean: undefined, cleaning: undefined, /** Bump when softEnd changes. */ softEnd: 3, kbps: 96 } as const;
 const VOWEL_OF: [string, string][] = [["ア", "アカガサザタダナハバパマヤラワァャ"], ["イ", "イキギシジチニヒビピミリィ"], ["ウ", "ウクグスズツヌフブプムユルゥュヴ"], ["エ", "エケゲセゼテデネヘベペメレェ"], ["オ", "オコゴソゾトドノホボポモヨロヲォョ"]];
 const vowelOf = (c: string) => VOWEL_OF.find(([, all]) => all.includes(c))?.[0] ?? "";
 export const katakana = (s: string): string => s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));

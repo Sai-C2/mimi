@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SPEECH_VOICES } from "../../content/source/speech.ts";
 import { allAudioItems } from "../../tools/content/sentences.ts";
-import { bandShare, clippedRuns, deepClean, filter, rumble, limit, loudness, pitchTrack, truePeak, median } from "../../tools/voice/dsp.ts";
+import { bandShare, clippedRuns, deepClean, filter, rumble, lastPulse, limit, loudness, pitchTrack, softEnd, truePeak, median } from "../../tools/voice/dsp.ts";
 import { spokenText } from "../../tools/voice/overrides.ts";
 import { measure, paceGap } from "../../tools/voice/contrast.ts";
 import { makeJobs, pairNotation } from "../../tools/voice/plan.ts";
@@ -110,6 +110,15 @@ describe("the test wall", () => {
     expect(new Set(pairs).size).toBe(5);
     for (const v of Object.keys(SPEECH_VOICES)) if (v !== "held") expect(sample(v) === sample("held"), v).toBe(false);
   });
+});
+
+describe("a creaky voice's last pulse", () => {
+  const faded = tone(0.3, 220).map((x, i) => x * Math.max(0.05, 1 - i / (0.3 * RATE))), pulse = tone(0.004, 500), word = join(quiet(0.05), faded, pulse, quiet(0.12));
+  it("is found and turned down, and nothing before it changes", () => {
+    expect(lastPulse(word, RATE)).not.toBeNull(); const soft = softEnd(word, RATE), start = Math.round(0.345 * RATE);
+    expect(lastPulse(soft, RATE)).toBeNull(); expect(soft.length).toBe(word.length); expect(soft.slice(0, start)).toEqual(word.slice(0, start)); expect(click(word)).toMatch(/tick/);
+  });
+  it("is not seen in a word that simply fades or stops", () => { for (const x of [join(quiet(0.05), faded, quiet(0.12)), join(quiet(0.05), tone(0.3, 220), quiet(0.12))]) { expect(lastPulse(x, RATE)).toBeNull(); expect(softEnd(x, RATE)).toBe(x); } });
 });
 
 describe("the difference between two words of a pair", () => {

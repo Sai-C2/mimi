@@ -12,7 +12,7 @@ import { allAudioItems, PAIR_VOICES, type AudioItem } from "../content/sentences
 import { pairRows } from "../content/source.ts";
 import { decodeMp3, mp3Header, pool, readAudio } from "./codec.ts";
 import { measure, melodyGap, paceGap, startGap, type Clip } from "./contrast.ts";
-import { bandShare, bounds, clippedRuns, envelope, loudness, mean, median, pitchTrack, rumble, round, sd, truePeak } from "./dsp.ts";
+import { bandShare, bounds, clippedRuns, envelope, lastPulse, loudness, mean, median, pitchTrack, rumble, round, sd, truePeak } from "./dsp.ts";
 import { spokenText } from "./overrides.ts";
 import { endRise } from "./question.ts";
 import { makeJobs, PEOPLE, SPEAKING, TARGET_LUFS, type Lock } from "./plan.ts";
@@ -53,12 +53,17 @@ export function cutOff(x: Float32Array, rate = RATE): string | null {
   const start = level(2, Math.round(rate * 0.014)) - top, end = level(x.length - Math.round(rate * 0.03), x.length - 2) - top;
   return end > LIMIT.ends ? `cut off at the end, ${round(end, 0)} dB` : start > LIMIT.ends ? `cut off at the start, ${round(start, 0)} dB` : null;
 }
-/** A click or hum of less than 45 ms that stands 100 ms or more before or after a single word. */
+/** A lone last pulse of a creaky voice (dsp.ts), which the build turns down. */
+function tick(pcm: Float32Array): string | null {
+  const t = lastPulse(pcm, RATE);
+  return t ? `a tick ${t.msToEnd} ms before the end` : null;
+}
+/** A click or hum of less than 45 ms that stands 100 ms or more before or after a single word, or a tick at its end. */
 export function click(pcm: Float32Array): string | null {
   const env = envelope(pcm, RATE, 2.5, 5), floor = Math.max(...env) - 36, on = env.flatMap((v, i) => (v > floor ? [i] : [])), pieces: [number, number][] = [];
   for (const i of on) { const p = pieces.at(-1); if (p && i - p[1] < 40) p[1] = i; else pieces.push([i, i]); }
   const short = pieces.length > 1 && [pieces[0]!, pieces.at(-1)!].find(([a, b]) => (b - a + 1) * 2.5 < 45);
-  return short ? `a click of ${(short[1] - short[0] + 1) * 2.5} ms beside the word` : null;
+  return short ? `a click of ${(short[1] - short[0] + 1) * 2.5} ms beside the word` : tick(pcm);
 }
 export const beats = (kana: string): number => kana.replace(/[^ぁ-ゖァ-ヺー]|[ぁぃぅぇぉゃゅょァィゥェォャュョ]/g, "").length;
 /** How many semitones a word ends higher than it begins. A word whose pitch falls should not climb. */
@@ -157,8 +162,8 @@ async function main() {
     // The finished MP3 of a pair word was heard, for the other files the source.
     const file = item.voiceKey in SPEECH_VOICES ? speech[item.id]?.file : undefined, pair = item.accent !== undefined;
     if (file) {
-      const no = heardRule(item.kana, pair ? m.sha256 : createHash("sha256").update(readFileSync(at(`content/source/speech/${file}`))).digest("hex"), heard[file], pair), cut = cutOff(await readAudio(fileURLToPath(at(`content/source/speech/${file}`)))), tick = pair ? click(f.pcm) : null;
-      for (const p of [no, cut, tick]) if (p) fail(item.id, p);
+      const no = heardRule(item.kana, pair ? m.sha256 : createHash("sha256").update(readFileSync(at(`content/source/speech/${file}`))).digest("hex"), heard[file], pair), cut = cutOff(await readAudio(fileURLToPath(at(`content/source/speech/${file}`)))), clicks = pair ? click(f.pcm) : l?.asks ? null : tick(f.pcm);
+      for (const p of [no, cut, clicks]) if (p) fail(item.id, p);
     }
     if (!l || l.sha256 !== m.sha256 || l.reading !== m.reading || l.key !== keys.get(item.id)) fail(item.id, "out of date with its source. Run npm run voice");
     if (item.accent !== undefined) clips.set(item.id.slice(5), { pcm: f.pcm, rate: RATE });

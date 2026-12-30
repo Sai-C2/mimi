@@ -6,7 +6,7 @@
 
 | Finding | What was done |
 |---|---|
-| ビール of the test was still only 0.38 to 0.4 s long | A minimum length per word, slower takes. Now 0.56 s |
+| ビール of the test was still only 0.38 to 0.4 s long | A minimum length per word, slower takes. Now 0.59 s |
 | かこ (`f2`), ラマ (`held`) and バス (`m1`) were cut off in the middle of a sound | `cutOff` in `tools/voice/verify.ts` refuses this. New takes |
 | A click in いった (`f1`), a hum in きねん (`f1`) | `click` refuses the first. New takes for both |
 | The き of きて and きた is voiceless in some voices | Takes with a voiced き are preferred. The rest is a known limit |
@@ -23,9 +23,21 @@ The critic heard every pair word again by machine and measured the finished file
 
 | Finding | What was done |
 |---|---|
-| In five pairs of the test one word was said up to 2.4 times slower than the other, so the pace gave the answer away | `paceGap` in `tools/voice/contrast.ts` measures this and `npm run voice:verify` refuses it. All pairs were chosen again, 151 new takes made. Now at most 1.27 times in the test and 1.54 in practice |
-| ビール from `m1` was as short as the ビール the owner complained about (0.4 s), and many practice words are short | A new, slightly longer take (0.42 s). The rest is a known limit |
+| In five pairs of the test one word was said up to 2.4 times slower than the other, so the pace gave the answer away | `paceGap` in `tools/voice/contrast.ts` measures this and `npm run voice:verify` refuses it. All pairs were chosen again, 151 new takes made. Now at most 1.27 times in the test and 1.73 in practice |
+| ビール from `m1` was as short as the ビール the owner complained about (0.4 s), and many practice words are short | A new, slightly longer take (0.41 s). The rest is a known limit |
 | `f1` is duller than before as well, and the report did not say so | Known limits name all three voices with numbers |
 | "Day 15 can be a little harder" was no longer true | Replaced by the measured numbers |
 | The melody figure hides differences at the start of voicing pairs | Said in Known limits, measured as `startsHigherSemitones`, and three such pairs are on the checklist |
 | STATUS.md claimed too much for two screen sizes | Corrected |
+
+## Round 3, commit a3c3194: "ship after fixes", no blocker
+
+All five uneven pairs of the test are fixed, no other pair of the test got worse, and no clip is cut off or wrong.
+
+| Finding | What was done |
+|---|---|
+| ここ and こうこう from `m2` were 1.86 times apart in pace, and the new check skipped them | The check compares them now, new take of こうこう. It says "not measured" for ご and ごう instead of 1 |
+| きた and きて from `f1` ended in a lone pulse at full strength, perhaps heard as a tick | `lastPulse` in `tools/voice/dsp.ts` finds this and the build turns it down. It was in more clips than these two: 15 pair words and 11 other sounds were changed, none in the pair test |
+| いた from `f1` had a long stop, close to いった | Another take |
+| かじ, かんじ, カード, かった and きって of the test are shorter than in the old voice | They pass the limits. On the checklist |
+| Four sentences in the QA report were not exact | Corrected |

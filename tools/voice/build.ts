@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { SPEECH_MODEL } from "../../content/source/speech.ts";
 import { allAudioItems } from "../content/sentences.ts";
 import { encodeMp3, decodeMp3, pool, RATE, readAudio } from "./codec.ts";
-import { bounds, deepClean, limit, loudness, truePeak } from "./dsp.ts";
+import { bounds, deepClean, limit, loudness, softEnd, truePeak } from "./dsp.ts";
 import { makeJobs, RECIPE, TARGET_LUFS, type Job, type Lock, type LockItem, PEOPLE, type SPEAKING } from "./plan.ts";
 
 const at = (p: string) => new URL(`../../${p}`, import.meta.url);
@@ -30,9 +30,10 @@ const jobs = makeJobs(items);
 
 async function make({ key, item, notation, source }: Job): Promise<LockItem> {
   const sound = await readAudio(fileURLToPath(source.file)), { pcm, offset } = framed(source.as.clean ? deepClean(sound, RATE, source.as.clean) : sound), at = (s: number) => Math.round((s + offset) * 1e4) / 1e4;
-  return { key, ...(await level(pcm, source.as)), voice: item.voiceKey, reading: notation, notation, ...(source.asks && { asks: source.asks.map(([from, to]): [number, number] => [Math.max(0, at(from)), at(to)]) }) };
+  return { key, ...(await level("softEnd" in source.as && !source.asks ? softEnd(pcm, RATE) : pcm, source.as)), voice: item.voiceKey, reading: notation, notation, ...(source.asks && { asks: source.asks.map(([from, to]): [number, number] => [Math.max(0, at(from)), at(to)]) }) };
 }
 
+// A question may end in a jump of its own, so softEnd leaves questions alone.
 /** Cuts a finished sound to fixed margins. The fades lie outside the sound. `offset` is what to add to a time in the source, in seconds. */
 function framed(x: Float32Array): { pcm: Float32Array; offset: number } {
   const { end } = bounds(x, RATE, PEOPLE.below), start = Math.max(bounds(x, RATE, PEOPLE.below).start, bounds(x, RATE, 36).start - Math.round(PEOPLE.breath * RATE)), lead = Math.round(PEOPLE.lead * RATE), tail = Math.round(PEOPLE.tail * RATE), out = new Float32Array(end - start + lead + tail);
