@@ -111,7 +111,7 @@ Simulated under these rules (without the 3-minute cap on new prompts, which may 
 | Kanji on'yomi | KANJIDIC2 |
 | Chinese meaning | **All** CC-CEDICT readings of that word, not just the commonest |
 | Cantonese reading | Unihan |
-| Audio | Recordings of people and computer voices (Irodori-TTS) report no reading, so speech recognisers hear every finished file, and the result is stored with the file's hash (`evidence/audio/speech-heard.json`, `recordings-heard.json`). For the sound pairs, the length of the trained difference is also measured. Pitch is not checked. |
+| Audio | Recordings of people and computer voices (Irodori-TTS) report no reading, so speech recognisers hear every one, the recordings and the pair words as finished files and the other made sounds as their source files, and the result is stored with the file's hash (`evidence/audio/speech-heard.json`, `recordings-heard.json`). For the sound pairs, the length of the trained difference is also measured. Pitch is not checked. |
 | Grammar note | A named page in the Irodori grammar notes or another published source |
 | Dialogue and example sentences | Only taught grammar and listed words, checked by script, then reviewed by a second model |
 

@@ -4,13 +4,13 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { RECORDINGS, SPEAKERS } from "../../content/source/recordings.ts";
 import { SPEECH_MODEL, SPEECH_VOICES } from "../../content/source/speech.ts";
 import type { AudioManifest, Contrast } from "../../src/types.ts";
 import { allAudioItems, PAIR_VOICES, type AudioItem } from "../content/sentences.ts";
 import { pairRows } from "../content/source.ts";
-import { decodeMp3, mp3Header, pool } from "./codec.ts";
+import { decodeMp3, mp3Header, pool, readAudio } from "./codec.ts";
 import { measure, melodyGap, type Clip } from "./contrast.ts";
 import { bandShare, bounds, clippedRuns, envelope, loudness, mean, median, pitchTrack, rumble, round, sd, truePeak } from "./dsp.ts";
 import { spokenText } from "./overrides.ts";
@@ -21,6 +21,8 @@ export const LIMIT = {
   leadMs: [20, 110], tailMs: [60, 260], /** Quiet inside a clip, at normal speed. */ insideMs: 720, peakDb: -1, loudness: 1.5, loudnessSpread: 0.6,
   /** Semitones a question must climb at its end. */ rise: 2, slow: [1.15, 1.55], totalBytes: 14e6,
   /** Least energy from 8 to 10 kHz in a made sentence, in dB of the whole. Voices the owner heard as "underwater" had -45 to -60, the ones they picked -20 to -33. Words without a hiss (s, sh, ch, ts, z) have little there from anyone, so they have a lower limit, only against sound that is missing altogether. */ clear: -43, clearQuiet: -65,
+  /** How far under its loudest moment a made file must be in its first 14 and last 28 ms, in dB. Louder means the voice was cut off. */ ends: -35,
+  /** Least length of a pair word in ms, by its beats: at most 9 beats a second in practice, about 7 in the test. People say single words in about 350, 490, 600 and 700 ms. The owner heard ビール in 400 ms as choppy. */ wordMs: { practice: [0, 180, 220, 350, 470, 580], test: [0, 190, 280, 400, 500, 580] },
   /** Most energy below 40 Hz in a recording of a person, in dB of the whole. Uncleaned ones went up to -1. */ rumble: -25,
 } as const;
 const RATE = 24000;
@@ -42,6 +44,27 @@ export function stray(item: AudioItem, f: Facts): string | null {
   if (f.lastMs !== undefined && f.lastMs < least(words.at(-1)!)) return `a stray sound of ${f.lastMs} ms after the end`;
   return f.firstMs !== undefined && f.firstMs < least(words[0]!) ? `a stray sound of ${f.firstMs} ms at the start` : null;
 }
+/** Whether a made file begins or ends in the middle of its sound. The builder adds silence, so this is only visible in the source. */
+export function cutOff(x: Float32Array, rate = RATE): string | null {
+  const n = Math.round(rate * 0.02), level = (a: number, b: number) => { let sum = 0; for (let i = a; i < b; i++) sum += x[i]! ** 2; return 10 * Math.log10(sum / (b - a) + 1e-12); };
+  let top = -Infinity;
+  for (let i = 0; i + n <= x.length; i += n / 2) top = Math.max(top, level(i, i + n));
+  const start = level(2, Math.round(rate * 0.014)) - top, end = level(x.length - Math.round(rate * 0.03), x.length - 2) - top;
+  return end > LIMIT.ends ? `cut off at the end, ${round(end, 0)} dB` : start > LIMIT.ends ? `cut off at the start, ${round(start, 0)} dB` : null;
+}
+/** A click or hum of less than 45 ms that stands 100 ms or more before or after a single word. */
+export function click(pcm: Float32Array): string | null {
+  const env = envelope(pcm, RATE, 2.5, 5), floor = Math.max(...env) - 36, on = env.flatMap((v, i) => (v > floor ? [i] : [])), pieces: [number, number][] = [];
+  for (const i of on) { const p = pieces.at(-1); if (p && i - p[1] < 40) p[1] = i; else pieces.push([i, i]); }
+  const short = pieces.length > 1 && [pieces[0]!, pieces.at(-1)!].find(([a, b]) => (b - a + 1) * 2.5 < 45);
+  return short ? `a click of ${(short[1] - short[0] + 1) * 2.5} ms beside the word` : null;
+}
+export const beats = (kana: string): number => kana.replace(/[^ぁ-ゖァ-ヺー]|[ぁぃぅぇぉゃゅょァィゥェォャュョ]/g, "").length;
+/** How many semitones a word ends higher than it begins. A word whose pitch falls should not climb. */
+export function climb(pcm: Float32Array): number {
+  const t = pitchTrack(pcm, RATE).map((p) => p.hz), n = Math.max(1, Math.round(t.length / 4));
+  return t.length < 4 ? 0 : round(12 * Math.log2(median(t.slice(-n)) / median(t.slice(0, n))), 1);
+}
 /** How many questions a line holds. */
 export const questionCount = (item: AudioItem): number => (item.accent === undefined ? (spokenText(item.text).match(/？/g)?.length ?? 0) : 0);
 
@@ -58,6 +81,8 @@ export function judge(item: AudioItem, f: Facts, rises: number[] = []): string[]
   if (item.recording && f.rumble > LIMIT.rumble) bad.push(`rumble only ${-f.rumble} dB below the voice`);
   const extra = item.voiceKey in SPEECH_VOICES ? stray(item, f) : null;
   if (extra) bad.push(extra);
+  const word = f.ms - f.leadMs - f.tailMs, least = item.accent === undefined ? 0 : LIMIT.wordMs[item.voiceKey === "held" ? "test" : "practice"][beats(item.kana)] ?? 580;
+  if (word < least) bad.push(`rushed: ${word} ms for ${beats(item.kana)} beats, needs ${least}`);
   if (rises.length !== questionCount(item)) bad.push(`${rises.length} questions measured, the text has ${questionCount(item)}`);
   for (const r of rises) if (r < LIMIT.rise) bad.push(`question rises only ${r} semitones`);
   return bad;
@@ -128,8 +153,12 @@ async function main() {
     const rule = voiceRule(item.id, m.voice);
     if (rule) fail(item.id, rule);
     // Speech recognisers heard each made file. Recordings are listed in evidence/audio/recordings-heard.json.
-    const file = item.voiceKey in SPEECH_VOICES ? speech[item.id]?.file : undefined, no = file ? heardRule(item.kana, createHash("sha256").update(readFileSync(at(`content/source/speech/${file}`))).digest("hex"), heard[file], item.accent !== undefined) : null;
-    if (no) fail(item.id, no);
+    // The finished MP3 of a pair word was heard, for the other files the source.
+    const file = item.voiceKey in SPEECH_VOICES ? speech[item.id]?.file : undefined, pair = item.accent !== undefined;
+    if (file) {
+      const no = heardRule(item.kana, pair ? m.sha256 : createHash("sha256").update(readFileSync(at(`content/source/speech/${file}`))).digest("hex"), heard[file], pair), cut = cutOff(await readAudio(fileURLToPath(at(`content/source/speech/${file}`)))), tick = pair ? click(f.pcm) : null;
+      for (const p of [no, cut, tick]) if (p) fail(item.id, p);
+    }
     if (!l || l.sha256 !== m.sha256 || l.reading !== m.reading || l.key !== keys.get(item.id)) fail(item.id, "out of date with its source. Run npm run voice");
     if (item.accent !== undefined) clips.set(item.id.slice(5), { pcm: f.pcm, rate: RATE });
   });
@@ -150,7 +179,7 @@ async function main() {
       if (!a || !b) return [];
       const m = measure(p.contrast, a, b);
       if (!m.ok) fail(`pair/${p.id}/*/${v}`, `weak contrast: ${m.what} ${m.a} and ${m.b} ms, needs ${m.needed} ms apart`);
-      return [[v, { ...m, melodyGapSemitones: melodyGap(a, b) }]];
+      return [[v, { ...m, melodyGapSemitones: melodyGap(a, b), climbs: [climb(a.pcm), climb(b.pcm)] }]];
     })),
   }));
   const contrasts = Object.fromEntries([...new Set(pairs.map((p) => p.contrast))].map((c: Contrast) => {

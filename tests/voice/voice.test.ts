@@ -7,7 +7,7 @@ import { spokenText } from "../../tools/voice/overrides.ts";
 import { measure } from "../../tools/voice/contrast.ts";
 import { makeJobs, pairNotation } from "../../tools/voice/plan.ts";
 import { endRise } from "../../tools/voice/question.ts";
-import { examine, heardRule, judge, voiceRule, type Facts } from "../../tools/voice/verify.ts";
+import { click, climb, cutOff, examine, heardRule, judge, voiceRule, type Facts } from "../../tools/voice/verify.ts";
 
 const RATE = 24000;
 const tone = (seconds: number, hz: number | ((t: number) => number), amp = 0.3) => {
@@ -140,6 +140,18 @@ describe("measurements", () => {
     expect(Math.max(...x)).toBeCloseTo(0.707, 2);
     expect(truePeak(x)).toBeGreaterThan(-0.3);
   });
+  it("finds a sound that was cut off, a click beside a word and a word that climbs", () => {
+    const whole = join(quiet(0.05), tone(0.3, 200), quiet(0.05));
+    expect(cutOff(whole)).toBeNull();
+    expect(cutOff(whole.slice(0, Math.round(0.2 * RATE)))).toMatch(/at the end/);
+    expect(cutOff(whole.slice(Math.round(0.1 * RATE)))).toMatch(/at the start/);
+    expect(click(whole)).toBeNull();
+    expect(click(join(quiet(0.05), tone(0.012, 900), quiet(0.15), tone(0.3, 200), quiet(0.05)))).toMatch(/click/);
+    // The two parts of a word with っ are longer.
+    expect(click(join(quiet(0.05), tone(0.12, 200), quiet(0.2), tone(0.15, 200), quiet(0.05)))).toBeNull();
+    expect(climb(tone(0.6, (t) => 200 + 200 * t))).toBeGreaterThan(3);
+    expect(climb(tone(0.6, (t) => 260 - 100 * t))).toBeLessThan(0);
+  });
   it("limits peaks without clipping and leaves quiet parts alone", () => {
     const x = join(tone(0.3, 200, 0.2), tone(0.05, 200, 0.95), tone(0.3, 200, 0.2)), y = limit(x, RATE, -6);
     expect(Math.max(...y.map(Math.abs))).toBeLessThanOrEqual(10 ** (-6 / 20) + 1e-6);
@@ -180,9 +192,14 @@ describe("the check fails on bad clips", () => {
     expect(bandShare(low.map((v, i) => v + high[i]!), 24000, 8000, 10000)).toBeCloseTo(-40, 0);
   });
   it.each<[string, Partial<Facts>]>([
-    ["late start", { leadMs: 300 }], ["long end", { tailMs: 900 }], ["long hole", { insideMs: 900 }], ["clipping", { clipped: 1 }],
+    ["late start", { leadMs: 300 }], ["long end", { tailMs: 900, ms: good.ms + 900 }], ["long hole", { insideMs: 900 }], ["clipping", { clipped: 1 }],
     ["hot peak", { peak: -0.2 }], ["too quiet", { lufs: -25 }],
   ])("%s", (_, bad) => expect(judge(item, { ...good, ...bad }, [5])).toHaveLength(1));
+  it("a rushed pair word, sooner in the test voice", () => {
+    const word = { id: "pair/long-3/b/f1", voiceKey: "f1", text: "ビール", kana: "ビール", speed: 1, accent: 1 }, ms = (n: number) => ({ ...good, ms: n + 170 });
+    expect(judge(word, ms(340)).join()).toMatch(/rushed/); expect(judge(word, ms(370))).toEqual([]);
+    expect(judge({ ...word, voiceKey: "held" }, ms(370)).join()).toMatch(/rushed/);
+  });
   it("flat or unmeasured questions", () => {
     expect(judge(item, good, [0])).toHaveLength(1);
     expect(judge(item, good, [])).toHaveLength(1);

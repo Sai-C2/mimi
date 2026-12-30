@@ -33,8 +33,11 @@ word_seconds = lambda kana: round(0.25 + 0.15 * beats(kana), 2)
 pair_seconds = lambda kana: round(0.42 + 0.18 * beats(kana), 2)
 # Seeds from 40 on are for words that no voice says clearly on their own: said after 次は、 (next), and cut in the pause.
 # Seeds from 50 on also write the word in katakana.
-# Ten words needed yet another way: っつな and っつら for つな and つら, 気候 for きこう (the same sound), らん and ラン as a longer word. They are kept
-# like the others, because it is the finished file that is checked.
+# Seeds from 70 on speak slower: the sample of the voice is stretched before the model hears it, and the model then takes its pace.
+# So do 45 and 48. The sound that is kept is never stretched itself. Most words of the test voice were made this way.
+SLOW_SAMPLE, SLOW_PAIR_STYLE = 1.25, "Speaking slowly and clearly, like a teacher dictating a single word."
+# Fifteen words needed yet another way: っつな and っつら for つな and つら, a word that sounds the same (気候 for きこう), or はい。 in front instead of
+# 次は、. They are kept like the others, because it is the finished file that is checked.
 CARRIER = "次は、"
 KANA_ONLY = {"此処", "面", "角", "生", "難", "綱", "欄"}
 
@@ -48,8 +51,18 @@ def spoken(text: str) -> str:
 def pair_job(text: str, kana: str, seed: int):
     """What is said for a pair word, and how long it may take."""
     text = kana if seed % 2 or text in KANA_ONLY else text
+    if seed >= 70: return text, round(0.5 + 0.2 * beats(kana), 2)
     if seed >= 50: text = "".join(chr(ord(c) + 96) if "ぁ" <= c <= "ゖ" else c for c in kana)
     return (CARRIER + text, round(1.0 + 0.18 * beats(kana), 2)) if seed >= 40 else (text, (word_seconds if seed >= 20 else pair_seconds)(kana))
+
+
+def slow_sample(file: Path) -> str:
+    """A copy of a voice's sample that speaks slower at the same pitch."""
+    import parselmouth, parselmouth.praat, tempfile
+    wav = tempfile.mktemp(suffix=".wav"); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(file), wav], check=True)
+    s = parselmouth.Sound(wav); man = parselmouth.praat.call(s.to_pitch(), "Get quantile", 0, 0, 0.5, "Hertz") < 170
+    parselmouth.praat.call(s, "Lengthen (overlap-add)", *((60, 250) if man else (120, 400)), SLOW_SAMPLE).save(wav, "WAV")
+    return wav
 
 
 def after_pause(x, rate: int):
@@ -84,10 +97,13 @@ def make(items, out: Path, n: int, first: int, only: set[str]):
             more = {"duration_scale": SLOW, "style_caption": SLOW_STYLE} if i["speed"] < 1 else {"seconds": word_seconds(i["kana"])} if i["id"].startswith("word/") else {}
             text = i["text"]
             if i["id"].startswith("pair/"): text, more["seconds"] = pair_job(text, i["kana"], seed)
+            sample = HERE / "voices" / f"{i['voiceKey']}.flac"
+            if i["id"].startswith("pair/") and seed >= 70: more["style_caption"] = SLOW_PAIR_STYLE
+            if i["id"].startswith("pair/") and (seed >= 70 or seed in (45, 48)): sample = slow_sample(sample)
             with torch.autocast("cpu", torch.bfloat16):
-                r = voice.synthesize(SamplingRequest(text=spoken(text), ref_wav=str(HERE / "voices" / f"{i['voiceKey']}.flac"), seed=seed, num_steps=STEPS, **{"style_caption": STYLE, **more}))
+                r = voice.synthesize(SamplingRequest(text=spoken(text), ref_wav=str(sample), seed=seed, num_steps=STEPS, **{"style_caption": STYLE, **more}))
             sound = r.audio
-            if i["id"].startswith("pair/") and seed >= 40:
+            if i["id"].startswith("pair/") and 40 <= seed < 70:
                 cut = after_pause(sound.float().cpu().numpy().reshape(-1), r.sample_rate)
                 if cut is None: continue
                 sound = torch.from_numpy(cut)[None]
@@ -121,6 +137,8 @@ def keep(items, takes: Path, chosen):
         import numpy as np
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(takes / c["file"]), "-ac", "1", "-af", "aresample=24000:filter_size=64:cutoff=0.97", "-f", "f32le", "-"], check=True, capture_output=True).stdout
         sound, cuts = tighten(np.frombuffer(raw, np.float32), 24000, 0.75 if i["speed"] < 1 else 0.6)
+        if c.get("fade"):  # seconds. For a last sound that is right but stops at full strength
+            n = int(c["fade"] * 24000); sound = sound.copy(); sound[-n:] *= np.cos(np.linspace(0, np.pi / 2, n)) ** 2
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", "24000", "-ac", "1", "-i", "-", "-sample_fmt", "s16", "-compression_level", "12", str(HERE / file)], input=sound.astype(np.float32).tobytes(), check=True)
         asks = [[round(t - sum(n for at, n in cuts if at < t), 3) for t in q] for q in c.get("asks", [])]
         rows[i["id"]] = {"voice": i["voiceKey"], "text": i["text"], "speed": i["speed"], "file": file, **({"asks": asks} if asks else {})}

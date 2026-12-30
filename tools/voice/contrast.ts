@@ -80,7 +80,7 @@ export function measure(contrast: Contrast, a: Clip, b: Clip): Measured {
   return result("murmur before the vowel", murmurMs(a), murmurMs(b), 15);
 }
 
-/** Median distance in semitones between the two melodies, both stretched to the same length. Small means the pitch pattern gives nothing away. */
+/** The usual distance in semitones between the two melodies, both stretched to the same length: a median, so a difference in less than half of the word does not show. */
 export function melodyGap(a: Clip, b: Clip): number {
   const line = (c: Clip) => { const t = pitchTrack(c.pcm, c.rate); return Array.from({ length: 20 }, (_, i) => 12 * Math.log2(t[Math.round((i * (t.length - 1)) / 19)]?.hz ?? NaN)); };
   const x = line(a), y = line(b);

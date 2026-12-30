@@ -238,7 +238,7 @@ SOFTWARE
 
 ============================================================
 Irodori-TTS
-The model that made the voices of sentences, dialogues and some words. https://github.com/Aratako/Irodori-TTS
+The model that made the voices of sentences, dialogues, sound pairs and some words. https://github.com/Aratako/Irodori-TTS
 ============================================================
 
 MIT License

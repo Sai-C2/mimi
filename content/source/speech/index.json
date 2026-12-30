@@ -192,7 +192,7 @@
 "gap/d2/4": {"voice": "s2", "text": "家に猫がいます。", "speed": 1, "file": "gap-d2-4.flac"},
 "gram/d2/0": {"voice": "s2", "text": "交番があります。", "speed": 1, "file": "gram-d2-0.flac"},
 "gram/d2/1": {"voice": "s1", "text": "お巡りさんがいます。", "speed": 1, "file": "gram-d2-1.flac"},
-"line/d3/0": {"voice": "s2", "text": "すみません。あの黒いかばんはいくらですか。", "speed": 1, "file": "line-d3-0.flac", "asks": [[1.245, 3.121]]},
+"line/d3/0": {"voice": "s2", "text": "すみません。あの黒いかばんはいくらですか。", "speed": 1, "file": "line-d3-0.flac", "asks": [[1.19, 3.165]]},
 "slow/d3/0": {"voice": "s2", "text": "すみません。あの黒いかばんはいくらですか。", "speed": 0.75, "file": "slow-d3-0.flac", "asks": [[1.89, 5.036]]},
 "line/d3/1": {"voice": "s1", "text": "八千円です。とても丈夫なかばんですよ。", "speed": 1, "file": "line-d3-1.flac"},
 "slow/d3/1": {"voice": "s1", "text": "八千円です。とても丈夫なかばんですよ。", "speed": 0.75, "file": "slow-d3-1.flac"},

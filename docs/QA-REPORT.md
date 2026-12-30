@@ -1,6 +1,6 @@
 # QA report
 
-Build `c7637fb16c5d` (the App version in Settings), content `2026-12-30-2f4750ce`, tested on 2026-12-30. Compared with build `c90659b65a49`, all 400 sounds of the sound pairs are new, in the test and in practice. The other 440 sounds are the same files. VOICEVOX and its engine are gone from the app. The app's own code changed only in which credit it names first. What the two critics found is fixed or listed under Known limits, see Reviews.
+Build `ce87a4bdf488` (the App version in Settings), content `2026-12-30-2f4750ce`, tested on 2026-12-30. Compared with build `c90659b65a49`, all 400 sounds of the sound pairs are new, in the test and in practice. Three other sounds are new because they were cut off at their start or end: 七時に起きます。, すみません。あの黒いかばんはいくらですか。 and ＡＴＭ from Li. The other 437 are the same files. VOICEVOX and its engine are gone from the app. The app's own code changed only in which credit it names first. What the two critics found is fixed or listed under Known limits, see Reviews.
 
 ## Verdict
 
@@ -17,12 +17,13 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | Check | Command | Result | Log |
 |---|---|---|---|
 | Content check, type check, build | `npm run build` | passed, 0 review items waiting | `evidence/logs/build.log` |
-| Unit and simulation, with 365 days | `npm test` | 547 of 547 | `evidence/logs/vitest.log` |
-| Sound files | `npm run voice:verify` | 840 clips in 832 files, 13.03 MB, 0 failures | `evidence/logs/voice-verify.log` |
+| Unit and simulation, with 365 days | `npm test` | 549 of 549 | `evidence/logs/vitest.log` |
+| Sound files | `npm run voice:verify` | 840 clips in 832 files, 13.29 MB, 0 failures. New on 2026-12-30: it also refuses rushed pair words, sounds cut off at full strength, and clicks | `evidence/logs/voice-verify.log` |
 | The right word in each of the 113 finished recordings | two speech recognisers, SenseVoice and ReazonSpeech, on the cleaned files | Both heard the word in 106. One of the two did in the other 7: 家 (`tm`, `kw`), 中 (`kw`), 予約 (`tm`), 部屋 (`kw`), 置く (`km`), 言う (`km`). A recogniser does not judge how natural a clip sounds | `evidence/audio/recordings-heard.json` |
 | Speech lost by cleaning the recordings | `tools/voice/compare.py`, before and after in steps of 10 ms | 22 of 113 lost a quiet piece, 20 ms at most | `evidence/audio/recordings-compared.txt` |
-| The right words in the 719 made files | `tools/voice/listen.py`: SenseVoice and a hiragana recogniser, energy above 8 kHz, pitch curve | The hiragana recogniser heard 554 exactly and 79 with one beat off. 86 have a written reason for a larger difference. Of the 400 pair words it heard 357 exactly, 39 with one beat off and 4 with two. For every pair word at least one of the two wrote exactly this word, or one that sounds the same, and none wrote the other word of the pair. The takes were chosen by this test, so it shows that no word is wrong, not how good the voices are | `evidence/audio/speech-heard.json` |
-| The trained difference in each of the 200 pairs | length of the difference in milliseconds, `tools/voice/contrast.ts` | all above their limits. Smallest: 17.5 ms earlier voice in きん and ぎん (`f2`), 70 ms for a long vowel (`m1`), 60 ms for っ (`held`), 50 ms for ん (`held`), 17.5 ms for な (`f2`) | `evidence/audio/report.json` |
+| The right words in the 719 made files | `tools/voice/listen.py`: SenseVoice and a hiragana recogniser, energy above 8 kHz, pitch curve | The 400 pair words were heard as finished MP3 files, the way the app plays them. The hiragana recogniser heard 330 exactly, 61 with one beat off, 7 with two and 2 with three. For every pair word at least one of the two wrote exactly this word, or one that sounds the same, and neither wrote the other word of the pair. The other 319 were heard as source files, before the last step to MP3: 196 exactly, 41 with one beat off. 91 files have a written reason for a larger difference. The takes were chosen by this test, so it shows that no word is wrong, not how good the voices are | `evidence/audio/speech-heard.json` |
+| The trained difference in each of the 200 pairs | length of the difference in milliseconds, `tools/voice/contrast.ts` | all above their limits. Smallest in practice: 27.5 ms earlier voice in てんき and でんき (`m2`), 75 ms for a long vowel (`m2`), 75 ms for っ (`f1`), 77.5 ms for ん (`m1`), 17.5 ms for な (`m2`). Smallest in the pair test: 57.5, 145, 120, 92.5 and 37.5 ms, each at least 2.3 times its limit | `evidence/audio/report.json` |
+| Length of the pair words | `LIMIT.wordMs` in `tools/voice/verify.ts` | Shortest with two beats: 0.29 s in the test, 0.22 s in practice (つら, `f2`). ビール in the test lasts 0.56 s, the old one 0.4 s | `evidence/logs/voice-verify.log` |
 | Melody of the recordings | pitch curve of each source clip against the pattern the app teaches, read by Claude | Clips with another melody were left out. 昨日 is said flat, an accepted form | not kept |
 | Browser, 390 × 844 | `npm run e2e`, in two runs | 10 of 10 parts, all passed. The new part `sounds` plays the twelve numbered sounds and a word in Chrome | `evidence/logs/e2e-390x844.log` |
 | Browser, 375 × 667 | day 0, day 15, keyboard | 3 of 3 on build `eb2ef70f5315`, older than this one | `evidence/logs/e2e-375x667.log` |
@@ -30,9 +31,9 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | What leaves the app over many words | recording of the output in Chrome | done for older players only, not for this one | not kept |
 | Offline and update, this build | `update.mjs --dist dist` | 9 of 9 steps | `evidence/logs/update-dist.log` |
 | Offline and update, sample site with two versions | `update.mjs` | 14 of 14 steps | `evidence/offline-update-fixture.log` |
-| Update from builds `beefc2819782`, `52ee3dd6be32` and `c126ee8209e1`, with cards, reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, each | `evidence/logs/upgrade-from-*.log` |
+| Update from builds `beefc2819782`, `52ee3dd6be32`, `c126ee8209e1` and `c90659b65a49`, with cards, reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, each | `evidence/logs/upgrade-from-*.log` |
 | Update from the version online until now, `c90659b65a49`, in the middle of the pair test | `npx tsx tests/offline/upgrade-pairs.ts <old site>` | 3 of 3 steps: the nine old answers stay, and trial 10 plays offline in the new voice | `evidence/logs/upgrade-pairs-from-c90659b65a49.log` |
-| The same three updates in the middle of the day 0 word check | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, each: five old answers and word 6 are there | `evidence/logs/upgrade-test-from-*.log` |
+| The same four updates in the middle of the day 0 word check | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, each: five old answers and word 6 are there | `evidence/logs/upgrade-test-from-*.log` |
 | Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | 29 of 29 on build `beefc2819782`, not repeated | not kept |
 | Live address, 2026-12-30 | hash of every file, then install gate, download and offline reload in Chrome | 962 of 962 files identical, 961 of 961 stored, opens offline | `evidence/logs/live-site.log` |
 
@@ -73,7 +74,7 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 - The session length in Progress comes from the app's own clock, which stops when the app is not on screen. Only row 12 of the checklist tests the real time.
 - The owner began the day 0 word check with earlier builds. Its first words were heard with older voices and marked by the owner, the rest are chosen among four and marked by the app.
 - The new voices are made by a model, one to ten takes per sentence. Checks look for wrong words, stray sounds, dull sound, questions that do not rise and wrong lengths. They cannot tell whether a sentence sounds natural.
-- 86 of the 719 made files have a note because one recogniser wrote something else, mostly kanji read another way. 入ります was made from kana, yet is written いります by it. ＡＴＭ from Li is the least certain word.
+- 91 of the 719 made files have a note because one recogniser wrote something else, mostly kanji read another way. 入ります was made from kana, yet is written いります by it. ＡＴＭ from Li is the least certain word.
 - Voices have little sound above 8 kHz in sentences without s, sh, ch, ts or z. Whether 見る？, 電話、終わった？ or どんなゲーム？ sound dull needs an ear.
 - ち is accepted for ティ in ＡＴＭ, with a message that names the right sound.
 - In the pair test each word keeps its side on day 15.
@@ -81,8 +82,12 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 - The accents of the new sentences follow the model, not the written accents. The pitch curves were compared and clear differences made again, but nobody has confirmed them.
 - 39 of the 76 recorded words have one speaker, so a card always sounds the same. Kanji alive does not say which accent its speakers have.
 - In pair practice the second woman (`f2`) is close in pitch to the test voice `held`. They are different voices, made from different descriptions.
-- The new pair voices were not told where the pitch falls. In 6 of the 195 pairs that should have the same melody, the two words differ by more than 4 semitones somewhere (computer estimate, wrong for a creaky voice), so the melody can help. 0 of them are in the test. The old engine kept this exact.
-- 78 of the 400 pair words were said after 次は and cut out in the pause, and seven needed another spelling, because the voice was unclear on the word alone.
+- The new pair voices were not told where the pitch falls. In 9 of the 195 pairs that should have the same melody, the usual distance between the two words is more than 4 semitones (computer estimate, wrong for a creaky voice), so the melody can help. None of them is in the test. A few practice words, such as パス and ライト from `f2`, seem to rise where the written accent falls. The old engine kept this exact.
+- 107 of the 400 pair words were said after 次は or はい and cut out in the pause, and 15 of them needed another spelling or another way as well, because the voice was unclear on the word alone.
+- 92 pair words, 59 of them in the test, were made with a slowed sample of the voice, so that the model speaks slower. The sound itself was not stretched.
+- The second woman (`f2`) and the first man (`m1`) sound duller than the old practice voices between 4 and 10 kHz. Twelve other voices were tried on the ten hardest words and none was clearer.
+- In きて, きた and きって the き can be almost voiceless, as in normal speech. There the word is carried by its rhythm.
+- The new test voice lengthens a long vowel and っ less than the old one did, compared with the short word. So day 15 can be a little harder than the first answers of day 0.
 - The first man (`m1`) has less sound from 8 to 10 kHz in words without s, sh, ch, ts or z than the recorded people have (about -57 dB of the whole, the people -34 to -39). Up to 8 kHz he is like them.
 - The owner's first answers of the day 0 pair test were given to the old test voice. They stay, so day 0 and day 15 differ in voice for those few of the 160.
 - How loud the effects are next to the voices was not judged by ear.

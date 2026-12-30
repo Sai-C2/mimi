@@ -47,10 +47,10 @@ No person has listened to all the clips. Listen with headphones, on a computer, 
 |---|---|:-:|
 | `check/hello`, and `pair/long-1/a/` with `f1` `f2` `m1` `m2` `held` | Five different, natural voices? `f2` and `held` have nearly the same pitch. | ☐ |
 | `pair/long-3/a/held` and `/b/held` (ビル, ビール), `pair/long-1/a/m1` and `/b/m1` (おばさん, おばあさん) | Clear, smooth and not rushed? ビール is trial 9 of the pair test. | ☐ |
-| `pair/sokuon-5/a/held`, `pair/ra-na-8/a/held`, `pair/ra-na-2/a/m2`, `pair/nasal-8/a/m1` (いた, らん, つら, きこう) | Does each sound like its word? The voices found these hard, and they were made in a special way. | ☐ |
-| `pair/voicing-1/a/held` and `/b/held` (てんき, でんき); `pair/voicing-7/a/m1` and `/b/m1` (たく, だく); `pair/ra-na-7/a/f2` and `/b/f2` (ラマ, なま) | Can you hear two different words? | ☐ |
-| `pair/voicing-3/a/f2` and `/b/f2`; `pair/sokuon-8/a/held` and `/b/held`; `pair/nasal-4/a/held` and `/b/held`; `pair/ra-na-3/a/f2` and `/b/f2` | Can you hear two different words? These are the smallest differences measured. | ☐ |
-| `pair/ra-na-2/a/f1` and `/b/f1` | Does the melody give it away, not the trained sound? | ☐ |
+| `pair/sokuon-5/a/held`, `pair/ra-na-2/a/f2`, `pair/ra-na-2/a/m2`, `pair/nasal-8/a/m1`, `pair/sokuon-1/a/f2` (いた, つら, つら, きこう, きて) | Does each sound like its word? The voices found these hard, and they were made in a special way. | ☐ |
+| `pair/voicing-1/a/held` and `/b/held` (てんき, でんき); `pair/voicing-6/a/f2` and `/b/f2` (パス, バス); `pair/ra-na-7/a/f2` and `/b/f2` (ラマ, なま) | Can you hear two different words? | ☐ |
+| `pair/voicing-1/a/m2` and `/b/m2`; `pair/long-1/a/m2` and `/b/m2`; `pair/sokuon-8/a/f1` and `/b/f1`; `pair/nasal-2/a/m1` and `/b/m1`; `pair/ra-na-3/a/m2` and `/b/m2` | Can you hear two different words? These are the smallest differences measured. | ☐ |
+| `pair/sokuon-6/a/f2` and `/b/f2`; `pair/ra-na-2/a/m2` and `/b/m2` | Does the melody give it away, not the trained sound? | ☐ |
 | `word/w032/kw`, `word/w024/tm`, `word/w006/tm`, `word/w072/km` | 小さい, 中, 家 and 言う by real people. Smooth from start to end? | ☐ |
 | `word/w010/kw`, `word/w056/kw` | 魚 and 飲む. A faint click before the word was cut away. Does the word begin naturally? | ☐ |
 | `word/w006/kw`, `word/w065/kw` | 家 and 部屋. Speech recognisers sometimes hear いいえ and いや. Do you hear いえ and へや? | ☐ |
