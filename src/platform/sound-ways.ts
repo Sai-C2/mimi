@@ -30,7 +30,7 @@ const LIMIT_MS = 15_000;
 const inTime = <T>(p: Promise<T>) => { let t: ReturnType<typeof setTimeout>; return Promise.race([p, new Promise<never>((_, no) => { t = setTimeout(() => no(new Error("too slow")), LIMIT_MS); })]).finally(() => clearTimeout(t)); };
 /** Gets every sound ready before the first tap. Rejects when one takes too long, and resolves false when the sheet was left meanwhile. */
 export async function prepareWays(): Promise<boolean> {
-  const mine = ++visit;
+  const mine = ++visit, from = performance.now();
   const get = async (path: string) => { const r = await fetch(new URL(path, document.baseURI), { signal: AbortSignal.timeout(LIMIT_MS) }); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r; };
   const keep = (n: number, url: () => string) => { if (mine === visit && !made.has(n)) made.set(n, url()); };
   try {
@@ -38,6 +38,7 @@ export async function prepareWays(): Promise<boolean> {
     for (const [n, [way, id]] of WAYS.entries()) {
       if (mine !== visit) return false;
       if (made.has(n)) continue;
+      if (performance.now() - from > 3 * LIMIT_MS) throw new Error("too slow");
       if (way === "now" || way === "first") { if (!await inTime(audio.preload([id]))) throw new Error(`${id} is missing`); keep(n, () => ""); continue; }
       const bytes = await inTime((await get(items[id]!.file)).arrayBuffer());
       if (way === "file") { keep(n, () => URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }))); continue; }
@@ -65,7 +66,7 @@ export async function playWay(n: number): Promise<{ whole: boolean; steady: bool
   try {
     await new Promise<void>((go) => { waiting = setTimeout(go, SETTLE_MS); drop = go; });
     if (mine !== turn) return { whole: false, steady };
-    if (way === "now" || way === "first") return { whole: (await audio.play(id)) === "ended" && mine === turn, steady };
+    if (way === "now" || way === "first") { const whole = (await audio.play(id)) === "ended" && mine === turn; return { whole, steady: steady && (!whole || audio.beat() >= 0) }; }
     const p = el;
     if (!p) return { whole: false, steady };
     const whole = await new Promise<boolean>((done) => {

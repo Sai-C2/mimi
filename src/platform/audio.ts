@@ -24,6 +24,7 @@ const LEAD = 0.2, /** And after it, so its last sound is out before the player s
 /** About four minutes of opened clips. */
 const MAX_READY = 24e6;
 const MISSING = "This sound is not on your iPhone yet. Connect to the internet, then try again.";
+const SLOW_LOAD = "This sound took too long to load. Try again.";
 const DAMAGED = "This sound file could not be opened. Try again.";
 const PAUSED = "Your iPhone paused the sound. Try again.";
 
@@ -123,7 +124,7 @@ function isOn(): boolean {
   if (!base?.open || givenUp()) return true;
   const { currentTime } = base.el, now = performance.now();
   if (awake() && currentTime !== pulse.at) pulse = { at: currentTime, moved: pulse.at < 0 ? -Infinity : now };
-  return awake() && now - cameOn >= COLD_MS && now - pulse.moved < 100;
+  return awake() && now - cameOn >= COLD_MS && now - pulse.moved < 30;
 }
 function rest() {
   clearTimeout(resting);
@@ -251,11 +252,9 @@ async function get(url: string, cache?: RequestCache): Promise<Response> {
 }
 const readManifest = () => (manifest ??= within(get(baseUrl("audio-manifest.json")).then((r) => r.json() as Promise<AudioManifest>), LOAD_MS, MISSING).catch((e) => { manifest = null; throw e instanceof SoundError ? e : new SoundError(MISSING); }));
 /** Opens a whole file at once, away from the live sound path, so damage shows before anything is played. */
-const open = async (bytes: ArrayBuffer, rate: number): Promise<Sound> => {
-  // The deadline stands before the sound gets an address, so nothing that comes too late stays in memory.
-  const b = await within(new OfflineAudioContext(1, 1, rate).decodeAudioData(bytes), LOAD_MS, DAMAGED).catch(() => { throw new SoundError(DAMAGED); });
-  return wav(b.getChannelData(0), b.sampleRate);
-};
+const decode = (bytes: ArrayBuffer, rate: number): Promise<AudioBuffer> => new OfflineAudioContext(1, 1, rate).decodeAudioData(bytes).catch(() => { throw new SoundError(DAMAGED); });
+const packed = (b: AudioBuffer): Sound => wav(b.getChannelData(0), b.sampleRate);
+const open = async (bytes: ArrayBuffer, rate: number): Promise<Sound> => packed(await decode(bytes, rate));
 const gone = () => { if (typeof window !== "undefined") window.dispatchEvent(new Event("mimi:discarded")); };
 /** Removes a damaged file from the offline store. Another version's store may hold a good copy, so only the same bytes go. */
 async function discard(url: string, bad: ArrayBuffer) {
@@ -291,11 +290,13 @@ function load(id: string): Promise<Sound> {
   if (have) { ready.delete(id); ready.set(id, have); return Promise.resolve(have); }
   let job = pending.get(id);
   if (!job) {
-    job = within((async () => {
+    const work = (async () => {
       const item = (await readManifest()).items[id];
       if (!item) throw new SoundError(MISSING);
       return clip(baseUrl(item.file));
-    })(), LOAD_MS, MISSING).then((s) => { remember(id, s); return s; }).finally(() => pending.delete(id));
+    })();
+    // What comes after the deadline is let go again. Being slow is no damage: only a file that cannot be opened is thrown away.
+    job = within(work, LOAD_MS, SLOW_LOAD).then((s) => { remember(id, s); return s; }, (e) => { work.then((s) => URL.revokeObjectURL(s.url), () => {}); throw e; }).finally(() => pending.delete(id));
     pending.set(id, job);
   }
   return job;
@@ -311,6 +312,8 @@ const fail = (run: Run, id: string, error: string): Result => {
 
 /** iOS refused to start a word by itself. Until one does start by itself again, a word that a tap asks for starts inside that tap, without any preparation. */
 let refused = false;
+/** The phone paused the word before this one and has not told us yet. */
+let strayPause = false;
 /** Plays one sound to its end and watches that it really moves. A sound that was interrupted starts again from its beginning: half a word teaches nothing. */
 function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, began = () => {}): Promise<Result> {
   return new Promise((done) => {
@@ -319,7 +322,7 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, b
     /** The phone paused it in the middle. */
     let cut = false;
     /** It has sounded, at least in part. */
-    let moved = false;
+    let moved = false, /** The phone says that this start sounds. */ confirmed = false;
     /** The silent player was asked for once more. */
     let asked = false, /** This start goes without it. */ alone = false;
     let soon: ReturnType<typeof setTimeout> | undefined;
@@ -328,6 +331,7 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, b
       if (over) return;
       over = true; clearInterval(timer); clearTimeout(soon); el.oncanplaythrough = el.onpause = el.onended = el.onerror = null;
       const whole = !waiting && el.ended;
+      strayPause = !waiting && !whole && !cut && el.paused;
       if (!whole) el.pause();
       run.silence = run.again = () => {}; run.sounding = null;
       if (next === afterRing) next = null;
@@ -338,11 +342,14 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, b
       if (over || waiting) return;
       if (by) refused = false;
       if (alone) { alone = false; stalls++; stalledAt = performance.now(); }
-      if (!announced) { announced = true; began(); }
+      confirmed = true;
+      if (!announced) { announced = true; began(); } else if (snap.state !== "playing") emit({ state: "playing", id });
     };
+    /** Nothing sounds yet although the screen may still say so. */
+    const lateNews = () => { if (performance.now() > since + 500 && snap.state === "playing") emit({ state: "loading", id }); };
     const go = () => {
       if (hidden()) return; // `again` prepares it once more
-      waiting = false; speaking = true; starts++; since = performance.now();
+      waiting = confirmed = false; speaking = true; starts++; since = performance.now();
       quietly(el, () => { refused = true; speech!.open = false; if (!over && !waiting) bad(PAUSED); }, sounds);
     };
     /** Starts once the player holds the whole sound and the phone's sound is on, or when that takes too long. */
@@ -352,7 +359,7 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, b
       const now = performance.now(), on = isOn();
       if (now < by + (cameOn === Infinity && !starts ? SLOW_START_MS : 0) && !((loaded || el.readyState >= 4) && on)) {
         if (!on && !awake() && !asked) { asked = true; keepOn(); }
-        if (now > since + 500 && snap.state === "playing") emit({ state: "loading", id });
+        lateNews();
         soon = setTimeout(tryGo, 20);
         return;
       }
@@ -377,12 +384,18 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, b
       if (el.ended) return finished(); // the event was lost
       if (cut && !el.paused) return repeat(); // the phone went on by itself, from the middle
       if (el.currentTime !== last) { last = el.currentTime; stuck = 0; moved = true; if (!cut) sounds(); return; }
-      if (++stuck >= (last ? STUCK : SLOW)) repeat();
+      if (!confirmed) lateNews();
+      if (++stuck < (last ? STUCK : SLOW)) return;
+      // Only the silence at its end is missing.
+      if (s.seconds && last >= s.seconds - TAIL) end("ended"); else repeat();
     }, POLL_MS);
     run.sounding = s; run.silence = () => end("stopped");
     run.again = () => { stuck = starts = 0; if (waiting ? next !== afterRing : el.paused && !el.ended) prepare(); };
     // The event can come late, when the phone already plays on. Right after a start it can still belong to what the player held before.
-    el.onpause = () => { if (!waiting && !el.ended && el.currentTime < s.seconds - TAIL && (el.paused || performance.now() - since > 100)) cut = true; };
+    el.onpause = () => {
+      if (strayPause && !el.paused) { strayPause = false; return; }
+      if (!waiting && !el.ended && el.currentTime < s.seconds - TAIL && (el.paused || performance.now() - since > 100)) cut = true;
+    };
     el.onended = () => { if (!waiting && !hidden()) finished(); }; el.onerror = () => bad(broken);
     el.oncanplaythrough = () => { loaded = true; tryGo(); };
     prepare();
@@ -434,8 +447,8 @@ export const audio: AudioEngine = {
     return settle(run, (async (): Promise<Result> => {
       emit({ state: "loading", id });
       wake();
-      // A recording that cannot be opened in one piece may still play as it is.
-      const s = await blob.arrayBuffer().then((b) => open(b, FULL_RATE)).catch((): Sound => ({ url: URL.createObjectURL(blob), seconds: 0, bytes: 0 }));
+      // A recording that cannot be opened in one piece may still play as it is. The deadline stands before it gets an address, so nothing late stays in memory.
+      const s = await within(blob.arrayBuffer().then((b) => decode(b, FULL_RATE)), LOAD_MS, DAMAGED).then(packed).catch((): Sound => ({ url: URL.createObjectURL(blob), seconds: 0, bytes: 0 }));
       const free = () => { if (speech?.el.src === s.url) strip(speech.el); URL.revokeObjectURL(s.url); };
       if (!run.live) { free(); return "stopped"; }
       return sound(run, id, s, 1, "Your recording could not be played. Record it again.", () => emit({ state: "playing", id })).finally(free);

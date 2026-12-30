@@ -222,6 +222,21 @@ describe("after the phone interrupts", () => {
     phone.tap = true; const b = outcome(audio.play(ids[0])); for (let i = 0; i < 30; i++) await Promise.resolve(); expect(speech()).toHaveLength(1);
     phone.tap = false; await wait(WORD); expect(b.r).toBe("ended");
   });
+  it("says again that it plays when an interrupted word has started once more", async () => {
+    void audio.play(ids[0]); await wait(500); phone.slowLoad = true; phone.players[0]!.pause(); await wait(1450); expect(audio.snapshot().state).toBe("loading");
+    await wait(600); expect(audio.snapshot().state).toBe("playing"); expect(speech()).toHaveLength(2);
+  });
+  it("does not say that a line plays while nothing sounds", async () => {
+    void audio.preload(ids); const items: number[] = []; void audio.playAll([ids[0], ids[1]], { onItem: (i) => items.push(i) }); await wait(1200); phone.blocked = true; await wait(1300);
+    expect(audio.snapshot()).toEqual({ state: "loading", id: ids[1] }); expect(items).toEqual([0]);
+  });
+  it("does not blame the next word for a pause that belongs to the last one", async () => {
+    void audio.play(ids[0]); await wait(500); const p = phone.players[0]!, tell = p.onpause; p.onpause = null; p.pause(); await wait(20); p.onpause = tell;
+    const o = outcome(audio.play(ids[1])); await wait(260); p.onpause!(); await wait(WORD - 260); expect(o.r).toBe("ended"); expect(speech()).toHaveLength(2);
+  });
+  it("counts a word that was paused in the silence at its end", async () => {
+    const o = outcome(audio.play(ids[0])); await wait(COLD + 1300); phone.players[0]!.pause(); await wait(1100); expect(o.r).toBe("ended"); expect(speech()).toHaveLength(1);
+  });
   it("hands the sound over again when nothing moves", async () => {
     const o = outcome(audio.play(ids[0]));
     await wait(500); phone.players[0]!.freeze();
@@ -315,6 +330,9 @@ describe("keeping the phone's sound on", () => {
     void audio.play(ids[1]); await wait(900); expect(speech()).toHaveLength(1); await wait(200); expect(speech()).toHaveLength(2); expect(audio.beat()).toBe(-1);
     await wait(WORD); void audio.play(ids[0]); await wait(COLD + 60); expect(speech()).toHaveLength(3); expect(audio.beat()).toBeGreaterThan(0);
   });
+  it("does not trust a silent player that has just stopped moving", async () => {
+    void audio.play(ids[0]); await wait(100); base().freeze(); await wait(300); expect(speech()).toHaveLength(0); await wait(700); expect(speech()).toHaveLength(1);
+  });
   it("goes on without it after four words, and tries again after a minute or when Mimi comes back", async () => {
     void audio.play(ids[0]); await wait(WORD);
     for (let i = 0; i < 4; i++) { const o = outcome(audio.play(ids[i % 2])); await still(3000); expect(o.r).toBe("ended"); }
@@ -343,6 +361,13 @@ describe("keeping the phone's sound on", () => {
   });
 });
 
+it("never throws a good file away because the phone is slow to open it", async () => {
+  await audio.preload([ids[2]]); const url = phone.fetches.at(-1)!.replace("2.mp3", "0.mp3"); store.set(url, "bytes");
+  let slow = 16_000; vi.stubGlobal("OfflineAudioContext", class { decodeAudioData = () => new Promise((r) => setTimeout(() => r({ sampleRate: 48_000, getChannelData: () => new Float32Array(48_000) }), slow)); });
+  const o = outcome(audio.play(ids[0])); await wait(15_500); expect(o.r).toBe("error"); expect(audio.snapshot().error).toMatch(/too long/);
+  const gone = phone.revoked.length; await wait(30_000); expect(store.has(url)).toBe(true); expect(phone.revoked.length).toBe(gone + 1);
+  slow = 0; phone.offline = true; const b = outcome(audio.play(ids[0])); await wait(WORD + 100); expect(b.r).toBe("ended");
+});
 it("asks for the list of sounds again after it got stuck", async () => {
   phone.noManifest = true; const o = outcome(audio.play(ids[0])); await wait(15_100); expect(o.r).toBe("error");
   phone.noManifest = false; const b = outcome(audio.play(ids[0])); await wait(WORD); expect(b.r).toBe("ended");
@@ -359,6 +384,9 @@ describe("recordings", () => {
     vi.stubGlobal("OfflineAudioContext", class { decodeAudioData = () => new Promise((r) => setTimeout(() => r({ sampleRate: 48_000, getChannelData: () => new Float32Array(100) }), 17_500)); });
     const made = vi.mocked(URL.createObjectURL); void audio.playBlob(new Blob(["a"])); await wait(300); audio.stop(); const before = phone.revoked.length; await wait(15_000); const n = made.mock.calls.length; await wait(5000);
     expect(made.mock.calls.length).toBe(n); expect(phone.revoked.length).toBe(before + 1);
+  });
+  it("plays a recording as it is when reading it takes too long", async () => {
+    const b = new Blob([]); b.arrayBuffer = () => new Promise(() => {}); const o = outcome(audio.playBlob(b)); await wait(16_000); expect(o.r).toBe("ended");
   });
   it("lets go of a recording however its playing ends", async () => {
     void audio.playBlob(new Blob(["a"])); await wait(50); audio.stop(); await wait(0); expect(phone.revoked).toHaveLength(1);
