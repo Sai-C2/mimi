@@ -91,7 +91,7 @@ function PairTrial({ block, left, pair, side, voice, n, total, preload, save, on
           const id = pairAudio(pair.id, s, voice), w = pair[s];
           // Once answered, each side plays its own word.
           return (
-            <Choice key={s} tone={tone(s)} disabled={!ready || (!!choice && !answered)} label={answered ? `Play ${w.kana}, ${w.meaning}. ${s === side ? "This is what you heard." : "The other word."}` : undefined} onPress={() => (answered ? void audio.play(id) : choose(s))}>
+            <Choice key={s} tone={tone(s)} disabled={!ready || (!!choice && !answered)} label={answered ? `Play ${w.kana}, ${w.meaning}. ${s === side ? "This is what you heard." : "The other word."}` : undefined} onPress={() => (answered ? (void audio.unlock(), void audio.play(id)) : choose(s))}>
               <span lang="ja" class="pair-kana" style={{ "--n": [...w.kana].length }}>{w.kana}</span>
               <span class="pair-more">{answered && <>{w.written !== w.kana && <span lang="ja">{w.written} </span>}{w.meaning}</>}</span>
               <span class="pair-icon" data-on={stateOf(id) === "playing"}>{answered && <Icon name="wave" />}</span>

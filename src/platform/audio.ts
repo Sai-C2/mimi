@@ -8,7 +8,7 @@ import { sessionForPlayback } from "./audio-session.ts";
  * what the app handed over was clean: iOS then asks the page for sound in slices of under 3 ms and has no reserve when one is late.
  * An element gets the whole sound in advance.
  * On 30 December 2026 the owner heard the same clips as smooth in one long video and as choppy here. The difference is that this app starts and
- * stops the phone's sound for every word. So a player that sounds all but nothing now runs underneath while Mimi is in use, and words are handed
+ * stops the phone's sound for every word, which is the likely cause but not a proven one. So a player that sounds all but nothing now runs underneath while Mimi is in use, and words are handed
  * over at the phone's own rate and only when they are fully loaded. Nothing here sets media titles, so the lock screen can never show an answer.
  * iOS pauses the element when the phone locks, a call comes in or another app takes over, and it only lets an element
  * play by itself once a tap has started it. Each case is handled below.
@@ -16,8 +16,8 @@ import { sessionForPlayback } from "./audio-session.ts";
 type Result = "ended" | "stopped" | "error";
 type Run = { live: boolean; /** What the speech player holds. */ sounding: Sound | null; /** Silences whatever is sounding now. */ silence(): void; /** Carries on after a pause that the phone made. */ again(): void; end(): void; ended: Promise<"stopped"> };
 
-const LOAD_MS = 15_000, /** Longest wait for the player to say that a sound is loaded, and for the phone's sound to come on. */ HANDOVER_MS = 500, POLL_MS = 250, STUCK = 3, GIVE_UP = 9;
-/** The iPhone's own rate. Sounds are opened at it, so nothing is converted while they play. */
+const LOAD_MS = 15_000, /** Longest wait for the player to say that a sound is loaded, and for the phone's sound to come on. */ HANDOVER_MS = 1000, POLL_MS = 250, /** Looks without any movement before a sound is started again. */ STUCK = 3, TRIES = 3;
+/** The usual rate of an iPhone. Sounds are opened at it, so the phone has least to convert while they play. */
 const FULL_RATE = 48_000;
 /** Silence before every sound, so a speaker or headphones that need a moment to wake never swallow the first consonant. */
 const LEAD = 0.2, /** And after it, so its last sound is out before the player stops. */ TAIL = 0.15;
@@ -76,28 +76,47 @@ let dead = false;
 /** True while the code of a tap that called `unlock` runs: a sound that starts now was asked for by the learner. */
 let byHand = false;
 const isTap = () => navigator.userActivation?.isActive ?? true;
-const quietly = (el: HTMLAudioElement) => { try { void el.play()?.catch(() => {}); } catch { /* the caller watches the clock */ } };
-const player = (): Player => ({ el: new Audio(), open: false });
+/** Starts a player. `refused` runs when iOS wants a tap first: the next tap has to open that player again. Other trouble is left to the caller, who watches the clock. */
+const quietly = (el: HTMLAudioElement, refused: () => void) => { try { void el.play()?.catch((e: unknown) => { if ((e as Error | null)?.name === "NotAllowedError") refused(); }); } catch { /* the same */ } };
+const player = (): Player => { const el = new Audio(); el.preload = "auto"; return { el, open: false }; };
+/** Leaves nothing in a player that the lock screen or a headphone button could start. */
+const strip = (el: HTMLAudioElement) => { el.pause(); el.removeAttribute("src"); el.load(); };
 
 /* ───────── Keeping the phone's sound on ───────── */
 /** Runs underneath from the first tap until Mimi has been quiet for a while, so the phone does not switch its sound on and off around every word. */
 let base: Player | null = null, faint: Sound | null = null;
 const QUIET_MS = 45_000;
-/** When the phone's sound was last switched on. */
+/** When the phone's sound last came on. Infinity: it was asked for and has not come yet. */
 let cameOn = -Infinity;
+/** Where the silent player was at the last look. It has to move, or it keeps nothing on. */
+let seen = { at: -Infinity, time: -1 };
 let resting: ReturnType<typeof setTimeout> | undefined;
-/** Four seconds, played round and round: too short for the lock screen to offer it as music. One step of 32,768 up or down is far below hearing. */
-const hum = () => (faint ??= wav(Float32Array.from({ length: 4 * FULL_RATE }, () => (Math.floor(Math.random() * 3) - 1) / 32_767), FULL_RATE, 0, 0));
+/** One step of 32,768 up or down is far below hearing. It is a minute long, because starting over could disturb a word that is playing. */
+const hum = () => {
+  if (faint) return faint;
+  const second = Float32Array.from({ length: FULL_RATE }, () => (Math.floor(Math.random() * 3) - 1) / 32_767), all = new Float32Array(60 * FULL_RATE);
+  for (let i = 0; i < 60; i++) all.set(second, i * FULL_RATE);
+  return (faint = wav(all, FULL_RATE, 0, 0));
+};
 const awake = () => !!base && !base.el.paused;
+const comingOn = () => awake() && performance.now() - cameOn < COLD_MS;
 function keepOn() {
   clearTimeout(resting); resting = setTimeout(rest, QUIET_MS);
-  if (awake() || document.visibilityState === "hidden") return;
+  if (document.visibilityState === "hidden") return;
+  if (awake()) {
+    const now = performance.now(), { currentTime } = base!.el;
+    if (now - seen.at < 1000) return;
+    const moved = currentTime !== seen.time;
+    seen = { at: now, time: currentTime };
+    if (moved) return;
+    base!.el.pause();
+  }
   base ??= player();
   if (!base.open && !isTap()) return;
   const mine = base;
-  mine.open = true; cameOn = performance.now();
+  mine.open = true; cameOn = Infinity; seen = { at: performance.now(), time: -1 };
   if (!mine.el.src) { mine.el.loop = true; mine.el.src = hum().url; }
-  mine.el.play()?.catch((e: unknown) => { if ((e as Error | null)?.name === "NotAllowedError") mine.open = false; });
+  mine.el.play()?.then(() => { cameOn = performance.now(); }, (e: unknown) => { cameOn = -Infinity; if ((e as Error | null)?.name === "NotAllowedError") mine.open = false; });
 }
 function rest() {
   clearTimeout(resting);
@@ -127,10 +146,10 @@ function wake() {
 if (typeof document !== "undefined") {
   const turn = () => {
     if (document.visibilityState === "visible") { if (current?.sounding) keepOn(); return current?.again(); }
-    clearTimeout(resting); base?.el.pause();
+    clearTimeout(resting); if (base) strip(base.el);
     // Nothing plays behind a locked screen, and an idle player keeps no sound that could be started from there.
     if (current?.sounding) speech?.el.pause();
-    else for (const p of [speech, chime]) if (p?.el.paused) { p.el.removeAttribute("src"); p.el.load(); }
+    else for (const p of [speech, chime]) if (p?.el.paused) strip(p.el);
   };
   document.addEventListener("visibilitychange", turn);
   addEventListener("pageshow", turn);
@@ -177,11 +196,12 @@ let queued: Sound | null = null, askedAt = -Infinity;
 let next: (() => void) | null = null;
 
 function ring(s: Sound) {
-  const { el } = chime!, mine = (ringing = setTimeout(rung, s.seconds * 1000 + 700));
+  const { el } = chime!, wait = comingOn() ? COLD_MS : 0, mine = (ringing = setTimeout(rung, wait + s.seconds * 1000 + 700));
   el.src = s.url;
   el.onended = () => { if (el.ended) rung(); }; el.onerror = rung;
-  const refused = () => { if (ringing === mine) rung(); };
-  try { el.play()?.catch(refused); } catch { refused(); }
+  const go = () => { if (ringing === mine) quietly(el, () => { chime!.open = false; if (ringing === mine) rung(); }); };
+  // The first note would be lost while the phone's sound comes on.
+  if (wait) setTimeout(go, wait); else go();
 }
 function hushEffect() {
   if (ringing === null) return;
@@ -275,44 +295,55 @@ const fail = (run: Run, id: string, error: string): Result => {
   return "error";
 };
 
-/** Plays one sound to its end and watches that it really moves. */
-function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED): Promise<Result> {
+/** Plays one sound to its end and watches that it really moves. A sound that was interrupted starts again from its beginning: half a word teaches nothing. */
+function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, began = () => {}): Promise<Result> {
   return new Promise((done) => {
     const { el } = speech!;
-    let last = 0, stuck = 0, waiting = true, over = false;
+    let last = 0, stuck = 0, starts = 0, waiting = true, loaded = false, by = 0, over = false;
+    let soon: ReturnType<typeof setTimeout> | undefined;
     const drop = () => {
       if (over) return;
-      over = true; clearInterval(timer); clearTimeout(patience); el.oncanplaythrough = el.onended = el.onerror = null;
-      const whole = el.ended;
+      over = true; clearInterval(timer); clearTimeout(soon); el.oncanplaythrough = el.onended = el.onerror = null;
+      const whole = !waiting && el.ended;
       if (!whole) el.pause();
       run.silence = run.again = () => {}; run.sounding = null;
       if (next === go) next = null;
-      if (!waiting) spoken(whole);
+      if (speaking) spoken(whole);
     };
-    const end = (r: Result) => { drop(); done(r); };
-    const load = (at: number) => { el.src = s.url; el.defaultPlaybackRate = el.playbackRate = rate; if (at) el.currentTime = at; };
-    const go = () => { waiting = false; speaking = true; if (document.visibilityState !== "hidden") quietly(el); };
-    const timer = setInterval(() => {
-      if (waiting) return;
-      if (el.ended) return end("ended"); // the event was lost
-      if (el.currentTime !== last || document.visibilityState === "hidden") { last = el.currentTime; stuck = 0; return; }
-      stuck++;
-      if (stuck === STUCK) go();
-      // Still nothing moves. Carry on from the same place with the sound handed over again.
-      else if (stuck === STUCK * 2) { load(last); go(); }
-      else if (stuck >= GIVE_UP) { dead = true; end(fail(run, id, PAUSED)); }
-    }, POLL_MS);
-    run.sounding = s; run.silence = drop; run.again = () => { stuck = 0; if (!waiting && el.paused && !el.ended) go(); };
-    el.onended = () => end("ended"); el.onerror = () => end(fail(run, id, broken));
+    const end = (r: "ended" | "stopped") => { drop(); done(r); }, bad = (error: string) => { drop(); done(fail(run, id, error)); };
+    const go = () => {
+      if (document.visibilityState === "hidden") return; // `again` prepares it once more
+      waiting = false; speaking = true;
+      if (!starts++) began();
+      if (over) return;
+      quietly(el, () => { speech!.open = false; if (!over && !waiting) bad(PAUSED); });
+    };
     /** Starts once the player holds the whole sound and the phone's sound is on, or when that takes too long. */
-    const cold = !awake() || performance.now() - cameOn < COLD_MS, handed = () => {
-      if (over || !waiting || next === go) return;
-      clearTimeout(patience); el.oncanplaythrough = null;
+    const tryGo = () => {
+      clearTimeout(soon);
+      if (over || !waiting || next === go || document.visibilityState === "hidden") return;
+      if (performance.now() < by && ((!loaded && el.readyState < 4) || comingOn())) { soon = setTimeout(tryGo, 20); return; }
       if (ringing !== null) next = go; else go();
     };
-    const patience = setTimeout(handed, HANDOVER_MS);
-    el.oncanplaythrough = () => { if (cold) setTimeout(handed, COLD_MS); else handed(); };
-    load(0);
+    const prepare = () => {
+      waiting = true; loaded = false; last = 0; by = performance.now() + HANDOVER_MS;
+      if (starts) keepOn();
+      el.src = s.url; el.defaultPlaybackRate = el.playbackRate = rate;
+      tryGo();
+    };
+    const timer = setInterval(() => {
+      if (waiting || document.visibilityState === "hidden") return;
+      if (el.ended) return end("ended"); // the event was lost
+      if (el.currentTime !== last) { last = el.currentTime; stuck = 0; return; }
+      if (++stuck < STUCK) return;
+      stuck = 0;
+      if (starts < TRIES) prepare(); else { dead = true; bad(PAUSED); }
+    }, POLL_MS);
+    run.sounding = s; run.silence = () => end("stopped");
+    run.again = () => { stuck = 0; if (waiting ? next !== go : el.paused && !el.ended) prepare(); };
+    el.onended = () => { if (!waiting) end("ended"); }; el.onerror = () => bad(broken);
+    el.oncanplaythrough = () => { loaded = true; tryGo(); };
+    prepare();
   });
 }
 
@@ -323,9 +354,7 @@ async function one(run: Run, id: string, get: () => Promise<Sound>, rate: number
   let s: Sound;
   try { s = await get(); } catch (e) { return fail(run, id, e instanceof SoundError ? e.message : DAMAGED); }
   if (!run.live) return "stopped";
-  emit({ state: "playing", id });
-  onStart?.();
-  return run.live ? sound(run, id, s, rate) : "stopped";
+  return sound(run, id, s, rate, DAMAGED, () => { emit({ state: "playing", id }); onStart?.(); });
 }
 
 /** Resolves as "stopped" as soon as the run is replaced, whatever it was waiting for. */
@@ -367,8 +396,7 @@ export const audio: AudioEngine = {
       const s = await blob.arrayBuffer().then((b) => open(b, FULL_RATE)).catch((): Sound => ({ url: URL.createObjectURL(blob), seconds: 0, bytes: 0 }));
       const free = () => URL.revokeObjectURL(s.url);
       if (!run.live) { free(); return "stopped"; }
-      emit({ state: "playing", id });
-      return sound(run, id, s, 1, "Your recording could not be played. Record it again.").finally(free);
+      return sound(run, id, s, 1, "Your recording could not be played. Record it again.", () => emit({ state: "playing", id })).finally(free);
     })());
   },
 

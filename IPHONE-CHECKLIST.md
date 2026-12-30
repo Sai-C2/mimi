@@ -16,8 +16,10 @@ First: iPhone Settings, Display & Brightness, Auto-Lock, **5 minutes**. iPhone m
 | 3 | Stay on Wi-Fi until the download ends. | The percentage climbs, then "Ready for offline use". | ☐ |
 | 4 | **Audio.** Turn the mute switch **on** and the volume up. Tap Play on the sound check once. | A Japanese greeting on the **first** tap, although muted. | ☐ |
 | 5 | Start the word check. Type what you hear with Mimi's keyboard, tap Check and choose a meaning. Type fast once, and hold the delete key. | You hear a word. Only Mimi's keyboard opens, not the iPhone's. No key is missed or doubled. The row suggests hiragana and katakana, never kanji. No text gives the word away. Mimi says if you were right. | ☐ |
-| 6 | **Audio.** Lock the phone during a word, wait 10 seconds, unlock, tap Replay. | Same word, with sound. The lock screen may show "Mimi", but never a word. | ☐ |
+| 6 | **Audio.** Lock the phone during a word, wait 10 seconds, unlock, tap Replay. | The word starts again from its beginning, with sound. The lock screen may show "Mimi", but never a word. | ☐ |
 | 6a | **Clean sound.** Do 20 words in a row through the phone's own speaker. | The last word sounds as clean as the first. | ☐ |
+| 6b | **Sound pairs.** Settings, Check the sound, "Something sounds choppy": play all twelve. Then practise sound pairs for five minutes. | Only the number that is broken on purpose is choppy. If not, write down the numbers: ____ | ☐ |
+| 6c | Play music in another app, open Mimi and play a word. Leave Mimi and look at the lock screen. | Nothing of Mimi plays or can be started there. Your music can be started again. | ☐ |
 | 7 | **Audio.** Use another app for a minute, come back, tap Replay. | Same word, with sound. | ☐ |
 | 8 | Get a phone call, or use Siri, while a word plays. Then tap Replay. | The sound works again. | ☐ |
 | 9 | Connect headphones and play. Remove them and play. | Sound in the headphones, then from the phone. | ☐ |
@@ -50,7 +52,7 @@ No person has listened to all the clips. Listen with headphones, on a computer, 
 | `pair/voicing-2/a/f2` and `/b/f2`; `pair/long-1/a/f2` and `/b/f2`; `pair/ra-na-4/a/f1` and `/b/f1` | Can you hear two different words? These are the smallest differences measured. | ☐ |
 | `pair/sokuon-6/a/m1` and `/b/m1` (きた, きった) | Does the melody give it away, not the っ? | ☐ |
 | `word/w032/kw`, `word/w024/tm`, `word/w006/tm`, `word/w072/km` | 小さい, 中, 家 and 言う by real people. Smooth from start to end? | ☐ |
-| `word/w018/s1`, `word/w054/s1`, `word/w095/s1` | Three of the 23 words nobody has recorded. Clear, and not cut at the end? | ☐ |
+| `word/w018/s1`, `word/w054/s1`, `word/w095/s1` | Three of the 24 words without a recording. Clear, and not cut at the end? | ☐ |
 | `line/d1/0` to `line/d1/7`, and one line each of the other dialogues | Natural, or like "underwater"? Do Li and Sato stay the same person in every line? Do questions rise at the end? | ☐ |
 | `line/d1/3`, then `slow/d1/3` | Is the slow one still natural? | ☐ |
 

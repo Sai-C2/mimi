@@ -36,6 +36,13 @@ describe("recordings that wander off centre", () => {
   it("keeps the first and last moments of a voice that starts and stops at once", () => {
     const x = join(quiet(0.1), tone(0.4, 105, 0.4), quiet(0.1)), y = deepClean(x, RATE), power = (z: Float32Array, a: number, b: number) => z.subarray(a * RATE, b * RATE).reduce((s, v) => s + v * v, 0);
     expect(power(y, 0.1, 0.115) / power(x, 0.1, 0.115)).toBeGreaterThan(0.6);
+    // A voice cut off at full strength fades over the last 12 ms and keeps everything before them.
+    expect(power(y, 0.48, 0.4875) / power(x, 0.48, 0.4875)).toBeGreaterThan(0.6);
+  });
+  it("keeps a short burst of a consonant that is followed by quiet off centre", () => {
+    const burst = Float32Array.from({ length: 0.004 * RATE }, (_, i) => 0.3 * Math.sin(2 * Math.PI * 3000 * i / RATE)), off = new Float32Array(0.03 * RATE).fill(0.05);
+    const x = join(quiet(0.1), burst, off, tone(0.3, 200, 0.4), quiet(0.1)), y = deepClean(x, RATE), power = (z: Float32Array) => z.subarray(0.1 * RATE, 0.104 * RATE).reduce((s, v) => s + v * v, 0);
+    expect(power(y) / power(x)).toBeGreaterThan(0.6);
   });
   it("does not touch the quiet of a recording that is on centre", () => {
     const x = join(quiet(0.2), tone(0.4, 200, 0.3), quiet(0.2)), y = deepClean(x, RATE);

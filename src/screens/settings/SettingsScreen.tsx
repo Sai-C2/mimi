@@ -140,9 +140,14 @@ function SoundSheet({ app, onClose }: { app: App; onClose(): void }) {
 /** The same words played in different ways. Which numbers sound choppy shows what goes wrong on this iPhone. */
 function Choppy() {
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading"), [on, setOn] = useState(-1), [heard, setHeard] = useState<number[]>([]), [silent, setSilent] = useState(false);
-  const load = () => { setState("loading"); prepareWays().then(() => setState("ready"), () => setState("failed")); };
-  useEffect(() => { load(); return leaveWays; }, []);
   const last = useRef(0);
+  const load = () => { setState("loading"); prepareWays().then(() => setState("ready"), () => setState("failed")); };
+  useEffect(() => {
+    load();
+    const hidden = () => { if (document.visibilityState === "hidden") { last.current++; setOn(-1); leaveWays(); setState("loading"); } else load(); };
+    document.addEventListener("visibilitychange", hidden);
+    return () => { document.removeEventListener("visibilitychange", hidden); leaveWays(); };
+  }, []);
   const press = (n: number) => {
     const mine = ++last.current;
     setOn(n); setSilent(false);
@@ -154,7 +159,7 @@ function Choppy() {
   };
   return (
     <>
-      <p class="muted">Tap each number and listen. Write down the numbers that sound choppy. You can play them as often as you like. One is broken on purpose.</p>
+      <p class="muted">Tap a number. The word comes after three seconds. Write down the numbers that sound choppy, and play them as often as you like. One is broken on purpose.</p>
       {state === "failed" ? <Button onClick={load}>The sounds did not load. Try again</Button> : (
         <div class="twelve" aria-busy={state === "loading"}>
           {WAYS.map((_, n) => <button key={n} type="button" class="num" data-on={on === n} data-heard={heard.includes(n)} disabled={state !== "ready"} aria-label={`Sound ${n + 1}${heard.includes(n) ? ", played" : ""}`} onClick={() => press(n)}>{n + 1}</button>)}
