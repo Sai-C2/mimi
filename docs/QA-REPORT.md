@@ -1,13 +1,14 @@
 # QA report
 
-Build `beefc2819782` (the App version in Settings), content `2026-12-29-a046b2b6`, tested on 2026-12-29. Compared with build `c126ee8209e1`, all sentences, dialogues, unseen dialogues and the 23 words without a recording have new voices, made with Irodori-TTS v5 Small. The sound pairs did not change. What the two critics found is fixed or listed under Known limits, see Reviews.
+Build `c90659b65a49` (the App version in Settings), content `2026-12-30-8a7a6823`, tested on 2026-12-30. Compared with build `beefc2819782`, the player is new, the 113 recordings of people were cleaned, 奥さん has the two computer voices, and Settings has twelve numbered sounds for finding choppy playback. The other voices did not change. What the two critics found is fixed or listed under Known limits, see Reviews.
 
 ## Verdict
 
 **M1 is not complete.** The app is built and every automatic check passes. It is online at <https://sai-c2.github.io/mimi/>. These release gates are open, and only the owner can close them:
 
 1. None of the nine iPhone rows of section 8 has been run ([IPHONE-CHECKLIST.md](../IPHONE-CHECKLIST.md)).
-2. No person has listened to all 839 sounds. All were measured. Speech recognisers heard the 317 new files and the 114 recordings of people. For the 400 pair sounds the engine reported what it read. The owner chose the woman's voice from samples, and has not yet heard the sentences.
+2. No person has listened to all 840 sounds. All were measured. Speech recognisers heard the 319 files of the Irodori voices and the 113 recordings of people. For the 400 pair sounds the engine reported what it read. The owner chose the woman's voice from samples, and has not said how the sentences sound.
+3. **It is not proven that the choppy sounds are gone.** In a plain video on the iPhone's speaker the owner heard only one of twelve sounds as choppy, the one broken on purpose. That points to the player, not the voices. Neither the fault nor the cure could be heard here.
 
 No native speaker has checked the Japanese. The spec allows that for the pilot if the sentences are marked, and they are.
 
@@ -16,22 +17,22 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | Check | Command | Result | Log |
 |---|---|---|---|
 | Content check, type check, build | `npm run build` | passed, 0 review items waiting | `evidence/logs/build.log` |
-| Unit and simulation, with 365 days | `npm test` | 502 of 502 | `evidence/logs/vitest.log` |
-| Sound files | `npm run voice:verify` | 839 clips in 831 files, 12.23 MB, 0 failures | `evidence/logs/voice-verify.log` |
-| The right word in each of the 114 finished recordings | two speech recognisers, SenseVoice and ReazonSpeech, on build `c126ee8209e1` (same files) | Both heard the word in 108. One of the two did in the other 6: 友達 (`km`), 家 (`tm`), 中 (`kw`), 予約, 置く, 重い. A recogniser does not judge how natural a clip sounds | `evidence/audio/recordings-heard.json` |
-| The right words in the 317 new clips | `tools/voice/listen.py`: SenseVoice and a hiragana recogniser, energy above 8 kHz, pitch curve | 317 files. The hiragana recogniser heard 195 exactly and 40 with one beat off. 82 have a written reason for a larger difference. Each entry names the file by its hash | `evidence/audio/speech-heard.json` |
+| Unit and simulation, with 365 days | `npm test` | 547 of 547 | `evidence/logs/vitest.log` |
+| Sound files | `npm run voice:verify` | 840 clips in 832 files, 11.95 MB, 0 failures | `evidence/logs/voice-verify.log` |
+| The right word in each of the 113 finished recordings | two speech recognisers, SenseVoice and ReazonSpeech, on the cleaned files | Both heard the word in 106. One of the two did in the other 7: 家 (`tm`, `kw`), 中 (`kw`), 予約 (`tm`), 部屋 (`kw`), 置く (`km`), 言う (`km`). A recogniser does not judge how natural a clip sounds | `evidence/audio/recordings-heard.json` |
+| Speech lost by cleaning the recordings | `tools/voice/compare.py`, before and after in steps of 10 ms | 22 of 113 lost a quiet piece, 20 ms at most | `evidence/audio/recordings-compared.txt` |
+| The right words in the 319 Irodori clips | `tools/voice/listen.py`: SenseVoice and a hiragana recogniser, energy above 8 kHz, pitch curve | 319 files. The hiragana recogniser heard 197 exactly and 40 with one beat off. 82 have a written reason for a larger difference. Each entry names the file by its hash | `evidence/audio/speech-heard.json` |
 | Melody of the recordings | pitch curve of each source clip against the pattern the app teaches, read by Claude | Clips with another melody were left out. 昨日 is said flat, an accepted form | not kept |
-| Browser, 390 × 844 | `npm run e2e`, in two runs | 9 of 9 parts, all passed | `evidence/logs/e2e-390x844.log` |
+| Browser, 390 × 844 | `npm run e2e`, in two runs | 10 of 10 parts, all passed. The new part `sounds` plays the twelve numbered sounds and a word in Chrome | `evidence/logs/e2e-390x844.log` |
 | Browser, 375 × 667 | day 0, day 15, keyboard | 3 of 3 on build `eb2ef70f5315`, older than this one | `evidence/logs/e2e-375x667.log` |
 | Browser, 430 × 932 | day 0 | 1 of 1 on build `eb2ef70f5315`, older than this one | `evidence/logs/e2e-430x932.log` |
-| What leaves the app over many words, old way | recording of 12 words, each played twice, in Chrome | all 24 match their files (at least 34 dB above the difference), the last as well as the first. The fault was not in the app's own signal | not kept |
-| The same, new way | 30 words, 60 plays | 58 match (at least 33 dB). Two had one slip of 128 samples in one of their two plays, exactly one slice of the live recorder that the test itself adds. No live sound path is opened by the app | not kept |
+| What leaves the app over many words | recording of the output in Chrome | done for older players only, not for this one | not kept |
 | Offline and update, this build | `update.mjs --dist dist` | 9 of 9 steps | `evidence/logs/update-dist.log` |
 | Offline and update, sample site with two versions | `update.mjs` | 14 of 14 steps | `evidence/offline-update-fixture.log` |
-| Update from build `c126ee8209e1`, with cards, reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps | `evidence/logs/upgrade-from-c126ee8209e1.log` |
-| The same update in the middle of the day 0 word check | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps: five old answers and word 6 are there | `evidence/logs/upgrade-word-check.log` |
-| Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | 29 of 29 | not kept |
-| Live address, 2026-12-29 | hash of every file, then install gate, download and offline reload in Chrome | 961 of 961 files identical, 960 of 960 stored, opens offline | `evidence/logs/live-site.log` |
+| Update from builds `beefc2819782`, `52ee3dd6be32` and `c126ee8209e1`, with cards, reviews and an open session | `npx tsx tests/offline/upgrade.ts <old site>` | 4 of 4 steps, each | `evidence/logs/upgrade-from-*.log` |
+| The same three updates in the middle of the day 0 word check | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, each: five old answers and word 6 are there | `evidence/logs/upgrade-test-from-*.log` |
+| Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | 29 of 29 on build `beefc2819782`, not repeated | not kept |
+| Live address, 2026-12-30 | hash of every file, then install gate, download and offline reload in Chrome | @LIVE@ | `evidence/logs/live-site.log` |
 
 The browser scripts use a clock that can be moved forward and a fake microphone. They show that the steps work, not how a session feels.
 
@@ -40,6 +41,7 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 - **Second model (Sonnet 5.6; the course was written by Opus 5.6).** First pass on 297 items: 269 fine, 22 small points, 6 to fix. Changed texts were judged again. No fix is open. Three small points were kept, with the reason in `content/reviews/second-model.json`. A model is not a native speaker.
 - **Code review by a separate agent of the same model family.** It found 8 defects and some smaller points. All were fixed. It is not an independent audit.
 - **Two critics (2026-12-29).** A Claude agent and Codex (gpt-6.3-astra, effort high) worked apart from the same brief, [CRITIC.md](CRITIC.md). Reports: [docs/audits/](audits/). They found real faults, among them lost answers after closing the app at the wrong moment, right answers marked wrong, and a stray sound before a word. Neither could listen or had an iPhone. Seven rounds. Last verdicts, on commit 7ece551: Claude "ship", Codex "ship after fixes" with one line named. That line and one label were changed afterwards and tested.
+- **The same two critics on the new player (2026-12-30).** Eight rounds, [report](audits/2026-12-30-player-both.md). They found faults in every version of it, among them a word that went on from its middle, a silent player that could be started from the locked screen, and a slow phone that deleted a good offline sound. Last verdicts: Claude "ship" on commit 665a27d, Codex "ship" on ea89fa0, the code of this build. The one change between the two is the one both had proposed.
 - **Pictures.** A selection of the fresh screenshots was looked at in all three sizes. No clipped text and no overlaps were seen.
 
 ## Where the app differs from the spec
@@ -59,18 +61,23 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 
 ## Known limits
 
+- The cause of the choppy sounds on the owner's iPhone is likely, not proven. Settings, Check the sound, "Something sounds choppy" plays twelve sounds in different ways to narrow it down.
+- When iOS takes back the permission to play, the first word after that can need a second tap. A phone that asks for a tap before every sound is not supported.
+- When the phone gives no sound at all, the message comes after up to about 7.5 seconds. A headphone that needs more than 2 seconds to wake up can cost the first word.
+- A silent player keeps the phone's sound on while Mimi is open. What that costs in battery was not measured.
+- If a phone fails twice to open a good file, and slowly, the file is fetched again. Offline that sound is missing until the next connection. Older builds did the same.
 - The feel of the new keyboard under real thumbs is not known. Two keys at once, fast taps and holding delete were tried with simulated touches only.
 - In dictation a missing kanji suggestion can hint at a mistake. Dictation is not graded.
 - The session length in Progress comes from the app's own clock, which stops when the app is not on screen. Only row 12 of the checklist tests the real time.
 - The owner began the day 0 word check with earlier builds. Its first words were heard with older voices and marked by the owner, the rest are chosen among four and marked by the app.
 - The new voices are made by a model, one to ten takes per sentence. Checks look for wrong words, stray sounds, dull sound, questions that do not rise and wrong lengths. They cannot tell whether a sentence sounds natural.
-- 82 of the 317 new files have a note because one recogniser wrote something else, mostly kanji read another way. 入ります was made from kana, yet is written いります by it. ＡＴＭ from Li is the least certain word.
+- 82 of the 319 Irodori files have a note because one recogniser wrote something else, mostly kanji read another way. 入ります was made from kana, yet is written いります by it. ＡＴＭ from Li is the least certain word.
 - Voices have little sound above 8 kHz in sentences without s, sh, ch, ts or z. Whether 見る？, 電話、終わった？ or どんなゲーム？ sound dull needs an ear.
 - ち is accepted for ティ in ＡＴＭ, with a message that names the right sound.
 - In the pair test each word keeps its side on day 15.
 - Before iOS 15.4 a second window is not stopped, only joined.
 - The accents of the new sentences follow the model, not the written accents. The pitch curves were compared and clear differences made again, but nobody has confirmed them.
-- 40 of the 77 recorded words have one speaker, so a card always sounds the same. Kanji alive does not say which accent its speakers have.
+- 39 of the 76 recorded words have one speaker, so a card always sounds the same. Kanji alive does not say which accent its speakers have.
 - In pair practice the second woman (`f2`, 琴詠ニア) is close in pitch to the test voice `held`. They are different speakers.
 - How loud the effects are next to the voices was not judged by ear.
 - The pictures were chosen by Claude. Abstract words have a loose match, such as a bullseye for "practice".
@@ -85,4 +92,4 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 
 ## Best screenshots
 
-In `evidence/screens/e2e/`: `baseline-word-type`, `baseline-word-meanings`, `baseline-word-right`, `baseline-word-wrong`, `baseline-dialogue-type`, `a-today`, `a-ear-type`, `a-ear-wrong`, `a-ear-good`, `say-missing`, `a-pairs-answer`, `typed-corrected`, `b-recorded`, `b-summary`, `final-progress-tests`. The numbers in them come from the test scripts, not from a learner.
+In `evidence/screens/e2e/`: `baseline-word-type`, `baseline-word-meanings`, `baseline-word-right`, `baseline-word-wrong`, `baseline-dialogue-type`, `a-today`, `a-ear-type`, `a-ear-wrong`, `a-ear-good`, `say-missing`, `a-pairs-answer`, `typed-corrected`, `b-recorded`, `b-summary`, `sounds-numbers`, `final-progress-tests`. The numbers in them come from the test scripts, not from a learner.

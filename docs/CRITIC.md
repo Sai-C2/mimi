@@ -34,6 +34,8 @@ A complaint that can come back is a **blocker**.
 | 29 Dec | picked "Woman B" from four samples | Every woman's sentence in the course has that voice, and Li and Sato keep one voice each. The two unseen test dialogues have other voices on purpose, because the test asks for voices never heard in practice |
 | 29 Dec | "the sounds are still choppy as fuck, especially in sound pairs", on the iPhone speaker | No computer-made pair voice that sounds broken, and a player that adds nothing of its own. Check both the clips and `src/platform/audio.ts`: the same voices sent as plain files were not called choppy. `dev/sound-test/` is the listening test for it. 30 Dec: in a plain video only the clip broken on purpose was choppy, so the clips are smooth and the player was rebuilt |
 | 29 Dec | "speed the process up" | Audits run side by side, and a second round looks at what changed and at the old findings first |
+| 30 Dec | "5 only", of twelve sounds in a plain video on the iPhone's speaker. Number 5 of that video was broken on purpose | The clips are smooth outside Mimi, so look at the player first when a sound is called choppy |
+| 30 Dec | "is there another way where I do not need to use claude app?" | Anything the owner has to test works in Mimi itself or as a plain file |
 
 The owner also asked, more than once, whether the app needs updating and how. Updating must be plain, and must never lose answers: they are in the middle of the day 0 word check.
 

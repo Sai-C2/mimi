@@ -1,5 +1,0 @@
-old c126ee8209e1, new beefc2819782
-ok 1 the old version holds five typed answers of the word check
-ok 2 the new version opens offline at word 6 with the five answers as they were
-ok 3 word 6 is typed, marked and stored beside the old answers
-PASS 3 steps

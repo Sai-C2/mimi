@@ -1,4 +1,4 @@
-old 52ee3dd6be32, new f259055a1161
+old 52ee3dd6be32, new c90659b65a49
 ok 1 the old version holds 13 cards, 15 reviews and an open session
 ok 2 the new version is downloaded and waits
 ok 3 the new version runs offline with every card, review and the open session as before
