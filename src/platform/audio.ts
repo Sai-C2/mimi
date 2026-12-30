@@ -257,7 +257,7 @@ const packed = (b: AudioBuffer): Sound => wav(b.getChannelData(0), b.sampleRate)
 const open = async (bytes: ArrayBuffer, rate: number): Promise<Sound> => packed(await decode(bytes, rate));
 const gone = () => { if (typeof window !== "undefined") window.dispatchEvent(new Event("mimi:discarded")); };
 /** Removes a damaged file from the offline store. Another version's store may hold a good copy, so only the same bytes go. */
-async function discard(url: string, bad: ArrayBuffer) {
+async function discard(url: string, bad: ArrayBuffer, spare: () => boolean) {
   if (typeof caches === "undefined") return;
   const x = new Uint8Array(bad);
   for (const name of await caches.keys()) {
@@ -265,17 +265,20 @@ async function discard(url: string, bad: ArrayBuffer) {
     const cache = await caches.open(name), hit = await cache.match(url);
     const y = hit && new Uint8Array(await hit.arrayBuffer());
     // From this moment a file is missing, so "Ready offline" is taken back now and not when the new copy has arrived.
-    if (y && y.length === x.length && y.every((v, i) => v === x[i]) && await cache.delete(url)) gone();
+    if (y && y.length === x.length && y.every((v, i) => v === x[i]) && !spare() && await cache.delete(url)) gone();
   }
 }
+/** Files that opened well since the app started. */
+const opened = new Set<string>();
 /** A file that cannot be opened is thrown away and fetched once more. The service worker checks what arrives against its list. */
 async function clip(url: string, late: () => boolean): Promise<Sound> {
   const bytes = await (await get(url)).arrayBuffer();
   // Opening empties the buffer, so it gets a copy. The second try is for a phone that was only short of memory: offline, a good file would be lost.
-  for (let n = 0; n < 2; n++) try { return await open(bytes.slice(0), FULL_RATE); } catch { /* damaged */ }
-  // Nobody waits for it any more, and a newer request may have opened the same file.
-  if (late()) throw new SoundError(DAMAGED);
-  await discard(url, bytes).catch(() => {});
+  for (let n = 0; n < 2; n++) try { const s = await open(bytes.slice(0), FULL_RATE); opened.add(url); return s; } catch { /* damaged */ }
+  // Nobody waits for it any more, and a newer request opened the same file: it is good.
+  const spare = () => late() && opened.has(url);
+  await discard(url, bytes, spare).catch(() => {});
+  if (spare()) throw new SoundError(DAMAGED);
   return open(await (await get(url, "reload")).arrayBuffer(), FULL_RATE);
 }
 

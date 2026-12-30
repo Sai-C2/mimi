@@ -378,10 +378,17 @@ it("never throws a good file away because the phone is slow to open it", async (
   const gone = phone.revoked.length; await wait(30_000); expect(store.has(url)).toBe(true); expect(phone.revoked.length).toBe(gone + 1);
   slow = 0; phone.offline = true; const b = outcome(audio.play(ids[0])); await wait(WORD + 100); expect(b.r).toBe("ended");
 });
-it("a request that nobody waits for any more deletes nothing", async () => {
-  await audio.preload([ids[2]]); const url = phone.fetches.at(-1)!.replace("2.mp3", "0.mp3"); store.set(url, "bytes");
-  vi.stubGlobal("OfflineAudioContext", class { decodeAudioData = () => new Promise((_, no) => setTimeout(no, 9000)); });
-  void audio.play(ids[0]); await wait(40_000); expect(store.has(url)).toBe(true);
+it.each([[9000, 0], [7495, 2500]])("an old request deletes nothing that a newer one has opened (opening fails after %i ms, the store answers after %i ms)", async (slow, storeMs) => {
+  await audio.preload([ids[2]]); const url = phone.fetches.at(-1)!.replace("2.mp3", "0.mp3"), Good = OfflineAudioContext, keys = caches.keys; let tries = 0; store.set(url, "bytes");
+  caches.keys = async () => { await new Promise((ok) => setTimeout(ok, storeMs)); return keys(); };
+  vi.stubGlobal("OfflineAudioContext", class { decodeAudioData = (b: ArrayBuffer) => (++tries > 2 ? new Good(1, 1, 48_000).decodeAudioData(b) : new Promise((_, no) => setTimeout(no, slow))); });
+  const a = outcome(audio.play(ids[0])); await wait(15_100); expect(a.r).toBe("error");
+  const b = outcome(audio.play(ids[0])); await wait(20_000); expect(b.r).toBe("ended"); expect(store.has(url)).toBe(true);
+});
+it("replaces a damaged file on the second try although the phone opens files very slowly", async () => {
+  await audio.preload([ids[2]]); const url = phone.fetches.at(-1)!.replace("2.mp3", "0.mp3"); store.set(url, "bad");
+  const Good = OfflineAudioContext; vi.stubGlobal("OfflineAudioContext", class { decodeAudioData = async (b: ArrayBuffer) => { await new Promise((ok) => setTimeout(ok, 9000)); return new Good(1, 1, 48_000).decodeAudioData(b); }; });
+  void audio.play(ids[0]); await wait(20_000); const b = outcome(audio.play(ids[0])); await wait(14_000); expect(b.r).toBe("ended");
 });
 it("asks for the list of sounds again after it got stuck", async () => {
   phone.noManifest = true; const o = outcome(audio.play(ids[0])); await wait(15_100); expect(o.r).toBe("error");
