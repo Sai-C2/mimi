@@ -111,7 +111,7 @@ Simulated under these rules (without the 3-minute cap on new prompts, which may 
 | Kanji on'yomi | KANJIDIC2 |
 | Chinese meaning | **All** CC-CEDICT readings of that word, not just the commonest |
 | Cantonese reading | Unihan |
-| Audio | Sound pairs: the reading VOICEVOX reports equals the stored reading after normalising long vowels (えい/ええ, おう/おお), particles (は/わ, へ/え, を/お) and devoicing marks. Other computer voices (Irodori-TTS) report no reading, so speech recognisers hear every finished file, and the result is stored with the file's hash (`evidence/audio/speech-heard.json`). Pitch is not checked. |
+| Audio | Recordings of people and computer voices (Irodori-TTS) report no reading, so speech recognisers hear every finished file, and the result is stored with the file's hash (`evidence/audio/speech-heard.json`, `recordings-heard.json`). For the sound pairs, the length of the trained difference is also measured. Pitch is not checked. |
 | Grammar note | A named page in the Irodori grammar notes or another published source |
 | Dialogue and example sentences | Only taught grammar and listed words, checked by script, then reviewed by a second model |
 
@@ -166,7 +166,7 @@ Course content (read-only files) and progress (IndexedDB) are separate. Updating
 ## 7. Platform, offline and recovery
 
 - Static web app: Vite and TypeScript, IndexedDB, service worker, hosted on GitHub Pages or Cloudflare Pages, opened from the Home Screen.
-- Audio is made before the build with free voices (recordings of people, Irodori-TTS, and VOICEVOX for the sound pairs) and credited in the app. Play it by decoding the cached file with Web Audio, unlocked by the first tap.
+- Audio is made before the build with free voices (recordings of people and Irodori-TTS) and credited in the app. Play it by decoding the cached file with Web Audio, unlocked by the first tap.
 - **Updates:** download the new version completely, verify it, then switch on the next launch. If the download breaks, the old version keeps running.
 - **Schema changes:** save an automatic snapshot first, migrate inside one transaction, and restore the snapshot on failure.
 - **Backup:** one JSON file through the share sheet to Files or iCloud, with a reminder every 7 days. Restore checks the checksum first and replaces everything or nothing.

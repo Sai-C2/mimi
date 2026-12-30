@@ -8,9 +8,9 @@ import { fillGap, pairRows, parseRuby, segsJa, segsKana, sources, wordRows } fro
 
 export type AudioItem = {
   /** Manifest key. */ id: string;
-  /** Key of VOICES in content/source/voices.ts (pairs), SPEECH_VOICES in speech.ts or SPEAKERS in recordings.ts. */ voiceKey: string;
+  /** Key of SPEECH_VOICES in content/source/speech.ts or SPEAKERS in recordings.ts. */ voiceKey: string;
   /** What to say, kanji, no spaces. */ text: string;
-  /** Stored reading, spaces between phrases. Compare with readingsMatch(). */ kana: string;
+  /** Stored reading, spaces between phrases. */ kana: string;
   speed: number;
   /** Minimal pairs only: mora after which the pitch drops, 0 = flat. */ accent?: number;
   /** A real person: file in content/source/recordings. */ recording?: string;

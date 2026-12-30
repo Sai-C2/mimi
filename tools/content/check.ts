@@ -10,7 +10,6 @@ import { CHINESE, CLEARER } from "../../content/source/words.ts";
 import { CLEARER_NOTES, COMPOUNDS, COUNTERS, NUMERALS } from "../../content/source/notes.ts";
 import { RECORDINGS, SPEAKERS } from "../../content/source/recordings.ts";
 import { SPEECH_MODEL, SPEECH_VOICES } from "../../content/source/speech.ts";
-import { VOICES } from "../../content/source/voices.ts";
 import { optionOrder } from "../../src/lib/options.ts";
 import type { AudioManifest, Contrast, Course, Dialogue, Entry, Sentence } from "../../src/types.ts";
 import { analyser, type Analyser } from "./analyse.ts";
@@ -37,8 +36,8 @@ const KANA_ONLY = /^[ぁ-ゖァ-ヺー 、。？]+$/;
 const DIALOGUE_IDS = ["d1", "d2", "d3", "d4", "d5", "d6", "d7"];
 const CONTRASTS: Contrast[] = ["voicing", "long", "sokuon", "nasal", "ra-na"];
 /** Voices by role. */
-const ROLE = (use: string) => Object.keys(VOICES).filter((v) => VOICES[v]!.use === use);
-const TRAINING = ROLE("training"), HELD = ROLE("held-out test voice"), SPEAKING = Object.keys(SPEECH_VOICES).filter((v) => SPEECH_VOICES[v]!.use === "training"), TEST_ONLY = Object.keys(SPEECH_VOICES).filter((v) => !SPEAKING.includes(v));
+const ROLE = (use: string) => Object.keys(SPEECH_VOICES).filter((v) => SPEECH_VOICES[v]!.use === use);
+const TRAINING = ROLE("pair practice"), HELD = ROLE("held-out test voice"), SPEAKING = ROLE("training"), TEST_ONLY = ROLE("test dialogues only");
 
 /** Beats: small kana attach to the kana before; っ, ん and ー count. */
 export const moraCount = (kana: string) => kana.replace(/[^ぁ-ゖァ-ヺー]/g, "").replace(/[ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ]/g, "").length;
@@ -102,7 +101,7 @@ export function checkCourse(course: Course, refs: Refs, options: CheckOptions): 
   need("check/hello", "こんにちは", SPEAKING);
   checkAudio();
   if (!course.credits.length || course.credits.some((c) => !c.name || !c.licence || !/^https?:/.test(c.url))) errors.push("credits: every credit needs a name, a licence and a link");
-  for (const must of ["VOICEVOX", ...Object.values(VOICES).map((v) => v.name), ...Object.values(SPEAKERS).map((s) => s.from), SPEECH_MODEL, "Fluent Emoji", "JMdict", "CC-CEDICT", "Unihan", "N5", "Irodori", "ts-fsrs", "Preact", "idb"]) if (!course.credits.some((c) => c.name.includes(must))) errors.push(`credits: ${must} is missing`);
+  for (const must of [...Object.values(SPEAKERS).map((s) => s.from), SPEECH_MODEL, "Fluent Emoji", "JMdict", "CC-CEDICT", "Unihan", "N5", "Irodori", "ts-fsrs", "Preact", "idb"]) if (!course.credits.some((c) => c.name.includes(must))) errors.push(`credits: ${must} is missing`);
   // One truth: the credit says what the excerpt says about its licence and its version.
   const { jmdict } = loadRefs().meta, dictionary = course.credits.find((c) => c.name.includes("JMdict"));
   if (dictionary && (dictionary.licence !== jmdict.licence || !dictionary.use.includes(jmdict.version))) errors.push("credits: JMdict does not name the licence and the version of its excerpt");

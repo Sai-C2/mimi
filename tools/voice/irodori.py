@@ -26,13 +26,43 @@ speech = lambda items: [i for i in items if (HERE / "voices" / f"{i['voiceKey']}
 SLOW_STYLE = "Cheerful and friendly, speaking slowly and carefully for a learner, with crisp articulation."
 """Stretching the predicted length alone often gives silence instead of slow speech. This wording with a length of 0.9 to 1.2 works better."""
 # A single short word left to itself gets extra sounds behind it. A fixed length helps: about 0.15 s, and 0.14 to 0.2 s for each beat.
-word_seconds = lambda kana: round(0.25 + 0.15 * len([c for c in kana if c not in "ゃゅょァィゥェォャュョ。"]), 2)
+beats = lambda kana: len([c for c in kana if c not in "ゃゅょァィゥェォャュョ。"])
+word_seconds = lambda kana: round(0.25 + 0.15 * beats(kana), 2)
+# Pair words get more time, so that both words can be told apart. Seeds from 20 on get the time of a word: some voices fill
+# the longer time with a dragged ending (ビルー). Odd seeds read the kana. Words with several readings always do.
+pair_seconds = lambda kana: round(0.42 + 0.18 * beats(kana), 2)
+# Seeds from 40 on are for words that no voice says clearly on their own: said after 次は、 (next), and cut in the pause.
+# Seeds from 50 on also write the word in katakana.
+# Ten words needed yet another way: っつな and っつら for つな and つら, 気候 for きこう (the same sound), らん and ラン as a longer word. They are kept
+# like the others, because it is the finished file that is checked.
+CARRIER = "次は、"
+KANA_ONLY = {"此処", "面", "角", "生", "難", "綱", "欄"}
 
 
 def spoken(text: str) -> str:
     """A question in か rises only when it is written with a question mark. Only after a polite ending: 静か。 is a word and not a question."""
     text = text if text[-1] in "。？！" else text + "。"
     return re.sub(r"(?<=ます|です|せん|した)か。", "か？", text).replace("ＡＴＭ", "エーティーエム")
+
+
+def pair_job(text: str, kana: str, seed: int):
+    """What is said for a pair word, and how long it may take."""
+    text = kana if seed % 2 or text in KANA_ONLY else text
+    if seed >= 50: text = "".join(chr(ord(c) + 96) if "ぁ" <= c <= "ゖ" else c for c in kana)
+    return (CARRIER + text, round(1.0 + 0.18 * beats(kana), 2)) if seed >= 40 else (text, (word_seconds if seed >= 20 else pair_seconds)(kana))
+
+
+def after_pause(x, rate: int):
+    """The sound from just before the word that follows the longest pause. x: samples from -1 to 1."""
+    import numpy as np
+    hop = rate // 200
+    level = 20 * np.log10(np.array([np.sqrt((x[i * hop:i * hop + 2 * hop] ** 2).mean()) for i in range(len(x) // hop - 1)]) + 1e-9)
+    on = np.flatnonzero(level > level.max() - 42)
+    n, end = max((b - a, b) for a, b in zip(on, on[1:]))
+    if n * 0.005 < 0.12: return None  # no pause to cut in
+    start, fade = max(0, end * hop - int(0.06 * rate)), rate // 100
+    out = x[start:].copy(); out[:fade] *= np.linspace(0, 1, fade)
+    return out
 
 
 def make(items, out: Path, n: int, first: int, only: set[str]):
@@ -52,9 +82,16 @@ def make(items, out: Path, n: int, first: int, only: set[str]):
             to = out / f"{name(i['id'])}.{seed}.wav"
             if to.exists(): continue
             more = {"duration_scale": SLOW, "style_caption": SLOW_STYLE} if i["speed"] < 1 else {"seconds": word_seconds(i["kana"])} if i["id"].startswith("word/") else {}
+            text = i["text"]
+            if i["id"].startswith("pair/"): text, more["seconds"] = pair_job(text, i["kana"], seed)
             with torch.autocast("cpu", torch.bfloat16):
-                r = voice.synthesize(SamplingRequest(text=spoken(i["text"]), ref_wav=str(HERE / "voices" / f"{i['voiceKey']}.flac"), seed=seed, num_steps=STEPS, **{"style_caption": STYLE, **more}))
-            save_wav(str(to), r.audio, r.sample_rate)
+                r = voice.synthesize(SamplingRequest(text=spoken(text), ref_wav=str(HERE / "voices" / f"{i['voiceKey']}.flac"), seed=seed, num_steps=STEPS, **{"style_caption": STYLE, **more}))
+            sound = r.audio
+            if i["id"].startswith("pair/") and seed >= 40:
+                cut = after_pause(sound.float().cpu().numpy().reshape(-1), r.sample_rate)
+                if cut is None: continue
+                sound = torch.from_numpy(cut)[None]
+            save_wav(str(to), sound, r.sample_rate)
             print(to.name, flush=True)
 
 

@@ -14,6 +14,18 @@ warnings.filterwarnings("ignore")
 BANDS = [(0, 500), (500, 1000), (1000, 2000), (2000, 4000), (4000, 6000), (6000, 8000), (8000, 10000)]
 
 
+# Other words with exactly the same sound, which a recogniser may write instead.
+SPELLED = {"きこう": ("気候",), "きんこう": ("均衡", "均郊"), "かど": ("角",), "つな": ("ツナ",), "らん": ("ラン", "乱", "蘭")}
+KANA = re.compile("[ぁ-んァ-ヶー 。]+")
+
+
+def exactly(job, heard, said):
+    """Whether a recogniser wrote exactly this word, long vowels included, and whether one wrote the other word of its pair. `off` alone would take ビール for ビル."""
+    heard, wrote = heard.strip("。 "), [plain(x) for x in (said, heard) if KANA.fullmatch(x)]
+    same = plain(job["kana"]) in wrote or heard == job["text"] or heard in SPELLED.get(job["kana"], ())
+    return same, any((KANA.fullmatch(x) and plain(x) in wrote) or x == heard for x in job.get("other", ()))
+
+
 def load(f, rate):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-f", "f32le", "-ac", "1", "-ar", str(rate), "-"], capture_output=True).stdout
     return np.frombuffer(raw, np.float32).copy()
@@ -107,7 +119,8 @@ def measure(job):
         if pause: since = n
     want = plain(job["kana"])
     voiced = F[F > 0]
-    return {"text": job["text"], "heard": s.result.text, "said": said, "off": distance(want.replace("ー", ""), plain(said).replace("ー", "")), "high": round(high, 1), "seconds": round(float(loud[-1] - loud[0]), 2),
+    same, wrong = exactly(job, s.result.text, said)
+    return {"text": job["text"], "same": same and not wrong, "heard": s.result.text, "said": said, "off": distance(want.replace("ー", ""), plain(said).replace("ー", "")), "high": round(high, 1), "seconds": round(float(loud[-1] - loud[0]), 2),
             "pitch": int(np.median(voiced)) if len(voiced) else 0, "sure": round(float(sc[0].exp().mean()), 2), "falls": falls, "asks": asks}
 
 if __name__ == "__main__":

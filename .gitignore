@@ -4,3 +4,4 @@ dist
 /datasets
 *.wav
 /tmp
+__pycache__/

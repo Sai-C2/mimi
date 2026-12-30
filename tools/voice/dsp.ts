@@ -9,23 +9,6 @@ export const median = (xs: number[]): number => {
 export const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
 export const sd = (xs: number[]): number => { const m = mean(xs); return Math.sqrt(mean(xs.map((x) => (x - m) ** 2))); };
 
-export function readWav(buf: Buffer): { rate: number; pcm: Float32Array } {
-  let at = 12, rate = 0;
-  while (at + 8 <= buf.length) {
-    const id = buf.toString("latin1", at, at + 4), size = buf.readUInt32LE(at + 4);
-    if (id === "fmt ") {
-      if (buf.readUInt16LE(at + 10) !== 1 || buf.readUInt16LE(at + 22) !== 16) throw new Error("expected 16-bit mono WAV");
-      rate = buf.readUInt32LE(at + 12);
-    } else if (id === "data") {
-      const n = Math.min(size, buf.length - at - 8) >> 1, pcm = new Float32Array(n);
-      for (let i = 0; i < n; i++) pcm[i] = buf.readInt16LE(at + 8 + i * 2) / 32768;
-      return { rate, pcm };
-    }
-    at += 8 + size + (size & 1);
-  }
-  throw new Error("no data chunk in WAV");
-}
-
 type Biquad = [number, number, number, number, number];
 function biquad(x: Float32Array, [b0, b1, b2, a1, a2]: Biquad): Float32Array {
   const y = new Float32Array(x.length);
@@ -143,22 +126,6 @@ export function pitchTrack(x: Float32Array, rate: number, lo = 60, hi = 480): Pi
   }
   return out;
 }
-/** Energy in dB between two frequencies over a slice, from a plain DFT on a Hann window. */
-export function bandLevel(x: Float32Array, rate: number, from: number, to: number, lo: number, hi: number): number {
-  const a = Math.max(0, Math.round(from * rate)), b = Math.min(x.length, Math.round(to * rate)), n = b - a;
-  if (n < 16) return -Infinity;
-  const step = Math.max(rate / n, 40);
-  let sum = 0;
-  for (let f = lo + step / 2; f < hi; f += step) {
-    let re = 0, im = 0;
-    for (let i = 0; i < n; i++) {
-      const v = x[a + i]! * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1))), w = (2 * Math.PI * f * i) / rate;
-      re += v * Math.cos(w); im -= v * Math.sin(w);
-    }
-    sum += ((re * re + im * im) / (n * n)) * (step * n / rate);
-  }
-  return 10 * Math.log10(sum + 1e-14);
-}
 /** How much of the energy lies between two frequencies, in dB below the whole, over the parts that sound. Real windows go into one FFT, so it takes a millisecond. */
 export function bandShare(x: Float32Array, rate: number, lo: number, hi: number, win = 1024): number {
   const re = new Float64Array(win), im = new Float64Array(win), power = new Float64Array(win / 2), frames: number[] = [];
@@ -182,24 +149,6 @@ export function bandShare(x: Float32Array, rate: number, lo: number, hi: number,
   let all = 0, band = 0;
   power.forEach((v, i) => { const hz = (i * rate) / win; all += v; if (hz >= lo && hz < hi) band += v; });
   return 10 * Math.log10(band / all + 1e-12);
-}
-/**
- * Cuts to the sound with fixed margins and short fades, so clips start promptly and never click.
- * `from` and `to` are the engine's own start and end of speech in seconds. Hum before the first and clicks after the last are artefacts and are dropped.
- */
-export function trim(x: Float32Array, rate: number, lead: number, tail: number, from = 0, to = x.length / rate): { pcm: Float32Array; offset: number } {
-  const hop = 0.0025, env = envelope(x, rate, hop * 1000, 5), top = Math.max(...env), i0 = Math.max(0, Math.round((from - 0.02) / hop));
-  const first = (below: number) => { for (let i = i0; i < env.length; i++) if (env[i]! > top - below) return i * hop; return 0; };
-  let last = env.length - 1;
-  while (last > 0 && env[last]! <= top - 45) last--;
-  for (let i = Math.round((to + 0.02) / hop), quiet = 0; i <= last; i++) { quiet = env[i]! < top - 32 ? quiet + 1 : 0; if (quiet === 4) { last = i; break; } }
-  const start = Math.max(first(48) - lead, first(36) - lead - 0.04), end = last * hop + tail;
-  const a = Math.round(start * rate), b = Math.round(end * rate), out = new Float32Array(b - a), stop = Math.round((last * hop + 0.03) * rate);
-  for (let i = 0; i < out.length; i++) out[i] = a + i < stop ? (x[a + i] ?? 0) : 0;
-  const inN = Math.round(Math.min(lead, 0.01) * rate), outN = Math.round(0.03 * rate);
-  for (let i = 0; i < inN; i++) out[i]! *= i / inN;
-  for (let i = 0; i < outN; i++) { const k = stop - a - 1 - i; if (k >= 0 && k < out.length) out[k]! *= i / outN; }
-  return { pcm: out, offset: a / rate };
 }
 /** Look-ahead limiter: turns single loud pitch pulses down smoothly instead of clipping them. `soft` reacts slower, so the volume never moves within one pitch pulse. */
 export function limit(x: Float32Array, rate: number, ceilingDb: number, soft = false): Float32Array {

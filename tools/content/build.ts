@@ -6,7 +6,6 @@ import { CLEARER_NOTES, NAMES } from "../../content/source/notes.ts";
 import { ALSO_READ, CHINESE, CLEARER, NO_CANTONESE } from "../../content/source/words.ts";
 import type { Course, Dialogue, Entry, Gap, Line, Pair, Seg, Sentence, Token } from "../../src/types.ts";
 import { SPEECH_MODEL } from "../../content/source/speech.ts";
-import { VOICE_ENGINE, VOICES } from "../../content/source/voices.ts";
 import { analyser, type Analyser } from "./analyse.ts";
 import { analyseSentence, type WordUse } from "./gate.ts";
 import { conjugate, hasGloss, isRareReading, kunStems, mandarinReadings, posLabel, readingsOf, sameKana, soundsInWord, writes } from "./jm.ts";
@@ -191,10 +190,9 @@ export async function buildCourse(verdicts: ReviewFile | undefined = loadReviews
     entries: rows.map((w) => entry(w, ctx)), dialogues: sources.dialogues.map((d) => dialogue(d, true, ctx)),
     tests: { a: tests[0]!, b: tests[1]! }, pairs,
     credits: [
-      { name: Object.values(VOICES).map((v) => `VOICEVOX:${v.name}`).join(", "), use: `The voices of the sound pairs are synthetic and were made with ${VOICE_ENGINE}. Anyone who uses the sounds elsewhere must follow the terms of each voice and give the same credit.`, licence: "Terms of VOICEVOX and of each voice library. Personal use is allowed with the credit. A company must ask the owner of 青山龍星 first", url: "https://voicevox.hiroshiba.jp/term/" },
+      { name: SPEECH_MODEL, use: "The voices of sentences, dialogues, sound pairs and of the words without a recording. Made on a computer with this open model by Aratako. They belong to no real person.", licence: "MIT", url: "https://github.com/Aratako/Irodori-TTS" },
       { name: "Kanji alive", use: `Recordings of ${said("Kanji alive")} words by native speakers, a woman and a man. Changed for this app: silence trimmed, loudness evened, saved as MP3. ${LIST}`, licence: "CC BY 4.0", url: "https://kanjialive.com/" },
       { name: "Tofugu and WaniKani", use: `Recordings of ${said("Tofugu and WaniKani")} words by a voice actor with a Tokyo accent. Changed for this app: silence trimmed, loudness evened, saved as MP3. The changed clips are shared under the same licence. ${LIST}`, licence: "CC BY-SA 4.0", url: "https://github.com/tofugu/japanese-vocabulary-pronunciation-audio" },
-      { name: SPEECH_MODEL, use: "The voices of sentences, dialogues and of the words without a recording. Made on a computer with this open model by Aratako. They belong to no real person.", licence: "MIT", url: "https://github.com/Aratako/Irodori-TTS" },
       { name: "Fluent Emoji", use: "Pictures of the words and small pictures on the screens, made by Microsoft. The people, scenes and the journey were drawn for this app.", licence: "MIT", url: "https://github.com/microsoft/fluentui-emoji" },
       { name: "JMdict and KANJIDIC2", use: `Readings, meanings, parts of speech, loanword origins and kanji readings. Property of the Electronic Dictionary Research and Development Group, used in conformance with its licence. Excerpts ${meta.jmdict.version}. The Group now releases these files under version 4.0, and the dictionary data in this app is shared under 4.0 too.`, licence: meta.jmdict.licence, url: "https://www.edrdg.org/edrdg/licence.html" },
       { name: "CC-CEDICT", use: `Chinese words and Mandarin readings, converted to tone marks. ${meta.cedict.version}.`, licence: "CC BY-SA 4.0", url: "https://cc-cedict.org/" },

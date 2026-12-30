@@ -33,7 +33,7 @@ const fixtureCourse = (): Course => ({
   dialogues: DIALOGUES.map(dialogue), tests: { a: dialogue(TEST_DIALOGUES[0]), b: dialogue(TEST_DIALOGUES[1]) },
   pairs: (() => { const n: Record<string, number> = {}; return PAIR_ROWS.trim().split("\n").map((r) => { const [c, ak, aw, am, aa, bk, bw, bm, ba] = r.split("|"); n[c] = (n[c] ?? 0) + 1; return { id: `${c}-${n[c]}`, contrast: c as Contrast, a: { kana: ak, written: aw, meaning: am, accent: +aa }, b: { kana: bk, written: bw, meaning: bm, accent: +ba }, samePitch: aa === ba }; }); })(),
   credits: [
-    { name: "VOICEVOX", use: "All voices. Audio generated for this app.", licence: "Fixture licence text", url: "https://voicevox.hiroshiba.jp/term/" },
+    { name: "Irodori-TTS v5 Small", use: "All made voices. Audio generated for this app.", licence: "Fixture licence text", url: "https://huggingface.co/Aratako" },
     { name: "JMdict and KANJIDIC2", use: "Word readings, meanings and kanji readings, from the Electronic Dictionary Research and Development Group.", licence: "CC BY-SA 4.0", url: "https://www.edrdg.org/" },
     { name: "CC-CEDICT", use: "Chinese comparisons.", licence: "CC BY-SA 4.0", url: "https://cc-cedict.org/" },
   ],

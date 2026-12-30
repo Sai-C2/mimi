@@ -4,9 +4,8 @@
  */
 import type { Contrast } from "../../src/types.ts";
 import { bounds, envelope, filter, median, pitchTrack, round } from "./dsp.ts";
-import type { LockItem } from "./plan.ts";
 
-export type Clip = { pcm: Float32Array; rate: number; phones: NonNullable<LockItem["phones"]> };
+export type Clip = { pcm: Float32Array; rate: number };
 export type Measured = { a: number; b: number; unit: "ms"; what: string; difference: number; needed: number; ok: boolean };
 const STEP = 2.5;
 
@@ -37,42 +36,37 @@ function voicedMs(c: Clip, below: number): number {
  * This takes the middle of three: matching the last 200 ms of `a` inside `b`, and the length of strong voicing at two levels.
  */
 export function laterMs(a: Clip, b: Clip): number {
-  const x = shape(a), y = shape(b), first = a.phones[0]!, end = bounds(a.pcm, a.rate, 22).end / a.rate;
-  const matched = shiftMs(x, y, end - 0.16, end + 0.05, -50, 300) - shiftMs(x, y, first[2] - 0.04, first[2] + 0.06, -25, 25);
+  const x = shape(a), y = shape(b), end = bounds(a.pcm, a.rate, 22).end / a.rate, first = bounds(a.pcm, a.rate, 22).start / a.rate, other = bounds(b.pcm, b.rate, 22).start / b.rate, moved = (other - first) * 1000;
+  const matched = shiftMs(x, y, end - 0.16, end + 0.05, -50, 400) - moved;
   return median([matched, voicedMs(b, 10) - voicedMs(a, 10), voicedMs(b, 18) - voicedMs(a, 18)]);
 }
-const vowels = "aiueoAIUEO";
-
-/** Quietest stretch between the vowels around the consonant that っ lengthens. */
-export function closureMs(c: Clip, mora: number): number {
-  const before = c.phones.filter((p) => p[1] < mora && vowels.includes(p[0])).at(-1)!, after = c.phones.find((p) => p[1] >= mora && vowels.includes(p[0]))!;
-  const env = envelope(c.pcm, c.rate, STEP, 5), top = Math.max(...env), from = Math.round((before[2] * 1000) / STEP), to = Math.round((after[3] * 1000) / STEP);
+/** Longest quiet stretch inside the word, which っ lengthens. A stop at the start of the word is outside. */
+export function closureMs(c: Clip): number {
+  const env = envelope(c.pcm, c.rate, STEP, 5), top = Math.max(...env), strong = env.map((v) => v > top - 14), from = strong.indexOf(true), to = strong.lastIndexOf(true);
   let best = 0, n = 0;
   for (let i = from; i <= to; i++) { n = env[i]! < top - 22 ? n + 1 : 0; best = Math.max(best, n); }
   return best * STEP;
 }
 /** Time from the release (first noise above 1200 Hz) to the start of vibration. Negative when the throat already hums before the release. */
 export function voicingLagMs(c: Clip): number {
-  const upTo = Math.round((c.phones.find((p) => vowels.includes(p[0]))![3] * 1000) / STEP), band = (kind: "low" | "high", hz: number, win: number) => { const e = envelope(twice(c.pcm, c.rate, kind, hz), c.rate, STEP, win).slice(0, upTo), top = Math.max(...e); return e.map((v) => v - top); };
+  const upTo = Math.round((bounds(c.pcm, c.rate, 30).start / c.rate + 0.25) * 1000 / STEP), band = (kind: "low" | "high", hz: number, win: number) => { const e = envelope(twice(c.pcm, c.rate, kind, hz), c.rate, STEP, win).slice(0, upTo), top = Math.max(...e); return e.map((v) => v - top); };
   const noise = band("high", 1200, 5), hum = band("low", 400, 8), voice = band("low", 700, 8), release = noise.findIndex((v) => v > -32);
   for (let i = 0, run = 0; i < release; i++) { run = hum[i]! > -24 ? run + 1 : 0; if (run === 4) return (i - 3 - release) * STEP; }
   // Breath after a voiceless release has some low energy, so vibration counts from near the vowel's full strength.
   return (voice.findIndex((v) => v > -9) - release) * STEP;
 }
 /**
- * How long the sound hums at the consonant: the low band stays strong while the shut mouth takes away the band where あ is loudest.
+ * How long the sound hums with a shut mouth: the low band stays strong while the band where あ is loudest is weak, before the last vowel. All such moments together, because both words of ラマ and なま have one for ま.
  * That band starts above the second harmonic, so it depends on how high the voice is.
  */
-export function murmurMs(c: Clip, consonant: string): number {
+export function murmurMs(c: Clip): number {
   const deep = median(pitchTrack(c.pcm, c.rate).map((p) => p.hz)) < 135, above = twice(c.pcm, c.rate, "high", deep ? 400 : 900);
   const low = envelope(twice(c.pcm, c.rate, "low", 400), c.rate, STEP, 8), mid = envelope(deep ? twice(above, c.rate, "low", 1000) : above, c.rate, STEP, 8);
-  const at = c.phones.findIndex((p) => p[0] === consonant), [, , from, to] = c.phones[at]!, vowelEnd = c.phones[at + 1]![3], i = (s: number) => Math.max(0, Math.round((s * 1000) / STEP));
-  const lowTop = Math.max(...low.slice(i(from), i(vowelEnd))), midTop = Math.max(...mid.slice(i((from + to) / 2), i(vowelEnd)));
+  const lowTop = Math.max(...low), midTop = Math.max(...mid), last = mid.lastIndexOf(Math.max(...mid.slice(mid.findLastIndex((v) => v > midTop - 7) - 12)));
   let n = 0;
-  for (let k = i(from - 0.02); k < i(to + 0.02); k++) if (low[k]! > lowTop - 6 && mid[k]! < midTop - 7) n++;
+  for (let k = 0; k < last; k++) if (low[k]! > lowTop - 8 && mid[k]! < midTop - 9) n++;
   return n * STEP;
 }
-export const moraOf = (c: Clip, phone: string) => c.phones.find((p) => p[0] === phone)?.[1] ?? -1;
 
 export function measure(contrast: Contrast, a: Clip, b: Clip): Measured {
   const result = (what: string, x: number, y: number, needed: number): Measured =>
@@ -80,11 +74,10 @@ export function measure(contrast: Contrast, a: Clip, b: Clip): Measured {
   if (contrast === "long") return result("the end of the word comes later by", 0, laterMs(a, b), 60);
   if (contrast === "nasal") return result("the end of the word comes later by", 0, laterMs(a, b), 40);
   if (contrast === "sokuon") {
-    const mora = moraOf(b, "cl");
-    return result("silent closure", closureMs(a, mora), closureMs(b, mora), 50);
+    return result("silent closure", closureMs(a), closureMs(b), 50);
   }
   if (contrast === "voicing") return result("voicing starts earlier by", -voicingLagMs(a), -voicingLagMs(b), 15);
-  return result("murmur before the vowel", murmurMs(a, "r"), murmurMs(b, "n"), 15);
+  return result("murmur before the vowel", murmurMs(a), murmurMs(b), 15);
 }
 
 /** Median distance in semitones between the two melodies, both stretched to the same length. Small means the pitch pattern gives nothing away. */

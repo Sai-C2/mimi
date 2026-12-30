@@ -1,16 +1,17 @@
 # Mimi M1 status
 
-Updated 2026-12-30, after the critics' checks of the new player.
+Updated 2026-12-30, with new voices for the sound pairs.
 
 ## State
-Built and tested on a computer. It is online at <https://sai-c2.github.io/mimi/> (branch `gh-pages` of `Sai-C2/mimi`). **M1 is not complete:** nobody has run the iPhone checklist or listened to all the audio. All live files are identical to the build. All automatic checks pass on build `c90659b65a49`. Results and known limits: [docs/QA-REPORT.md](docs/QA-REPORT.md).
+Built and tested on a computer. It is online at <https://sai-c2.github.io/mimi/> (branch `gh-pages` of `Sai-C2/mimi`). **M1 is not complete:** nobody has run the iPhone checklist or listened to all the audio. All live files are identical to the build. All automatic checks pass on build `c7637fb16c5d`. Results and known limits: [docs/QA-REPORT.md](docs/QA-REPORT.md).
 
 A copy of the repository with its history (`mimi-git-history.bundle`, open with `git clone`) and the finished site (`mimi-site.zip`) are in the project's shared files under `mimi/`.
 
 ## Latest changes
-- 2026-12-30: the owner heard twelve sounds in a plain video on the iPhone's speaker, and only the one broken on purpose was choppy. So the voices of the sound pairs stay and the player was rebuilt: the phone's sound stays on between words, a word waits until it is loaded (up to a limit), and an interrupted word starts again from its beginning (`src/platform/audio.ts`). The cause on that phone is not proven. Settings has twelve numbered sounds played in different ways, in case words are still choppy (`src/platform/sound-ways.ts` says what each number is).
+- 2026-12-30: all 400 sounds of the sound pairs are new, made with Irodori-TTS like the sentences. The owner had said of the pair test, on the rebuilt player: "still slightly muffly and choppy. for example pair 9" (ビール), and wants no old voice left. The test voice `held` is a new woman who speaks nowhere else. **Do not change her before day 15.** The owner's first answers were given to the old voice and are kept. VOICEVOX and its engine are gone from the code.
+- 2026-12-30: the owner heard twelve sounds in a plain video on the iPhone's speaker, and only the one broken on purpose was choppy. So the player was rebuilt: the phone's sound stays on between words, a word waits until it is loaded (up to a limit), and an interrupted word starts again from its beginning (`src/platform/audio.ts`). The cause on that phone is not proven. Settings has twelve numbered sounds played in different ways, in case words are still choppy (`src/platform/sound-ways.ts` says what each number is).
 - 2026-12-30: recordings of people lost a deep rumble and the clicks at their ends. The recording of 奥さん was cut off, so it has the two computer voices now.
-- 2026-12-29: all sentences, dialogues, unseen dialogues and the words without a recording have new voices, made with the free Irodori-TTS v5 Small. The owner picked the woman ("Woman B") from four samples, after finding the first samples "underwater". Only the sound pairs are still VOICEVOX.
+- 2026-12-29: all sentences, dialogues, unseen dialogues and the words without a recording have new voices, made with the free Irodori-TTS v5 Small. The owner picked the woman ("Woman B") from four samples, after finding the first samples "underwater".
 - 2026-12-29: the owner asked for two critics before every version, a Claude agent and Codex. Their brief is [docs/CRITIC.md](docs/CRITIC.md), their reports are in [docs/audits/](docs/audits/). Changed because of them: a restore now warns about test answers, faces belong to the voices, ATM and する words are marked fairly, a lucky guess no longer drops a word, and the unseen conversation can be read after its last test.
 - 2026-12-29: 77 words (76 since the next day) are recordings of real people from two free collections (Kanji alive, Tofugu and WaniKani). The owner still heard 小さい as choppy and asked for research, a Codex audit and a decision between repairing and replacing. Both pointed to replacing.
 - 2026-12-29: the owner does not want paid voices, because a full course to N1 would need too many.

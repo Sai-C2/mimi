@@ -4,7 +4,6 @@ import { existsSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { RECORDINGS, recordingFile, SPEAKERS } from "../../content/source/recordings.ts";
 import { SPEECH_VOICES } from "../../content/source/speech.ts";
-import { VOICES } from "../../content/source/voices.ts";
 import type { AudioManifest, Course, Sentence } from "../../src/types.ts";
 import { analyser, type Analyser } from "../../tools/content/analyse.ts";
 import { buildCourse, contentHash } from "../../tools/content/build.ts";
@@ -144,7 +143,7 @@ describe("audio", () => {
   it("a complete set passes, with particles said わ, え and お", () => expect(check(() => {})).toBe(""));
   it("えいが read as エエガ passes", () => expect(check((m) => { m.items["word/w011/kw"]!.reading = "エ'エガ"; m.items["example/w011"]!.reading = m.items["example/w011"]!.reading.replace("エイガ", "エーガ"); })).toBe(""));
   it("a missing item fails", () => expect(check((m) => { delete m.items["line/d1/0"]; })).toContain("audio line/d1/0: missing"));
-  it("a misreading fails", () => expect(check((m) => { const id = Object.keys(m.items).find((x) => x.startsWith("pair/"))!; m.items[id]!.reading = "ニチヨウビ"; })).toContain("the engine reads"));
+  it("a misreading fails", () => expect(check((m) => { m.items["word/w011/kw"]!.reading = "ニチヨウビ"; })).toContain("the engine reads"));
   it("a missing file, a changed file and a wrong size fail", () => {
     expect(check((m) => { m.items["line/d1/0"]!.file = "a/none.mp3"; })).toContain("is missing");
     expect(check((m) => { m.items["line/d1/0"]!.sha256 = "0".repeat(64); })).toContain("hash differs");
@@ -163,7 +162,7 @@ describe("audio", () => {
   });
   it("no manifest fails a release", () => expect(plant(() => {}, { requireAudio: true }).join()).toContain("Audio: no manifest"));
   it("the audio list and the check ask for the same sounds and voices", () => {
-    for (const a of allAudioItems()) expect(a.recording ? SPEAKERS[a.voiceKey] : a.accent === undefined ? SPEECH_VOICES[a.voiceKey] : VOICES[a.voiceKey], a.id).toBeDefined();
+    for (const a of allAudioItems()) expect(a.recording ? SPEAKERS[a.voiceKey] : SPEECH_VOICES[a.voiceKey], a.id).toBeDefined();
     expect(new Set(allAudioItems().map((a) => a.id)).size).toBe(allAudioItems().length);
   });
 });

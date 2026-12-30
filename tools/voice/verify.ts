@@ -7,15 +7,13 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { RECORDINGS, SPEAKERS } from "../../content/source/recordings.ts";
 import { SPEECH_MODEL, SPEECH_VOICES } from "../../content/source/speech.ts";
-import { VOICE_ENGINE, VOICES } from "../../content/source/voices.ts";
 import type { AudioManifest, Contrast } from "../../src/types.ts";
-import { readingsMatch } from "../content/reading.ts";
 import { allAudioItems, PAIR_VOICES, type AudioItem } from "../content/sentences.ts";
 import { pairRows } from "../content/source.ts";
-import { BITRATE, decodeMp3, mp3Header, pool } from "./codec.ts";
+import { decodeMp3, mp3Header, pool } from "./codec.ts";
 import { measure, melodyGap, type Clip } from "./contrast.ts";
 import { bandShare, bounds, clippedRuns, envelope, loudness, mean, median, pitchTrack, rumble, round, sd, truePeak } from "./dsp.ts";
-import { PAIR_LENGTHS, PAIR_SOUND, spokenText } from "./overrides.ts";
+import { spokenText } from "./overrides.ts";
 import { endRise } from "./question.ts";
 import { makeJobs, PEOPLE, SPEAKING, TARGET_LUFS, type Lock } from "./plan.ts";
 
@@ -65,18 +63,19 @@ export function judge(item: AudioItem, f: Facts, rises: number[] = []): string[]
   return bad;
 }
 /** What speech recognition heard in a finished sentence or word (tools/voice/listen.py). `off` counts the beats that differ from the course's kana. */
-export type Heard = { sha256: string; kana: string; heard: string; said: string; off: number; /** Why a difference is the recogniser's and not the voice's. */ note?: string };
+export type Heard = { sha256: string; kana: string; heard: string; said: string; off: number; /** Pair words: a recogniser wrote exactly this word, long vowels included, and none wrote the other word of the pair. */ same?: boolean; /** Why a difference is the recogniser's and not the voice's. */ note?: string };
 /** A finished file has no engine that reports its reading, so it must have been heard, exactly this file and for exactly this kana. */
-export function heardRule(kana: string, sha256: string, h: Heard | undefined): string | null {
+export function heardRule(kana: string, sha256: string, h: Heard | undefined, pair = false): string | null {
   if (!h || typeof h.off !== "number" || ![h.heard, h.said].some((x) => typeof x === "string" && x.trim())) return "speech recognition has not heard it";
   if (h.sha256 !== sha256) return "the file changed after speech recognition heard it";
   if (h.kana !== kana) return `was heard for ${h.kana}, the course says ${kana}`;
+  if (pair && h.same !== true) return `no recogniser wrote exactly ${kana}, or one wrote the other word: ${h.said}, ${h.heard}`;
   if (h.off > 1 && !h.note) return `recognisers heard ${h.said}, ${h.off} beats off, and nobody has explained it`;
   return null;
 }
 /** Voices kept for tests must never reach practice audio. */
 export function voiceRule(id: string, voice: string): string | null {
-  if (voice in VOICES !== id.startsWith("pair/")) return `voice ${voice}: the pairs have their own voices, and only the pairs`;
+  if (/^pair practice|^held-out/.test(SPEECH_VOICES[voice]?.use ?? "") !== id.startsWith("pair/")) return `voice ${voice}: the pairs have their own voices, and only the pairs`;
   if (voice === "held" && !/^pair\/.+\/held$/.test(id)) return "the held-out voice is used outside its pair test";
   if (/^ta[123]$/.test(voice) !== /^(line|slow|gap|gram)\/t[ab]\//.test(id)) return `voice ${voice} is on the wrong side of the test wall`;
   if (voice in SPEAKERS !== (RECORDINGS[id.split("/")[1]!]?.some((r) => id === `word/${id.split("/")[1]}/${r.by}`) ?? false)) return `voice ${voice}: recordings of people belong to their own words only`;
@@ -88,7 +87,7 @@ async function main() {
   const failures: { id: string; problem: string }[] = [], fail = (id: string, problem: string) => void failures.push({ id, problem });
   const manifest: AudioManifest = json("public/audio-manifest.json"), lock: Lock = json("tools/voice/lock.json"), items = allAudioItems(), want = new Map(items.map((i) => [i.id, i]));
 
-  if (manifest.engine !== VOICE_ENGINE) fail("manifest", `made with ${manifest.engine}, expected ${VOICE_ENGINE}`);
+  if (manifest.engine !== SPEECH_MODEL) fail("manifest", `made with ${manifest.engine}, expected ${SPEECH_MODEL}`);
   for (const i of items) if (!manifest.items[i.id]) fail(i.id, "missing from the manifest");
   for (const id of Object.keys(manifest.items)) if (!want.has(id)) fail(id, "in the manifest but not in the course");
   const onDisk = new Set(readdirSync(at("public/a/"))), listed = new Set(Object.values(manifest.items).map((i) => i.file.slice(2)));
@@ -112,7 +111,7 @@ async function main() {
     const m = manifest.items[item.id]!, l = lock.items[item.id], path = at(`public/${m.file}`);
     if (!existsSync(path)) return fail(item.id, `${m.file} does not exist`);
     if (!files.has(m.file)) {
-      const kbps = item.recording ? PEOPLE.kbps : item.voiceKey in SPEECH_VOICES ? SPEAKING.kbps : BITRATE, mp3 = readFileSync(path), sha = createHash("sha256").update(mp3).digest("hex"), head = mp3Header(mp3);
+      const kbps = item.recording ? PEOPLE.kbps : SPEAKING.kbps, mp3 = readFileSync(path), sha = createHash("sha256").update(mp3).digest("hex"), head = mp3Header(mp3);
       if (sha !== m.sha256 || m.file !== `a/${sha.slice(0, 16)}.mp3`) fail(item.id, "file does not match its hash");
       if (mp3.length !== m.bytes) fail(item.id, "wrong size in the manifest");
       if (head?.rate !== RATE || head.channels !== 1 || head.kbps !== kbps) fail(item.id, `not a ${kbps} kbps mono 24 kHz MP3`);
@@ -128,12 +127,11 @@ async function main() {
     if (m.voice !== item.voiceKey) fail(item.id, `voice ${m.voice}, expected ${item.voiceKey}`);
     const rule = voiceRule(item.id, m.voice);
     if (rule) fail(item.id, rule);
-    // The engine says what it read. A finished file was heard by recognisers instead.
-    const file = item.voiceKey in SPEECH_VOICES ? speech[item.id]?.file : undefined, no = file ? heardRule(item.kana, createHash("sha256").update(readFileSync(at(`content/source/speech/${file}`))).digest("hex"), heard[file]) : null;
+    // Speech recognisers heard each made file. Recordings are listed in evidence/audio/recordings-heard.json.
+    const file = item.voiceKey in SPEECH_VOICES ? speech[item.id]?.file : undefined, no = file ? heardRule(item.kana, createHash("sha256").update(readFileSync(at(`content/source/speech/${file}`))).digest("hex"), heard[file], item.accent !== undefined) : null;
     if (no) fail(item.id, no);
-    if (!file && !readingsMatch(item.kana, m.reading)) fail(item.id, `reads ${m.reading}, stored ${item.kana}`);
     if (!l || l.sha256 !== m.sha256 || l.reading !== m.reading || l.key !== keys.get(item.id)) fail(item.id, "out of date with its source. Run npm run voice");
-    else if (l.phones) clips.set(item.id.slice(5), { pcm: f.pcm, rate: RATE, phones: l.phones });
+    if (item.accent !== undefined) clips.set(item.id.slice(5), { pcm: f.pcm, rate: RATE });
   });
 
   const slowRatios: number[] = [];
@@ -165,15 +163,15 @@ async function main() {
   if (total > LIMIT.totalBytes) fail("all clips", `${total} bytes in total`);
   const questions = [...rises.values()].flat(), kinds: Record<string, number> = {};
   for (const i of items) { const k = i.id.split("/")[0]!; kinds[k] = (kinds[k] ?? 0) + 1; }
-  const byVoice = Object.fromEntries([...Object.keys(SPEECH_VOICES), ...Object.keys(VOICES), ...Object.keys(SPEAKERS)].map((v) => { const fs = items.filter((i) => i.voiceKey === v).flatMap((i) => facts.get(i.id) ?? []); return [v, { clips: fs.length, medianPitchHz: round(median(fs.map((f) => f.f0)), 0), medianLufs: round(median(fs.map((f) => f.lufs)), 1) }]; }));
+  const byVoice = Object.fromEntries([...Object.keys(SPEECH_VOICES), ...Object.keys(SPEAKERS)].map((v) => { const fs = items.filter((i) => i.voiceKey === v).flatMap((i) => facts.get(i.id) ?? []); return [v, { clips: fs.length, medianPitchHz: round(median(fs.map((f) => f.f0)), 0), medianLufs: round(median(fs.map((f) => f.lufs)), 1) }]; }));
   const range = (xs: number[]) => ({ min: Math.min(...xs), median: round(median(xs)), max: Math.max(...xs) });
   writeFileSync(at("evidence/audio/report.json"), `${JSON.stringify({
-    passed: failures.length === 0, engine: manifest.engine, speechModel: SPEECH_MODEL, heardByAPerson: false,
+    passed: failures.length === 0, engine: manifest.engine, heardByAPerson: false,
     clips: facts.size, files: sizes.size, bytes: total, kinds, voices: byVoice, courseReferences: courseIds,
     loudness: { target: TARGET_LUFS, ...range(loud), mean: round(mean(loud)), sd: round(spread) }, truePeak: range([...facts.values()].map((f) => f.peak)),
     leadMs: range([...facts.values()].map((f) => f.leadMs)), tailMs: range([...facts.values()].map((f) => f.tailMs)),
     questions: { clips: rises.size, questions: questions.length, riseSemitones: range(questions) }, slow: { clips: slowRatios.length, timesLonger: range(slowRatios.map((r) => round(r))) },
-    contrasts, pairLengths: PAIR_LENGTHS, pairSounds: PAIR_SOUND, pairs, failures,
+    contrasts, pairs, failures,
   }, null, 1)}\n`);
   for (const f of failures.slice(0, 80)) console.error(`FAIL ${f.id}: ${f.problem}`);
   console.log(`${facts.size} clips in ${sizes.size} files, ${(total / 1e6).toFixed(2)} MB, ${failures.length} failures`);

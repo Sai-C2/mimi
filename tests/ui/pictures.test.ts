@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { Course } from "../../src/types.ts";
 import { SPEAKERS } from "../../content/source/recordings.ts";
 import { SPEECH_VOICES } from "../../content/source/speech.ts";
-import { VOICES } from "../../content/source/voices.ts";
 import { allAudioItems } from "../../tools/content/sentences.ts";
 import { sayer, speaker } from "../../src/ui/Buddy.tsx";
 import { knows } from "../../src/ui/Person.tsx";
@@ -35,7 +34,7 @@ describe("pictures", () => {
   it("shows a face that fits the voice of every sound", () => {
     const women = ["Tanaka", "Woman", "Shop assistant", "Hotel staff", "Mai", "Station staff", "Restaurant staff", "Sister"];
     for (const i of allAudioItems()) {
-      const who = i.accent === undefined ? sayer(course, i.id) : speaker(i.id), voice = SPEECH_VOICES[i.voiceKey] ?? SPEAKERS[i.voiceKey] ?? VOICES[i.voiceKey]!;
+      const who = i.accent === undefined ? sayer(course, i.id) : speaker(i.id), voice = SPEECH_VOICES[i.voiceKey] ?? SPEAKERS[i.voiceKey]!;
       // The rabbit has the voice that only the pair test uses.
       if (i.voiceKey === "held") expect(who).toBe("Mimi"); else expect([who, women.includes(who)], i.id).toEqual([who, voice.female]);
     }

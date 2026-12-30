@@ -4,7 +4,9 @@ import { randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RATE } from "./engine.ts";
+
+/** Samples per second of every finished sound. */
+export const RATE = 24000;
 
 function pipe(args: string[], input: Buffer): Promise<Buffer> {
   return new Promise((ok, fail) => {
@@ -17,9 +19,8 @@ function pipe(args: string[], input: Buffer): Promise<Buffer> {
     p.stdin.end(input);
   });
 }
-export const BITRATE = 64;
 /** Written through a temporary file, because ffmpeg can only fill in the header that lets players skip the encoder's start delay when it can seek. */
-export async function encodeMp3(pcm: Float32Array, kbps = BITRATE): Promise<Buffer> {
+export async function encodeMp3(pcm: Float32Array, kbps: number): Promise<Buffer> {
   const raw = Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength), file = join(tmpdir(), `mimi-${randomUUID()}.mp3`);
   try {
     await pipe(["-f", "f32le", "-ar", String(RATE), "-ac", "1", "-i", "pipe:0", "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", `${kbps}k`,

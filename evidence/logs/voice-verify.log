@@ -1,1 +1,5 @@
-840 clips in 832 files, 11.95 MB, 0 failures
+
+> mimi@1.0.0 voice:verify
+> tsx tools/voice/verify.ts
+
+840 clips in 832 files, 13.03 MB, 0 failures

@@ -210,7 +210,7 @@ function Notices({ onClose }: { onClose(): void }) {
 const Use = ({ text, name }: { text: string; name: string }) => <>{text.split(/(https:\/\/\S+)/).map((t, i) => (i % 2 ? <a key={i} class="link" href={t} target="_blank" rel="noopener noreferrer" aria-label={`${name}, list of files`}>{t.split("/").at(-1)}</a> : t))}</>;
 function Credits({ app }: { app: App }) {
   const [texts, setTexts] = useState(false);
-  const voice = app.course.credits.filter((c) => /voicevox/i.test(c.name)), rest = app.course.credits.filter((c) => !/voicevox/i.test(c.name));
+  const voice = app.course.credits.filter((c) => /irodori-tts/i.test(c.name)), rest = app.course.credits.filter((c) => !/irodori-tts/i.test(c.name));
   return (
     <section class="sect" aria-labelledby="s-c">
       <h2 class="sect-h" id="s-c">Credits and licences</h2>

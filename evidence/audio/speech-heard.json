@@ -1575,6 +1575,3210 @@
 "off": 4,
 "note": "SenseVoice wrote exactly the sentence, in kanji, which does not prove every reading. The other recogniser writes some kanji words with another reading: 見 as けん, 時 as とき, 来 as らい, and 入ります as いります even when the voice was given はいります in kana."
 },
+"pair-long-1-a-f1.flac": {
+"sha256": "c83d2c804f0961fbdef3e834e4718da44d6264c3b0f7279339aaeb8c610c7e1c",
+"kana": "おばさん",
+"heard": "おばさん",
+"said": "お ば さん",
+"off": 0,
+"same": true
+},
+"pair-long-1-a-f2.flac": {
+"sha256": "4683c5c5d0995669321e4fd0534839274bca24fa7e5b08784688bc3be7935f7d",
+"kana": "おばさん",
+"heard": "おばさん",
+"said": "お ば さん",
+"off": 0,
+"same": true
+},
+"pair-long-1-a-held.flac": {
+"sha256": "15ffa10d74e00e231a8bf88bf930569005cbe1b7e198870468740679221f9dc0",
+"kana": "おばさん",
+"heard": "おばさん",
+"said": "お ば さん",
+"off": 0,
+"same": true
+},
+"pair-long-1-a-m1.flac": {
+"sha256": "0a904531dbb70777cba26f54fb8841d0ccdc54221ed6797160737300d754277d",
+"kana": "おばさん",
+"heard": "おばさん",
+"said": "お ば さん",
+"off": 0,
+"same": true
+},
+"pair-long-1-a-m2.flac": {
+"sha256": "325632f28e9f2d9969904bbc0e271dbff598ce470fc063f8a3395a1cc11ca918",
+"kana": "おばさん",
+"heard": "おばさん",
+"said": "お ば さん",
+"off": 0,
+"same": true
+},
+"pair-long-1-b-f1.flac": {
+"sha256": "07b50342b2572144ae39251bf5adc52d2ccec7f1aee4762bb3b99487e163dd9f",
+"kana": "おばあさん",
+"heard": "おばあさん",
+"said": "お ばあ さん",
+"off": 0,
+"same": true
+},
+"pair-long-1-b-f2.flac": {
+"sha256": "aad57b4707fa8635c95251f73ab2d467d1d2f67d55feed2bb1a80e1ab2fe1d3d",
+"kana": "おばあさん",
+"heard": "おばあさん",
+"said": "お ばあ さん",
+"off": 0,
+"same": true
+},
+"pair-long-1-b-held.flac": {
+"sha256": "71766264c7ec3073b084ab2330c05840be74802223ba835fbc83871b2e6bf38d",
+"kana": "おばあさん",
+"heard": "おばあさん",
+"said": "お ばあ さん",
+"off": 0,
+"same": true
+},
+"pair-long-1-b-m1.flac": {
+"sha256": "c57295d3f4960105134b0f1b9c348b9e5e6b0ea358206eb4c3c8fea98cb704bc",
+"kana": "おばあさん",
+"heard": "おばあさん",
+"said": "お ばあ さん",
+"off": 0,
+"same": true
+},
+"pair-long-1-b-m2.flac": {
+"sha256": "3c05f2349da4e306bc44cb890ccc80d4f98b3dff2c6493864c4b5bcff864243f",
+"kana": "おばあさん",
+"heard": "おばあさん",
+"said": "お ばあ さん",
+"off": 0,
+"same": true
+},
+"pair-long-2-a-f1.flac": {
+"sha256": "e03e8f7a72eaeb4c02e32c4d91dc1c47dd24ba7f1f0f907c7ccb625cf69e0654",
+"kana": "ここ",
+"heard": "ここ",
+"said": "ここ",
+"off": 0,
+"same": true
+},
+"pair-long-2-a-f2.flac": {
+"sha256": "478b5b2823bfce4f7ba1ac9bc1aab0dcf848e20ca435e48140b74185d57016bd",
+"kana": "ここ",
+"heard": "ここ",
+"said": "ここ",
+"off": 0,
+"same": true
+},
+"pair-long-2-a-held.flac": {
+"sha256": "443bad7aa3ab45630a57724d839ed0e7d3c0465b7987efdfcc38c3d2f742c953",
+"kana": "ここ",
+"heard": "ここ",
+"said": "ここ",
+"off": 0,
+"same": true
+},
+"pair-long-2-a-m1.flac": {
+"sha256": "61958af503c2fd79bdebe8fb6b5fc29a7dd24fec2d0fded63f80636b16896331",
+"kana": "ここ",
+"heard": "ここ",
+"said": "ここ",
+"off": 0,
+"same": true
+},
+"pair-long-2-a-m2.flac": {
+"sha256": "2d1310a811e3e349d0a506133f390f1fd9b8fe706de3a103c2d9b0b4ab24e3be",
+"kana": "ここ",
+"heard": "ここ",
+"said": "こうこ",
+"off": 0,
+"same": true
+},
+"pair-long-2-b-f1.flac": {
+"sha256": "3e14fafe4ad374695616112febbddec1f54bf5791b0e069a3d7fea25e72ca991",
+"kana": "こうこう",
+"heard": "高校",
+"said": "こうこう",
+"off": 0,
+"same": true
+},
+"pair-long-2-b-f2.flac": {
+"sha256": "350ce1aa287455f5e00cebe9a8d5ae42c0d629c311c24e697d8511d6404121e6",
+"kana": "こうこう",
+"heard": "高校",
+"said": "こうこう",
+"off": 0,
+"same": true
+},
+"pair-long-2-b-held.flac": {
+"sha256": "407bbe94d33a626e29b11783b16d48db2602125e2d5f2c1da70ef4bdeacb2196",
+"kana": "こうこう",
+"heard": "高校",
+"said": "こうこう",
+"off": 0,
+"same": true
+},
+"pair-long-2-b-m1.flac": {
+"sha256": "ac9ad940da71e9b4f9aa1fc02694cf4edd1b83b428e33f8fc064f5a089fa31f0",
+"kana": "こうこう",
+"heard": "高校",
+"said": "こうこう",
+"off": 0,
+"same": true
+},
+"pair-long-2-b-m2.flac": {
+"sha256": "570bc04f494bfeae3ecd40724134b5bc95561bb02fd693dba4f6b6c0232b3a01",
+"kana": "こうこう",
+"heard": "高校",
+"said": "こうこう",
+"off": 0,
+"same": true
+},
+"pair-long-3-a-f1.flac": {
+"sha256": "a3855be122c75925aec80518aed2006916f2e84abb19a518ecdb8121e436f50d",
+"kana": "ビル",
+"heard": "ビル",
+"said": "びる",
+"off": 0,
+"same": true
+},
+"pair-long-3-a-f2.flac": {
+"sha256": "dc9a1f8d56f9c044b2f02eb78570529c2afd9baa38fe9388803d41b83600bf49",
+"kana": "ビル",
+"heard": "ビル",
+"said": "びる",
+"off": 0,
+"same": true
+},
+"pair-long-3-a-held.flac": {
+"sha256": "1c04ae6d731a4d62d5748641e7a326bebf2fabc642de52c5a2c6e502093804d0",
+"kana": "ビル",
+"heard": "ビル",
+"said": "びる",
+"off": 0,
+"same": true
+},
+"pair-long-3-a-m1.flac": {
+"sha256": "50153f587060ca2a86517879348184df89445d30c242f5c604370da33bbceaca",
+"kana": "ビル",
+"heard": "ビル",
+"said": "びる",
+"off": 0,
+"same": true
+},
+"pair-long-3-a-m2.flac": {
+"sha256": "f7b7dd7f94d15f3dd87f9fa52d3909a5a034f7d518aa72b56952e2526e31f269",
+"kana": "ビル",
+"heard": "ビル",
+"said": "びる",
+"off": 0,
+"same": true
+},
+"pair-long-3-b-f1.flac": {
+"sha256": "106c36f2e795b43989e61e06942424ce593d9ac3f9fc9bc2d03f7c231e6e7a32",
+"kana": "ビール",
+"heard": "ビール",
+"said": "びーる",
+"off": 0,
+"same": true
+},
+"pair-long-3-b-f2.flac": {
+"sha256": "a429826fbd9927e8958229a2f28a711775bf695ecdff894f8c4fdcb2089e83ac",
+"kana": "ビール",
+"heard": "ビール",
+"said": "びーる",
+"off": 0,
+"same": true
+},
+"pair-long-3-b-held.flac": {
+"sha256": "4aef65601d6bdc3b9f77c4e6d7f04fa1209fe766a5454a3b7b2e5af137a089c7",
+"kana": "ビール",
+"heard": "ビール",
+"said": "びーる",
+"off": 0,
+"same": true
+},
+"pair-long-3-b-m1.flac": {
+"sha256": "de1b38cd2052de0fbedc9dfa39253a80a1f80dc813227a303fdd0adee0fa0eb0",
+"kana": "ビール",
+"heard": "ビール",
+"said": "びーる",
+"off": 0,
+"same": true
+},
+"pair-long-3-b-m2.flac": {
+"sha256": "b130c5fbb7bf77bede8f1f6bb72c9bc69644397e3067c954884c5230ac38462c",
+"kana": "ビール",
+"heard": "ビール",
+"said": "びーる",
+"off": 0,
+"same": true
+},
+"pair-long-4-a-f1.flac": {
+"sha256": "fda97fc5a4515f348eba34506b0afdc46ab3d9c850977d8addaf8c655bec5e86",
+"kana": "かど",
+"heard": "角度",
+"said": "かど",
+"off": 0,
+"same": true
+},
+"pair-long-4-a-f2.flac": {
+"sha256": "3edfea339fe463e2f6578cd29a48d08d931c04ab6206c3f9beaff761d0c6161c",
+"kana": "かど",
+"heard": "角度",
+"said": "かど",
+"off": 0,
+"same": true
+},
+"pair-long-4-a-held.flac": {
+"sha256": "073ce5c764ecf4a994d7d40d9b59faf5cde7250edc593af55a3e24c661a7e52f",
+"kana": "かど",
+"heard": "角度",
+"said": "かど",
+"off": 0,
+"same": true
+},
+"pair-long-4-a-m1.flac": {
+"sha256": "a446eed57f2ab1250d9eac7510cf787a9fd13b0f3dc24b490cacbd4cc173906c",
+"kana": "かど",
+"heard": "角度",
+"said": "かど",
+"off": 0,
+"same": true
+},
+"pair-long-4-a-m2.flac": {
+"sha256": "2137aebff80cbc4bca12c744dd7d848458a53f2fa325775a7689035b581d1a8d",
+"kana": "かど",
+"heard": "角度",
+"said": "かど",
+"off": 0,
+"same": true
+},
+"pair-long-4-b-f1.flac": {
+"sha256": "6cbff017a715d818d768db00a0467455860573e171d3da93f266ffae79c7bd5b",
+"kana": "カード",
+"heard": "カード",
+"said": "かーど",
+"off": 0,
+"same": true
+},
+"pair-long-4-b-f2.flac": {
+"sha256": "8cd7732528722c98aea833bc3b1916139424f8400c4d14d4caa68414f3086bc9",
+"kana": "カード",
+"heard": "カード",
+"said": "かーど",
+"off": 0,
+"same": true
+},
+"pair-long-4-b-held.flac": {
+"sha256": "96ae54b2744305e5cb1b06250cb0de4906aec71beed2312d84f0f3851472f58b",
+"kana": "カード",
+"heard": "カード",
+"said": "かーど",
+"off": 0,
+"same": true
+},
+"pair-long-4-b-m1.flac": {
+"sha256": "9b368a0a816dc7feeaaed1c21f0a3934473922819bcc9b7520ae4b52ae383ab7",
+"kana": "カード",
+"heard": "カード",
+"said": "かーど",
+"off": 0,
+"same": true
+},
+"pair-long-4-b-m2.flac": {
+"sha256": "2cabacd31d303fe4912e2bb95accfbef78ff304e6594bb09666d45a478ee402f",
+"kana": "カード",
+"heard": "カード",
+"said": "かーど",
+"off": 0,
+"same": true
+},
+"pair-long-5-a-f1.flac": {
+"sha256": "6457927ea3f5fd2faf0e099d2de620008ca8da0b32c6318f61016913b247f74d",
+"kana": "とる",
+"heard": "取る",
+"said": "とる",
+"off": 0,
+"same": true
+},
+"pair-long-5-a-f2.flac": {
+"sha256": "8269691e42ebfc4ddd3601458a7f12777aa168d82c8454e0a0dfd35ec63d50e9",
+"kana": "とる",
+"heard": "取る",
+"said": "そる",
+"off": 1,
+"same": true
+},
+"pair-long-5-a-held.flac": {
+"sha256": "0b78c09ebb38f5313d5c3eb26bca49bbe18847fe1c6e752c165ecf845e92c43c",
+"kana": "とる",
+"heard": "取る",
+"said": "とる",
+"off": 0,
+"same": true
+},
+"pair-long-5-a-m1.flac": {
+"sha256": "5b84b4e40e24fbff71181a52334cf65a87fc90d3f870bd39c7ba8613ab4b267b",
+"kana": "とる",
+"heard": "取る",
+"said": "とる",
+"off": 0,
+"same": true
+},
+"pair-long-5-a-m2.flac": {
+"sha256": "0eaa1d560b076f06cf301e928685859935163fa0847be341c24924987a676a67",
+"kana": "とる",
+"heard": "取る",
+"said": "とる",
+"off": 0,
+"same": true
+},
+"pair-long-5-b-f1.flac": {
+"sha256": "bd2d343d235abc2387211ff25ef56c2a090c33c7b0306b8760cafa720f3f1c91",
+"kana": "とおる",
+"heard": "通ーる",
+"said": "とうる",
+"off": 0,
+"same": true
+},
+"pair-long-5-b-f2.flac": {
+"sha256": "8295df036847cae94b885b4569319fd0416aa1b75e9f238e4dc38424a71fbd35",
+"kana": "とおる",
+"heard": "通る",
+"said": "とうる",
+"off": 0,
+"same": true
+},
+"pair-long-5-b-held.flac": {
+"sha256": "b7333af8522cbe5d3116c3c94e2b193a94c64b579806531f740fb18c6718fe86",
+"kana": "とおる",
+"heard": "通る",
+"said": "とうる",
+"off": 0,
+"same": true
+},
+"pair-long-5-b-m1.flac": {
+"sha256": "248e4279c4c900274fac465f9451a74d8a63100439cf45f5bc31f515925d6199",
+"kana": "とおる",
+"heard": "通る",
+"said": "とうる",
+"off": 0,
+"same": true
+},
+"pair-long-5-b-m2.flac": {
+"sha256": "b21d3e3cc393c35acfd2305f08ba1d8ee3fb0d440acfed7e103ffa9d2b618707",
+"kana": "とおる",
+"heard": "通る",
+"said": "とおる",
+"off": 0,
+"same": true
+},
+"pair-long-6-a-f1.flac": {
+"sha256": "93950ad772a4cb7323a08874ab4ae695c43595a5d38f128755be30d9a67432c8",
+"kana": "ちず",
+"heard": "地図",
+"said": "じず",
+"off": 1,
+"same": true
+},
+"pair-long-6-a-f2.flac": {
+"sha256": "10179f4d02e1157e914f5476401f7d4c4a24b994e20b7940ebd7084747f6ff3c",
+"kana": "ちず",
+"heard": "地図",
+"said": "ちず",
+"off": 0,
+"same": true
+},
+"pair-long-6-a-held.flac": {
+"sha256": "dff818112cf50a3c9a3066f09d3a54e6d687f73e906ba8cf1ffc9f82d9356d0e",
+"kana": "ちず",
+"heard": "地図",
+"said": "ちず",
+"off": 0,
+"same": true
+},
+"pair-long-6-a-m1.flac": {
+"sha256": "f0bff4e515e49e32899f8488d55c7bd973fd7c48b6670303be34da357f07d2f3",
+"kana": "ちず",
+"heard": "地図",
+"said": "ちず",
+"off": 0,
+"same": true
+},
+"pair-long-6-a-m2.flac": {
+"sha256": "fc6bed4cf36297473b7eb4afdd9ebbef7d65eb4e787f763df34a7b5cf00766c5",
+"kana": "ちず",
+"heard": "地図",
+"said": "しず",
+"off": 1,
+"same": true
+},
+"pair-long-6-b-f1.flac": {
+"sha256": "d387b6f08d387e397cf52c574fc408680c5f8e919fc3f4b29147f3832adbbae0",
+"kana": "チーズ",
+"heard": "チーズ",
+"said": "ちーず",
+"off": 0,
+"same": true
+},
+"pair-long-6-b-f2.flac": {
+"sha256": "d01ea50f6900d90fa4b8a1a409f288dfdc2758eab79e6a7f2127e78826c01653",
+"kana": "チーズ",
+"heard": "チーズ",
+"said": "ちいず",
+"off": 0,
+"same": true
+},
+"pair-long-6-b-held.flac": {
+"sha256": "cdc979b7e6ac397b6c93ea93905e730f297c8a62c07b7e614ac766a396d1ab46",
+"kana": "チーズ",
+"heard": "チーズ",
+"said": "ちーず",
+"off": 0,
+"same": true
+},
+"pair-long-6-b-m1.flac": {
+"sha256": "fe8748f0440e7c63c2c962560bd4eb76236cb5ee35412e360a31450ae91e910f",
+"kana": "チーズ",
+"heard": "チーズ",
+"said": "ちいずう",
+"off": 0,
+"same": true
+},
+"pair-long-6-b-m2.flac": {
+"sha256": "5c8cdaca5d30117f59923167d0d61d7a7e863ba6484499acd54face6c36eafdf",
+"kana": "チーズ",
+"heard": "チーズ",
+"said": "しーず",
+"off": 1,
+"same": true
+},
+"pair-long-7-a-f1.flac": {
+"sha256": "93995cd853e324c3b7f3b0cb10966c7b79e7f113a0239ef9eb1a3fa6584fb7e0",
+"kana": "くろ",
+"heard": "黒",
+"said": "くろ",
+"off": 0,
+"same": true
+},
+"pair-long-7-a-f2.flac": {
+"sha256": "b4f8031df604557bc0392b26d9aaf337727cd091ede167bf1d5e48cbbf58031e",
+"kana": "くろ",
+"heard": "黒",
+"said": "くろ",
+"off": 0,
+"same": true
+},
+"pair-long-7-a-held.flac": {
+"sha256": "fe0bc51046bb8554af5915330855f027f444bd543c32567df175c97fdb497d1c",
+"kana": "くろ",
+"heard": "黒",
+"said": "くろ",
+"off": 0,
+"same": true
+},
+"pair-long-7-a-m1.flac": {
+"sha256": "33b45361a76ebf0f7490d7de17930d205ee30df351ab70c32d3fa47c501c8833",
+"kana": "くろ",
+"heard": "黒",
+"said": "くろ",
+"off": 0,
+"same": true
+},
+"pair-long-7-a-m2.flac": {
+"sha256": "5c6d672ad53790da4938e0b4610ef96e977438fe774b047e187ac40eab8d61fa",
+"kana": "くろ",
+"heard": "黒",
+"said": "くろ",
+"off": 0,
+"same": true
+},
+"pair-long-7-b-f1.flac": {
+"sha256": "7a0b2c04eaceff86b19766156f54e4ecb5b97e0a36549c828eba610928ae2be8",
+"kana": "くろう",
+"heard": "苦労",
+"said": "くろう",
+"off": 0,
+"same": true
+},
+"pair-long-7-b-f2.flac": {
+"sha256": "ed559f33140f897da2729ff52e038de008dc7a21aaedb1be0162784bd7701d35",
+"kana": "くろう",
+"heard": "苦労",
+"said": "くろう",
+"off": 0,
+"same": true
+},
+"pair-long-7-b-held.flac": {
+"sha256": "d11a1ec8de37f085fb0d150116c4339cc8f17b067c5838511eee398301c67164",
+"kana": "くろう",
+"heard": "ク労う",
+"said": "くろう",
+"off": 0,
+"same": true
+},
+"pair-long-7-b-m1.flac": {
+"sha256": "6fef1f68aeca92a3b31ba6a2c0925d3e8708dc62ab98390758783ab3a2f5bfc5",
+"kana": "くろう",
+"heard": "苦労",
+"said": "くろう",
+"off": 0,
+"same": true
+},
+"pair-long-7-b-m2.flac": {
+"sha256": "4b5dc19b1d7fb007478554d4437403feb9e9a2f62ce29aedb2ed450108481bc1",
+"kana": "くろう",
+"heard": "苦労",
+"said": "くろう",
+"off": 0,
+"same": true
+},
+"pair-long-8-a-f1.flac": {
+"sha256": "6a012911d57b9998cce0e5d8a379d36159255a8fbeff2ee5b214e365a00ea543",
+"kana": "ご",
+"heard": "五",
+"said": "ご",
+"off": 0,
+"same": true
+},
+"pair-long-8-a-f2.flac": {
+"sha256": "cdda7d2ccd08eb3539aeeb4d80077e16fb2d83a1b55aee37dc7fabd08ceaa492",
+"kana": "ご",
+"heard": "五",
+"said": "ご",
+"off": 0,
+"same": true
+},
+"pair-long-8-a-held.flac": {
+"sha256": "265e49b16be82da37807cd4cc9f81d17c4056a65d4ad55395edf208ed7ebb850",
+"kana": "ご",
+"heard": "5",
+"said": "ご",
+"off": 0,
+"same": true
+},
+"pair-long-8-a-m1.flac": {
+"sha256": "2ca42b611f5966e5a5aeabb1b041e11016d9c16d07c4784abec98de21631d85b",
+"kana": "ご",
+"heard": "5",
+"said": "ご",
+"off": 0,
+"same": true
+},
+"pair-long-8-a-m2.flac": {
+"sha256": "8dae4dbeef98398181a03724b6864dde1ff627c91b6d10d1fc00e1eaf2380f1d",
+"kana": "ご",
+"heard": "五",
+"said": "ご",
+"off": 0,
+"same": true
+},
+"pair-long-8-b-f1.flac": {
+"sha256": "40ec38c1d0e05963a2fa980eec838a2c140e4019d958698ce024eece83f30a9d",
+"kana": "ごう",
+"heard": "5",
+"said": "ごう",
+"off": 0,
+"same": true
+},
+"pair-long-8-b-f2.flac": {
+"sha256": "0e93fbfe094fd7f08e8254e3c29ee80f666de56c41c84929f436b4cd860abfce",
+"kana": "ごう",
+"heard": "5",
+"said": "ごう",
+"off": 0,
+"same": true
+},
+"pair-long-8-b-held.flac": {
+"sha256": "4f568a08ff093c2725bd1aaad645cf0937ae67bc2108361d34437e4c0694d680",
+"kana": "ごう",
+"heard": "5",
+"said": "ごう",
+"off": 0,
+"same": true
+},
+"pair-long-8-b-m1.flac": {
+"sha256": "3614480e2a7d97514e49c30abb9d50d4a7d7d40614d088156dde16bf2c97ba4d",
+"kana": "ごう",
+"heard": "5",
+"said": "ごう",
+"off": 0,
+"same": true
+},
+"pair-long-8-b-m2.flac": {
+"sha256": "98491eb819e4fbd5745a5712ccf308235a9a2b595e39d83a32a9edf81875a167",
+"kana": "ごう",
+"heard": "5",
+"said": "ごう",
+"off": 0,
+"same": true
+},
+"pair-nasal-1-a-f1.flac": {
+"sha256": "20ad59a2536762695d9a0fa79ef1b64214d5626309b09c23ec868934d26bd3ee",
+"kana": "あに",
+"heard": "兄",
+"said": "あに",
+"off": 0,
+"same": true
+},
+"pair-nasal-1-a-f2.flac": {
+"sha256": "9a070d3df4413c4796f9f9068c98ba29f2440d34f0523f667a6316d72f443450",
+"kana": "あに",
+"heard": "兄",
+"said": "あに",
+"off": 0,
+"same": true
+},
+"pair-nasal-1-a-held.flac": {
+"sha256": "b28d9ace947a43d40a8fb3a72912b0c7207a5fc048d35b2059cd192dab9d96aa",
+"kana": "あに",
+"heard": "아",
+"said": "あに",
+"off": 0,
+"same": true
+},
+"pair-nasal-1-a-m1.flac": {
+"sha256": "bdf7a28c7f84ad548995e6720098750b8aeffa2bfd89e29061b54ec01a5fa372",
+"kana": "あに",
+"heard": "兄ニ",
+"said": "あに",
+"off": 0,
+"same": true
+},
+"pair-nasal-1-a-m2.flac": {
+"sha256": "d23c524f5d0f7b13b4cb536ad05a19723a4771595cc31e9f33153dc2420d9ab8",
+"kana": "あに",
+"heard": "兄",
+"said": "あに",
+"off": 0,
+"same": true
+},
+"pair-nasal-1-b-f1.flac": {
+"sha256": "5af01a5804c19f90753363705bc5893f65f717b64ddecc18114f085ce330ec05",
+"kana": "あんい",
+"heard": "あい",
+"said": "あんい",
+"off": 0,
+"same": true
+},
+"pair-nasal-1-b-f2.flac": {
+"sha256": "ad41f0f95bbff44388aae469763a36c949942df24d7a426f5b80472edb7f8007",
+"kana": "あんい",
+"heard": "安易",
+"said": "あんぎ",
+"off": 1,
+"same": true
+},
+"pair-nasal-1-b-held.flac": {
+"sha256": "bdd15df7f65e0d7018c2efe077541c64f607c399cd6792881f40f0188ecd3a72",
+"kana": "あんい",
+"heard": "安易",
+"said": "あん い",
+"off": 0,
+"same": true
+},
+"pair-nasal-1-b-m1.flac": {
+"sha256": "61fdde5251f5b438234baf95d5926936cdccec4433a6514bbd793cd99623bce3",
+"kana": "あんい",
+"heard": "はい",
+"said": "あんい",
+"off": 0,
+"same": true
+},
+"pair-nasal-1-b-m2.flac": {
+"sha256": "a5b421df8c0034f4c76ad964ea9e14d5a16820b670b519e1136a353c6421299c",
+"kana": "あんい",
+"heard": "安易",
+"said": "あんい",
+"off": 0,
+"same": true
+},
+"pair-nasal-2-a-f1.flac": {
+"sha256": "2a05d2ee3efa7999bae68dfa1677624d17158b6cbd52cb092cd4fb522d81c8fe",
+"kana": "かじ",
+"heard": "か事",
+"said": "かじ",
+"off": 0,
+"same": true
+},
+"pair-nasal-2-a-f2.flac": {
+"sha256": "d5ded5d38cde69fcbd91187883ef2cf8520be9f07b53d2f3fac1b9f482c6da20",
+"kana": "かじ",
+"heard": "家事",
+"said": "かじ",
+"off": 0,
+"same": true
+},
+"pair-nasal-2-a-held.flac": {
+"sha256": "eaf0fd62b82e03b79941b2cb747801c3877c62608aec1195418ca8a9eba67b9c",
+"kana": "かじ",
+"heard": "家事",
+"said": "かじ",
+"off": 0,
+"same": true
+},
+"pair-nasal-2-a-m1.flac": {
+"sha256": "e2a500afb31b4104081bcc98ca94207f89403fb3b5dc152de2f968162e1e6e81",
+"kana": "かじ",
+"heard": "カ事",
+"said": "かじ",
+"off": 0,
+"same": true
+},
+"pair-nasal-2-a-m2.flac": {
+"sha256": "5d1823e6f5bf3df38feb66aac749849299f91ddedf1f77264b94a4ebfef3e16e",
+"kana": "かじ",
+"heard": "家事",
+"said": "かじ",
+"off": 0,
+"same": true
+},
+"pair-nasal-2-b-f1.flac": {
+"sha256": "da80a06de99568cf155411e92c2fb755e73ec2f7e195ebe388fbde42fa3912d9",
+"kana": "かんじ",
+"heard": "感じ",
+"said": "かんじ",
+"off": 0,
+"same": true
+},
+"pair-nasal-2-b-f2.flac": {
+"sha256": "5ee50768f2a966893e94d4b98e543dc9300ff9e70cf298136c03391291d011ec",
+"kana": "かんじ",
+"heard": "感字",
+"said": "かんじ",
+"off": 0,
+"same": true
+},
+"pair-nasal-2-b-held.flac": {
+"sha256": "9f5f73c332a2dc91a8ababa472753e66f70210bef8b344c380b8546d6688dc97",
+"kana": "かんじ",
+"heard": "感じ",
+"said": "かんじ",
+"off": 0,
+"same": true
+},
+"pair-nasal-2-b-m1.flac": {
+"sha256": "bf6d938535c7692cba8baedc8bdc2f4a07ed86d373fec22b469e721768a3c490",
+"kana": "かんじ",
+"heard": "漢字",
+"said": "かんじ",
+"off": 0,
+"same": true
+},
+"pair-nasal-2-b-m2.flac": {
+"sha256": "23a8601ffbae31bb5251e08d9e519fe3b25f9b90bb88a6df29df64a072f2a2a8",
+"kana": "かんじ",
+"heard": "感じ",
+"said": "かんじ",
+"off": 0,
+"same": true
+},
+"pair-nasal-3-a-f1.flac": {
+"sha256": "af4d3af02a06a764bff20868f5a1112e93eb344d2965815be23a29146a2f9c2d",
+"kana": "しどう",
+"heard": "指導",
+"said": "しどう",
+"off": 0,
+"same": true
+},
+"pair-nasal-3-a-f2.flac": {
+"sha256": "c2d20a8f50a5657c86ee02a21d9fa0193fee1d52b0b806c9122f295205686731",
+"kana": "しどう",
+"heard": "指導",
+"said": "しどう",
+"off": 0,
+"same": true
+},
+"pair-nasal-3-a-held.flac": {
+"sha256": "374c9dfeb4b3c5adfb39ac6f9493511770ced79005db2b1d51a8dc5811c979dc",
+"kana": "しどう",
+"heard": "指導",
+"said": "しど",
+"off": 0,
+"same": true
+},
+"pair-nasal-3-a-m1.flac": {
+"sha256": "a2028619334fdd2265e6a3279542bf93b87dd6c9c9bceaf6839b3e74f325a14e",
+"kana": "しどう",
+"heard": "指導",
+"said": "しどう",
+"off": 0,
+"same": true
+},
+"pair-nasal-3-a-m2.flac": {
+"sha256": "c457e13b5f3b676af25d8e5c1e5b183b2f806978cf0b4a4db33ab219d80d9b17",
+"kana": "しどう",
+"heard": "指導",
+"said": "しどう",
+"off": 0,
+"same": true
+},
+"pair-nasal-3-b-f1.flac": {
+"sha256": "830002195185be54cd9bfe604b1a16ac01da8904ff30eeddefecc1d04409e148",
+"kana": "しんどう",
+"heard": "振動",
+"said": "しんどう",
+"off": 0,
+"same": true
+},
+"pair-nasal-3-b-f2.flac": {
+"sha256": "0ba9aec09011afc6242b736679ef218fa53d093e05400761a34112a06f8b896d",
+"kana": "しんどう",
+"heard": "振動",
+"said": "しんどう",
+"off": 0,
+"same": true
+},
+"pair-nasal-3-b-held.flac": {
+"sha256": "27677a09d8111df7a89b37cfadaaa7b008e12d5c5214c09d4b282b2438f0080c",
+"kana": "しんどう",
+"heard": "振動",
+"said": "しんどう",
+"off": 0,
+"same": true
+},
+"pair-nasal-3-b-m1.flac": {
+"sha256": "22e10ab09b5b3e5d51ed4214c3dad820061b8348a454b441028aa21e62d37c1f",
+"kana": "しんどう",
+"heard": "振動",
+"said": "しんどう",
+"off": 0,
+"same": true
+},
+"pair-nasal-3-b-m2.flac": {
+"sha256": "c8a85003a715d0f58142c91211732b9c012c29aa14da47a84c13d7f6cb144347",
+"kana": "しんどう",
+"heard": "振動",
+"said": "しんどう",
+"off": 0,
+"same": true
+},
+"pair-nasal-4-a-f1.flac": {
+"sha256": "526fad944a512bbc9222975f33e927595d103213b0ef888175761abfbfdae96a",
+"kana": "たにん",
+"heard": "他人",
+"said": "たにん",
+"off": 0,
+"same": true
+},
+"pair-nasal-4-a-f2.flac": {
+"sha256": "e894781ef7cc632da3153c81f2488a9e7c852de5613aad1760c40b9c315157a2",
+"kana": "たにん",
+"heard": "他人",
+"said": "たにん",
+"off": 0,
+"same": true
+},
+"pair-nasal-4-a-held.flac": {
+"sha256": "1826202a39e69ef2c2257d59f10c4c40ae706e26608c2989114dcbc581a6c8a2",
+"kana": "たにん",
+"heard": "他人",
+"said": "たにん",
+"off": 0,
+"same": true
+},
+"pair-nasal-4-a-m1.flac": {
+"sha256": "ea74a37f72f0332f43d1d406ce63b3a3ccd7d8745f60cd2ca20da20b24418789",
+"kana": "たにん",
+"heard": "他人",
+"said": "たにん",
+"off": 0,
+"same": true
+},
+"pair-nasal-4-a-m2.flac": {
+"sha256": "1cc012e614671fc7ada520e0873cc694cf2e66668e103e8e8eb9767eb3db64a9",
+"kana": "たにん",
+"heard": "他人",
+"said": "たにん",
+"off": 0,
+"same": true
+},
+"pair-nasal-4-b-f1.flac": {
+"sha256": "7974a42472d020e2806937ed8883ec4eb4d61bdf2d41793f8e7794f39cf0cd2e",
+"kana": "たんにん",
+"heard": "担任",
+"said": "たん にん",
+"off": 0,
+"same": true
+},
+"pair-nasal-4-b-f2.flac": {
+"sha256": "fceef1a7340ddc05766e83083b7872ef1eb97ee1d7efd776fbbb2d16e8bfe672",
+"kana": "たんにん",
+"heard": "担任",
+"said": "たんにん",
+"off": 0,
+"same": true
+},
+"pair-nasal-4-b-held.flac": {
+"sha256": "34f3f2e5587dc52dafb9da373c46159eeea64ee61571ff9eaa1032080f9ea46c",
+"kana": "たんにん",
+"heard": "担任",
+"said": "たんにん",
+"off": 0,
+"same": true
+},
+"pair-nasal-4-b-m1.flac": {
+"sha256": "0d20badb8cb6ca7e9d060fb25a10e2491dc4869c79fa68a68ee6e5f2bd0e4bd3",
+"kana": "たんにん",
+"heard": "担任",
+"said": "たん にん",
+"off": 0,
+"same": true
+},
+"pair-nasal-4-b-m2.flac": {
+"sha256": "1307380600c09d447e84daa711ae999e49d8f368575de3ed237174ae611ffac4",
+"kana": "たんにん",
+"heard": "担任",
+"said": "たん にん",
+"off": 0,
+"same": true
+},
+"pair-nasal-5-a-f1.flac": {
+"sha256": "db16ed7969e257b153c7abae16de13ce32c66ab9410406b629f4d3be4f8f67bc",
+"kana": "きねん",
+"heard": "記念",
+"said": "きねん",
+"off": 0,
+"same": true
+},
+"pair-nasal-5-a-f2.flac": {
+"sha256": "d678049e3c672931b43b5715f0fa4b86df8105e1011ec3e9c7a685655e98282f",
+"kana": "きねん",
+"heard": "記念",
+"said": "き ねん",
+"off": 0,
+"same": true
+},
+"pair-nasal-5-a-held.flac": {
+"sha256": "d469a205ae9ad965229ac5560fbe92773e1562b34b157d2451e8507a9cae9225",
+"kana": "きねん",
+"heard": "記念",
+"said": "きねん",
+"off": 0,
+"same": true
+},
+"pair-nasal-5-a-m1.flac": {
+"sha256": "19da14074c9ce744f4a6ffafc055b0bd5ef7747769bad6eb4837bdcea30395e6",
+"kana": "きねん",
+"heard": "記念",
+"said": "き ねん",
+"off": 0,
+"same": true
+},
+"pair-nasal-5-a-m2.flac": {
+"sha256": "d075b15e690096d2db107522cc76421194f2c9bde7beef60c81db2b72f7e31fc",
+"kana": "きねん",
+"heard": "記念",
+"said": "し ねん",
+"off": 1,
+"same": true
+},
+"pair-nasal-5-b-f1.flac": {
+"sha256": "d7653e0f855f9dfe4b65bf6f28e50a30420bd563305340b0c10443292cbfa34c",
+"kana": "きんえん",
+"heard": "禁煙",
+"said": "きんえん",
+"off": 0,
+"same": true
+},
+"pair-nasal-5-b-f2.flac": {
+"sha256": "31b4d99fd4cc555e7c49b909eb5389ca9ed8b49444d29136e9850d0f4de1cfbe",
+"kana": "きんえん",
+"heard": "禁煙",
+"said": "きんげん",
+"off": 1,
+"same": true
+},
+"pair-nasal-5-b-held.flac": {
+"sha256": "de2bf6f37eb0391ff20a7d0c909d9d45078d31f8187e9fdc7a391e05eeac1463",
+"kana": "きんえん",
+"heard": "禁煙",
+"said": "きんえん",
+"off": 0,
+"same": true
+},
+"pair-nasal-5-b-m1.flac": {
+"sha256": "86d676818bda7b0a6282a5819e7b588decceeaa21959cc6d67e15f6a9bc6aab1",
+"kana": "きんえん",
+"heard": "禁煙",
+"said": "きんえん",
+"off": 0,
+"same": true
+},
+"pair-nasal-5-b-m2.flac": {
+"sha256": "4054cfe5b26a75d56d612103fa32f82fefa53e77c64b5b841fe62f8bcd680e70",
+"kana": "きんえん",
+"heard": "禁煙",
+"said": "ちんえん",
+"off": 1,
+"same": true
+},
+"pair-nasal-6-a-f1.flac": {
+"sha256": "2fb40b84a40c4069ee701c86ff112cfd924cdefe254353287b8e0173b3848a1d",
+"kana": "しかい",
+"heard": "司会",
+"said": "しかい",
+"off": 0,
+"same": true
+},
+"pair-nasal-6-a-f2.flac": {
+"sha256": "5dffbf510896120c76df6d28f2ee7c88da9b5aeb2c3ba8c698b74f50e150d3af",
+"kana": "しかい",
+"heard": "司会",
+"said": "しかい",
+"off": 0,
+"same": true
+},
+"pair-nasal-6-a-held.flac": {
+"sha256": "8ef392192328b477e5d6e284b580d3dc04a45e7a4d925fda10db434f03f1ca90",
+"kana": "しかい",
+"heard": "司会",
+"said": "しかい",
+"off": 0,
+"same": true
+},
+"pair-nasal-6-a-m1.flac": {
+"sha256": "a8ab430264788f68ff39753799e0c6b636ea265cf5ef194fa52a95d975863aff",
+"kana": "しかい",
+"heard": "司い",
+"said": "しかい",
+"off": 0,
+"same": true
+},
+"pair-nasal-6-a-m2.flac": {
+"sha256": "908c6fa3cdae42c60347f3fea516ed4a3e4c11f66eb82709bd78302c6b8787da",
+"kana": "しかい",
+"heard": "司会い",
+"said": "しかい",
+"off": 0,
+"same": true
+},
+"pair-nasal-6-b-f1.flac": {
+"sha256": "2f5cde206be74628d314b00e1173fb0de85a25998d71be2aa27c7f9e19930e5a",
+"kana": "しんかい",
+"heard": "深海",
+"said": "しん かい",
+"off": 0,
+"same": true
+},
+"pair-nasal-6-b-f2.flac": {
+"sha256": "cf0d811ea9ede094351883dcbdf42ff1d5115a22e77015effd277a71d8846fe5",
+"kana": "しんかい",
+"heard": "深海",
+"said": "しん かい",
+"off": 0,
+"same": true
+},
+"pair-nasal-6-b-held.flac": {
+"sha256": "7193213788d5fe7c974d46aa56b83efc30e1890eb08c3decb6afa47d30c72d01",
+"kana": "しんかい",
+"heard": "深海",
+"said": "しん かい",
+"off": 0,
+"same": true
+},
+"pair-nasal-6-b-m1.flac": {
+"sha256": "92cdd838f1856b680de50758cf06010b4ae88e78950f16cb382122673e778743",
+"kana": "しんかい",
+"heard": "深会",
+"said": "しん かい",
+"off": 0,
+"same": true
+},
+"pair-nasal-6-b-m2.flac": {
+"sha256": "d38d3e1a37c47cb29b035b74b3036f2a149921f45006f3e7236b7d8b0e3031f6",
+"kana": "しんかい",
+"heard": "深悔",
+"said": "しん かい",
+"off": 0,
+"same": true
+},
+"pair-nasal-7-a-f1.flac": {
+"sha256": "c167e5d37216c6b67aca7442ff7ae1dc2cfab64721d727b3e35782cce5bc4430",
+"kana": "かだい",
+"heard": "課題",
+"said": "かだい",
+"off": 0,
+"same": true
+},
+"pair-nasal-7-a-f2.flac": {
+"sha256": "cbb8cae6aa118c8cc7babd2f3a8e90f43139cd1d3bfe3b2e8cbda61ac7699d01",
+"kana": "かだい",
+"heard": "課題",
+"said": "かだい",
+"off": 0,
+"same": true
+},
+"pair-nasal-7-a-held.flac": {
+"sha256": "9f3f1daff6a1b87192d14f27491c7702bb0f6e608f6bedd0a08bb1c6c4e78b47",
+"kana": "かだい",
+"heard": "課題",
+"said": "かだい",
+"off": 0,
+"same": true
+},
+"pair-nasal-7-a-m1.flac": {
+"sha256": "e520af980f7ab590468f92a7efc66a4a8944611e8fe34c139bc23085651d3f58",
+"kana": "かだい",
+"heard": "課題",
+"said": "かだい",
+"off": 0,
+"same": true
+},
+"pair-nasal-7-a-m2.flac": {
+"sha256": "07ec5a6552f30fcbce98494bde04fde842e18661d7a197b0104276923702b552",
+"kana": "かだい",
+"heard": "課題",
+"said": "かだい",
+"off": 0,
+"same": true
+},
+"pair-nasal-7-b-f1.flac": {
+"sha256": "d825c217ab6141582b95dfa214facf47c4ffc414dc0a8fd7e7a6975736a8b48f",
+"kana": "かんだい",
+"heard": "寛大",
+"said": "かん だい",
+"off": 0,
+"same": true
+},
+"pair-nasal-7-b-f2.flac": {
+"sha256": "6da01716cfda2c5fae67fb401b43a6e858ee4851a6b5ce7aef2b6d17624fbf89",
+"kana": "かんだい",
+"heard": "寛大",
+"said": "かんだ いい",
+"off": 0,
+"same": true
+},
+"pair-nasal-7-b-held.flac": {
+"sha256": "d6e73a1b07a7373a646a9d70be5a1753d0a87a994aff9eb6bbbb630202a33abd",
+"kana": "かんだい",
+"heard": "寛大",
+"said": "かん だい",
+"off": 0,
+"same": true
+},
+"pair-nasal-7-b-m1.flac": {
+"sha256": "a45e44a241101778c59d640c150c510a1d7d529f25e7bdba734585ddbe587e82",
+"kana": "かんだい",
+"heard": "寛大",
+"said": "かん だい",
+"off": 0,
+"same": true
+},
+"pair-nasal-7-b-m2.flac": {
+"sha256": "600a0da0236643b97456f0a3ec87d275418665987bbd51b8ac15d53f75dbc4ab",
+"kana": "かんだい",
+"heard": "寛大",
+"said": "かんだい",
+"off": 0,
+"same": true
+},
+"pair-nasal-8-a-f1.flac": {
+"sha256": "c749df4072ab3ad4d560a1a9375d8c683fae376b529a844a7b3cce7ff7a59c80",
+"kana": "きこう",
+"heard": "気候",
+"said": "きこう",
+"off": 0,
+"same": true
+},
+"pair-nasal-8-a-f2.flac": {
+"sha256": "e5eeb3c171bdb0f50e4d9d209b0b807e214bbe79692a307856505826097aad42",
+"kana": "きこう",
+"heard": "気候",
+"said": "きこう",
+"off": 0,
+"same": true
+},
+"pair-nasal-8-a-held.flac": {
+"sha256": "848ec49940e71505b2132fada2c3a6614edf4c8fba338fb0ba680303b1a35903",
+"kana": "きこう",
+"heard": "聞こう",
+"said": "きこう",
+"off": 0,
+"same": true
+},
+"pair-nasal-8-a-m1.flac": {
+"sha256": "890bd99f9f0fdea51472c9e93d82659f43fbb5489e4c68fc807060a4cea87974",
+"kana": "きこう",
+"heard": "気候",
+"said": "じこう",
+"off": 1,
+"same": true
+},
+"pair-nasal-8-a-m2.flac": {
+"sha256": "654ab2ab7cbd9de177e3cd4a667c99fcb4a74b0942333b5c1adee5f537578a03",
+"kana": "きこう",
+"heard": "気候",
+"said": "しこん",
+"off": 2,
+"same": true,
+"note": "SenseVoice wrote exactly this word or its homophone. The other recogniser was unsure of the first or last sound."
+},
+"pair-nasal-8-b-f1.flac": {
+"sha256": "14a0d3c51a56ae5a592ca1e2cd6c47622f505eb69b2d52260b09477a7807f49a",
+"kana": "きんこう",
+"heard": "近郊",
+"said": "きんこう",
+"off": 0,
+"same": true
+},
+"pair-nasal-8-b-f2.flac": {
+"sha256": "79f5960cd123ff3fcb9b2145166349e6cd356bd897a000e445f283ec7256f03d",
+"kana": "きんこう",
+"heard": "均郊",
+"said": "きんこう",
+"off": 0,
+"same": true
+},
+"pair-nasal-8-b-held.flac": {
+"sha256": "218f2623d974c719dd8222b13bc03282d5ec1e8f91d43be22f5e94556ad425fd",
+"kana": "きんこう",
+"heard": "近郊",
+"said": "きんこう",
+"off": 0,
+"same": true
+},
+"pair-nasal-8-b-m1.flac": {
+"sha256": "9cb1ad5032133bcd164d38a599413a2ad74f592c0b0897b1ac53667f5ec82c9b",
+"kana": "きんこう",
+"heard": "信行",
+"said": "きんこう",
+"off": 0,
+"same": true
+},
+"pair-nasal-8-b-m2.flac": {
+"sha256": "e3853323ba0d79cc56582d77d0c111427e9eaf0daae804cfdc6825fc240a0e60",
+"kana": "きんこう",
+"heard": "均郊",
+"said": "じんこう",
+"off": 1,
+"same": true
+},
+"pair-ra-na-1-a-f1.flac": {
+"sha256": "949a120370be4907d10a4e3bca576b11a1f2095adc589aeeea1dd5a966a6c0ba",
+"kana": "はら",
+"heard": "は",
+"said": "はら",
+"off": 0,
+"same": true
+},
+"pair-ra-na-1-a-f2.flac": {
+"sha256": "e48aad24c36d94065535b99addf84c2ff52225bba2fa21cba4bbb724050b8e38",
+"kana": "はら",
+"heard": "ハ",
+"said": "はら",
+"off": 0,
+"same": true
+},
+"pair-ra-na-1-a-held.flac": {
+"sha256": "7239c28bc36667daa5e94f889a8d18614b63662878277c783660e8ed3c1854b4",
+"kana": "はら",
+"heard": "は",
+"said": "はら",
+"off": 0,
+"same": true
+},
+"pair-ra-na-1-a-m1.flac": {
+"sha256": "0514cd7b1ed9464c9dd8017e3e93dcf0045b95b5ca060f236b6a49e9bdbd34da",
+"kana": "はら",
+"heard": "は",
+"said": "はら",
+"off": 0,
+"same": true
+},
+"pair-ra-na-1-a-m2.flac": {
+"sha256": "edef5f8a88703850c36892402cb0cdfe384efb47a9756131be9f75e8396f8dcf",
+"kana": "はら",
+"heard": "は",
+"said": "はら",
+"off": 0,
+"same": true
+},
+"pair-ra-na-1-b-f1.flac": {
+"sha256": "05928581ce458b9c0fa32621313b98ac94e402ba56aaebcbf4636ce523a9d619",
+"kana": "はな",
+"heard": "花",
+"said": "はな",
+"off": 0,
+"same": true
+},
+"pair-ra-na-1-b-f2.flac": {
+"sha256": "df400f8fd0c70d797d6fa6bc70ec2a77f892cc3b164d19574915110577a51c0d",
+"kana": "はな",
+"heard": "花",
+"said": "はな",
+"off": 0,
+"same": true
+},
+"pair-ra-na-1-b-held.flac": {
+"sha256": "f768e6ad9a5eedda0f562fba8330e5ec34e94fd9c809d07a3e97aefbb43a157f",
+"kana": "はな",
+"heard": "花",
+"said": "はな",
+"off": 0,
+"same": true
+},
+"pair-ra-na-1-b-m1.flac": {
+"sha256": "2ffebbdbfa6da723661c0882a60fd0a0779eaa46c9d5e1b1f596f61a36179679",
+"kana": "はな",
+"heard": "花",
+"said": "はな",
+"off": 0,
+"same": true
+},
+"pair-ra-na-1-b-m2.flac": {
+"sha256": "b69d3af31473b097aef33763de918db6c9e413a12f89c96a237f44658300bba8",
+"kana": "はな",
+"heard": "花な",
+"said": "は な",
+"off": 0,
+"same": true
+},
+"pair-ra-na-2-a-f1.flac": {
+"sha256": "a07b7ad59ca931fed008b228babaefa9bd406d72b12af188203299966b42c197",
+"kana": "つら",
+"heard": "つら",
+"said": "すら",
+"off": 1,
+"same": true
+},
+"pair-ra-na-2-a-f2.flac": {
+"sha256": "806fd0ccc5eae5a4a9f26958f77e11fb9644fba93849a492d55f63322403fb16",
+"kana": "つら",
+"heard": "つら",
+"said": "すら",
+"off": 1,
+"same": true
+},
+"pair-ra-na-2-a-held.flac": {
+"sha256": "cc12164a088f014b335ec9d7dd297463d6a118e9405349a28732f1e8de0f0c07",
+"kana": "つら",
+"heard": "つら",
+"said": "つら",
+"off": 0,
+"same": true
+},
+"pair-ra-na-2-a-m1.flac": {
+"sha256": "3915df0f2fb9ad97ab5493bfcd4b2ef879d95b96aee494999f297cf3611ae2f9",
+"kana": "つら",
+"heard": "つら",
+"said": "すだ",
+"off": 2,
+"same": true,
+"note": "SenseVoice wrote exactly this word or its homophone. The other recogniser was unsure of the first or last sound."
+},
+"pair-ra-na-2-a-m2.flac": {
+"sha256": "e237bd976ee3dcef2083cd116cae9934fb0e1b9fee9ce50f2341893868ac0337",
+"kana": "つら",
+"heard": "つら",
+"said": "すら",
+"off": 1,
+"same": true
+},
+"pair-ra-na-2-b-f1.flac": {
+"sha256": "245ca6dcbbbfde1f68431c72eb6b2775442414b1ecf3ddbf667bf32267f5cc96",
+"kana": "つな",
+"heard": "ツナ",
+"said": "すな",
+"off": 1,
+"same": true
+},
+"pair-ra-na-2-b-f2.flac": {
+"sha256": "b56efdbdd2f42a07b511f801236c61fcc945ab49b896711411205cd67ed056d4",
+"kana": "つな",
+"heard": "つな",
+"said": "すう な",
+"off": 1,
+"same": true
+},
+"pair-ra-na-2-b-held.flac": {
+"sha256": "7848a974256e6a7353b08d58e15c4432df7c7a4de6a28346c99e54e5d8b9b7be",
+"kana": "つな",
+"heard": "ツ",
+"said": "つな",
+"off": 0,
+"same": true
+},
+"pair-ra-na-2-b-m1.flac": {
+"sha256": "b62fec8cd5de0cfe5a0966793cb8737a3c116968d205293c8c9ef9a06db470f7",
+"kana": "つな",
+"heard": "つな",
+"said": "すう な",
+"off": 1,
+"same": true
+},
+"pair-ra-na-2-b-m2.flac": {
+"sha256": "95279007ecd4400b204c1a76201d441f5a47cd4881a1bcfcba13cad59b59be8a",
+"kana": "つな",
+"heard": "つな",
+"said": "す な",
+"off": 1,
+"same": true
+},
+"pair-ra-na-3-a-f1.flac": {
+"sha256": "f254103aa63f7993a301d155bef920c0c382b32c3bd726fe3cd70c38f9de5c79",
+"kana": "ライス",
+"heard": "ライス",
+"said": "らいす",
+"off": 0,
+"same": true
+},
+"pair-ra-na-3-a-f2.flac": {
+"sha256": "10d4fcd27210a7ced9ba7d692882b2cd00202369590d08968a73fae8a7944acc",
+"kana": "ライス",
+"heard": "ライス",
+"said": "らいすう",
+"off": 0,
+"same": true
+},
+"pair-ra-na-3-a-held.flac": {
+"sha256": "685582726b15c503a74f27bb186dd9cffea93954beb1742aef7e8b273145f7ea",
+"kana": "ライス",
+"heard": "ライス",
+"said": "らいす",
+"off": 0,
+"same": true
+},
+"pair-ra-na-3-a-m1.flac": {
+"sha256": "5492373b2ef6719170f8b02cb097f2c6bc324bad041a5fab00b0b9c8ebd345ce",
+"kana": "ライス",
+"heard": "ライス",
+"said": "らいす",
+"off": 0,
+"same": true
+},
+"pair-ra-na-3-a-m2.flac": {
+"sha256": "9589c5696102b5d82a4795fbc493275ce97e1a80ace7bb2ffd2b50eb3cd9ce27",
+"kana": "ライス",
+"heard": "ライス",
+"said": "らいす",
+"off": 0,
+"same": true
+},
+"pair-ra-na-3-b-f1.flac": {
+"sha256": "2e59cc0824b35619d72784ec67a892d167eedaa6ce2dbfd70b23db4aebe2e415",
+"kana": "ナイス",
+"heard": "ナイス",
+"said": "ないす",
+"off": 0,
+"same": true
+},
+"pair-ra-na-3-b-f2.flac": {
+"sha256": "a10eb89ac7f2f75e0a2acd512d4e41527dd5f0e49ce72514ef248f3ec6bbaf7e",
+"kana": "ナイス",
+"heard": "ナイス",
+"said": "ないす",
+"off": 0,
+"same": true
+},
+"pair-ra-na-3-b-held.flac": {
+"sha256": "18127ae90833c0822ae200cea61ea909ffc173d0e11042d2cd29a1472634bae9",
+"kana": "ナイス",
+"heard": "ナイス",
+"said": "ないす",
+"off": 0,
+"same": true
+},
+"pair-ra-na-3-b-m1.flac": {
+"sha256": "0af8681c182ae92d7bb3501b4501cb0b2848815c518ed5648323a4c7ad724f88",
+"kana": "ナイス",
+"heard": "ナイス",
+"said": "ないす",
+"off": 0,
+"same": true
+},
+"pair-ra-na-3-b-m2.flac": {
+"sha256": "39fe7388fc128f62e1979311edc2d89a2dc5c6946dd2d902c7d561d6f425382f",
+"kana": "ナイス",
+"heard": "ナイス",
+"said": "ないす",
+"off": 0,
+"same": true
+},
+"pair-ra-na-4-a-f1.flac": {
+"sha256": "0d9e76ccd8431400946aa9b57f7f41879dfba3b4ed2a908e9fc8be7d4ba3ae98",
+"kana": "ライフ",
+"heard": "ライフ",
+"said": "らいふ",
+"off": 0,
+"same": true
+},
+"pair-ra-na-4-a-f2.flac": {
+"sha256": "a84fe6d60f01286fd2367a9915ebc609889248082db72ec2dd56de98879b961d",
+"kana": "ライフ",
+"heard": "ライフ",
+"said": "らいふ",
+"off": 0,
+"same": true
+},
+"pair-ra-na-4-a-held.flac": {
+"sha256": "e95c2c99bf9e764ac23f98dae3bdd0ccaeaa6c98ee5b692d874d742fedc4a249",
+"kana": "ライフ",
+"heard": "ライフ",
+"said": "だいふ",
+"off": 1,
+"same": true
+},
+"pair-ra-na-4-a-m1.flac": {
+"sha256": "dabbd460051457d5ee4995a5b3d9a6ec886ac148371fbff23d65f14b2e7ba76d",
+"kana": "ライフ",
+"heard": "ライフ",
+"said": "らいふ",
+"off": 0,
+"same": true
+},
+"pair-ra-na-4-a-m2.flac": {
+"sha256": "f958f8a84eec67d2ec381c6c20c0b7208407f34650743798ca85d9ca9d4262b9",
+"kana": "ライフ",
+"heard": "ライフ",
+"said": "らいふ",
+"off": 0,
+"same": true
+},
+"pair-ra-na-4-b-f1.flac": {
+"sha256": "42862552f9c7e6e4c427ac6b9e31ccd5db8371d2f167a6a54aa348ae4d27139d",
+"kana": "ナイフ",
+"heard": "ナイフ",
+"said": "ないふ",
+"off": 0,
+"same": true
+},
+"pair-ra-na-4-b-f2.flac": {
+"sha256": "d4337f766932409afc2cdf71b0f5cb2d492fa33ff305fcfbfc19b058e3f2e366",
+"kana": "ナイフ",
+"heard": "ナイフ",
+"said": "ないふ",
+"off": 0,
+"same": true
+},
+"pair-ra-na-4-b-held.flac": {
+"sha256": "f2ed232feefed8dd56839fc7d1323af2bd0a2283ecc5d985da136dd64ef57fd2",
+"kana": "ナイフ",
+"heard": "ナイフ",
+"said": "ないふ",
+"off": 0,
+"same": true
+},
+"pair-ra-na-4-b-m1.flac": {
+"sha256": "5d1071e74702895fd144d5c657e99da3f35571feb7b21c12be9f7f79c0d8d591",
+"kana": "ナイフ",
+"heard": "ナイフ",
+"said": "ないふ",
+"off": 0,
+"same": true
+},
+"pair-ra-na-4-b-m2.flac": {
+"sha256": "0e1e4d50ed9b2bb94424eda9f74b8489b3d14d8a29f317c0bf874a2cedd956c6",
+"kana": "ナイフ",
+"heard": "ナイフ",
+"said": "ないふ",
+"off": 0,
+"same": true
+},
+"pair-ra-na-5-a-f1.flac": {
+"sha256": "0cc78e9d0b6fa13274ad23db9f2f1f0215dd1c525579897fb4ad7c5a7e12792f",
+"kana": "わら",
+"heard": "わら",
+"said": "わら",
+"off": 0,
+"same": true
+},
+"pair-ra-na-5-a-f2.flac": {
+"sha256": "59b4d47573b3f92e741f9da4bdd8d43ac8e9e6f9f571df4fe846e59336a4a0c7",
+"kana": "わら",
+"heard": "わら",
+"said": "わら",
+"off": 0,
+"same": true
+},
+"pair-ra-na-5-a-held.flac": {
+"sha256": "6ad86e578c3661f2c13c7a5aa9886edc2377dfbe1b96538b653fcad4d5f2aee4",
+"kana": "わら",
+"heard": "わら",
+"said": "わら",
+"off": 0,
+"same": true
+},
+"pair-ra-na-5-a-m1.flac": {
+"sha256": "b28052356d394090dbc33a93e806f60ddcbf4093a5e962ef51561d411602a75e",
+"kana": "わら",
+"heard": "わら",
+"said": "わら",
+"off": 0,
+"same": true
+},
+"pair-ra-na-5-a-m2.flac": {
+"sha256": "a39f791972634a0fe19e050bb6b671372d00f1c2f34de9a59d3c29591ff5d710",
+"kana": "わら",
+"heard": "わら",
+"said": "わら",
+"off": 0,
+"same": true
+},
+"pair-ra-na-5-b-f1.flac": {
+"sha256": "a91b0e0a067a88c42f3541add9787572d8b923e954420ab4feca3214ed1765dd",
+"kana": "わな",
+"heard": "罠な",
+"said": "わ な",
+"off": 0,
+"same": true
+},
+"pair-ra-na-5-b-f2.flac": {
+"sha256": "d33e0aca9c6301c10dd3bb43b888868303920684691b7687845e2027f5b791a0",
+"kana": "わな",
+"heard": "罠な",
+"said": "わ な",
+"off": 0,
+"same": true
+},
+"pair-ra-na-5-b-held.flac": {
+"sha256": "ae74c625c512ec1261086f91a75717f927a47d4c1cc51709b6cc0fabce92f347",
+"kana": "わな",
+"heard": "罠な",
+"said": "わ な",
+"off": 0,
+"same": true
+},
+"pair-ra-na-5-b-m1.flac": {
+"sha256": "926acd649c43a194ac1f764801010b465f63330e13c756cc376a6c99484eb7c7",
+"kana": "わな",
+"heard": "罠な",
+"said": "わ な",
+"off": 0,
+"same": true
+},
+"pair-ra-na-5-b-m2.flac": {
+"sha256": "3dc51a3906ee78a75835517c568969880e113019a6af47d0c056dd19d2da4e3f",
+"kana": "わな",
+"heard": "罠な",
+"said": "わ な",
+"off": 0,
+"same": true
+},
+"pair-ra-na-6-a-f1.flac": {
+"sha256": "c52c9930e993971ffb9d0bff49683a9d146c53bd9f0f8d545b0f1d6384dd6dea",
+"kana": "ライト",
+"heard": "ライト",
+"said": "らい と",
+"off": 0,
+"same": true
+},
+"pair-ra-na-6-a-f2.flac": {
+"sha256": "071148d9a43aba163c11130c0373b4def5243ff4c7518a076cf658c90a32eac3",
+"kana": "ライト",
+"heard": "ライト",
+"said": "らい と",
+"off": 0,
+"same": true
+},
+"pair-ra-na-6-a-held.flac": {
+"sha256": "cd7caf79994c079d4bcebf5a336311db7fcd374ba82b7669298ae9c0c7a9c814",
+"kana": "ライト",
+"heard": "ライト",
+"said": "らい と",
+"off": 0,
+"same": true
+},
+"pair-ra-na-6-a-m1.flac": {
+"sha256": "4297f73eb50e53523a1680eea49eebedb72204116932da1538f6c8b18f8b3a90",
+"kana": "ライト",
+"heard": "ライト",
+"said": "らい と",
+"off": 0,
+"same": true
+},
+"pair-ra-na-6-a-m2.flac": {
+"sha256": "4ab7c93addbee3c79641c692dda5e6635968eafa5da51c853e9e28468aadbf2a",
+"kana": "ライト",
+"heard": "ライト",
+"said": "らい と",
+"off": 0,
+"same": true
+},
+"pair-ra-na-6-b-f1.flac": {
+"sha256": "b64542213810ec7dfe5c180b605b760565a158398b7acb70023ff44be83de922",
+"kana": "ナイト",
+"heard": "なイト",
+"said": "ない と",
+"off": 0,
+"same": true
+},
+"pair-ra-na-6-b-f2.flac": {
+"sha256": "4cac7df5e995574eb74703680a5c5c721518baa167bcce19d15e617d9361dcfd",
+"kana": "ナイト",
+"heard": "ナいト",
+"said": "ない と",
+"off": 0,
+"same": true
+},
+"pair-ra-na-6-b-held.flac": {
+"sha256": "ca2b6231bed2a2a292a78d0299beb9e35b60d073ba8d6c9eadd5cab782858f0e",
+"kana": "ナイト",
+"heard": "ナいト",
+"said": "ない と",
+"off": 0,
+"same": true
+},
+"pair-ra-na-6-b-m1.flac": {
+"sha256": "66b417b3a8ae3d2e0ebc8da80991b920e73efa0ab32008bc546b74ae2f1d9a2f",
+"kana": "ナイト",
+"heard": "ナイト",
+"said": "ない と",
+"off": 0,
+"same": true
+},
+"pair-ra-na-6-b-m2.flac": {
+"sha256": "3e0b78edfe874ae1c2268bf5f0b3df445f5ca7c069a7ebd47fa65dbbbfa9ccfd",
+"kana": "ナイト",
+"heard": "ナイト",
+"said": "ない とう",
+"off": 0,
+"same": true
+},
+"pair-ra-na-7-a-f1.flac": {
+"sha256": "8127f394036ba3dbbe8d6db7fb978c37a0ddf1ecbca3d338ee4de88ac0602f47",
+"kana": "ラマ",
+"heard": "ラマ",
+"said": "らま",
+"off": 0,
+"same": true
+},
+"pair-ra-na-7-a-f2.flac": {
+"sha256": "556baf1a7d637551506ac3ff83069f133c8dfe1d54a8de8f39e8c65404ecb737",
+"kana": "ラマ",
+"heard": "ラマ",
+"said": "らま",
+"off": 0,
+"same": true
+},
+"pair-ra-na-7-a-held.flac": {
+"sha256": "1bb3c069635d8caf8cd187f2732a02296264f4f297eaa3e097101fb58ef83818",
+"kana": "ラマ",
+"heard": "だ",
+"said": "らま",
+"off": 0,
+"same": true
+},
+"pair-ra-na-7-a-m1.flac": {
+"sha256": "4cb26dd07ae8ff135cca1c246ac1cb307f7419c394e1e42a61dc9bb73a2db409",
+"kana": "ラマ",
+"heard": "ラマ",
+"said": "らま",
+"off": 0,
+"same": true
+},
+"pair-ra-na-7-a-m2.flac": {
+"sha256": "c2d273bd3dd49f9116b1e88f235022ae93d97ffa8b434bdeb54d9ebe5fa31d28",
+"kana": "ラマ",
+"heard": "ラマ",
+"said": "らま",
+"off": 0,
+"same": true
+},
+"pair-ra-na-7-b-f1.flac": {
+"sha256": "b83d850fce56cef0fce2e8e91aa2431cab8686a6279a0073552c149930492410",
+"kana": "なま",
+"heard": "生",
+"said": "な ま",
+"off": 0,
+"same": true
+},
+"pair-ra-na-7-b-f2.flac": {
+"sha256": "fdc3b011fc0c8e9b156ffef0a9418ff356d2d44e9b7f16615e030b31c6d2997b",
+"kana": "なま",
+"heard": "生",
+"said": "な ま",
+"off": 0,
+"same": true
+},
+"pair-ra-na-7-b-held.flac": {
+"sha256": "60d4fd4d26be299b1a9681bb7edc44c10c78ec15c6784312d5745728384e19c5",
+"kana": "なま",
+"heard": "生",
+"said": "なま",
+"off": 0,
+"same": true
+},
+"pair-ra-na-7-b-m1.flac": {
+"sha256": "dc69d08e0cccf47fa37bb18f6ce98693777863f58e662ac08d34099815279d09",
+"kana": "なま",
+"heard": "生",
+"said": "なま",
+"off": 0,
+"same": true
+},
+"pair-ra-na-7-b-m2.flac": {
+"sha256": "438491983c487e98575bb92d91d589616edbf86923a1430f239bfb74ee9b0a0a",
+"kana": "なま",
+"heard": "生",
+"said": "なま",
+"off": 0,
+"same": true
+},
+"pair-ra-na-8-a-f1.flac": {
+"sha256": "77dd87f790c7be7819b6b914057b63128a6746b85c390af1723bec945941e2e8",
+"kana": "らん",
+"heard": "な",
+"said": "らん",
+"off": 0,
+"same": true
+},
+"pair-ra-na-8-a-f2.flac": {
+"sha256": "be8943e1e9a1ff7e1bad35ebb8b7db81eeee20bd254b4430a66a43618f6c3e3e",
+"kana": "らん",
+"heard": "ラム",
+"said": "らん",
+"off": 0,
+"same": true
+},
+"pair-ra-na-8-a-held.flac": {
+"sha256": "9738affc44598e2a20a0cc085d6f7f2a72cd351037a4665b1878c3870d7151ca",
+"kana": "らん",
+"heard": "ラ",
+"said": "らん",
+"off": 0,
+"same": true
+},
+"pair-ra-na-8-a-m1.flac": {
+"sha256": "041347eed2df4d9199f997e970819c4aff68d4cc65696fc0278bb1cefdd408b5",
+"kana": "らん",
+"heard": "ラ",
+"said": "らん",
+"off": 0,
+"same": true
+},
+"pair-ra-na-8-a-m2.flac": {
+"sha256": "b54dffc6268152924a11f591a1d45c22646a40409655e4340128d698014ab1af",
+"kana": "らん",
+"heard": "ラ",
+"said": "らん",
+"off": 0,
+"same": true
+},
+"pair-ra-na-8-b-f1.flac": {
+"sha256": "5e1317208a6f6b666be08dab5311a98a3d186bc5fbe1ddcb60bb140b90adf775",
+"kana": "なん",
+"heard": "なん",
+"said": "なに",
+"off": 1,
+"same": true
+},
+"pair-ra-na-8-b-f2.flac": {
+"sha256": "b6681ec3681265aa21adc9043955ef954979c924bfd5b70dec21d5905420cb84",
+"kana": "なん",
+"heard": "なん",
+"said": "なに",
+"off": 1,
+"same": true
+},
+"pair-ra-na-8-b-held.flac": {
+"sha256": "b49c714fedaec6c0b49c07ea5df7639b4565124258a8d972268b34e2a76b0d39",
+"kana": "なん",
+"heard": "なん",
+"said": "なに",
+"off": 1,
+"same": true
+},
+"pair-ra-na-8-b-m1.flac": {
+"sha256": "ab0e1f610bb31a839be46c5a455008beaf1db7b3ba88d51ab15968b732820f95",
+"kana": "なん",
+"heard": "なん",
+"said": "なに",
+"off": 1,
+"same": true
+},
+"pair-ra-na-8-b-m2.flac": {
+"sha256": "93178e4da2d99bf789db9a0c8f26b02a246874d7f2afed36b237e661cb04ef93",
+"kana": "なん",
+"heard": "なん",
+"said": "なん",
+"off": 0,
+"same": true
+},
+"pair-sokuon-1-a-f1.flac": {
+"sha256": "fb00eed47ba3ac693c0237df194a7a94194fb87c3b23fabbf5f24334228a390c",
+"kana": "きて",
+"heard": "来て",
+"said": "きい て",
+"off": 0,
+"same": true
+},
+"pair-sokuon-1-a-f2.flac": {
+"sha256": "ad9d7cdca52ed255ad4191e8bd7555501da239090beccd24ca703327634d386a",
+"kana": "きて",
+"heard": "来て",
+"said": "し て",
+"off": 1,
+"same": true
+},
+"pair-sokuon-1-a-held.flac": {
+"sha256": "3d8060f7626bd4ee698c9ba4093983103eed083bf10e88788d08a537a45540ca",
+"kana": "きて",
+"heard": "来て",
+"said": "らい て",
+"off": 2,
+"same": true,
+"note": "SenseVoice wrote exactly this word. The other recogniser writes 来 as らい, its other reading."
+},
+"pair-sokuon-1-a-m1.flac": {
+"sha256": "1f80e16c2025be71355345d5dbed88cac46aacc975255b270e94155092e6f479",
+"kana": "きて",
+"heard": "来て",
+"said": "し て",
+"off": 1,
+"same": true
+},
+"pair-sokuon-1-a-m2.flac": {
+"sha256": "37f34e2ca3cd2aa7ab52e244772ee83fc3c629cbd8133a894920df6852012423",
+"kana": "きて",
+"heard": "来て",
+"said": "じ て",
+"off": 1,
+"same": true
+},
+"pair-sokuon-1-b-f1.flac": {
+"sha256": "488bdc360c2f615fda4dcc87fb04911da610d20dea7419342e0816d2f163ed8f",
+"kana": "きって",
+"heard": "切って",
+"said": "きっ て",
+"off": 0,
+"same": true
+},
+"pair-sokuon-1-b-f2.flac": {
+"sha256": "8305cc1ccc15ad70d554b2df05d7066a3f6a9e7ad94666c9d75b3f86b86e599e",
+"kana": "きって",
+"heard": "切って",
+"said": "きっ て",
+"off": 0,
+"same": true
+},
+"pair-sokuon-1-b-held.flac": {
+"sha256": "9a25f5d21e6f3f997dd2fef4e7e2c6d196972a4bb890d4e054e0671cddc49cb1",
+"kana": "きって",
+"heard": "切って",
+"said": "きっ て",
+"off": 0,
+"same": true
+},
+"pair-sokuon-1-b-m1.flac": {
+"sha256": "38ba1eac67ce3b982272f93cd60274b60ea4b6b08bbadcfcf40749da4e6c3e1a",
+"kana": "きって",
+"heard": "切って",
+"said": "きっ て",
+"off": 0,
+"same": true
+},
+"pair-sokuon-1-b-m2.flac": {
+"sha256": "37f8114e4ef9b94e9bbe2be65a5dcf097d969826f2674a3ecf3ebec91d62b830",
+"kana": "きって",
+"heard": "切って",
+"said": "じっ て",
+"off": 1,
+"same": true
+},
+"pair-sokuon-2-a-f1.flac": {
+"sha256": "54c837d4fde51b3a76209dc659646b1f1d9a2f9279695af2a35ffa304f7aa082",
+"kana": "かた",
+"heard": "肩",
+"said": "かた",
+"off": 0,
+"same": true
+},
+"pair-sokuon-2-a-f2.flac": {
+"sha256": "22c5a6366598a126d2af5a052b59dc2b5c2d1cde477f137d8d616a81839913c6",
+"kana": "かた",
+"heard": "肩",
+"said": "かた",
+"off": 0,
+"same": true
+},
+"pair-sokuon-2-a-held.flac": {
+"sha256": "57faca226b228be1e8fcb8986f09eb5c14fcf279e6c515bd3425edc573be0c1e",
+"kana": "かた",
+"heard": "肩",
+"said": "かた",
+"off": 0,
+"same": true
+},
+"pair-sokuon-2-a-m1.flac": {
+"sha256": "c892a94ef9dd21179fe997d3898f0493d19a86490c9ceb20f9d02d947bf44698",
+"kana": "かた",
+"heard": "カ",
+"said": "かた",
+"off": 0,
+"same": true
+},
+"pair-sokuon-2-a-m2.flac": {
+"sha256": "7060b67d2404c491f5a6a8643102b41499420583419f6e4ae91ae08c1098c73b",
+"kana": "かた",
+"heard": "肩",
+"said": "かた",
+"off": 0,
+"same": true
+},
+"pair-sokuon-2-b-f1.flac": {
+"sha256": "a642afa0ae2220b771358589a19bf624d35f98b619b59ca5f98462d34b579299",
+"kana": "かった",
+"heard": "勝ったー",
+"said": "かっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-2-b-f2.flac": {
+"sha256": "c4330daa4b64069d25cbecca5d8a4679220bb38e85aa6cdc8b4ba93737ee0c2d",
+"kana": "かった",
+"heard": "勝った",
+"said": "かっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-2-b-held.flac": {
+"sha256": "e43c97fc79c1a5a58eb3610b9bcc71ab1edf73c444c0797b1d67e6969ea34c1a",
+"kana": "かった",
+"heard": "勝った",
+"said": "かっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-2-b-m1.flac": {
+"sha256": "ce514a7d5ebb720b1352ded4684b06fabf72b3794f7e1b120d3c20f1fc9fcf51",
+"kana": "かった",
+"heard": "勝った",
+"said": "かっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-2-b-m2.flac": {
+"sha256": "9332a77fc9dac5673d9f52d84998fa25833247f6ad202ac864ffc1e17ac04707",
+"kana": "かった",
+"heard": "勝った",
+"said": "かっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-3-a-f1.flac": {
+"sha256": "b6c00c0b8378242f6b9463d719e1ddd9c1fbc58ac7cd0ed015c6bb036cbe512d",
+"kana": "かこ",
+"heard": "過去",
+"said": "かこう",
+"off": 0,
+"same": true
+},
+"pair-sokuon-3-a-f2.flac": {
+"sha256": "cbc9748584baa8bf508a6f47cf8388ebcbeb8893bf2c121f9d6d0565d83e092e",
+"kana": "かこ",
+"heard": "過去",
+"said": "かこう",
+"off": 0,
+"same": true
+},
+"pair-sokuon-3-a-held.flac": {
+"sha256": "cb87c174e89464dc7887acce2a88e84a76f39bbbab8a26e782994bca618d504f",
+"kana": "かこ",
+"heard": "過去",
+"said": "かこ",
+"off": 0,
+"same": true
+},
+"pair-sokuon-3-a-m1.flac": {
+"sha256": "003386bc4cb5479a0be8b096a4f5eafcde22168e9f122f0ba1eeda9ac9135d57",
+"kana": "かこ",
+"heard": "過去",
+"said": "かこ",
+"off": 0,
+"same": true
+},
+"pair-sokuon-3-a-m2.flac": {
+"sha256": "c4a96b79c7f3f61d8a7eaa98765c84b2320974e26f25473532ed9bbca14436d1",
+"kana": "かこ",
+"heard": "過去",
+"said": "かこ",
+"off": 0,
+"same": true
+},
+"pair-sokuon-3-b-f1.flac": {
+"sha256": "f8b743f76995919260bd97b6a9e790116959c1b86b3e8fe0cff26acb7ce76f62",
+"kana": "かっこ",
+"heard": "かっこ",
+"said": "かっこ",
+"off": 0,
+"same": true
+},
+"pair-sokuon-3-b-f2.flac": {
+"sha256": "47aca4339a0aafa8265eab0730a03d72b850feb7bd00bf987264e57e4b3045c4",
+"kana": "かっこ",
+"heard": "かっこ",
+"said": "かっこ",
+"off": 0,
+"same": true
+},
+"pair-sokuon-3-b-held.flac": {
+"sha256": "271fe95bd8f551e9c305c641edcac00dd55bd91ad0d9e1f74f6ba0c5dd404d6f",
+"kana": "かっこ",
+"heard": "かっこ",
+"said": "かっこ",
+"off": 0,
+"same": true
+},
+"pair-sokuon-3-b-m1.flac": {
+"sha256": "a090b7419d6a1b1e87e9b0b94375cabe9648d3c7bc96b5eed1ef74dc37feaeb5",
+"kana": "かっこ",
+"heard": "こ",
+"said": "かっこ",
+"off": 0,
+"same": true
+},
+"pair-sokuon-3-b-m2.flac": {
+"sha256": "bf7902a6328db6238de0d628b8136607d07fcf2d057d7ea297f44fdc12cc8353",
+"kana": "かっこ",
+"heard": "かっコ",
+"said": "たっこ",
+"off": 1,
+"same": true
+},
+"pair-sokuon-4-a-f1.flac": {
+"sha256": "16efb01965c2a7571bdc52e01f4ce1f09792f1e131e92e7570aa2a5fc0fd5ce4",
+"kana": "せかい",
+"heard": "世界",
+"said": "せかい いい",
+"off": 0,
+"same": true
+},
+"pair-sokuon-4-a-f2.flac": {
+"sha256": "9f138dd816e944d74180f1cd35ac4969dbabcff8d4ed240f5b1ce578e2fd5c1f",
+"kana": "せかい",
+"heard": "世界",
+"said": "せ か いい",
+"off": 0,
+"same": true
+},
+"pair-sokuon-4-a-held.flac": {
+"sha256": "11da5e642633e9325105fdd44c4cb0fc524bace17093944fd32288f55ceeec9d",
+"kana": "せかい",
+"heard": "世界",
+"said": "せかい",
+"off": 0,
+"same": true
+},
+"pair-sokuon-4-a-m1.flac": {
+"sha256": "7a81952bc1e968230dd522e4ec95b2738e717ebcce19fe76ce2f37461e61a764",
+"kana": "せかい",
+"heard": "世界",
+"said": "せかい",
+"off": 0,
+"same": true
+},
+"pair-sokuon-4-a-m2.flac": {
+"sha256": "6e2118c450665a02436d2b4a60256bc22d564db868f371a1cb1252d63f9c8754",
+"kana": "せかい",
+"heard": "世界",
+"said": "せかい",
+"off": 0,
+"same": true
+},
+"pair-sokuon-4-b-f1.flac": {
+"sha256": "3c872dd2e535c09c782d8f304bafb3838feb873fd5ee5bdb7de4355fe6b9d163",
+"kana": "せっかい",
+"heard": "せっかい",
+"said": "せっかい",
+"off": 0,
+"same": true
+},
+"pair-sokuon-4-b-f2.flac": {
+"sha256": "66df71e78f3fd8194a2c801cae4fa9298c412a1cb250547a31b9b388a455388c",
+"kana": "せっかい",
+"heard": "せっかい",
+"said": "せっか いい",
+"off": 0,
+"same": true
+},
+"pair-sokuon-4-b-held.flac": {
+"sha256": "db6d4968457e8def6c86576d979558e8c46a7cba7a7394cc2c19c287164367d3",
+"kana": "せっかい",
+"heard": "せっかい",
+"said": "せっかい",
+"off": 0,
+"same": true
+},
+"pair-sokuon-4-b-m1.flac": {
+"sha256": "861916ee0ab16f094d76868f359b81c127e898fd8c78b53c9f367dcaacbd281e",
+"kana": "せっかい",
+"heard": "せか",
+"said": "せっかい",
+"off": 0,
+"same": true
+},
+"pair-sokuon-4-b-m2.flac": {
+"sha256": "6b9b3e1e504e17bf2f376f669ee807c0a2c2fcde68e13a796e8c86564c875125",
+"kana": "せっかい",
+"heard": "せっかい",
+"said": "せっかい",
+"off": 0,
+"same": true
+},
+"pair-sokuon-5-a-f1.flac": {
+"sha256": "e872d575bfcc70843446ed908e0d51cebef241de487d7e0fb9bd031de09c44b3",
+"kana": "いた",
+"heard": "いた",
+"said": "いた",
+"off": 0,
+"same": true
+},
+"pair-sokuon-5-a-f2.flac": {
+"sha256": "e73106e78115c01042455e0206d585abf1de107fbd62a799788c41f81ec0ef5a",
+"kana": "いた",
+"heard": "いた",
+"said": "いた",
+"off": 0,
+"same": true
+},
+"pair-sokuon-5-a-held.flac": {
+"sha256": "6ea0551a1da0c7a217f21585824e6ab10f539462eed91cf57046c304180f753a",
+"kana": "いた",
+"heard": "いた",
+"said": "いた",
+"off": 0,
+"same": true
+},
+"pair-sokuon-5-a-m1.flac": {
+"sha256": "d4426e5135a62674978ee5afcad53f073e1f8c1d93495a76383f6fd5302dddef",
+"kana": "いた",
+"heard": "いた",
+"said": "いた",
+"off": 0,
+"same": true
+},
+"pair-sokuon-5-a-m2.flac": {
+"sha256": "3fbbb33b2d196fa78a7a6c8b4fdee715008fc5cd065333b83f6afff5d9806d0c",
+"kana": "いた",
+"heard": "いた",
+"said": "いい た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-5-b-f1.flac": {
+"sha256": "2a6b85c122cfa4761adbba90a34ee2ae1feb3695d8cb5f06035fc4416d8a8c0c",
+"kana": "いった",
+"heard": "言った",
+"said": "いっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-5-b-f2.flac": {
+"sha256": "6fa5b45a74fa34b37f56b1ec74af6d532f9a848501ddde1e4c1b39d01cf238e6",
+"kana": "いった",
+"heard": "言った",
+"said": "いっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-5-b-held.flac": {
+"sha256": "ec34f6d06135f0bf6615208c6e0f68d0cfbf7353a394a0bf1850e59ca28f897f",
+"kana": "いった",
+"heard": "言った",
+"said": "いっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-5-b-m1.flac": {
+"sha256": "f665c152cd98383741650484da1e549a1460510304f813c3425207afa94f70e6",
+"kana": "いった",
+"heard": "言った",
+"said": "いっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-5-b-m2.flac": {
+"sha256": "4413a46cbba3226b22e52c81c178a10129e439eb45a80c8f7962e01b0aa8bb2e",
+"kana": "いった",
+"heard": "言った",
+"said": "いっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-6-a-f1.flac": {
+"sha256": "3a34d542c82fb44d04b36c7c1746e67ce7bb0144dbf910ce918c0c3ffb38c560",
+"kana": "きた",
+"heard": "来た",
+"said": "ちい た",
+"off": 1,
+"same": true
+},
+"pair-sokuon-6-a-f2.flac": {
+"sha256": "59f54d4e793e5ef838c3d11ee8189a25f96475f30820725e4efabb27b4c5f998",
+"kana": "きた",
+"heard": "来た",
+"said": "し た",
+"off": 1,
+"same": true
+},
+"pair-sokuon-6-a-held.flac": {
+"sha256": "a893113019bf24d29021157bb4c19be77eb16bff63941fcd9b263b7450366c38",
+"kana": "きた",
+"heard": "来た",
+"said": "らい た",
+"off": 2,
+"same": true,
+"note": "SenseVoice wrote exactly this word. The other recogniser writes 来 as らい, its other reading."
+},
+"pair-sokuon-6-a-m1.flac": {
+"sha256": "c0148e0a9898fbf24be2eaaf8c755d7f547b16199a3e3b279cb84d8ffd52cf1c",
+"kana": "きた",
+"heard": "来た",
+"said": "ひた",
+"off": 1,
+"same": true
+},
+"pair-sokuon-6-a-m2.flac": {
+"sha256": "b1c2875c3c50937b6777355c63fcf2ba140d9c3e2cb84553d45215350d8f7e08",
+"kana": "きた",
+"heard": "来た",
+"said": "した",
+"off": 1,
+"same": true
+},
+"pair-sokuon-6-b-f1.flac": {
+"sha256": "3fd70a410b1b2b90824fc3b383d4776cf34c913f96e3854e7c1272efa46edd2d",
+"kana": "きった",
+"heard": "切った",
+"said": "きっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-6-b-f2.flac": {
+"sha256": "1cc55d1b10819432515e1126d7028a19bd3c1598687cb48945ad834e88006a91",
+"kana": "きった",
+"heard": "きった",
+"said": "きっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-6-b-held.flac": {
+"sha256": "423ff67423f5c95e1417e99330ea7b1ee2844e54d755f6fe92e5b1c373f54cce",
+"kana": "きった",
+"heard": "きった",
+"said": "きっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-6-b-m1.flac": {
+"sha256": "772ef4a544b21a85ba62285d1ba15f9c9a26f21c2bd700c5360801756fd2100c",
+"kana": "きった",
+"heard": "切った",
+"said": "きっ た",
+"off": 0,
+"same": true
+},
+"pair-sokuon-6-b-m2.flac": {
+"sha256": "fcd86a1098616daf7fb8a2441f1b5b5714e71649dcdd2f27e1ff06257f17fec8",
+"kana": "きった",
+"heard": "切った",
+"said": "じっ た",
+"off": 1,
+"same": true
+},
+"pair-sokuon-7-a-f1.flac": {
+"sha256": "24199dc8a0a635ce65d1b111be8796af781f5bffc89c4e8868fa8b77c6037e3a",
+"kana": "まて",
+"heard": "待て",
+"said": "まて",
+"off": 0,
+"same": true
+},
+"pair-sokuon-7-a-f2.flac": {
+"sha256": "ea0c1ce1a1dc6db319d7e7e3afeb38b27d9eeb6cef1f16190eed881e0c109b4a",
+"kana": "まて",
+"heard": "まて",
+"said": "ませ",
+"off": 1,
+"same": true
+},
+"pair-sokuon-7-a-held.flac": {
+"sha256": "39bc69c035f16a3a15c8780cd3de3d2751691e19f25dd36858371569e13f5608",
+"kana": "まて",
+"heard": "まて",
+"said": "まて",
+"off": 0,
+"same": true
+},
+"pair-sokuon-7-a-m1.flac": {
+"sha256": "47350bd8190c67199ba4b295e5b9f198717ca0f8cd11b0248f5cdedce11c3776",
+"kana": "まて",
+"heard": "まて",
+"said": "まて",
+"off": 0,
+"same": true
+},
+"pair-sokuon-7-a-m2.flac": {
+"sha256": "67d9ff3e4c003c8c3a1e56faf0f2074b77b328effc1cd9a90d7fcf6a4c1f4916",
+"kana": "まて",
+"heard": "まて",
+"said": "まーて",
+"off": 0,
+"same": true
+},
+"pair-sokuon-7-b-f1.flac": {
+"sha256": "d6dc64f1a4b5de9ade22fbcc250fcbbdd32b70fb8f5065ff28a50c9a42d15d4d",
+"kana": "まって",
+"heard": "待って",
+"said": "まっ て",
+"off": 0,
+"same": true
+},
+"pair-sokuon-7-b-f2.flac": {
+"sha256": "e55ee05e3529b635c7da43c7f65eb6d93d43acbec5349785f93d6a6d6dccfbbb",
+"kana": "まって",
+"heard": "待って",
+"said": "まっ て",
+"off": 0,
+"same": true
+},
+"pair-sokuon-7-b-held.flac": {
+"sha256": "2596c275d7e0b57c55b53b475425e0e803a8a92295b34fe198553d0fee6cc76e",
+"kana": "まって",
+"heard": "待って",
+"said": "まっ て",
+"off": 0,
+"same": true
+},
+"pair-sokuon-7-b-m1.flac": {
+"sha256": "ef72a62ac668f053ec68fb141f0ccfb5b5f7ff181311b037b8aab34d2feb5166",
+"kana": "まって",
+"heard": "待って",
+"said": "まっ て",
+"off": 0,
+"same": true
+},
+"pair-sokuon-7-b-m2.flac": {
+"sha256": "c4a131afcf144067f74a728facc81671af88be26794a9653617a1a0c6cc9cc7a",
+"kana": "まって",
+"heard": "待って",
+"said": "まっ て",
+"off": 0,
+"same": true
+},
+"pair-sokuon-8-a-f1.flac": {
+"sha256": "119df49881cbb2e3cbbab8881657cd48f0cbe2f74591b048478f2b09c7efdef1",
+"kana": "しゅちょう",
+"heard": "主張",
+"said": "しゅちょう",
+"off": 0,
+"same": true
+},
+"pair-sokuon-8-a-f2.flac": {
+"sha256": "543e0ac10b69b1135c2043fe192b2c6254ba5f11b732c65ad27f90ecd988da37",
+"kana": "しゅちょう",
+"heard": "視張",
+"said": "しゅちょう",
+"off": 0,
+"same": true
+},
+"pair-sokuon-8-a-held.flac": {
+"sha256": "cffa02d9dac3be06fdf2b66326b4ca50419e4e31bdc21aa9a5ad4ec6b993d219",
+"kana": "しゅちょう",
+"heard": "主張",
+"said": "しちょう",
+"off": 1,
+"same": true
+},
+"pair-sokuon-8-a-m1.flac": {
+"sha256": "8a4390aee2b19bfcc70203a45fc5d20707b1db6b541e283902dd38dc94ce88a8",
+"kana": "しゅちょう",
+"heard": "市張",
+"said": "しゅちょう",
+"off": 0,
+"same": true
+},
+"pair-sokuon-8-a-m2.flac": {
+"sha256": "9276dd89b7dc2cba6aeb555dca900fe403bfe6fcd61a46bd91f6a20a94989d12",
+"kana": "しゅちょう",
+"heard": "主張",
+"said": "しゅちょう",
+"off": 0,
+"same": true
+},
+"pair-sokuon-8-b-f1.flac": {
+"sha256": "374c551f14ebc15747ff8e7b6334286e33a52812ecc987671b6c36eff8fa5e9e",
+"kana": "しゅっちょう",
+"heard": "出張",
+"said": "しゅっちょう",
+"off": 0,
+"same": true
+},
+"pair-sokuon-8-b-f2.flac": {
+"sha256": "40b9ab20af6ca451fe9d58e6b917d65c6cc5a22c77dbaf16dbbc2d7419263469",
+"kana": "しゅっちょう",
+"heard": "出張",
+"said": "しゅっちょ",
+"off": 0,
+"same": true
+},
+"pair-sokuon-8-b-held.flac": {
+"sha256": "a0e426248278b5a32cd82d7fe5ef996d053f28b19fc2779f90d15de0fb6d58af",
+"kana": "しゅっちょう",
+"heard": "出張",
+"said": "しゅっちょ",
+"off": 0,
+"same": true
+},
+"pair-sokuon-8-b-m1.flac": {
+"sha256": "14c5aed1021cee1123613aa2b6b9a95d62680983d5256e2856dd76063dee8849",
+"kana": "しゅっちょう",
+"heard": "出張",
+"said": "しゅっ ちょう",
+"off": 0,
+"same": true
+},
+"pair-sokuon-8-b-m2.flac": {
+"sha256": "da9f8321c3099c22017ec35a036725da6bc4b27d49d8907cac90b2c2e97bbd93",
+"kana": "しゅっちょう",
+"heard": "出張",
+"said": "しゅっちょう",
+"off": 0,
+"same": true
+},
+"pair-voicing-1-a-f1.flac": {
+"sha256": "30bbc94c635223207915163b552dfbf5c4d85aadb2081e545541178e4d857170",
+"kana": "てんき",
+"heard": "天気",
+"said": "てんき",
+"off": 0,
+"same": true
+},
+"pair-voicing-1-a-f2.flac": {
+"sha256": "a9d7be8fcba3d3d3147cbb30d89cb42b6d7677f61f5eea7658ec57870ebb8579",
+"kana": "てんき",
+"heard": "天気",
+"said": "てんき",
+"off": 0,
+"same": true
+},
+"pair-voicing-1-a-held.flac": {
+"sha256": "5a0bd86923401c5e9d9c51300574a7edcb9858f6a202d4f7a9c17a87718da5f0",
+"kana": "てんき",
+"heard": "天気",
+"said": "てんき",
+"off": 0,
+"same": true
+},
+"pair-voicing-1-a-m1.flac": {
+"sha256": "189cff78bc4097db9bf41484f6ef82b477d5ca6f9173a36d98eeb77dcd4e0931",
+"kana": "てんき",
+"heard": "天気",
+"said": "てんき",
+"off": 0,
+"same": true
+},
+"pair-voicing-1-a-m2.flac": {
+"sha256": "cae180f018fbcedf790320710878ddfaecc8db5eded5060297f97a4e6e9b9b27",
+"kana": "てんき",
+"heard": "天気",
+"said": "てんき",
+"off": 0,
+"same": true
+},
+"pair-voicing-1-b-f1.flac": {
+"sha256": "33b27806749f94a1abb2608435eb3fc3c80e346f6f3f6e2aebc7b7de75a9d91a",
+"kana": "でんき",
+"heard": "電気",
+"said": "でんき",
+"off": 0,
+"same": true
+},
+"pair-voicing-1-b-f2.flac": {
+"sha256": "0559b57104638a80fe592362d4bdb1b0f1f283b36b96c8b1676ddd220410f262",
+"kana": "でんき",
+"heard": "電気",
+"said": "でんき",
+"off": 0,
+"same": true
+},
+"pair-voicing-1-b-held.flac": {
+"sha256": "77a2660fcf33dfe617b35e2644e5c59e8f11004f72251d63a5333caf43e5310d",
+"kana": "でんき",
+"heard": "電気",
+"said": "でんき",
+"off": 0,
+"same": true
+},
+"pair-voicing-1-b-m1.flac": {
+"sha256": "023f317d22cccae0a3d5f6ce77f1eca423c17f60f2df9dd5cf3678d5931c66f8",
+"kana": "でんき",
+"heard": "電気",
+"said": "でんき",
+"off": 0,
+"same": true
+},
+"pair-voicing-1-b-m2.flac": {
+"sha256": "ccc6343ef13b9d808aa1c856257cd1776646911e6c897cee931105844507ef6a",
+"kana": "でんき",
+"heard": "電気",
+"said": "でんき",
+"off": 0,
+"same": true
+},
+"pair-voicing-2-a-f1.flac": {
+"sha256": "1039cc9fe47d498561511d0b81030596f932df2b59e78559b785c81fa90a15be",
+"kana": "たいがく",
+"heard": "退学",
+"said": "たいん が く",
+"off": 1,
+"same": true
+},
+"pair-voicing-2-a-f2.flac": {
+"sha256": "3a3e642dbf9bec76683b5092f16eb44c63ae7e91207e1c1f15d228cb090882dd",
+"kana": "たいがく",
+"heard": "退学",
+"said": "たいがく",
+"off": 0,
+"same": true
+},
+"pair-voicing-2-a-held.flac": {
+"sha256": "33c2eea260565318ed698cf07aadee319bd941a930e9beef2283571cb857dfce",
+"kana": "たいがく",
+"heard": "退学",
+"said": "たいがく",
+"off": 0,
+"same": true
+},
+"pair-voicing-2-a-m1.flac": {
+"sha256": "297f6dca1f5a61b6a8cda99efcebf7a0d2f0465fe7f96e9332f17692c7adce00",
+"kana": "たいがく",
+"heard": "退学",
+"said": "たいがく",
+"off": 0,
+"same": true
+},
+"pair-voicing-2-a-m2.flac": {
+"sha256": "1eab290bce95a542166dfb6c59f0d2a9a6ff5491ad5f51892263ec7bcab571ba",
+"kana": "たいがく",
+"heard": "退学",
+"said": "たいがく",
+"off": 0,
+"same": true
+},
+"pair-voicing-2-b-f1.flac": {
+"sha256": "a82708885d8244246780dd40858e59c1da0aeebd87714c2f43808b43fe327e10",
+"kana": "だいがく",
+"heard": "大学",
+"said": "だい がくう",
+"off": 0,
+"same": true
+},
+"pair-voicing-2-b-f2.flac": {
+"sha256": "ed5cd3672f665913fab8f865f219349d0228fad3a9080f121944c7a380d4b289",
+"kana": "だいがく",
+"heard": "大学",
+"said": "だいがく",
+"off": 0,
+"same": true
+},
+"pair-voicing-2-b-held.flac": {
+"sha256": "53dac40bdcd73a5e34a9e8cd3c22ab52e62ce960b535406922f72a6c66253c61",
+"kana": "だいがく",
+"heard": "大学",
+"said": "だいがく",
+"off": 0,
+"same": true
+},
+"pair-voicing-2-b-m1.flac": {
+"sha256": "aa231acbcc2fdffcef645179f33cbd3cfefe3e7271bd8016650bf18a10084525",
+"kana": "だいがく",
+"heard": "大学",
+"said": "だいがく",
+"off": 0,
+"same": true
+},
+"pair-voicing-2-b-m2.flac": {
+"sha256": "cd2e45e3a6abc3dd5bdd4493f26a89228f66eae669baf627099d85aeaaa7c59a",
+"kana": "だいがく",
+"heard": "大学",
+"said": "だいがく",
+"off": 0,
+"same": true
+},
+"pair-voicing-3-a-f1.flac": {
+"sha256": "097f3d5beb0cf1050557b7c76e7f9cd4fa0582775ff077cbacf30bb34fd1fa3f",
+"kana": "きん",
+"heard": "金",
+"said": "きん",
+"off": 0,
+"same": true
+},
+"pair-voicing-3-a-f2.flac": {
+"sha256": "9d88bf80e14e96a047b779bd59ed1389f961427db7c23e58c99505f53fa587e0",
+"kana": "きん",
+"heard": "品",
+"said": "きん",
+"off": 0,
+"same": true
+},
+"pair-voicing-3-a-held.flac": {
+"sha256": "6b226ea1af6f75e0dac7c5a4ffd96aca2652756ddff324bebd98bf1de6e57279",
+"kana": "きん",
+"heard": "金",
+"said": "きん",
+"off": 0,
+"same": true
+},
+"pair-voicing-3-a-m1.flac": {
+"sha256": "4987e5256acc9cb0018a3c38a6f147d8f09037ffbc4bbe564397a5fe67f7e502",
+"kana": "きん",
+"heard": "金",
+"said": "きん",
+"off": 0,
+"same": true
+},
+"pair-voicing-3-a-m2.flac": {
+"sha256": "11091f3dbad405f8104e241b6ace6f1caca5e6b7b844edfef73b94510dd59d05",
+"kana": "きん",
+"heard": "金",
+"said": "きん",
+"off": 0,
+"same": true
+},
+"pair-voicing-3-b-f1.flac": {
+"sha256": "f4f49d4ff3a216b8017baa000c20149e40d14e29d0b0d0b9c3102b6706f1f1dc",
+"kana": "ぎん",
+"heard": "銀",
+"said": "ぎん",
+"off": 0,
+"same": true
+},
+"pair-voicing-3-b-f2.flac": {
+"sha256": "b93c59cb6778e33dbece0abd3c5a2628a2bb21ce6cc6b06dab6da7306c8acfc4",
+"kana": "ぎん",
+"heard": "いん",
+"said": "ぎん",
+"off": 0,
+"same": true
+},
+"pair-voicing-3-b-held.flac": {
+"sha256": "cd9e1d9f629c09dc9c54f96e514f5fda2f3051bd51bbd982cc6baa58e0b40191",
+"kana": "ぎん",
+"heard": "銀",
+"said": "ぎん",
+"off": 0,
+"same": true
+},
+"pair-voicing-3-b-m1.flac": {
+"sha256": "0e16b2ddb0ac11960944029a60940433795160998b4ea54037a74181b97618b6",
+"kana": "ぎん",
+"heard": "銀",
+"said": "ぎん",
+"off": 0,
+"same": true
+},
+"pair-voicing-3-b-m2.flac": {
+"sha256": "dfda01cfae9c0637fa99c484f9c509f4978709785f3e65bdeef3553c4ccdf06d",
+"kana": "ぎん",
+"heard": "銀",
+"said": "ぎん",
+"off": 0,
+"same": true
+},
+"pair-voicing-4-a-f1.flac": {
+"sha256": "95ed5c7062d416def8ea3e3de7b9ecd80b70ffd08facf79fbf3237c72477def8",
+"kana": "かん",
+"heard": "か",
+"said": "かん",
+"off": 0,
+"same": true
+},
+"pair-voicing-4-a-f2.flac": {
+"sha256": "e04bad2a31553b80ec8cebe2e8e2a9f1a4a8d50b127aafb662b5a8cef7e3a78d",
+"kana": "かん",
+"heard": "か",
+"said": "かん",
+"off": 0,
+"same": true
+},
+"pair-voicing-4-a-held.flac": {
+"sha256": "004a8c537f5efbeb9e509a71d65e3bddf0dd843cf761bb0df0162ce79d6dab65",
+"kana": "かん",
+"heard": "かん",
+"said": "かん",
+"off": 0,
+"same": true
+},
+"pair-voicing-4-a-m1.flac": {
+"sha256": "822f1d9b6028e5b789c934209a87d944e6f1b2d9cae65909aa8da355f44988cc",
+"kana": "かん",
+"heard": "か",
+"said": "かん",
+"off": 0,
+"same": true
+},
+"pair-voicing-4-a-m2.flac": {
+"sha256": "f928f40566def60f89e178b719a1dbede3a5fa005708443b13186d57a58933e1",
+"kana": "かん",
+"heard": "か",
+"said": "かん",
+"off": 0,
+"same": true
+},
+"pair-voicing-4-b-f1.flac": {
+"sha256": "4da3954dd6720d9746aae9ba9d6c48e299dd1a006b3d9d5360228f73a4b01f0f",
+"kana": "がん",
+"heard": "ガん",
+"said": "がん",
+"off": 0,
+"same": true
+},
+"pair-voicing-4-b-f2.flac": {
+"sha256": "89a8f9154823bf90053044b018728b75d0f098b98a179e420d1051202e131215",
+"kana": "がん",
+"heard": "がん",
+"said": "がん",
+"off": 0,
+"same": true
+},
+"pair-voicing-4-b-held.flac": {
+"sha256": "373824254b35e539909acb826deab691a92543c9187c8ef4d63d386f2b951133",
+"kana": "がん",
+"heard": "ガン",
+"said": "がん",
+"off": 0,
+"same": true
+},
+"pair-voicing-4-b-m1.flac": {
+"sha256": "f9058456bac1c8e3643ce7f74f8de2da28ea65c8aa03bbbbf8d8efeff8a8612d",
+"kana": "がん",
+"heard": "ガン",
+"said": "がん",
+"off": 0,
+"same": true
+},
+"pair-voicing-4-b-m2.flac": {
+"sha256": "c0216fc2aaf8c374d0280e427844dd2f0b5432c16ec9292aefec8e1f4c0ea476",
+"kana": "がん",
+"heard": "ガン",
+"said": "がん",
+"off": 0,
+"same": true
+},
+"pair-voicing-5-a-f1.flac": {
+"sha256": "72b1dd803d527e86408c1969986283ca894a41812c4924a1d5d0340c73735100",
+"kana": "ふた",
+"heard": "ふー",
+"said": "ふた",
+"off": 0,
+"same": true
+},
+"pair-voicing-5-a-f2.flac": {
+"sha256": "5b55f8790672590eb804603498bbc4c3f203efb8ede2948bc1911471c6461068",
+"kana": "ふた",
+"heard": "蓋",
+"said": "ふた",
+"off": 0,
+"same": true
+},
+"pair-voicing-5-a-held.flac": {
+"sha256": "bdbf578a6b959f495e9c50a550f91a2c91ac2c939ea306d5b8e54c553dc51d54",
+"kana": "ふた",
+"heard": "蓋",
+"said": "すた",
+"off": 1,
+"same": true
+},
+"pair-voicing-5-a-m1.flac": {
+"sha256": "d1205acdac534604399fc3f1a510c81deb0ff2e8f50eba5e5c92a40bcca4e995",
+"kana": "ふた",
+"heard": "蓋",
+"said": "ふた",
+"off": 0,
+"same": true
+},
+"pair-voicing-5-a-m2.flac": {
+"sha256": "bc824c84758f34d7945f931136d45cc75c7c6d69438bfd8733dbf717693a9bc0",
+"kana": "ふた",
+"heard": "蓋",
+"said": "すた",
+"off": 1,
+"same": true
+},
+"pair-voicing-5-b-f1.flac": {
+"sha256": "240f68b46071832dbd29600c9f4637eb456b8eaa50a33632e8537619e281e1a5",
+"kana": "ぶた",
+"heard": "豚",
+"said": "ぶた",
+"off": 0,
+"same": true
+},
+"pair-voicing-5-b-f2.flac": {
+"sha256": "5c2ec0572d602526ce4c7b994d6b167f868212a5f1042889234f8fb315e82b4e",
+"kana": "ぶた",
+"heard": "豚",
+"said": "ぶたー",
+"off": 0,
+"same": true
+},
+"pair-voicing-5-b-held.flac": {
+"sha256": "f531ecb569d02a1ae0e67464d4361888aad2bb9678fcc8166840313665243537",
+"kana": "ぶた",
+"heard": "豚",
+"said": "ぶた",
+"off": 0,
+"same": true
+},
+"pair-voicing-5-b-m1.flac": {
+"sha256": "58d08be8ba659f8911a896ff46e9bff6af542925362350bf3c7fe1625a83e464",
+"kana": "ぶた",
+"heard": "豚",
+"said": "ぶた",
+"off": 0,
+"same": true
+},
+"pair-voicing-5-b-m2.flac": {
+"sha256": "bf9efcaf56636d3ca918eb0b7cf9a2ef54908e0173ff392dc2943beb782b28dc",
+"kana": "ぶた",
+"heard": "歌",
+"said": "ぶた",
+"off": 0,
+"same": true
+},
+"pair-voicing-6-a-f1.flac": {
+"sha256": "867b449e41fb82e256e10f412ff8a1823ee06db3b08149680365bee7adab6f77",
+"kana": "パス",
+"heard": "パス",
+"said": "ぱす",
+"off": 0,
+"same": true
+},
+"pair-voicing-6-a-f2.flac": {
+"sha256": "fdaba2d0eb0ffbe79e7ae2b5da6ab9b799fb57ba62c72bedda86c39c1bd03ce1",
+"kana": "パス",
+"heard": "パァス",
+"said": "ぱす",
+"off": 0,
+"same": true
+},
+"pair-voicing-6-a-held.flac": {
+"sha256": "d6eb141ea27ed8c2bbc2d7a245c718f04a4c8ff47d3c238e2677552742214619",
+"kana": "パス",
+"heard": "パス",
+"said": "ぱす",
+"off": 0,
+"same": true
+},
+"pair-voicing-6-a-m1.flac": {
+"sha256": "479b4650397a9f911a407be9ca5f9a97fd5f10d995d173d8842c5ff1d602d07b",
+"kana": "パス",
+"heard": "パス",
+"said": "ぱす",
+"off": 0,
+"same": true
+},
+"pair-voicing-6-a-m2.flac": {
+"sha256": "ebf64a344221fcb2c28bff515dfe9bfa76683564ca63ca5bb227404533c8ba5e",
+"kana": "パス",
+"heard": "パス",
+"said": "ぱす",
+"off": 0,
+"same": true
+},
+"pair-voicing-6-b-f1.flac": {
+"sha256": "3d0334dd376f3688c62ead7611c6b67ceedeb74f1111da01415507807178e061",
+"kana": "バス",
+"heard": "バス",
+"said": "ばす",
+"off": 0,
+"same": true
+},
+"pair-voicing-6-b-f2.flac": {
+"sha256": "64ef7a770ca2e0104ffee8d8b15f5c3f391c80f7353cacdf2934fcdb9555bb77",
+"kana": "バス",
+"heard": "バス",
+"said": "ばす",
+"off": 0,
+"same": true
+},
+"pair-voicing-6-b-held.flac": {
+"sha256": "ec74016a2c4ce4c3e2b167f8139e55bbf0d9dc94984c6350893564122849e7aa",
+"kana": "バス",
+"heard": "バス",
+"said": "ばす",
+"off": 0,
+"same": true
+},
+"pair-voicing-6-b-m1.flac": {
+"sha256": "ad508439fecd99e0c4dbe265f0044e5b2eda9eb60ea6f032804fbacc99ccac11",
+"kana": "バス",
+"heard": "バス",
+"said": "ばす",
+"off": 0,
+"same": true
+},
+"pair-voicing-6-b-m2.flac": {
+"sha256": "83a0a5fc0376748c219ddb7ff6f9005001f54d9d33eb79700f0aa9344550a9ef",
+"kana": "バス",
+"heard": "バス",
+"said": "ばす",
+"off": 0,
+"same": true
+},
+"pair-voicing-7-a-f1.flac": {
+"sha256": "549a0c2527df073589517df58ee5d59a1ee795ebbd453c50deedd5288b888ef8",
+"kana": "たく",
+"heard": "たク",
+"said": "たく",
+"off": 0,
+"same": true
+},
+"pair-voicing-7-a-f2.flac": {
+"sha256": "d343cae90cab4c48a3a189ec30363d7c7f31f8f841b0890ecb49c8ef9773f7e5",
+"kana": "たく",
+"heard": "た",
+"said": "たく",
+"off": 0,
+"same": true
+},
+"pair-voicing-7-a-held.flac": {
+"sha256": "8111253f0ea438aa922f8671a57a442ac73fb19407bd3a99cb87df459dce2080",
+"kana": "たく",
+"heard": "たく",
+"said": "たく",
+"off": 0,
+"same": true
+},
+"pair-voicing-7-a-m1.flac": {
+"sha256": "86b13f1be6c8c3b2d695e55a01ca75d94d719aa10521fa479cbb44bee4da5734",
+"kana": "たく",
+"heard": "た",
+"said": "たく",
+"off": 0,
+"same": true
+},
+"pair-voicing-7-a-m2.flac": {
+"sha256": "a4e4fce2979052ab6e3f9f30115afabb85076c2b83b5ba539c40cfc691c58023",
+"kana": "たく",
+"heard": "タク",
+"said": "たく",
+"off": 0,
+"same": true
+},
+"pair-voicing-7-b-f1.flac": {
+"sha256": "8c948508989e86dfdbe119826337ae6a58890d781d3e5d4c96d44c1653c93ba6",
+"kana": "だく",
+"heard": "抱く",
+"said": "だく",
+"off": 0,
+"same": true
+},
+"pair-voicing-7-b-f2.flac": {
+"sha256": "616f04ea5e82273e3f8146844a5626a2807ad59fdf09e1718389a8d020219841",
+"kana": "だく",
+"heard": "抱く",
+"said": "だく",
+"off": 0,
+"same": true
+},
+"pair-voicing-7-b-held.flac": {
+"sha256": "6e33c87b0f85db3efbc1e996ece07cc621c1bb3f84f96859224903fe3629d54e",
+"kana": "だく",
+"heard": "抱く",
+"said": "だく",
+"off": 0,
+"same": true
+},
+"pair-voicing-7-b-m1.flac": {
+"sha256": "1c7f2cc2ec64bddd5258636f11b5f17221981a3652f05953fd7fa37ac3ace94b",
+"kana": "だく",
+"heard": "抱",
+"said": "だく",
+"off": 0,
+"same": true
+},
+"pair-voicing-7-b-m2.flac": {
+"sha256": "2e92e7642c4b3f69f42dd16b8a5147bdbed7b09c9016108ad63b63bad879f2c9",
+"kana": "だく",
+"heard": "抱く",
+"said": "だくゅ",
+"off": 1,
+"same": true
+},
+"pair-voicing-8-a-f1.flac": {
+"sha256": "6c77d41d8f48a96bc3f2632cd07acfa628471aee62529f298892ec36e02a9504",
+"kana": "てんし",
+"heard": "天使",
+"said": "てんし",
+"off": 0,
+"same": true
+},
+"pair-voicing-8-a-f2.flac": {
+"sha256": "c6a44d27696fd5d5c7e80b219f2679acd482107b76540dd8c3b101d8127c7ea2",
+"kana": "てんし",
+"heard": "天使",
+"said": "てんし",
+"off": 0,
+"same": true
+},
+"pair-voicing-8-a-held.flac": {
+"sha256": "169713b8eda499a5e52a693cb1e31dfff41f0a962d540082d26f401a8b47485f",
+"kana": "てんし",
+"heard": "天使",
+"said": "てんし",
+"off": 0,
+"same": true
+},
+"pair-voicing-8-a-m1.flac": {
+"sha256": "edb555bc76759c5fca333fe5e98fe315114ea856ba95e0f28e5546969cb3aab4",
+"kana": "てんし",
+"heard": "天使",
+"said": "てんし",
+"off": 0,
+"same": true
+},
+"pair-voicing-8-a-m2.flac": {
+"sha256": "25fb8ae0f0246ca69b19bec72784ab4dea88b52d5dd0aeaab3c92315d2075f7d",
+"kana": "てんし",
+"heard": "天使",
+"said": "てんし",
+"off": 0,
+"same": true
+},
+"pair-voicing-8-b-f1.flac": {
+"sha256": "6e174016e864d6b386edb84a960324ff305e976f5c72e2c413568a36f342c7bc",
+"kana": "でんし",
+"heard": "電子",
+"said": "でんし",
+"off": 0,
+"same": true
+},
+"pair-voicing-8-b-f2.flac": {
+"sha256": "5700bd1e6b219641a09372ebb15dae8275156b469601bf0e0da970f8930eecfe",
+"kana": "でんし",
+"heard": "電子",
+"said": "でんし",
+"off": 0,
+"same": true
+},
+"pair-voicing-8-b-held.flac": {
+"sha256": "25937cc61706a97ce9c040267f68a0d6a63fa3c20199f8d70adca12c8dfc12e6",
+"kana": "でんし",
+"heard": "電子",
+"said": "でんし",
+"off": 0,
+"same": true
+},
+"pair-voicing-8-b-m1.flac": {
+"sha256": "51bdd98f7b039437de4996e6dbdf439d9527c78384aa9b7cc97a9020177566c6",
+"kana": "でんし",
+"heard": "電子",
+"said": "でんし",
+"off": 0,
+"same": true
+},
+"pair-voicing-8-b-m2.flac": {
+"sha256": "16732830838746a800ee179a53e99ca211e6702a8d7e01717b6ee4645c652c94",
+"kana": "でんし",
+"heard": "電子",
+"said": "べんし",
+"off": 1,
+"same": true
+},
 "say-w060.flac": {
 "sha256": "2e5e523fcf1d7fe9ececc40fd27bc9869a0b4a813b6469f407091babb1c56443",
 "kana": "よやくしました。",

@@ -91,7 +91,7 @@ Updated after the final test run. The numbers are kept, because the tables refer
 |---|---|---|---|
 | Two buttons, instant feedback, 40 trials, weakest first | `lib/pairs`, `screens/session/practice` | `evidence` (minimal pairs), `e2e/a-pairs-answer` | automated |
 | Five contrasts, 8 pairs each, real words | `content/source/pairs` | `check` | automated |
-| 4 training voices, a fifth only for the tests | `content/source/voices` | `check` (held-out voice fails), `evidence/audio/report.json` | automated |
+| 4 training voices, a fifth only for the tests | `content/source/speech` | `check` (held-out voice fails), `evidence/audio/report.json` | automated |
 | Five suitable voices confirmed | `evidence/audio/report.json` | Measured only. Nobody has listened | needs owner |
 | Same pitch pattern where possible | `content/source/pairs` | `check`: 39 of 40 | automated |
 | Dictation, mora by mora, standard spelling, spaces ignored | `lib/answer` | `typed`, `course`, `session-a.e2e` | automated |
@@ -114,7 +114,7 @@ Updated after the final test run. The numbers are kept, because the tables refer
 | Outside words have a tap-to-see note | `tools/content/build.ts`, `screens/session/dialogue` | `check`, `session/dlg-a6-word` | automated |
 | Reading, meaning, part of speech from JMdict | `tools/content/check.ts` | `check` | automated |
 | Loan origin, on'yomi, all CC-CEDICT readings, Unihan | `tools/content/check.ts` | `check` | automated |
-| Audio reading equals the stored one | `tools/content/reading.ts` for the sound pairs, `tools/voice/listen.py` and `evidence/audio/speech-heard.json` for the sentences and words | `check`, `reading`, `voice:verify` | automated, by speech recognition and not by a person |
+| Audio reading equals the stored one | `tools/voice/listen.py` and `evidence/audio/speech-heard.json` for every made sound | `check`, `reading`, `voice:verify` | automated, by speech recognition and not by a person |
 | Grammar note names a published page | `content/source/dialogues` (Irodori) | `check` tests that a source is there, not that the page says so | automated |
 | Taught grammar and listed words only | `tools/content/gate.ts` | `check` | automated |
 | Reviewed by a second model | `content/reviews`, `tools/content/review.ts` | `tests/content/review.test.ts`. The check fails while a verdict is missing or old | automated |
