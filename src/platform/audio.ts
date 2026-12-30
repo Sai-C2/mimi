@@ -269,10 +269,12 @@ async function discard(url: string, bad: ArrayBuffer) {
   }
 }
 /** A file that cannot be opened is thrown away and fetched once more. The service worker checks what arrives against its list. */
-async function clip(url: string): Promise<Sound> {
+async function clip(url: string, late: () => boolean): Promise<Sound> {
   const bytes = await (await get(url)).arrayBuffer();
   // Opening empties the buffer, so it gets a copy. The second try is for a phone that was only short of memory: offline, a good file would be lost.
   for (let n = 0; n < 2; n++) try { return await open(bytes.slice(0), FULL_RATE); } catch { /* damaged */ }
+  // Nobody waits for it any more, and a newer request may have opened the same file.
+  if (late()) throw new SoundError(DAMAGED);
   await discard(url, bytes).catch(() => {});
   return open(await (await get(url, "reload")).arrayBuffer(), FULL_RATE);
 }
@@ -290,13 +292,14 @@ function load(id: string): Promise<Sound> {
   if (have) { ready.delete(id); ready.set(id, have); return Promise.resolve(have); }
   let job = pending.get(id);
   if (!job) {
+    let late = false;
     const work = (async () => {
       const item = (await readManifest()).items[id];
       if (!item) throw new SoundError(MISSING);
-      return clip(baseUrl(item.file));
+      return clip(baseUrl(item.file), () => late);
     })();
     // What comes after the deadline is let go again. Being slow is no damage: only a file that cannot be opened is thrown away.
-    job = within(work, LOAD_MS, SLOW_LOAD).then((s) => { remember(id, s); return s; }, (e) => { work.then((s) => URL.revokeObjectURL(s.url), () => {}); throw e; }).finally(() => pending.delete(id));
+    job = within(work, LOAD_MS, SLOW_LOAD).then((s) => { remember(id, s); return s; }, (e) => { late = true; work.then((s) => URL.revokeObjectURL(s.url), () => {}); throw e; }).finally(() => pending.delete(id));
     pending.set(id, job);
   }
   return job;
@@ -320,36 +323,36 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, b
     const { el } = speech!;
     let last = 0, stuck = 0, starts = 0, by = 0, since = 0, announced = false, waiting = true, loaded = false, over = false;
     /** The phone paused it in the middle. */
-    let cut = false;
+    let cut = false, /** It said so. */ told = false;
     /** It has sounded, at least in part. */
-    let moved = false, /** The phone says that this start sounds. */ confirmed = false;
+    let moved = false;
     /** The silent player was asked for once more. */
     let asked = false, /** This start goes without it. */ alone = false;
     let soon: ReturnType<typeof setTimeout> | undefined;
     const hidden = () => document.visibilityState === "hidden";
-    const drop = () => {
+    /** `complete`: only the silence at its end was missing. */
+    const drop = (complete = false) => {
       if (over) return;
       over = true; clearInterval(timer); clearTimeout(soon); el.oncanplaythrough = el.onpause = el.onended = el.onerror = null;
-      const whole = !waiting && el.ended;
-      strayPause = !waiting && !whole && !cut && el.paused;
-      if (!whole) el.pause();
+      const atEnd = !waiting && el.ended, whole = atEnd || complete;
+      strayPause = !waiting && !atEnd && !told && el.paused;
+      if (!atEnd) el.pause();
       run.silence = run.again = () => {}; run.sounding = null;
       if (next === afterRing) next = null;
       if (speaking) spoken(whole);
     };
-    const end = (r: "ended" | "stopped") => { drop(); done(r); }, bad = (error: string) => { drop(); done(fail(run, id, error)); };
+    const end = (r: "ended" | "stopped") => { drop(r === "ended"); done(r); }, bad = (error: string) => { drop(); done(fail(run, id, error)); };
     const sounds = () => {
       if (over || waiting) return;
       if (by) refused = false;
       if (alone) { alone = false; stalls++; stalledAt = performance.now(); }
-      confirmed = true;
       if (!announced) { announced = true; began(); } else if (snap.state !== "playing") emit({ state: "playing", id });
     };
     /** Nothing sounds yet although the screen may still say so. */
     const lateNews = () => { if (performance.now() > since + 500 && snap.state === "playing") emit({ state: "loading", id }); };
     const go = () => {
       if (hidden()) return; // `again` prepares it once more
-      waiting = confirmed = false; speaking = true; starts++; since = performance.now();
+      waiting = false; speaking = true; starts++; since = performance.now();
       quietly(el, () => { refused = true; speech!.open = false; if (!over && !waiting) bad(PAUSED); }, sounds);
     };
     /** Starts once the player holds the whole sound and the phone's sound is on, or when that takes too long. */
@@ -370,7 +373,7 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, b
     /** An effect may have taken a while, so everything is looked at again. */
     const afterRing = () => { asked = false; lookAfresh(); by = performance.now() + HANDOVER_MS; tryGo(); };
     const prepare = () => {
-      waiting = true; loaded = cut = asked = alone = false; last = 0; since = performance.now();
+      waiting = true; loaded = cut = told = asked = alone = false; last = 0; since = performance.now();
       if (hidden()) return; // no player gets a sound behind a locked screen
       keepOn(); lookAfresh();
       by = refused && isTap() ? 0 : since + HANDOVER_MS;
@@ -384,8 +387,9 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, b
       if (el.ended) return finished(); // the event was lost
       if (cut && !el.paused) return repeat(); // the phone went on by itself, from the middle
       if (el.currentTime !== last) { last = el.currentTime; stuck = 0; moved = true; if (!cut) sounds(); return; }
-      if (!confirmed) lateNews();
-      if (++stuck < (last ? STUCK : SLOW)) return;
+      // Whatever the phone said: nothing moves, so nothing sounds.
+      if (++stuck > 1) lateNews();
+      if (stuck < (last ? STUCK : SLOW)) return;
       // Only the silence at its end is missing.
       if (s.seconds && last >= s.seconds - TAIL) end("ended"); else repeat();
     }, POLL_MS);
@@ -394,6 +398,7 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED, b
     // The event can come late, when the phone already plays on. Right after a start it can still belong to what the player held before.
     el.onpause = () => {
       if (strayPause && !el.paused) { strayPause = false; return; }
+      if (!waiting) told = true;
       if (!waiting && !el.ended && el.currentTime < s.seconds - TAIL && (el.paused || performance.now() - since > 100)) cut = true;
     };
     el.onended = () => { if (!waiting && !hidden()) finished(); }; el.onerror = () => bad(broken);
