@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { App } from "../../app/contract.ts";
 import { diffDays, studyDay } from "../../lib/days.ts";
+import { leaveWays, playWay, prepareWays, WAYS } from "../../platform/sound-ways.ts";
 import { audio } from "../../platform/audio.ts";
 import { checkForUpdate, type UpdateCheck } from "../../platform/offline.ts";
 import { feedback, setEffects } from "../../ui/feedback.ts";
@@ -122,7 +123,8 @@ function Typing({ app }: { app: App }) {
   );
 }
 function SoundSheet({ app, onClose }: { app: App; onClose(): void }) {
-  const s = useSoundCheck();
+  const s = useSoundCheck(), [choppy, setChoppy] = useState(false);
+  if (choppy) return <Sheet title="Find the choppy sound" onClose={onClose}><Choppy /></Sheet>;
   return (
     <Sheet title="Check the sound" onClose={onClose}>
       <p class="muted">Press Play. You should hear a short greeting.</p>
@@ -130,8 +132,37 @@ function SoundSheet({ app, onClose }: { app: App; onClose(): void }) {
       <div class="stack g3">
         <Button disabled={!s.played} onClick={() => { void app.actions.saveSettings({ audioChecked: true }); onClose(); }}>I heard it</Button>
         <Button variant="quiet" block onClick={s.showHelp}>I can't hear anything</Button>
+        <Button variant="quiet" block onClick={() => { audio.stop(); setChoppy(true); }}>Something sounds choppy</Button>
       </div>
     </Sheet>
+  );
+}
+/** The same words played in different ways. Which numbers sound choppy shows what goes wrong on this iPhone. */
+function Choppy() {
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading"), [on, setOn] = useState(-1), [heard, setHeard] = useState<number[]>([]), [silent, setSilent] = useState(false);
+  const load = () => { setState("loading"); prepareWays().then(() => setState("ready"), () => setState("failed")); };
+  useEffect(() => { load(); return leaveWays; }, []);
+  const last = useRef(0);
+  const press = (n: number) => {
+    const mine = ++last.current;
+    setOn(n); setSilent(false);
+    void playWay(n).then((whole) => {
+      if (mine !== last.current) return;
+      setOn(-1);
+      if (whole) setHeard((h) => (h.includes(n) ? h : [...h, n])); else setSilent(true);
+    });
+  };
+  return (
+    <>
+      <p class="muted">Tap each number and listen. Write down the numbers that sound choppy. You can play them as often as you like. One is broken on purpose.</p>
+      {state === "failed" ? <Button onClick={load}>The sounds did not load. Try again</Button> : (
+        <div class="twelve" aria-busy={state === "loading"}>
+          {WAYS.map((_, n) => <button key={n} type="button" class="num" data-on={on === n} data-heard={heard.includes(n)} disabled={state !== "ready"} aria-label={`Sound ${n + 1}${heard.includes(n) ? ", played" : ""}`} onClick={() => press(n)}>{n + 1}</button>)}
+        </div>
+      )}
+      {silent && <p class="small rust" role="alert">That one did not play to its end. Tap it again.</p>}
+      <p class="small muted">Then tell Claude which numbers were choppy. Your progress stays as it is.</p>
+    </>
   );
 }
 

@@ -6,20 +6,23 @@ import { sessionForPlayback } from "./audio-session.ts";
  * One sound at a time through an ordinary audio element, the way iOS plays any other recording.
  * Until 28 December 2026 this was live Web Audio. On the owner's iPhone that turned gravelly after a few words, although
  * what the app handed over was clean: iOS then asks the page for sound in slices of under 3 ms and has no reserve when one is late.
- * An element gets the whole sound in advance. Nothing here sets media titles, so the lock screen can never show an answer.
+ * An element gets the whole sound in advance.
+ * On 30 December 2026 the owner heard the same clips as smooth in one long video and as choppy here. The difference is that this app starts and
+ * stops the phone's sound for every word. So a player that sounds all but nothing now runs underneath while Mimi is in use, and words are handed
+ * over at the phone's own rate and only when they are fully loaded. Nothing here sets media titles, so the lock screen can never show an answer.
  * iOS pauses the element when the phone locks, a call comes in or another app takes over, and it only lets an element
  * play by itself once a tap has started it. Each case is handled below.
  */
 type Result = "ended" | "stopped" | "error";
 type Run = { live: boolean; /** What the speech player holds. */ sounding: Sound | null; /** Silences whatever is sounding now. */ silence(): void; /** Carries on after a pause that the phone made. */ again(): void; end(): void; ended: Promise<"stopped"> };
 
-const LOAD_MS = 15_000, POLL_MS = 250, STUCK = 3, GIVE_UP = 9;
-/** The clips are made at this rate, so opening them changes nothing. Recordings and effects use the iPhone's own rate. */
-const CLIP_RATE = 24_000, FULL_RATE = 48_000;
+const LOAD_MS = 15_000, /** Longest wait for the player to say that a sound is loaded, and for the phone's sound to come on. */ HANDOVER_MS = 500, POLL_MS = 250, STUCK = 3, GIVE_UP = 9;
+/** The iPhone's own rate. Sounds are opened at it, so nothing is converted while they play. */
+const FULL_RATE = 48_000;
 /** Silence before every sound, so a speaker or headphones that need a moment to wake never swallow the first consonant. */
-const LEAD = 0.1;
-/** About six minutes of opened clips. */
-const MAX_READY = 18e6;
+const LEAD = 0.2, /** And after it, so its last sound is out before the player stops. */ TAIL = 0.15;
+/** About four minutes of opened clips. */
+const MAX_READY = 24e6;
 const MISSING = "This sound is not on your iPhone yet. Connect to the internet, then try again.";
 const DAMAGED = "This sound file could not be opened. Try again.";
 const PAUSED = "Your iPhone paused the sound. Try again.";
@@ -54,9 +57,9 @@ function finish() {
 
 /* ───────── Players ───────── */
 /** A finished sound in memory. */
-type Sound = { url: string; seconds: number; bytes: number };
-function wav(samples: Float32Array, rate: number, lead = LEAD): Sound {
-  const skip = Math.round(lead * rate), n = skip + samples.length, v = new DataView(new ArrayBuffer(44 + n * 2));
+export type Sound = { url: string; seconds: number; bytes: number };
+export function wav(samples: Float32Array, rate: number, lead = LEAD, tail = TAIL): Sound {
+  const skip = Math.round(lead * rate), n = skip + samples.length + Math.round(tail * rate), v = new DataView(new ArrayBuffer(44 + n * 2));
   const text = (at: number, t: string) => { for (let i = 0; i < t.length; i++) v.setUint8(at + i, t.charCodeAt(i)); };
   text(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); text(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
   v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); text(36, "data"); v.setUint32(40, n * 2, true);
@@ -76,18 +79,45 @@ const isTap = () => navigator.userActivation?.isActive ?? true;
 const quietly = (el: HTMLAudioElement) => { try { void el.play()?.catch(() => {}); } catch { /* the caller watches the clock */ } };
 const player = (): Player => ({ el: new Audio(), open: false });
 
+/* ───────── Keeping the phone's sound on ───────── */
+/** Runs underneath from the first tap until Mimi has been quiet for a while, so the phone does not switch its sound on and off around every word. */
+let base: Player | null = null, faint: Sound | null = null;
+const QUIET_MS = 45_000;
+/** When the phone's sound was last switched on. */
+let cameOn = -Infinity;
+let resting: ReturnType<typeof setTimeout> | undefined;
+/** Four seconds, played round and round: too short for the lock screen to offer it as music. One step of 32,768 up or down is far below hearing. */
+const hum = () => (faint ??= wav(Float32Array.from({ length: 4 * FULL_RATE }, () => (Math.floor(Math.random() * 3) - 1) / 32_767), FULL_RATE, 0, 0));
+const awake = () => !!base && !base.el.paused;
+function keepOn() {
+  clearTimeout(resting); resting = setTimeout(rest, QUIET_MS);
+  if (awake() || document.visibilityState === "hidden") return;
+  base ??= player();
+  if (!base.open && !isTap()) return;
+  const mine = base;
+  mine.open = true; cameOn = performance.now();
+  if (!mine.el.src) { mine.el.loop = true; mine.el.src = hum().url; }
+  mine.el.play()?.catch((e: unknown) => { if ((e as Error | null)?.name === "NotAllowedError") mine.open = false; });
+}
+function rest() {
+  clearTimeout(resting);
+  if (current?.sounding) { resting = setTimeout(rest, QUIET_MS); return; }
+  if (base && !base.el.paused) base.el.pause();
+}
+
 /** Must run synchronously inside a tap to count as one. Without a tap it only makes the players, and leaves the rest to the next tap. */
 function wake() {
   sessionForPlayback();
   const tap = isTap();
   if (dead && tap && !current?.sounding) { speech = null; dead = false; }
   speech ??= player(); chime ??= player();
+  keepOn();
   if (!tap) return;
   for (const p of [speech, chime]) {
     if (p.open) continue;
     p.open = true;
     if (!p.el.paused) continue;
-    hush ??= wav(new Float32Array(0), CLIP_RATE);
+    hush ??= wav(new Float32Array(0), FULL_RATE, 0.1, 0);
     p.el.src = hush.url;
     // A real sound may replace this one at once. Only a plain refusal means the tap did not count.
     p.el.play()?.catch((e: unknown) => { if ((e as Error | null)?.name === "NotAllowedError") p.open = false; });
@@ -96,7 +126,8 @@ function wake() {
 
 if (typeof document !== "undefined") {
   const turn = () => {
-    if (document.visibilityState === "visible") return current?.again();
+    if (document.visibilityState === "visible") { if (current?.sounding) keepOn(); return current?.again(); }
+    clearTimeout(resting); base?.el.pause();
     // Nothing plays behind a locked screen, and an idle player keeps no sound that could be started from there.
     if (current?.sounding) speech?.el.pause();
     else for (const p of [speech, chime]) if (p?.el.paused) { p.el.removeAttribute("src"); p.el.load(); }
@@ -137,6 +168,8 @@ const struck = new Map<string, Sound>();
 const SAME_PRESS = 100, FRESH = 300, LATE = 3000;
 /** Speech is coming out now. */
 let speaking = false;
+/** Head start for the phone's sound when it was off. */
+const COLD_MS = 150;
 /** Set while an effect rings. It fires when the phone never reports the end. */
 let ringing: ReturnType<typeof setTimeout> | null = null;
 let queued: Sound | null = null, askedAt = -Infinity;
@@ -206,9 +239,9 @@ async function discard(url: string, bad: ArrayBuffer) {
 async function clip(url: string): Promise<Sound> {
   const bytes = await (await get(url)).arrayBuffer();
   // Opening empties the buffer, so it gets a copy. The second try is for a phone that was only short of memory: offline, a good file would be lost.
-  for (let n = 0; n < 2; n++) try { return await open(bytes.slice(0), CLIP_RATE); } catch { /* damaged */ }
+  for (let n = 0; n < 2; n++) try { return await open(bytes.slice(0), FULL_RATE); } catch { /* damaged */ }
   await discard(url, bytes).catch(() => {});
-  return open(await (await get(url, "reload")).arrayBuffer(), CLIP_RATE);
+  return open(await (await get(url, "reload")).arrayBuffer(), FULL_RATE);
 }
 
 function remember(id: string, s: Sound) {
@@ -249,7 +282,7 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED): 
     let last = 0, stuck = 0, waiting = true, over = false;
     const drop = () => {
       if (over) return;
-      over = true; clearInterval(timer); el.onended = el.onerror = null;
+      over = true; clearInterval(timer); clearTimeout(patience); el.oncanplaythrough = el.onended = el.onerror = null;
       const whole = el.ended;
       if (!whole) el.pause();
       run.silence = run.again = () => {}; run.sounding = null;
@@ -271,8 +304,15 @@ function sound(run: Run, id: string, s: Sound, rate: number, broken = DAMAGED): 
     }, POLL_MS);
     run.sounding = s; run.silence = drop; run.again = () => { stuck = 0; if (!waiting && el.paused && !el.ended) go(); };
     el.onended = () => end("ended"); el.onerror = () => end(fail(run, id, broken));
+    /** Starts once the player holds the whole sound and the phone's sound is on, or when that takes too long. */
+    const cold = !awake() || performance.now() - cameOn < COLD_MS, handed = () => {
+      if (over || !waiting || next === go) return;
+      clearTimeout(patience); el.oncanplaythrough = null;
+      if (ringing !== null) next = go; else go();
+    };
+    const patience = setTimeout(handed, HANDOVER_MS);
+    el.oncanplaythrough = () => { if (cold) setTimeout(handed, COLD_MS); else handed(); };
     load(0);
-    if (ringing !== null) next = go; else go();
   });
 }
 
@@ -337,13 +377,15 @@ export const audio: AudioEngine = {
     try {
       const n = name === "right" ? Math.min(step, CLIMB.length - 1) : 0, key = name + n;
       let s = struck.get(key);
-      if (!s) struck.set(key, (s = wav(strike(EFFECTS[name](n)), FULL_RATE, 0.01)));
+      if (!s) struck.set(key, (s = wav(strike(EFFECTS[name](n)), FULL_RATE, 0.01, 0)));
       wake();
       if (!chime!.open) return;
       askedAt = performance.now();
       if (speaking || ringing !== null) queued = s; else ring(s);
     } catch { /* left out */ }
   },
+
+  rest() { finish(); silenceEffects(); rest(); },
 
   stop() { finish(); if (snap.state !== "idle") emit({ state: "idle", id: null }); },
 

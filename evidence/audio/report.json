@@ -3,11 +3,11 @@
  "engine": "VOICEVOX Engine 0.27.0",
  "speechModel": "Irodori-TTS v5 Small",
  "heardByAPerson": false,
- "clips": 839,
- "files": 831,
- "bytes": 12225600,
+ "clips": 840,
+ "files": 832,
+ "bytes": 11960448,
  "kinds": {
-  "word": 160,
+  "word": 161,
   "example": 100,
   "say": 1,
   "line": 74,
@@ -19,12 +19,12 @@
  },
  "voices": {
   "s1": {
-   "clips": 189,
+   "clips": 190,
    "medianPitchHz": 250,
    "medianLufs": -18
   },
   "s2": {
-   "clips": 93,
+   "clips": 94,
    "medianPitchHz": 124,
    "medianLufs": -18
   },
@@ -74,22 +74,22 @@
    "medianLufs": -18
   },
   "kw": {
-   "clips": 37,
+   "clips": 36,
    "medianPitchHz": 216,
    "medianLufs": -18
   },
   "km": {
    "clips": 38,
-   "medianPitchHz": 135,
+   "medianPitchHz": 132,
    "medianLufs": -18
   },
   "tm": {
    "clips": 39,
-   "medianPitchHz": 115,
+   "medianPitchHz": 116,
    "medianLufs": -19.3
   }
  },
- "courseReferences": 438,
+ "courseReferences": 439,
  "loudness": {
   "target": -18,
   "min": -19.45,
@@ -100,7 +100,7 @@
  },
  "truePeak": {
   "min": -9.05,
-  "median": -3.81,
+  "median": -3.83,
   "max": -1.46
  },
  "leadMs": {
@@ -109,9 +109,9 @@
   "max": 90
  },
  "tailMs": {
-  "min": 97,
+  "min": 98,
   "median": 137,
-  "max": 210
+  "max": 274
  },
  "questions": {
   "clips": 93,

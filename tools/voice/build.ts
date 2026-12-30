@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { VOICE_ENGINE } from "../../content/source/voices.ts";
 import { allAudioItems } from "../content/sentences.ts";
 import { encodeMp3, decodeMp3, pool, readAudio } from "./codec.ts";
-import { bounds, limit, loudness, readWav, trim, truePeak } from "./dsp.ts";
+import { bounds, deepClean, limit, loudness, readWav, trim, truePeak } from "./dsp.ts";
 import { audioQuery, engineVersion, notationOf, phrasesFromKana, RATE, readingOf, synthesize, timeline } from "./engine.ts";
 import { alignPair, makeJobs, MARGIN, RECIPE, TARGET_LUFS, type Job, type Lock, type LockItem, PEOPLE, type SPEAKING } from "./plan.ts";
 
@@ -41,7 +41,7 @@ const jobs = makeJobs(items);
 async function make(job: Job): Promise<LockItem> {
   const { item, style, pair, source } = job;
   if (source) {
-    const { pcm, offset } = framed(await readAudio(fileURLToPath(source.file))), at = (s: number) => Math.round((s + offset) * 1e4) / 1e4;
+    const { pcm, offset } = framed(source.as.clean ? deepClean(await readAudio(fileURLToPath(source.file)), RATE, source.as.clean) : await readAudio(fileURLToPath(source.file))), at = (s: number) => Math.round((s + offset) * 1e4) / 1e4;
     return { key: job.key, ...(await level(pcm, source.as)), voice: item.voiceKey, reading: job.notation, notation: job.notation, ...(source.asks && { asks: source.asks.map(([from, to]): [number, number] => [Math.max(0, at(from)), at(to)]) }) };
   }
   if (!pair) throw new Error(`${item.id}: nothing to say`);

@@ -74,6 +74,5 @@
 "w094": [{"by": "km", "file": "w094-km.aac", "source": "goto_06_b.aac"}, {"by": "tm", "file": "w094-tm.mp3", "source": "毎日【まいにち】"}],
 "w096": [{"by": "km", "file": "w096-km.aac", "source": "kuruma_06_f.aac"}, {"by": "tm", "file": "w096-tm.mp3", "source": "車【くるま】"}],
 "w097": [{"by": "kw", "file": "w097-kw.aac", "source": "setsu-yuki_06_d.aac"}, {"by": "tm", "file": "w097-tm.mp3", "source": "雪【ゆき】"}],
-"w098": [{"by": "kw", "file": "w098-kw.aac", "source": "yama_06_e.aac"}, {"by": "tm", "file": "w098-tm.mp3", "source": "山【やま】"}],
-"w100": [{"by": "kw", "file": "w100-kw.aac", "source": "(yama)oku_06_c.aac"}]
+"w098": [{"by": "kw", "file": "w098-kw.aac", "source": "yama_06_e.aac"}, {"by": "tm", "file": "w098-tm.mp3", "source": "山【やま】"}]
 }

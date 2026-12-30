@@ -12,9 +12,9 @@ import { PAIR_LENGTHS, PAIR_SOUND } from "./overrides.ts";
 export const RECIPE = 3;
 export const TARGET_LUFS = -18;
 /** How recordings of people are cut and saved. They keep more of the natural fade at the end than computer voices, and twice the data rate, because they were already compressed once. */
-export const PEOPLE = { below: 46, /** Longest breath kept before the word, in seconds. */ breath: 0.04, lead: 0.05, tail: 0.12, kbps: 128, /** Most that a clip may stay under the common loudness, in LU. */ quieter: 1.2, limiter: "soft, 14 passes" } as const;
+export const PEOPLE = { /** Everything below this many Hz is taken away: no voice reaches it. */ clean: 55, below: 46, /** Longest breath kept before the word, in seconds. */ breath: 0.04, lead: 0.05, tail: 0.12, kbps: 128, /** Most that a clip may stay under the common loudness, in LU. */ quieter: 1.2, limiter: "soft, 14 passes" } as const;
 /** The voices of speech.ts are cut and levelled in the same way. They were never compressed, so less data is enough. */
-export const SPEAKING = { ...PEOPLE, kbps: 96 } as const;
+export const SPEAKING = { ...PEOPLE, clean: undefined, kbps: 96 } as const;
 /** Margins around the sound in seconds. */
 export const MARGIN = { lead: 0.05, tail: 0.12 } as const;
 

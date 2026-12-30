@@ -14,7 +14,7 @@ import { allAudioItems, PAIR_VOICES, type AudioItem } from "../content/sentences
 import { pairRows } from "../content/source.ts";
 import { BITRATE, decodeMp3, mp3Header, pool } from "./codec.ts";
 import { measure, melodyGap, type Clip } from "./contrast.ts";
-import { bandShare, bounds, clippedRuns, envelope, loudness, mean, median, pitchTrack, round, sd, truePeak } from "./dsp.ts";
+import { bandShare, bounds, clippedRuns, envelope, loudness, mean, median, pitchTrack, rumble, round, sd, truePeak } from "./dsp.ts";
 import { PAIR_LENGTHS, PAIR_SOUND, spokenText } from "./overrides.ts";
 import { endRise } from "./question.ts";
 import { makeJobs, PEOPLE, SPEAKING, TARGET_LUFS, type Lock } from "./plan.ts";
@@ -23,10 +23,11 @@ export const LIMIT = {
   leadMs: [20, 110], tailMs: [60, 260], /** Quiet inside a clip, at normal speed. */ insideMs: 720, peakDb: -1, loudness: 1.5, loudnessSpread: 0.6,
   /** Semitones a question must climb at its end. */ rise: 2, slow: [1.15, 1.55], totalBytes: 14e6,
   /** Least energy from 8 to 10 kHz in a made sentence, in dB of the whole. Voices the owner heard as "underwater" had -45 to -60, the ones they picked -20 to -33. Words without a hiss (s, sh, ch, ts, z) have little there from anyone, so they have a lower limit, only against sound that is missing altogether. */ clear: -43, clearQuiet: -65,
+  /** Most energy below 40 Hz in a recording of a person, in dB of the whole. Uncleaned ones went up to -1. */ rumble: -25,
 } as const;
 const RATE = 24000;
 
-export type Facts = { ms: number; leadMs: number; tailMs: number; insideMs: number; lufs: number; peak: number; clipped: number; f0: number; /** Energy from 8 to 10 kHz. */ high: number; /** The last piece of sound after a pause of 0.25 s or more, in ms. */ lastMs?: number; /** The first piece of sound before such a pause. */ firstMs?: number };
+export type Facts = { ms: number; leadMs: number; tailMs: number; insideMs: number; lufs: number; peak: number; clipped: number; f0: number; /** Energy from 8 to 10 kHz. */ high: number; /** Energy below 40 Hz. */ rumble: number; /** The last piece of sound after a pause of 0.25 s or more, in ms. */ lastMs?: number; /** The first piece of sound before such a pause. */ firstMs?: number };
 export function examine(pcm: Float32Array): Facts {
   const { start } = bounds(pcm, RATE, 36), { end } = bounds(pcm, RATE), env = envelope(pcm.subarray(start, end), RATE, 5, 10), floor = Math.max(...env) - 45;
   let quiet = 0, n = 0, last: number | undefined, first: number | undefined;
@@ -34,7 +35,7 @@ export function examine(pcm: Float32Array): Facts {
   return {
     ms: Math.round((pcm.length / RATE) * 1000), leadMs: Math.round((start / RATE) * 1000), tailMs: Math.round(((pcm.length - end) / RATE) * 1000), insideMs: quiet * 5,
     lufs: round(loudness(pcm, RATE)), peak: round(truePeak(pcm)), clipped: clippedRuns(pcm), f0: round(median(pitchTrack(pcm, RATE).map((p) => p.hz)), 1),
-    high: round(bandShare(pcm, RATE, 8000, 10000), 1), ...(last === undefined ? {} : { lastMs: (env.length - last) * 5, firstMs: first! * 5 }),
+    high: round(bandShare(pcm, RATE, 8000, 10000), 1), rumble: round(rumble(pcm, RATE), 1), ...(last === undefined ? {} : { lastMs: (env.length - last) * 5, firstMs: first! * 5 }),
   };
 }
 /** A made voice sometimes adds a stray syllable before or after a pause. What stands before the first and after the last pause must be long enough for its word. */
@@ -50,12 +51,13 @@ export const questionCount = (item: AudioItem): number => (item.accent === undef
 export function judge(item: AudioItem, f: Facts, rises: number[] = []): string[] {
   const bad: string[] = [];
   if (f.leadMs < LIMIT.leadMs[0] || f.leadMs > LIMIT.leadMs[1]) bad.push(`starts after ${f.leadMs} ms`);
-  if (f.tailMs < LIMIT.tailMs[0] || f.tailMs > LIMIT.tailMs[1]) bad.push(`${f.tailMs} ms of silence at the end`);
+  if (f.tailMs < LIMIT.tailMs[0] || f.tailMs > LIMIT.tailMs[1] + (item.recording ? 30 : 0)) bad.push(`${f.tailMs} ms of silence at the end`);
   if (f.insideMs * item.speed > LIMIT.insideMs) bad.push(`${f.insideMs} ms of silence inside`);
   if (f.clipped) bad.push(`${f.clipped} clipped runs`);
   if (f.peak > LIMIT.peakDb) bad.push(`true peak ${f.peak} dBFS`);
   if (Math.abs(f.lufs - TARGET_LUFS) > LIMIT.loudness) bad.push(`loudness ${f.lufs} LUFS`);
   if (item.voiceKey in SPEECH_VOICES && f.high < (/[さしすせそちつざじずぜぞ]/.test(item.kana) ? LIMIT.clear : LIMIT.clearQuiet)) bad.push(`dull: only ${f.high} dB from 8 to 10 kHz`);
+  if (item.recording && f.rumble > LIMIT.rumble) bad.push(`rumble only ${-f.rumble} dB below the voice`);
   const extra = item.voiceKey in SPEECH_VOICES ? stray(item, f) : null;
   if (extra) bad.push(extra);
   if (rises.length !== questionCount(item)) bad.push(`${rises.length} questions measured, the text has ${questionCount(item)}`);

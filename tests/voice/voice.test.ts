@@ -4,7 +4,7 @@ import { VOICES } from "../../content/source/voices.ts";
 import { SPEECH_VOICES } from "../../content/source/speech.ts";
 import { readingsMatch } from "../../tools/content/reading.ts";
 import { allAudioItems } from "../../tools/content/sentences.ts";
-import { bandShare, bounds, clippedRuns, limit, loudness, pitchTrack, trim, truePeak, median } from "../../tools/voice/dsp.ts";
+import { bandShare, bounds, clippedRuns, deepClean, rumble, limit, loudness, pitchTrack, trim, truePeak, median } from "../../tools/voice/dsp.ts";
 import { spokenText } from "../../tools/voice/overrides.ts";
 import type { Phrase } from "../../tools/voice/engine.ts";
 import { alignPair, makeJobs, pairNotation } from "../../tools/voice/plan.ts";
@@ -18,6 +18,30 @@ const tone = (seconds: number, hz: number | ((t: number) => number), amp = 0.3) 
 };
 const join = (...parts: Float32Array[]) => { const out = new Float32Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out; };
 const quiet = (seconds: number) => new Float32Array(Math.round(seconds * RATE));
+
+describe("recordings that wander off centre", () => {
+  // As in the Kanji alive files: silence, a cut to an offset, a voice on top of a slow drift, an offset again, and a cut to silence.
+  const voice = join(quiet(0.2), tone(0.4, 110, 0.4), quiet(0.2)), drift = Float32Array.from(voice, (_, i) => 0.12 * Math.sin((2 * Math.PI * 4 * i) / RATE + 1));
+  const raw = join(quiet(0.1), Float32Array.from(voice, (v, i) => v + drift[i]!), quiet(0.1)), clean = deepClean(raw, RATE);
+  const jump = (x: Float32Array) => { let most = 0; for (const at of [0.1, 0.9]) for (let i = Math.round((at - 0.02) * RATE); i < (at + 0.02) * RATE; i++) most = Math.max(most, Math.abs(x[i]! - x[i - 24]!)); return most; };
+  it("loses the drift and both clicks", () => {
+    expect(rumble(raw, RATE)).toBeGreaterThan(-15); expect(rumble(clean, RATE)).toBeLessThan(-30);
+    expect(jump(raw)).toBeGreaterThan(0.08); expect(jump(clean)).toBeLessThan(0.004);
+  });
+  it("leaves the voice as it was", () => {
+    let off = 0, all = 0;
+    for (let i = Math.round(0.35 * RATE); i < 0.65 * RATE; i++) { const v = voice[i - Math.round(0.1 * RATE)]!; off += (clean[i]! - v) ** 2; all += v * v; }
+    expect(off / all).toBeLessThan(0.01);
+  });
+  it("keeps the first and last moments of a voice that starts and stops at once", () => {
+    const x = join(quiet(0.1), tone(0.4, 105, 0.4), quiet(0.1)), y = deepClean(x, RATE), power = (z: Float32Array, a: number, b: number) => z.subarray(a * RATE, b * RATE).reduce((s, v) => s + v * v, 0);
+    expect(power(y, 0.1, 0.115) / power(x, 0.1, 0.115)).toBeGreaterThan(0.6);
+  });
+  it("does not touch the quiet of a recording that is on centre", () => {
+    const x = join(quiet(0.2), tone(0.4, 200, 0.3), quiet(0.2)), y = deepClean(x, RATE);
+    expect(Math.max(...y.subarray(0, 0.15 * RATE).map(Math.abs))).toBeLessThan(0.003);
+  });
+});
 
 describe("speech instructions", () => {
   it("writes pair words with the authored drop, long vowels as said and nothing devoiced", () => {
@@ -127,7 +151,7 @@ describe("measurements", () => {
 
 describe("the check fails on bad clips", () => {
   const item = { id: "line/d6/0", voiceKey: "s1", text: "見る？", kana: "みる？", speed: 1 };
-  const good: Facts = { ms: 900, leadMs: 50, tailMs: 120, insideMs: 60, lufs: -18, peak: -3, clipped: 0, f0: 200, high: -28 };
+  const good: Facts = { ms: 900, leadMs: 50, tailMs: 120, insideMs: 60, lufs: -18, peak: -3, clipped: 0, f0: 200, rumble: -60, high: -28 };
   it("passes a good one", () => expect(judge(item, good, [5])).toEqual([]));
   it("refuses a stray sound after the end, but not a last word after a pause", () => {
     const slow = { ...item, text: "見ます。", kana: "うみを みます。", speed: 0.75 };

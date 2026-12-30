@@ -3,10 +3,7 @@
 
 
  Test Files  31 passed (31)
-      Tests  502 passed (502)
-   Start at  17:34:50
-   Duration  27.39s (tests 95%, import 3%, transform 1%)
-
-    Isolate  31 workers spawned · ~166ms startup each (spawn + environment, per file)
-             at least ~1.55s faster with isolate: false — reuses workers across files instead of one per file
+      Tests  510 passed (510)
+   Start at  11:58:03
+   Duration  21.93s (tests 96%, import 2%, transform 1%)
 

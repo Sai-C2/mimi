@@ -90,8 +90,8 @@ The sounds come from three places. `npm run voice` cuts, levels and saves them a
 
 | Sounds | Source |
 |---|---|
-| 77 words | Recordings of people, in `content/source/recordings/` |
-| All sentences and dialogues, the unseen dialogues and 23 words | Made with Irodori-TTS v5 Small. The finished takes are in `content/source/speech/`, the samples that fix each voice in its `voices/` folder |
+| 76 words | Recordings of people, in `content/source/recordings/` |
+| All sentences and dialogues, the unseen dialogues and 24 words | Made with Irodori-TTS v5 Small. The finished takes are in `content/source/speech/`, the samples that fix each voice in its `voices/` folder |
 | Sound pairs | VOICEVOX Engine 0.27.0, at `http://127.0.0.1:50021` or `VOICEVOX_URL`. Voices in `content/source/voices.ts` |
 
 Recordings and takes need no engine. For a changed pair, start VOICEVOX and keep version 0.27.0, because the day 15 test must sound the same as day 0:
@@ -155,8 +155,8 @@ The credits page in the app (Settings, Credits and licences) lists every source,
 | Course data derived from them (`public/course.json`, `content/reference/`) | CC BY-SA 4.0 |
 | Unihan data | Unicode License v3 |
 | N5 word list | The repository `open-anki-jlpt-decks` is MIT. Its README says that the words go back to decks from tanos.co.uk, through `chyyran/jlpt-anki-decks`. That site is by Jonathan Waller. We found no terms on it. Another repository, [JLPT_Vocabulary](https://github.com/Bluskyo/JLPT_Vocabulary), says he released the lists under Creative Commons BY, without a version. We could not confirm that. The list is a community estimate, not an official one |
-| 114 word recordings (`content/source/recordings/`, and the files made from them) | Names ending in `-kw` and `-km`: Kanji alive, CC BY 4.0. Names ending in `-tm`: Tofugu and WaniKani, CC BY-SA 4.0, also for our trimmed versions. All were trimmed, evened in loudness and saved as MP3. [index.json](content/source/recordings/index.json) names the original file of each one |
-| Sentences, dialogues and 23 words (`content/source/speech/`) | Made with Irodori-TTS v5 Small by Aratako, MIT. The voices were made from written descriptions, not from a real person |
+| 113 word recordings (`content/source/recordings/`, and the files made from them) | Names ending in `-kw` and `-km`: Kanji alive, CC BY 4.0. Names ending in `-tm`: Tofugu and WaniKani, CC BY-SA 4.0, also for our trimmed versions. All were trimmed, evened in loudness and saved as MP3. [index.json](content/source/recordings/index.json) names the original file of each one |
+| Sentences, dialogues and 24 words (`content/source/speech/`) | Made with Irodori-TTS v5 Small by Aratako, MIT. The voices were made from written descriptions, not from a real person |
 | Sound pairs | Terms of VOICEVOX and of each voice library. The credit "VOICEVOX:" with the name of each voice is required. A company must ask the owner of 青山龍星 before using that voice |
 | Pictures (`public/p/`) | Fluent Emoji by Microsoft, MIT. People, scenes and the journey were drawn for Mimi |
 | Irodori (Japan Foundation) | Cited by page only. No text is copied |

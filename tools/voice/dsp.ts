@@ -228,3 +228,33 @@ export function filter(x: Float32Array, rate: number, kind: "low" | "high", hz: 
   const g = kind === "low" ? (K * K) / a0 : 1 / a0;
   return biquad(x, [g, kind === "low" ? 2 * g : -2 * g, g, a1, a2]);
 }
+/** Energy slower than any voice, in dB below the whole. */
+export function rumble(x: Float32Array, rate: number): number {
+  const low = filter(filter(x, rate, "low", 40), rate, "low", 40), e = (y: Float32Array) => y.reduce((s, v) => s + v * v, 0);
+  return 10 * Math.log10(e(low) / e(x) + 1e-12);
+}
+/**
+ * Takes away what lies below any voice. Many recordings of people wander far off the centre line, slower than anyone can hear, and their makers cut them there,
+ * so they start and stop with a click, and a small speaker spends its movement on it. Each cut edge is first led gently back to the centre: filtering a cut would
+ * only turn the click into a thump. Forwards and backwards, so nothing in the voice moves.
+ */
+export function deepClean(x: Float32Array, rate: number, hz = 55): Float32Array {
+  const top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0), sounds = (v: number) => Math.abs(v) > top * 0.004, pad = Math.round(0.4 * rate), into = Math.round(0.012 * rate), near = Math.round(0.004 * rate);
+  const first = x.findIndex(sounds), last = x.length - 1 - [...x].reverse().findIndex(sounds);
+  if (first < 0 || last - first < 4 * into) return x;
+  const a = first + into, b = last - into, level = (at: number) => { let s = 0; for (let i = at - near; i <= at + near; i++) s += x[i]!; return s / (2 * near + 1); }, la = level(a), lb = level(b);
+  // Real quiet around the word stays as it is, and so does a voice that starts at once. Only an edge that lies still, off centre, is a cut.
+  const still = (at: number, l: number) => { let s = 0; for (let i = at - near; i <= at + near; i++) s += (x[i]! - l) ** 2; return Math.abs(l) > top * 0.005 && Math.sqrt(s / (2 * near + 1)) < Math.abs(l) * 0.4; };
+  const cutA = still(a, la), cutB = still(b, lb), fall = (d: number) => (d < pad ? 0.5 + 0.5 * Math.cos((Math.PI * d) / pad) : 0);
+  let y: Float32Array = new Float32Array(x.length + 2 * pad);
+  for (let i = 0; i < y.length; i++) {
+    const at = i - pad;
+    y[i] = cutA && at < a ? la * fall(a - at) : cutB && at > b ? lb * fall(at - b) : x[at] ?? 0;
+  }
+  for (let pass = 0; pass < 2; pass++) y = filter(y, rate, "high", hz).reverse();
+  const out = y.slice(pad, pad + x.length), soft = Math.round(0.03 * rate), loud = (from: number, to: number) => { let s = 0; for (let i = from; i < to; i++) s += out[i]! ** 2; return Math.sqrt(s / (to - from)); };
+  // A recording that was cut while the voice still sounded is let down over 30 ms. Nothing brings back what was cut off.
+  if (loud(last - near, last) > 0.03 * top) for (let i = 0; i < soft; i++) out[last - i]! *= i / soft;
+  if (last + 1 < out.length) out.fill(0, last + 1);
+  return out;
+}

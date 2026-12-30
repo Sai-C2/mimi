@@ -2299,5 +2299,19 @@
 "heard": "結婚",
 "said": "けっこん",
 "off": 0
+},
+"word-w100-s1.flac": {
+"sha256": "ddec1816b7934bb817bf2a3b3dc806d77cb0dcd4b557a1856459e94119830459",
+"kana": "おくさん",
+"heard": "奥さん",
+"said": "おく さん",
+"off": 0
+},
+"word-w100-s2.flac": {
+"sha256": "c9f65c9662872a61d1590e809b7cdefd37dd6a91174a85b845a4505611453a39",
+"kana": "おくさん",
+"heard": "奥さん",
+"said": "おく さん",
+"off": 0
 }
 }

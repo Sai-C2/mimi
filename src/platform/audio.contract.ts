@@ -14,6 +14,8 @@ export interface AudioEngine {
   /** Right, wrong or finished. Never sounds together with speech: it waits for the end of speech, and speech waits for its end. Left out when the learner has moved on. `step` raises the pitch. */
   effect(name: Effect, step?: number): void;
   stop(): void;
+  /** Lets the phone switch its sound off, for example before the microphone opens. It comes back with the next sound. */
+  rest(): void;
   preload(ids: string[]): void;
   subscribe(fn: (s: AudioSnapshot) => void): () => void;
   snapshot(): AudioSnapshot;

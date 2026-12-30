@@ -111,3 +111,10 @@ a.link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; 
 .fact .meter { margin-top: 2px; }
 .edge { margin-right: calc(var(--s3) * -1); margin-top: -8px; }
 .cmp td { white-space: normal; } .cmp th:first-child { width: 33%; text-wrap: balance; } .cmp thead th { white-space: nowrap; }
+
+/* Find the choppy sound */
+.twelve { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
+.twelve .num { appearance: none; min-height: 64px; border-radius: var(--radius); border: 1.5px solid var(--line-strong); background: var(--paper-raised); color: var(--ink); font: 600 var(--f-h2) var(--ui); cursor: pointer; }
+.twelve .num[data-heard="true"] { background: var(--pine-tint); border-color: var(--pine); }
+.twelve .num[data-on="true"] { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
+.twelve .num:disabled { opacity: 0.5; }

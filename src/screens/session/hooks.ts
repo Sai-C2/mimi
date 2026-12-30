@@ -170,7 +170,7 @@ export function useTake(app: App): Take {
   return {
     state, blob, seconds, recording: state === "recording", blocked: state === "denied" || state === "unsupported" || state === "error",
     async start() {
-      audio.stop(); setBlob(null);
+      audio.stop(); audio.rest(); setBlob(null);
       const r = await recorder.start();
       if (alive.current) setState(r); else recorder.discard();
       if (!app.progress.settings.micAsked) void app.actions.saveSettings({ micAsked: true });

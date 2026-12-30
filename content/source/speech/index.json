@@ -145,6 +145,8 @@
 "word/w099/s1": {"voice": "s1", "text": "結婚", "speed": 1, "file": "word-w099-s1.flac"},
 "word/w099/s3": {"voice": "s3", "text": "結婚", "speed": 1, "file": "word-w099-s3.flac"},
 "example/w099": {"voice": "s1", "text": "兄は結婚している。", "speed": 1, "file": "example-w099.flac"},
+"word/w100/s1": {"voice": "s1", "text": "奥さん", "speed": 1, "file": "word-w100-s1.flac"},
+"word/w100/s2": {"voice": "s2", "text": "奥さん", "speed": 1, "file": "word-w100-s2.flac"},
 "example/w100": {"voice": "s1", "text": "奥さんは今、何をしている？", "speed": 1, "file": "example-w100.flac", "asks": [[1.29, 2.085]]},
 "line/d1/0": {"voice": "s1", "text": "リーさん、土曜日はどこへ行きますか。", "speed": 1, "file": "line-d1-0.flac", "asks": [[1.01, 2.554]]},
 "slow/d1/0": {"voice": "s1", "text": "リーさん、土曜日はどこへ行きますか。", "speed": 0.75, "file": "slow-d1-0.flac", "asks": [[1.43, 3.4]]},
