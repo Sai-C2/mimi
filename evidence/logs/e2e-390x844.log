@@ -1,14 +1,23 @@
+✗ baseline (12.7 s)
+Error: The answer “to run” is on the page in word check after a miss
+  on screen: Word check 2 of 100 Type what you hear Type what you hear. Type what you hear Type in romaji. Suggestions appear here. q w e r t y u i o p a s d f g h j k l z x c v b n m nn ー space Check I can’t tell
+  picture: /tmp/mimi-e2e-failed-baseline.png
+  page errors: none
+    at failure (/home/user/mimi/tests/e2e/harness.ts:51:9)
+    at async Module.baseline (/home/user/mimi/tests/e2e/baseline.e2e.ts:121:17)
+    at async worker (/home/user/mimi/tests/e2e/run.ts:15:7)
+    at async Promise.all (index 0)
+    at async <anonymous> (/home/user/mimi/tests/e2e/run.ts:20:1)
 ✓ backup (13.0 s)
-✓ gate (0.9 s)
-✓ keyboard (58.8 s)
-✓ baseline (158.5 s)
+✓ gate (1.1 s)
+✓ keyboard (57.6 s)
 
-All passed in 158.5 s
-✓ say (34.2 s)
+Failed: baseline in 70.6 s
+✓ say (33.6 s)
 ✓ final (146.2 s)
-✓ session-a (122.1 s)
-✓ typed (18.3 s)
-✓ session-b (84.1 s)
-✓ sounds (58.4 s)
+✓ session-a (123.0 s)
+✓ typed (15.9 s)
+✓ session-b (81.9 s)
+✓ sounds (57.1 s)
 
-All passed in 233.0 s
+All passed in 229.6 s

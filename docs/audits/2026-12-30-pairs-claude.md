@@ -17,5 +17,15 @@
 | Day 15 is a little harder than day 0 | Known limit |
 | The notices did not name the sound pairs, and STATUS.md spoke of the live site too early | Corrected |
 
-After these fixes Claude (the builder) also found that てんき and でんき of the test had become too alike, 15 ms apart. The choice now prefers clear differences.
-Every pair of the test is at least 2.3 times above its limit.
+## Round 2, commit ec53cf7: "ship after fixes"
+
+The critic heard every pair word again by machine and measured the finished files itself. No cut-off, click, wrong word or lost answer.
+
+| Finding | What was done |
+|---|---|
+| In five pairs of the test one word was said up to 2.4 times slower than the other, so the pace gave the answer away | `paceGap` in `tools/voice/contrast.ts` measures this and `npm run voice:verify` refuses it. All pairs were chosen again, 151 new takes made. Now at most 1.27 times in the test and 1.54 in practice |
+| ビール from `m1` was as short as the ビール the owner complained about (0.4 s), and many practice words are short | A new, slightly longer take (0.42 s). The rest is a known limit |
+| `f1` is duller than before as well, and the report did not say so | Known limits name all three voices with numbers |
+| "Day 15 can be a little harder" was no longer true | Replaced by the measured numbers |
+| The melody figure hides differences at the start of voicing pairs | Said in Known limits, measured as `startsHigherSemitones`, and three such pairs are on the checklist |
+| STATUS.md claimed too much for two screen sizes | Corrected |

@@ -4,7 +4,7 @@ import { SPEECH_VOICES } from "../../content/source/speech.ts";
 import { allAudioItems } from "../../tools/content/sentences.ts";
 import { bandShare, clippedRuns, deepClean, filter, rumble, limit, loudness, pitchTrack, truePeak, median } from "../../tools/voice/dsp.ts";
 import { spokenText } from "../../tools/voice/overrides.ts";
-import { measure } from "../../tools/voice/contrast.ts";
+import { measure, paceGap } from "../../tools/voice/contrast.ts";
 import { makeJobs, pairNotation } from "../../tools/voice/plan.ts";
 import { endRise } from "../../tools/voice/question.ts";
 import { click, climb, cutOff, examine, heardRule, judge, voiceRule, type Facts } from "../../tools/voice/verify.ts";
@@ -119,6 +119,12 @@ describe("the difference between two words of a pair", () => {
     expect(measure("long", short, long)).toMatchObject({ ok: true }); expect(measure("long", short, short).ok).toBe(false); expect(measure("nasal", long, short).ok).toBe(false);
     const one = word(v(0.12), quiet(0.05), v(0.15)), two = word(v(0.12), quiet(0.15), v(0.15));
     expect(measure("sokuon", one, two).difference).toBeGreaterThan(80); expect(measure("sokuon", one, one).ok).toBe(false); expect(measure("sokuon", two, one).ok).toBe(false);
+  });
+  it("finds a word that is said slower than its partner, not only longer", () => {
+    const short = word(v(0.15), quiet(0.06), v(0.15)), long = word(v(0.15), quiet(0.2), v(0.15)), slow = word(v(0.15), quiet(0.2), v(0.35));
+    expect(paceGap(short, long, "かた", "かった")).toBeLessThan(1.2); expect(paceGap(short, slow, "かた", "かった")).toBeGreaterThan(1.9);
+    // Where the lengthened sound is the end itself, the ends are not compared.
+    expect(paceGap(short, slow, "くろ", "くろう")).toBeLessThan(1.5);
   });
   it("finds a throat that hums before the lips open", () => {
     const noise = Float32Array.from({ length: 0.03 * RATE }, (_, i) => 0.2 * Math.sin(i * i * 0.7131)), vowel = tone(0.25, 220).map((x, i) => x + 0.1 * Math.sin((2 * Math.PI * 2200 * i) / RATE));

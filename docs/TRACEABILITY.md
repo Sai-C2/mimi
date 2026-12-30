@@ -93,7 +93,7 @@ Updated after the final test run. The numbers are kept, because the tables refer
 | Five contrasts, 8 pairs each, real words | `content/source/pairs` | `check` | automated |
 | 4 training voices, a fifth only for the tests | `content/source/speech` | `check` (held-out voice fails), `evidence/audio/report.json` | automated |
 | Five suitable voices confirmed | `evidence/audio/report.json` | Measured only. Nobody has listened | needs owner |
-| Same pitch pattern where possible | `content/source/pairs` | `check`: 39 of 40 by their written accents. In the sound itself 9 of 195 differ, all in practice (`evidence/audio/report.json`) | partly |
+| Same pitch pattern where possible | `content/source/pairs` | `check`: 39 of 40 by their written accents. In the sound itself 11 of 195 differ, all in practice (`evidence/audio/report.json`) | partly |
 | Dictation, mora by mora, standard spelling, spaces ignored | `lib/answer` | `typed`, `course`, `session-a.e2e` | automated |
 | Shadowing: loop, slow, record, play beside the model | `screens/session/shadowing`, `platform/recorder` | `session-b.e2e`, `recorder`, `e2e/b-recorded`. No test for loop | seen in screenshots |
 | No speech recognition, no pronunciation score | whole source | None found | seen by reading |

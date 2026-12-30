@@ -42,7 +42,7 @@ export default async function baseline() {
     p = await r.reopen(); await p.getByRole("button", { name: /^(Start|Resume)/ }).first().click(); await p.getByRole("button", { name: "Start", exact: true }).click(); await p.getByText("That's not quite what was said.").waitFor(); equal(await p.getByRole("textbox").count(), 0, "The word is not typed again");
     await p.getByRole("button", { name: "I don't know" }).click();
     await p.getByRole("heading", { name: "No problem." }).waitFor(); await p.getByText("This counts as a miss.").waitFor(); equal(await tones(), ["dim", "dim", "dim", "dim"], "Not knowing does not show the answer"); equal(Object.keys((await row(r, "base-audio")).results), [words[0]], "The answer is stored at once");
-    await p.getByRole("button", { name: "Next word" }).click(); await p.getByText(`2 of ${words.length}`).waitFor(); await noAnswer(p, "word check after a miss", [meaning(words[0]), meaning(words[1])]);
+    await p.getByRole("button", { name: "Next word" }).click(); await p.getByText(`2 of ${words.length}`).waitFor(); await cantOn(p).waitFor(); await noAnswer(p, "word check after a miss", [meaning(words[0]), meaning(words[1])]);
     await cantOn(p).waitFor(); await field(p).fill(`${sound(words[1])}ん`); await p.keyboard.press("Enter");
     await pickMeaning(p, word(words[1]!)); equal(await verdict(p), true, "The right meaning is marked as right"); equal((await tones()).sort(), ["dim", "dim", "dim", "right"], "The chosen meaning is marked"); await p.waitForTimeout(400); await accessible(p, "word check, right"); await r.shot("word-right");
     // Closed with the verdict on screen: the answer is stored, so the next word comes.

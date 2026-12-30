@@ -11,7 +11,7 @@ import type { AudioManifest, Contrast } from "../../src/types.ts";
 import { allAudioItems, PAIR_VOICES, type AudioItem } from "../content/sentences.ts";
 import { pairRows } from "../content/source.ts";
 import { decodeMp3, mp3Header, pool, readAudio } from "./codec.ts";
-import { measure, melodyGap, type Clip } from "./contrast.ts";
+import { measure, melodyGap, paceGap, startGap, type Clip } from "./contrast.ts";
 import { bandShare, bounds, clippedRuns, envelope, loudness, mean, median, pitchTrack, rumble, round, sd, truePeak } from "./dsp.ts";
 import { spokenText } from "./overrides.ts";
 import { endRise } from "./question.ts";
@@ -22,7 +22,8 @@ export const LIMIT = {
   /** Semitones a question must climb at its end. */ rise: 2, slow: [1.15, 1.55], totalBytes: 14e6,
   /** Least energy from 8 to 10 kHz in a made sentence, in dB of the whole. Voices the owner heard as "underwater" had -45 to -60, the ones they picked -20 to -33. Words without a hiss (s, sh, ch, ts, z) have little there from anyone, so they have a lower limit, only against sound that is missing altogether. */ clear: -43, clearQuiet: -65,
   /** How far under its loudest moment a made file must be in its first 14 and last 28 ms, in dB. Louder means the voice was cut off. */ ends: -35,
-  /** Least length of a pair word in ms, by its beats: at most 9 beats a second in practice, about 7 in the test. People say single words in about 350, 490, 600 and 700 ms. The owner heard ビール in 400 ms as choppy. */ wordMs: { practice: [0, 180, 220, 350, 470, 580], test: [0, 190, 280, 400, 500, 580] },
+  /** Least length of a pair word in ms, by its beats: at most 9 beats a second in practice, about 7 in the test. People say single words in about 350, 490, 600 and 700 ms. The owner heard ビール in 400 ms as choppy. */ wordMs: { practice: [0, 180, 220, 350, 470, 580], test: [0, 190, 285, 420, 550, 580] },
+  /** How much slower one word of a pair may be said than the other. More, and the pace gives the answer away. */ pace: { practice: 1.75, test: 1.35 },
   /** Most energy below 40 Hz in a recording of a person, in dB of the whole. Uncleaned ones went up to -1. */ rumble: -25,
 } as const;
 const RATE = 24000;
@@ -179,7 +180,9 @@ async function main() {
       if (!a || !b) return [];
       const m = measure(p.contrast, a, b);
       if (!m.ok) fail(`pair/${p.id}/*/${v}`, `weak contrast: ${m.what} ${m.a} and ${m.b} ms, needs ${m.needed} ms apart`);
-      return [[v, { ...m, melodyGapSemitones: melodyGap(a, b), climbs: [climb(a.pcm), climb(b.pcm)] }]];
+      const pace = paceGap(a, b, p.a.kana, p.b.kana), most = LIMIT.pace[v === "held" ? "test" : "practice"];
+      if (pace > most) fail(`pair/${p.id}/*/${v}`, `one word is said ${pace} times slower than the other, at most ${most}`);
+      return [[v, { ...m, pace, ...(p.contrast === "voicing" && { startsHigherSemitones: startGap(a, b) }), melodyGapSemitones: melodyGap(a, b), climbs: [climb(a.pcm), climb(b.pcm)] }]];
     })),
   }));
   const contrasts = Object.fromEntries([...new Set(pairs.map((p) => p.contrast))].map((c: Contrast) => {

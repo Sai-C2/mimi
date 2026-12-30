@@ -86,3 +86,34 @@ export function melodyGap(a: Clip, b: Clip): number {
   const x = line(a), y = line(b);
   return round(median(x.map((v, i) => Math.abs(v - y[i]!)).filter(Number.isFinite)), 1);
 }
+
+/** From the last release of the word to its end, in ms: た in both かた and かった. NaN when no stop is heard inside the word. */
+const endings = new WeakMap<Float32Array, number>();
+export function endingMs(c: Clip): number {
+  const known = endings.get(c.pcm); if (known !== undefined) return known;
+  const ms = ending(c); endings.set(c.pcm, ms); return ms;
+}
+function ending(c: Clip): number {
+  const e = envelope(c.pcm, c.rate, 1, 5), top = Math.max(...e), from = e.findIndex((v) => v > top - 30), to = e.findLastIndex((v) => v > top - 30);
+  for (let i = to - 60; i > from + 60; i--) if (e[i]! < top - 16 && e[i + 8]! - e[i]! >= 9) return to - i - 4;
+  return NaN;
+}
+/** Whether both words end alike from the same stop on, as た in かた and かった or こう in きこう and きんこう. Only then can the ends be compared. */
+function sameEnd(a: string, b: string): boolean {
+  const plain = (s: string) => [...s].map((c) => (c >= "ァ" && c <= "ヶ" ? String.fromCharCode(c.charCodeAt(0) - 96) : c)).join(""), end = (s: string) => /^.+?([かきくけこがぎぐげごたちつてとだぢづでどじず][^かきくけこがぎぐげごたちつてとだぢづでどじず]*)$/.exec(plain(s))?.[1];
+  return end(a) !== undefined && end(a) === end(b);
+}
+/**
+ * How much slower one word of a pair is said than the other, 1 for the same pace. Otherwise the pace gives the answer away.
+ * The larger of two: the end both words share, and the length of one beat. Words of one beat, or two beats apart, stretch by themselves, so there only the end counts.
+ */
+export function paceGap(a: Clip, b: Clip, kanaA: string, kanaB: string): number {
+  const apart = (x: number, y: number) => Math.max(x / y, y / x), beat = (k: string) => k.replace(/[ゃゅょャュョァィゥェォ]/g, "").length, per = (c: Clip, k: string) => { const { start, end } = bounds(c.pcm, c.rate, 30); return (end - start) / beat(k); };
+  const ends = sameEnd(kanaA, kanaB) ? apart(endingMs(a), endingMs(b)) : 1, few = Math.min(beat(kanaA), beat(kanaB)) < 2 || Math.abs(beat(kanaA) - beat(kanaB)) > 1;
+  return round(Math.max(ends || 1, few ? 1 : apart(per(a, kanaA), per(b, kanaB))));
+}
+/** How much higher the first word of a pair starts than the second, in semitones, over the first 80 ms of voice. */
+export function startGap(a: Clip, b: Clip): number {
+  const start = (c: Clip) => { const t = pitchTrack(c.pcm, c.rate), from = t[0]?.t ?? 0; return 12 * Math.log2(median(t.filter((p) => p.t <= from + 0.08).map((p) => p.hz))); };
+  return round(start(a) - start(b), 1);
+}
