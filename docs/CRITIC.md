@@ -37,6 +37,7 @@ A complaint that can come back is a **blocker**.
 | 30 Dec | "5 only", of twelve sounds in a plain video on the iPhone's speaker. Number 5 of that video was broken on purpose | The clips are smooth outside Mimi, so look at the player first when a sound is called choppy |
 | 30 Dec | "is there another way where I do not need to use claude app?" | Anything the owner has to test works in Mimi itself or as a plain file |
 | 30 Dec | "sound pair test is still slightly muffly and choppy. for example pair 9" (ビール, with the rebuilt player) | No VOICEVOX sound anywhere. Every pair word is heard as that word by a recogniser, clear above 8 kHz, and not rushed |
+| 31 Dec | Codex, not the owner: practice voices duller than before, found by measuring | The voiced sounds of `f1`, `f2` and `m1` are as bright as those of recorded people between 2 and 8 kHz (`BRIGHT` in `tools/voice/plan.ts`), and no hiss is sharper than theirs |
 | 30 Dec | "you gonna replace everything so I can use the app in its entirety?" | Yes: pair test and pair practice, all 400 sounds |
 
 The owner also asked, more than once, whether the app needs updating and how. Updating must be plain, and must never lose answers: they are in the middle of the day 0 word check.

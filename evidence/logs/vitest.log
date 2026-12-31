@@ -1,13 +1,9 @@
 
-> mimi@1.0.0 test
-> vitest run
-
-
  RUN  v5.1.2 /home/user/mimi
 
 
  Test Files  32 passed (32)
-      Tests  553 passed (553)
-   Start at  22:46:30
-   Duration  29.14s (tests 96%, import 2%, transform 1%)
+      Tests  562 passed (562)
+   Start at  06:22:31
+   Duration  26.15s (tests 96%, import 2%, transform 2%)
 

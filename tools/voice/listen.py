@@ -2,6 +2,7 @@
 Measures takes of sentences, so that a person or a script can choose between them. It cannot say how natural a voice sounds.
 
   python tools/voice/listen.py jobs.json heard.json      jobs: [{"id", "file", "kana", "text", "notation"}]
+  A word of a sound pair also needs "other": [kana, text], the other word of its pair.
 
 For each take: what two recognisers hear, how strong the sound is above 8 kHz ("underwater" voices have nothing there), where the pitch falls in each phrase
 against the accents in accents.json, and where each question lies and how far it rises. Needs the hiragana recogniser vumichien/wav2vec2-large-xlsr-japanese-hiragana
@@ -14,16 +15,15 @@ warnings.filterwarnings("ignore")
 BANDS = [(0, 500), (500, 1000), (1000, 2000), (2000, 4000), (4000, 6000), (6000, 8000), (8000, 10000)]
 
 
-# Other words with exactly the same sound, which a recogniser may write instead.
-SPELLED = {"きこう": ("気候",), "きんこう": ("均衡", "均郊"), "かど": ("角",), "つな": ("ツナ",), "らん": ("ラン", "乱", "蘭")}
+# Other words with exactly the same sound, which a recogniser may write instead. The check (heard.ts) reads the same list.
+SPELLED = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "spelled.json"), encoding="utf-8"))
 KANA = re.compile("[ぁ-んァ-ヶー 。]+")
 
 
-def exactly(job, heard, said):
-    """Whether a recogniser wrote exactly this word, long vowels included, and whether one wrote the other word of its pair. `off` alone would take ビール for ビル."""
-    heard, wrote = heard.strip("。 "), [plain(x) for x in (said, heard) if KANA.fullmatch(x)]
-    same = plain(job["kana"]) in wrote or heard == job["text"] or heard in SPELLED.get(job["kana"], ())
-    return same, any((KANA.fullmatch(x) and plain(x) in wrote) or x == heard for x in job.get("other", ()))
+def wrote(transcript, kana, text):
+    """Whether a transcript is this word, long vowels included."""
+    t = transcript.strip("。 ")
+    return bool(t) and ((bool(KANA.fullmatch(t)) and plain(t) == plain(kana)) or t == text or t in SPELLED.get(kana, ()))
 
 
 def load(f, rate):
@@ -119,8 +119,12 @@ def measure(job):
         if pause: since = n
     want = plain(job["kana"])
     voiced = F[F > 0]
-    same, wrong = exactly(job, s.result.text, said)
-    return {"text": job["text"], "same": same and not wrong, "heard": s.result.text, "said": said, "off": distance(want.replace("ー", ""), plain(said).replace("ー", "")), "high": round(high, 1), "seconds": round(float(loud[-1] - loud[0]), 2),
+    said_plain, pair = plain(said), job.get("other")
+    if job.get("id", "").startswith("pair/") and not pair: raise ValueError("a pair word needs its other word")
+    # For a pair word a long vowel counts as a letter of its own. Elsewhere it does not, because the hiragana recogniser often leaves it out.
+    off = distance(want, said_plain) if pair else distance(want.replace("ー", ""), said_plain.replace("ー", ""))
+    same = any(wrote(x, job["kana"], job["text"]) for x in (s.result.text, said)) and not (pair and any(wrote(x, *pair) for x in (s.result.text, said)))
+    return {"text": job["text"], "same": same, "heard": s.result.text, "said": said, "off": off, "high": round(high, 1), "seconds": round(float(loud[-1] - loud[0]), 2),
             "pitch": int(np.median(voiced)) if len(voiced) else 0, "sure": round(float(sc[0].exp().mean()), 2), "falls": falls, "asks": asks}
 
 if __name__ == "__main__":

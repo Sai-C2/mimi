@@ -14,6 +14,7 @@ import { decodeMp3, mp3Header, pool, readAudio } from "./codec.ts";
 import { measure, melodyGap, paceGap, startGap, type Clip } from "./contrast.ts";
 import { bandShare, bounds, clippedRuns, envelope, lastPulse, loudness, mean, median, pitchTrack, rumble, round, sd, truePeak } from "./dsp.ts";
 import { spokenText } from "./overrides.ts";
+import { apart, plain, wrote, type Word } from "./heard.ts";
 import { endRise } from "./question.ts";
 import { makeJobs, PEOPLE, SPEAKING, TARGET_LUFS, type Lock } from "./plan.ts";
 
@@ -83,9 +84,10 @@ export function judge(item: AudioItem, f: Facts, rises: number[] = []): string[]
   if (f.clipped) bad.push(`${f.clipped} clipped runs`);
   if (f.peak > LIMIT.peakDb) bad.push(`true peak ${f.peak} dBFS`);
   if (Math.abs(f.lufs - TARGET_LUFS) > LIMIT.loudness) bad.push(`loudness ${f.lufs} LUFS`);
-  if (item.voiceKey in SPEECH_VOICES && f.high < (/[さしすせそちつざじずぜぞ]/.test(item.kana) ? LIMIT.clear : LIMIT.clearQuiet)) bad.push(`dull: only ${f.high} dB from 8 to 10 kHz`);
+  if (item.voiceKey in SPEECH_VOICES && f.high < (/[さしすせそちつざじずぜぞサシスセソチツザジズゼゾ]/.test(item.kana) ? LIMIT.clear : LIMIT.clearQuiet)) bad.push(`dull: only ${f.high} dB from 8 to 10 kHz`);
   if (item.recording && f.rumble > LIMIT.rumble) bad.push(`rumble only ${-f.rumble} dB below the voice`);
-  const extra = item.voiceKey in SPEECH_VOICES ? stray(item, f) : null;
+  // The silence of っ inside a single word is no pause between two sounds. `click` looks at those words.
+  const extra = item.voiceKey in SPEECH_VOICES && !(item.accent !== undefined && /[っッ]/.test(item.kana)) ? stray(item, f) : null;
   if (extra) bad.push(extra);
   const word = f.ms - f.leadMs - f.tailMs, least = item.accent === undefined ? 0 : LIMIT.wordMs[item.voiceKey === "held" ? "test" : "practice"][beats(item.kana)] ?? 580;
   if (word < least) bad.push(`rushed: ${word} ms for ${beats(item.kana)} beats, needs ${least}`);
@@ -93,14 +95,20 @@ export function judge(item: AudioItem, f: Facts, rises: number[] = []): string[]
   for (const r of rises) if (r < LIMIT.rise) bad.push(`question rises only ${r} semitones`);
   return bad;
 }
-/** What speech recognition heard in a finished sentence or word (tools/voice/listen.py). `off` counts the beats that differ from the course's kana. */
-export type Heard = { sha256: string; kana: string; heard: string; said: string; off: number; /** Pair words: a recogniser wrote exactly this word, long vowels included, and none wrote the other word of the pair. */ same?: boolean; /** Why a difference is the recogniser's and not the voice's. */ note?: string };
+/** What speech recognition heard in a finished sentence or word (tools/voice/listen.py). `off` counts the letters by which the hiragana recogniser differs from the course's kana. Only in pair words do long vowels count. */
+export type Heard = { sha256: string; kana: string; heard: string; said: string; off: number; /** Why a difference is the recogniser's and not the voice's. */ note?: string };
 /** A finished file has no engine that reports its reading, so it must have been heard, exactly this file and for exactly this kana. */
-export function heardRule(kana: string, sha256: string, h: Heard | undefined, pair = false): string | null {
+export function heardRule(kana: string, sha256: string, h: Heard | undefined, pair?: { text: string; other: Word }): string | null {
   if (!h || typeof h.off !== "number" || ![h.heard, h.said].some((x) => typeof x === "string" && x.trim())) return "speech recognition has not heard it";
   if (h.sha256 !== sha256) return "the file changed after speech recognition heard it";
   if (h.kana !== kana) return `was heard for ${h.kana}, the course says ${kana}`;
-  if (pair && h.same !== true) return `no recogniser wrote exactly ${kana}, or one wrote the other word: ${h.said}, ${h.heard}`;
+  if (pair) {
+    // Read from the transcripts themselves, long vowels included, and not from what listen.py concluded.
+    const all = [h.heard, h.said];
+    if (h.off !== apart(plain(kana), plain(h.said))) return `is said to be ${h.off} letters off, but ${h.said} is not`;
+    if (!all.some((x) => wrote(x, { kana, text: pair.text }))) return `no recogniser wrote exactly ${kana}: ${all.join(", ")}`;
+    if (!h.note && all.some((x) => wrote(x, pair.other))) return `a recogniser wrote the other word of the pair, and nobody has explained it: ${all.join(", ")}`;
+  }
   if (h.off > 1 && !h.note) return `recognisers heard ${h.said}, ${h.off} beats off, and nobody has explained it`;
   return null;
 }
@@ -136,6 +144,7 @@ async function main() {
     for (const r of refs) if (!manifest.items[r]) fail(r, "used by course.json but has no audio");
   }
 
+  const words = new Map(pairRows().map((p) => [p.id, p])), otherWord = (id: string): Word => { const [, p, side] = id.split("/"), w = words.get(p!)![side === "a" ? "b" : "a"]; return { kana: w.kana, text: w.written || w.kana }; };
   const facts = new Map<string, Facts>(), clips = new Map<string, Clip>(), files = new Map<string, { facts: Facts; pcm: Float32Array }>();
   const rises = new Map<string, number[]>(), keys = new Map(makeJobs(items).map((j) => [j.item.id, j.key]));
   await pool(items.filter((i) => manifest.items[i.id]), 3, async (item) => {
@@ -162,7 +171,7 @@ async function main() {
     // The finished MP3 of a pair word was heard, for the other files the source.
     const file = item.voiceKey in SPEECH_VOICES ? speech[item.id]?.file : undefined, pair = item.accent !== undefined;
     if (file) {
-      const no = heardRule(item.kana, pair ? m.sha256 : createHash("sha256").update(readFileSync(at(`content/source/speech/${file}`))).digest("hex"), heard[file], pair), cut = cutOff(await readAudio(fileURLToPath(at(`content/source/speech/${file}`)))), clicks = pair ? click(f.pcm) : l?.asks ? null : tick(f.pcm);
+      const no = heardRule(item.kana, pair ? m.sha256 : createHash("sha256").update(readFileSync(at(`content/source/speech/${file}`))).digest("hex"), heard[file], pair ? { text: item.text, other: otherWord(item.id) } : undefined), cut = cutOff(await readAudio(fileURLToPath(at(`content/source/speech/${file}`)))), clicks = pair ? click(f.pcm) : l?.asks ? null : tick(f.pcm);
       for (const p of [no, cut, clicks]) if (p) fail(item.id, p);
     }
     if (!l || l.sha256 !== m.sha256 || l.reading !== m.reading || l.key !== keys.get(item.id)) fail(item.id, "out of date with its source. Run npm run voice");
@@ -183,7 +192,7 @@ async function main() {
     voices: Object.fromEntries(PAIR_VOICES.flatMap((v) => {
       const a = clips.get(`${p.id}/a/${v}`), b = clips.get(`${p.id}/b/${v}`);
       if (!a || !b) return [];
-      const m = measure(p.contrast, a, b);
+      const m = measure(p.contrast, a, b, p.a.kana[0] !== p.b.kana[0]);
       if (!m.ok) fail(`pair/${p.id}/*/${v}`, `weak contrast: ${m.what} ${m.a} and ${m.b} ms, needs ${m.needed} ms apart`);
       const pace = paceGap(a, b, p.a.kana, p.b.kana), most = LIMIT.pace[v === "held" ? "test" : "practice"];
       if (pace > most) fail(`pair/${p.id}/*/${v}`, `one word is said ${pace} times slower than the other, at most ${most}`);

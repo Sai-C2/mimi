@@ -218,12 +218,21 @@ export function deepClean(x: Float32Array, rate: number, hz = 55): Float32Array 
   return out;
 }
 
-/** A single pulse of a creaky voice that jumps up again in the last 30 ms, when the word has already faded. It sounds like a tick. Several such pulses in a row are a creaky vowel and belong to the word. */
+/**
+ * A single pulse of a creaky voice that jumps up again in the last 30 ms, when the word has already faded. It sounds like a tick. Several such pulses in a row are a creaky vowel and belong to the word.
+ * The sound is read in steps of 2 ms. Where the steps begin is chance, so every beginning is tried and more than half of them must find the pulse. Silence before the word then changes nothing.
+ */
 export function lastPulse(x: Float32Array, rate: number, jump = 4, least = 0.45): { at: number; gain: number; msToEnd: number } | null {
-  const w = Math.round(rate * 0.002), peaks = Array.from({ length: Math.floor(x.length / w) }, (_, i) => x.subarray(i * w, (i + 1) * w).reduce((m, v) => Math.max(m, Math.abs(v)), 0)), top = Math.max(...peaks);
-  const find = (upTo: number, jump: number, least: number) => { const some = peaks.slice(0, upTo), end = some.findLastIndex((v) => v > top * 0.1); return [some.findIndex((v, i) => i > end - 15 && i > 0 && v > top * least && v > jump * some[i - 1]!), end] as const; };
-  const [at, end] = find(peaks.length, jump, least);
-  return at < 0 || find(at, 3, 0.3)[0] >= 0 ? null : { at: at * w, gain: (1.5 * peaks[at - 1]!) / Math.max(...peaks.slice(at, end + 1)), msToEnd: (end - at) * 2 };
+  const w = Math.round(rate * 0.002), top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0), far = Math.max(0, x.findLastIndex((v) => Math.abs(v) > top * 0.1) - w * 40), found: { at: number; gain: number; msToEnd: number }[] = [];
+  for (let phase = 0; phase < w; phase++) {
+    const from = far + phase, peaks = Array.from({ length: Math.max(0, Math.floor((x.length - from) / w)) }, (_, i) => x.subarray(from + i * w, from + (i + 1) * w).reduce((m, v) => Math.max(m, Math.abs(v)), 0));
+    const find = (upTo: number, jump: number, least: number) => { const some = peaks.slice(0, upTo), end = some.findLastIndex((v) => v > top * 0.1); return [some.findIndex((v, i) => i > end - 15 && i > 0 && v > top * least && v > jump * some[i - 1]!), end] as const; };
+    const [at, end] = find(peaks.length, jump, least);
+    // Another pulse before or after it makes a creaky vowel.
+    const more = at >= 0 && (find(at, 3, 0.3)[0] >= 0 || peaks.slice(0, end + 1).some((v, i) => i > at + 1 && v > top * 0.3 && v > 3 * peaks[i - 1]!));
+    if (at >= 0 && !more) found.push({ at: from + at * w, gain: (1.5 * peaks[at - 1]!) / Math.max(...peaks.slice(at, end + 1)), msToEnd: (end - at) * 2 });
+  }
+  return found.length > w / 2 ? found.sort((p, q) => p.at - q.at)[found.length >> 1]! : null;
 }
 /** Turns such a pulse and what follows down to where the word had faded to. Nothing before it changes. A little stricter than the check, because MP3 changes the peaks. */
 export function softEnd(x: Float32Array, rate: number): Float32Array {
@@ -232,3 +241,19 @@ export function softEnd(x: Float32Array, rate: number): Float32Array {
   const ramp = Math.round(rate * 0.002), from = p.at - ramp;
   return x.map((v, i) => (i < from ? v : v * (1 + (p.gain - 1) * Math.min(1, (i - from) / ramp))));
 }
+
+/** Lifts everything above `hz` by `gain` dB, evenly: a shelf (Audio EQ Cookbook, slope 1). */
+export function shelf(x: Float32Array, rate: number, hz: number, gain: number): Float32Array {
+  const A = 10 ** (gain / 40), w = (2 * Math.PI * hz) / rate, c = Math.cos(w), r = Math.SQRT2 * Math.sqrt(A) * Math.sin(w), a0 = A + 1 - (A - 1) * c + r;
+  return biquad(x, [(A * (A + 1 + (A - 1) * c + r)) / a0, (-2 * A * (A - 1 + (A + 1) * c)) / a0, (A * (A + 1 + (A - 1) * c - r)) / a0, (2 * (A - 1 - (A + 1) * c)) / a0, (A + 1 - (A - 1) * c - r) / a0]);
+}
+/** Makes a dull voice as bright as people are, with one or more shelves. A hiss (s, sh, ch) is left as it was when `keepHiss` is set, for a voice whose hiss is already strong. */
+export function brighten(x: Float32Array, rate: number, { shelves, keepHiss }: Bright): Float32Array {
+  const wet = shelves.reduce((y, [hz, gain]) => shelf(y, rate, hz, gain), x);
+  if (!keepHiss) return wet;
+  // Energy above 4 kHz against the rest, over 10 ms. From -6 to 0 dB the hiss takes over.
+  const n = Math.round(rate * 0.005), power = (y: Float32Array) => { const sum = new Float64Array(y.length + 1); y.forEach((v, i) => { sum[i + 1] = sum[i]! + v * v; }); return (i: number) => sum[Math.min(y.length, i + n)]! - sum[Math.max(0, i - n)]!; };
+  const high = power(filter(filter(x, rate, "high", 4000), rate, "high", 4000)), low = power(filter(filter(x, rate, "low", 2000), rate, "low", 2000));
+  return x.map((v, i) => { const over = 10 * Math.log10((high(i) + 1e-12) / (low(i) + 1e-12)), share = Math.min(1, Math.max(0, -over / 6)); return v + (wet[i]! - v) * share; });
+}
+export type Bright = { shelves: readonly (readonly [hz: number, gain: number])[]; keepHiss?: boolean };

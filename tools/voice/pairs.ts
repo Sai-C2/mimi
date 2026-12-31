@@ -11,7 +11,7 @@ const clip = async (id: string): Promise<Clip> => { const l = lock.items[id]!; r
 for (const p of pairRows()) {
   if (!p.id.startsWith(process.argv[2] ?? "")) continue;
   const cells = await Promise.all(PAIR_VOICES.map(async (v) => {
-    const m = measure(p.contrast, await clip(`pair/${p.id}/a/${v}`), await clip(`pair/${p.id}/b/${v}`));
+    const m = measure(p.contrast, await clip(`pair/${p.id}/a/${v}`), await clip(`pair/${p.id}/b/${v}`), p.a.kana[0] !== p.b.kana[0]);
     return `${v} ${m.a}→${m.b}${m.ok ? "" : " WEAK"}`;
   }));
   console.log(`${p.id} ${p.a.kana}/${p.b.kana}  ${cells.join("  ")}`);

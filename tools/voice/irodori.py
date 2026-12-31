@@ -36,8 +36,8 @@ pair_seconds = lambda kana: round(0.42 + 0.18 * beats(kana), 2)
 # Seeds from 70 on speak slower: the sample of the voice is stretched before the model hears it, and the model then takes its pace.
 # So do 45 and 48. The sound that is kept is never stretched itself. Most words of the test voice were made this way.
 SLOW_SAMPLE, SLOW_PAIR_STYLE = 1.25, "Speaking slowly and clearly, like a teacher dictating a single word."
-# Fifteen words needed yet another way: っつな and っつら for つな and つら, a word that sounds the same (気候 for きこう), or はい。 in front instead of
-# 次は、. They are kept like the others, because it is the finished file that is checked.
+# Sixteen words needed yet another way: っつな and っつら for つな and つら, a word that sounds the same (気候 for きこう), はい。 in front instead of
+# 次は、, or less time (あに from f1, 0.75 s, because the voice added a sound after the word). They are kept like the others, because it is the finished file that is checked.
 CARRIER = "次は、"
 KANA_ONLY = {"此処", "面", "角", "生", "難", "綱", "欄"}
 

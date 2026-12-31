@@ -1,6 +1,7 @@
 /**
  * Measures whether the sound that separates the two words of a pair is really there, from the decoded MP3s.
- * It shows a difference exists in the signal. It cannot show that a person hears it.
+ * These are estimates of time. They show that something in the signal is longer or earlier, not which sound it is: a dragged ending would pass as a long vowel.
+ * That it is the right word is for the speech recognisers (heard.ts), which must write it with its long vowel or ん. Whether a person hears the difference, neither can show.
  */
 import type { Contrast } from "../../src/types.ts";
 import { bounds, envelope, filter, median, pitchTrack, round } from "./dsp.ts";
@@ -47,28 +48,42 @@ export function closureMs(c: Clip): number {
   for (let i = from; i <= to; i++) { n = env[i]! < top - 22 ? n + 1 : 0; best = Math.max(best, n); }
   return best * STEP;
 }
-/** Time from the release (first noise above 1200 Hz) to the start of vibration. Negative when the throat already hums before the release. */
+/**
+ * Time from the release (first noise above 1200 Hz) to the start of vibration. Negative when the throat already hums before the release.
+ * Only the first syllable counts: a stronger vowel after it, as in たく, must not decide when the first one begins.
+ */
 export function voicingLagMs(c: Clip): number {
-  const upTo = Math.round((bounds(c.pcm, c.rate, 30).start / c.rate + 0.25) * 1000 / STEP), band = (kind: "low" | "high", hz: number, win: number) => { const e = envelope(twice(c.pcm, c.rate, kind, hz), c.rate, STEP, win).slice(0, upTo), top = Math.max(...e); return e.map((v) => v - top); };
-  const noise = band("high", 1200, 5), hum = band("low", 400, 8), voice = band("low", 700, 8), release = noise.findIndex((v) => v > -32);
-  for (let i = 0, run = 0; i < release; i++) { run = hum[i]! > -24 ? run + 1 : 0; if (run === 4) return (i - 3 - release) * STEP; }
+  const upTo = Math.round((bounds(c.pcm, c.rate, 30).start / c.rate + 0.25) * 1000 / STEP), band = (kind: "low" | "high", hz: number, win: number) => envelope(twice(c.pcm, c.rate, kind, hz), c.rate, STEP, win).slice(0, upTo), under = (e: number[]) => { const top = Math.max(...e); return e.map((v) => v - top); };
+  const all = band("low", 700, 8), first = firstSyllable(all), noise = under(band("high", 1200, 5)), hum = under(band("low", 400, 8).slice(0, first)), voice = under(all.slice(0, first)), release = noise.findIndex((v) => v > -32);
+  for (let i = 0, run = 0; i < Math.min(release, first); i++) { run = hum[i]! > -24 ? run + 1 : 0; if (run === 4) return (i - 3 - release) * STEP; }
   // Breath after a voiceless release has some low energy, so vibration counts from near the vowel's full strength.
   return (voice.findIndex((v) => v > -9) - release) * STEP;
 }
+/** Where the first vowel is over: its low band has been strong for 20 ms and then falls 14 dB below its own peak. */
+function firstSyllable(voice: number[]): number {
+  const loud = Math.max(...voice) - 20;
+  let top = -Infinity, strong = 0;
+  for (let i = 0; i < voice.length; i++) {
+    if (voice[i]! > loud) { strong++; top = Math.max(top, voice[i]!); }
+    if (strong * STEP >= 20 && voice[i]! < top - 14) return i;
+  }
+  return voice.length;
+}
 /**
- * How long the sound hums with a shut mouth: the low band stays strong while the band where あ is loudest is weak, before the last vowel. All such moments together, because both words of ラマ and なま have one for ま.
+ * How long the sound hums with a shut mouth: the low band stays strong while the band where あ is loudest is weak. `first`: before the first vowel, as in ライト and ナイト. Otherwise all such moments before the last vowel, as in わら and わな.
  * That band starts above the second harmonic, so it depends on how high the voice is.
  */
-export function murmurMs(c: Clip): number {
+export function murmurMs(c: Clip, first = false): number {
   const deep = median(pitchTrack(c.pcm, c.rate).map((p) => p.hz)) < 135, above = twice(c.pcm, c.rate, "high", deep ? 400 : 900);
   const low = envelope(twice(c.pcm, c.rate, "low", 400), c.rate, STEP, 8), mid = envelope(deep ? twice(above, c.rate, "low", 1000) : above, c.rate, STEP, 8);
-  const lowTop = Math.max(...low), midTop = Math.max(...mid), last = mid.lastIndexOf(Math.max(...mid.slice(mid.findLastIndex((v) => v > midTop - 7) - 12)));
+  const lowTop = Math.max(...low), midTop = Math.max(...mid), open = mid.map((v) => v > midTop - 9), last = first ? open.findIndex((_, i) => open.slice(i, i + 20 / STEP).every(Boolean)) : mid.lastIndexOf(Math.max(...mid.slice(mid.findLastIndex((v) => v > midTop - 7) - 12)));
   let n = 0;
-  for (let k = 0; k < last; k++) if (low[k]! > lowTop - 8 && mid[k]! < midTop - 9) n++;
+  for (let k = 0; k < last; k++) if (low[k]! > lowTop - 8 && !open[k]) n++;
   return n * STEP;
 }
 
-export function measure(contrast: Contrast, a: Clip, b: Clip): Measured {
+/** `first`: the two words differ in their first sound. Only な and ら need to know. */
+export function measure(contrast: Contrast, a: Clip, b: Clip, first = false): Measured {
   const result = (what: string, x: number, y: number, needed: number): Measured =>
     ({ a: round(x, 1), b: round(y, 1), unit: "ms", what, difference: round(y - x, 1), needed, ok: y - x >= needed });
   if (contrast === "long") return result("the end of the word comes later by", 0, laterMs(a, b), 60);
@@ -77,7 +92,7 @@ export function measure(contrast: Contrast, a: Clip, b: Clip): Measured {
     return result("silent closure", closureMs(a), closureMs(b), 50);
   }
   if (contrast === "voicing") return result("voicing starts earlier by", -voicingLagMs(a), -voicingLagMs(b), 15);
-  return result("murmur before the vowel", murmurMs(a), murmurMs(b), 15);
+  return result("murmur before the vowel", murmurMs(a, first), murmurMs(b, first), 15);
 }
 
 /** The usual distance in semitones between the two melodies, both stretched to the same length: a median, so a difference in less than half of the word does not show. */
