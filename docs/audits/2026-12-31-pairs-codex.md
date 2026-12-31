@@ -21,11 +21,21 @@ The Claude critic and Codex (same model and effort) worked apart and found the s
 |---|---|
 | **Blocker.** The lift made hisses of `f1` and `m1` sharper than in any recording of a person, チーズ from `f1` by 7 dB | A hiss is not lifted any more, and is turned down to -7 dB where it is sharper. `voice:verify` refuses more than -5.7 dB |
 | **Blocker.** The stricter update test failed: it expected the stored trials in the order of answering. No answer was lost | Compared by their ids. It also listened to the wrong page for the files, and looked them up under a wrong name. It passes from both older builds |
-| **Major.** ライト and ナイト from `m2` had a stop as long as a っ, and a recogniser heard one | New takes, also for `f2`. `voice:verify` refuses a stop over 130 ms that was heard as っ. That found かこ from `f1`, パス and バス from `m2`, which have other takes now |
+| **Major.** ライト and ナイト from `m2` had a stop as long as a っ, and a recogniser heard one | New takes, also for `f2`. `voice:verify` refuses a stop over 130 ms that was heard as っ. That found パス and バス from `m2`, which have other takes now. かこ from `f1` had a stop of 135 ms and has one too, though no recogniser wrote っ in dd9b2ff |
 | **Major.** Some logs in the commit were from the build before | All logs that the report names for this build were made again |
 | **Major.** The check of な at the start of a word still took its measure of loudness from the whole word, so a softer ending changed the result | Only the first quarter of a second counts now, with a test. らん and なん from `f1` failed then and have other takes |
 | **Major.** The transcripts of はら and わら counted as the same word, because the particle は is said わ | Single words are compared without the particles, in both programs, with a test. The notes that spoke of 来 where there is none are gone, and the count of notes is right |
 | Codex also named what is left: `m1` is still weak above 8 kHz, and a long ending passes as a long vowel | Both are in the QA report. A stronger lift for `m1` made two words less clear and was dropped |
 | **Minor.** "Not more than people" was not exact | Corrected |
+
+## Both critics on commit 084d2c7: "ship" and "ship after fixes"
+
+Claude: "ship", with two small steps back (the stop in ライト from `m2` is 120 ms where the live version has 55, and SenseVoice now writes only あ for あに from `f1`). Codex: "ship after fixes" and "better for the owner than live", with no sound that needs another take. The files for the site did not change after this look, only the checks and papers.
+
+| Finding of Codex | What was done |
+|---|---|
+| **Major.** The first quarter of a second still depended on the ending, through the pitch of the whole word and the place where the word starts | The sound itself is cut after the first quarter of a second, before anything is measured, also for か and が. With a test. With 390 much changed endings no result moves. Of the 150 among them for な and ら, 46 did before. Every pair still passes |
+| **Major.** Only one of the two recognisers was asked for a っ, and this page said that the check had found かこ | Both are asked, with a test. No word fails. The row above is corrected |
+| **Minor.** "Sharper than any person's" is true for the measure used here. With another window ちず and しどう from `m1` and チーズ from `f1` are still a little above the sharpest recording | Said so here and in the QA report. The first two are as in the live version, the third is softer than there |
 
 The details that would give away answers of the pair test are left out here.

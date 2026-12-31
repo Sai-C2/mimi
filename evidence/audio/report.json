@@ -174,7 +174,7 @@
    "measured": 40,
    "what": "murmur before the vowel",
    "neededMs": 15,
-   "medianDifferenceMs": 35,
+   "medianDifferenceMs": 37.5,
    "smallestMs": 17.5,
    "smallestIn": "ra-na-6/m1",
    "weak": [],
@@ -309,11 +309,11 @@
      ]
     },
     "m1": {
-     "a": -60,
+     "a": -50,
      "b": 77.5,
      "unit": "ms",
      "what": "voicing starts earlier by",
-     "difference": 137.5,
+     "difference": 127.5,
      "needed": 15,
      "ok": true,
      "pace": 1.06,
@@ -3179,11 +3179,11 @@
      ]
     },
     "m2": {
-     "a": 27.5,
+     "a": 17.5,
      "b": 52.5,
      "unit": "ms",
      "what": "murmur before the vowel",
-     "difference": 25,
+     "difference": 35,
      "needed": 15,
      "ok": true,
      "pace": 1.04,
@@ -3345,11 +3345,11 @@
      ]
     },
     "m2": {
-     "a": 67.5,
-     "b": 95,
+     "a": 47.5,
+     "b": 90,
      "unit": "ms",
      "what": "murmur before the vowel",
-     "difference": 27.5,
+     "difference": 42.5,
      "needed": 15,
      "ok": true,
      "pace": 1.09,
@@ -3429,10 +3429,10 @@
     },
     "m2": {
      "a": 2.5,
-     "b": 45,
+     "b": 40,
      "unit": "ms",
      "what": "murmur before the vowel",
-     "difference": 42.5,
+     "difference": 37.5,
      "needed": 15,
      "ok": true,
      "pace": 1.11,
@@ -3496,11 +3496,11 @@
      ]
     },
     "m1": {
-     "a": 62.5,
+     "a": 60,
      "b": 82.5,
      "unit": "ms",
      "what": "murmur before the vowel",
-     "difference": 20,
+     "difference": 22.5,
      "needed": 15,
      "ok": true,
      "pace": 1.02,

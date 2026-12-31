@@ -49,11 +49,20 @@ export function closureMs(c: Clip): number {
   return best * STEP;
 }
 /**
+ * The clip up to a quarter of a second after its first sound. The sound itself is cut, so nothing later can count: not as the measure of what is loud, and not in the pitch.
+ * The first sound is looked for in the first 360 ms, because a clip begins with at most 110 ms of silence (LIMIT.leadMs).
+ */
+function beginning(c: Clip): Clip {
+  // Twice, because where the word starts early, a loud sound late in those 360 ms would still set the level of the first search.
+  const quarter = Math.round(0.25 * c.rate), from = (upTo: number) => bounds(c.pcm.subarray(0, upTo), c.rate, 30).start;
+  return { pcm: c.pcm.slice(0, from(from(Math.round(0.36 * c.rate)) + quarter) + quarter), rate: c.rate };
+}
+/**
  * Time from the release (first noise above 1200 Hz) to the start of vibration. Negative when the throat already hums before the release.
  * Only the first syllable counts: a stronger vowel after it, as in たく, must not decide when the first one begins.
  */
-export function voicingLagMs(c: Clip): number {
-  const upTo = Math.round((bounds(c.pcm, c.rate, 30).start / c.rate + 0.25) * 1000 / STEP), band = (kind: "low" | "high", hz: number, win: number) => envelope(twice(c.pcm, c.rate, kind, hz), c.rate, STEP, win).slice(0, upTo), under = (e: number[]) => { const top = Math.max(...e); return e.map((v) => v - top); };
+export function voicingLagMs(word: Clip): number {
+  const c = beginning(word), band = (kind: "low" | "high", hz: number, win: number) => envelope(twice(c.pcm, c.rate, kind, hz), c.rate, STEP, win), under = (e: number[]) => { const top = Math.max(...e); return e.map((v) => v - top); };
   const all = band("low", 700, 8), first = firstSyllable(all), noise = under(band("high", 1200, 5)), hum = under(band("low", 400, 8).slice(0, first)), voice = under(all.slice(0, first)), release = noise.findIndex((v) => v > -32);
   for (let i = 0, run = 0; i < Math.min(release, first); i++) { run = hum[i]! > -24 ? run + 1 : 0; if (run === 4) return (i - 3 - release) * STEP; }
   // Breath after a voiceless release has some low energy, so vibration counts from near the vowel's full strength.
@@ -73,10 +82,9 @@ function firstSyllable(voice: number[]): number {
  * How long the sound hums with a shut mouth: the low band stays strong while the band where あ is loudest is weak. `first`: before the first vowel, as in ライト and ナイト. Otherwise all such moments before the last vowel, as in わら and わな.
  * That band starts above the second harmonic, so it depends on how high the voice is.
  */
-export function murmurMs(c: Clip, first = false): number {
-  // For the first sound nothing after the first quarter of a second counts, not even as the measure of what is loud: a stronger or weaker ending must not decide.
-  const upTo = first ? Math.round(((bounds(c.pcm, c.rate, 30).start / c.rate + 0.25) * 1000) / STEP) : undefined, deep = median(pitchTrack(c.pcm, c.rate).map((p) => p.hz)) < 135, above = twice(c.pcm, c.rate, "high", deep ? 400 : 900);
-  const low = envelope(twice(c.pcm, c.rate, "low", 400), c.rate, STEP, 8).slice(0, upTo), mid = envelope(deep ? twice(above, c.rate, "low", 1000) : above, c.rate, STEP, 8).slice(0, upTo);
+export function murmurMs(word: Clip, first = false): number {
+  const c = first ? beginning(word) : word, deep = median(pitchTrack(c.pcm, c.rate).map((p) => p.hz)) < 135, above = twice(c.pcm, c.rate, "high", deep ? 400 : 900);
+  const low = envelope(twice(c.pcm, c.rate, "low", 400), c.rate, STEP, 8), mid = envelope(deep ? twice(above, c.rate, "low", 1000) : above, c.rate, STEP, 8);
   const lowTop = Math.max(...low), midTop = Math.max(...mid), open = mid.map((v) => v > midTop - 9), last = first ? open.findIndex((_, i) => open.slice(i, i + 20 / STEP).every(Boolean)) : mid.lastIndexOf(Math.max(...mid.slice(mid.findLastIndex((v) => v > midTop - 7) - 12)));
   let n = 0;
   for (let k = 0; k < last; k++) if (low[k]! > lowTop - 8 && !open[k]) n++;

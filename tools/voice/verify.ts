@@ -69,11 +69,12 @@ export function click(pcm: Float32Array): string | null {
   return short ? `a click of ${(short[1] - short[0] + 1) * 2.5} ms beside the word` : tick(pcm);
 }
 export const beats = (kana: string): number => kana.replace(/[^ぁ-ゖァ-ヺー]|[ぁぃぅぇぉゃゅょァィゥェォャュョ]/g, "").length;
-/** A pair word that would hurt or mislead: a hiss sharper than any person's, or a stop so long that it passes for っ. */
-export function wrongSound(pcm: Float32Array, kana: string, said: string): string | null {
+/** A pair word that would hurt or mislead: a hiss sharper than any person's, or a stop so long that one of the recognisers (`written`) took it for っ. */
+export function wrongSound(pcm: Float32Array, kana: string, ...written: string[]): string | null {
   const hiss = hissLevel(pcm, RATE), stop = closureMs({ pcm, rate: RATE });
   if (hiss > LIMIT.hiss) return `a hiss of ${round(hiss, 1)} dB against the voice, people have at most ${LIMIT.hiss}`;
-  return /[っッ]/.test(said) && !/[っッ]/.test(kana) && stop > LIMIT.stop ? `a stop of ${stop} ms was heard as っ: ${said}` : null;
+  const small = /[っッ]/, said = small.test(kana) ? undefined : written.find((w) => small.test(w));
+  return said && stop > LIMIT.stop ? `a stop of ${stop} ms was heard as っ: ${said}` : null;
 }
 /** How many semitones a word ends higher than it begins. A word whose pitch falls should not climb. */
 export function climb(pcm: Float32Array): number {
@@ -180,7 +181,7 @@ async function main() {
     const file = item.voiceKey in SPEECH_VOICES ? speech[item.id]?.file : undefined, pair = item.accent !== undefined;
     if (file) {
       const no = heardRule(item.kana, pair ? m.sha256 : createHash("sha256").update(readFileSync(at(`content/source/speech/${file}`))).digest("hex"), heard[file], pair ? { text: item.text, other: otherWord(item.id) } : undefined), cut = cutOff(await readAudio(fileURLToPath(at(`content/source/speech/${file}`)))), clicks = pair ? click(f.pcm) : l?.asks ? null : tick(f.pcm);
-      for (const p of [no, cut, clicks, pair ? wrongSound(f.pcm, item.kana, heard[file]?.said ?? "") : null]) if (p) fail(item.id, p);
+      for (const p of [no, cut, clicks, pair ? wrongSound(f.pcm, item.kana, heard[file]?.said ?? "", heard[file]?.heard ?? "") : null]) if (p) fail(item.id, p);
     }
     if (!l || l.sha256 !== m.sha256 || l.reading !== m.reading || l.key !== keys.get(item.id)) fail(item.id, "out of date with its source. Run npm run voice");
     if (item.accent !== undefined) clips.set(item.id.slice(5), { pcm: f.pcm, rate: RATE });

@@ -4,7 +4,7 @@ import { SPEECH_VOICES } from "../../content/source/speech.ts";
 import { allAudioItems } from "../../tools/content/sentences.ts";
 import { bandShare, brighten, clippedRuns, deepClean, filter, hissLevel, rumble, lastPulse, limit, loudness, pitchTrack, shelf, softEnd, truePeak, median } from "../../tools/voice/dsp.ts";
 import { spokenText } from "../../tools/voice/overrides.ts";
-import { measure, paceGap, voicingLagMs } from "../../tools/voice/contrast.ts";
+import { measure, murmurMs, paceGap, voicingLagMs } from "../../tools/voice/contrast.ts";
 import { BRIGHT, makeJobs, pairNotation } from "../../tools/voice/plan.ts";
 import { endRise } from "../../tools/voice/question.ts";
 import { apart, plain, wrote } from "../../tools/voice/heard.ts";
@@ -176,6 +176,12 @@ describe("where the voice of a pair word begins", () => {
     const gap = (end: number) => measure("ra-na", clip(0.03, end), clip(0.08, end), true).difference;
     expect(gap(0.3)).toBeGreaterThan(30); for (const end of [0.05, 0.15, 0.6]) expect(gap(end)).toBe(gap(0.3));
   });
+  it("does not depend on what is said after the beginning, nor on its pitch", () => {
+    const vowel = (hz: number, seconds: number) => tone(seconds, hz, 0.3).map((x, i) => x + 0.15 * Math.sin((2 * Math.PI * hz * 6 * i) / RATE)), clip = (hum: number, ...rest: Float32Array[]) => ({ pcm: join(quiet(0.05), tone(hum, 120, 0.25), vowel(120, 0.32 - hum), ...rest, quiet(0.12)), rate: RATE });
+    const plain = murmurMs(clip(0.08, vowel(120, 0.2)), true); expect(plain).toBeGreaterThan(50);
+    // The whole word would now count as a high voice, and its loudest moment is 10 dB up.
+    for (const rest of [vowel(240, 0.8), vowel(240, 0.8).map((x) => x * 3.2), quiet(0.2)]) expect(murmurMs(clip(0.08, rest), true)).toBe(plain);
+  });
   it("is an estimate of time only: a dragged ending passes as a long vowel, so the recognisers must write the word", () => {
     const word = (last: number) => ({ pcm: join(quiet(0.05), tone(0.12, 220), quiet(0.05), tone(last, 220), quiet(0.12)), rate: RATE });
     expect(measure("long", word(0.12), word(0.2)).ok).toBe(true);
@@ -199,7 +205,7 @@ describe("a dull voice made brighter", () => {
     const y = brighten(x, RATE, how); expect(hissLevel(y, RATE)).toBeLessThan(-6); expect(hissLevel(y, RATE)).toBeGreaterThan(-9); expect(wrongSound(y, "しお", "しお")).toBeNull();
   });
   it("is refused as a word with a stop that sounds like っ", () => {
-    const x = join(quiet(0.05), tone(0.2, 220), quiet(0.2), tone(0.1, 220), quiet(0.1)); expect(wrongSound(x, "ライト", "らいっと")).toMatch(/っ/); expect(wrongSound(x, "かった", "かった")).toBeNull(); expect(wrongSound(x, "ライト", "らいと")).toBeNull();
+    const x = join(quiet(0.05), tone(0.2, 220), quiet(0.2), tone(0.1, 220), quiet(0.1)); expect(wrongSound(x, "ライト", "らいっと", "ライト")).toMatch(/っ/); expect(wrongSound(x, "ライト", "らいと", "ライット")).toMatch(/ッ/); expect(wrongSound(x, "かった", "かた", "かった")).toBeNull(); expect(wrongSound(x, "かった", "かった")).toBeNull(); expect(wrongSound(x, "ライト", "らいと")).toBeNull();
   });
   it("is never the test voice, and the same for both words of a pair", () => {
     expect(Object.keys(BRIGHT)).not.toContain("held");
