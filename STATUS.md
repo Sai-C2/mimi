@@ -1,6 +1,6 @@
 # Mimi M1 status
 
-Updated 2026-12-31. Online is build `68236093a323`. Build `6b4ee3c08d2f` with brighter practice voices is a candidate, not online.
+Updated 2026-12-31. Online is build `68236093a323`. Build `4eb07b76f2fd` with brighter practice voices is a candidate, not online.
 
 ## State
 Built and tested on a computer. It is online at <https://sai-c2.github.io/mimi/> (branch `gh-pages` of `Sai-C2/mimi`). **M1 is not complete:** nobody has run the iPhone checklist or listened to all the audio. All live files are identical to the build. All automatic checks pass on both builds, the browser tests at 390 × 844. The two other screen sizes were last run on an older build. Results and known limits: [docs/QA-REPORT.md](docs/QA-REPORT.md).
@@ -8,7 +8,7 @@ Built and tested on a computer. It is online at <https://sai-c2.github.io/mimi/>
 A copy of the repository with its history (`mimi-git-history.bundle`, open with `git clone`) and the finished site (`mimi-site.zip`) are in the project's shared files under `mimi/`.
 
 ## Latest changes
-- 2026-12-31: Codex checked the new pair voices, after they went online: "ship after fixes". Because of it three practice voices are brighter, five practice pairs have clearer takes, the checks of the sounds are stricter, and the count of recognised words is corrected. No sound of the pair test changed. [Report](docs/audits/2026-12-31-pairs-codex.md).
+- 2026-12-31: Codex checked the new pair voices, after they went online: "ship after fixes". Because of it three practice voices are brighter, 15 practice words have clearer takes, the checks of the sounds are stricter, and the count of recognised words is corrected. No sound of the pair test changed. [Report](docs/audits/2026-12-31-pairs-codex.md).
 - 2026-12-30: all 400 sounds of the sound pairs are new, made with Irodori-TTS like the sentences. The owner had said of the pair test, on the rebuilt player: "still slightly muffly and choppy. for example pair 9" (ビール), and wants no old voice left. They were made twice: a critic found ビール still short and some words cut off, so the checks became stricter and every word was chosen again. Every finished file is now heard by a recogniser. The test voice `held` is a new woman who speaks nowhere else. **Do not change her before day 15.** The owner's first answers were given to the old voice and are kept. VOICEVOX and its engine are gone from the code.
 - 2026-12-30: the owner heard twelve sounds in a plain video on the iPhone's speaker, and only the one broken on purpose was choppy. So the player was rebuilt: the phone's sound stays on between words, a word waits until it is loaded (up to a limit), and an interrupted word starts again from its beginning (`src/platform/audio.ts`). The cause on that phone is not proven. Settings has twelve numbered sounds played in different ways, in case words are still choppy (`src/platform/sound-ways.ts` says what each number is).
 - 2026-12-30: recordings of people lost a deep rumble and the clicks at their ends. The recording of 奥さん was cut off, so it has the two computer voices now.

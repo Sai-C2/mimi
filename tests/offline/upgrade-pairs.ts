@@ -17,14 +17,14 @@ const { close, equal, failure } = h, ok: (cond: unknown, message: string) => voi
 
 console.log(`old ${version(from)}, new ${version(to)}`);
 ok(version(from) !== version(to), "The two builds are the same");
-const audio = (dir: string, key: string): string => JSON.parse(readFileSync(join(dir, "audio-manifest.json"), "utf8")).items[`pair/${key}/held`].file;
+const audio = (dir: string, key: string): string => JSON.parse(readFileSync(join(dir, "audio-manifest.json"), "utf8")).items[`pair/${key.split("/").slice(0, 2).join("/")}/held`].file;
 const course = loadCourse(), done = (id: Assessment["id"], order: string[]): Assessment => ({ id, startedAt: "2027-01-10T18:00:00Z", finishedAt: "2027-01-10T18:30:00Z", day: "2027-01-10", order, results: Object.fromEntries(order.map((k) => [k, true])) });
 const r = await openWith("upgrade-pairs", emptyProgress({ assessments: [done("base-paper", []), done("base-audio", course.entries.map((e) => e.id))] }), { at: "2027-01-10T19:00:00" });
 const test = async () => (await stored(r.page)).assessments.find((a) => a.id === "base-pairs")!;
 const trials = async () => (await stored(r.page)).trials;
 /** The version whose service worker serves the page: once it has taken over, only its store is left. */
 const running = () => r.page.evaluate(async () => (navigator.serviceWorker.controller ? (await caches.keys()).flatMap((k) => /\b[0-9a-f]{12}\b/.exec(k)?.[0] ?? []) : []));
-let asked: string[] = []; r.page.on("request", (q) => { const f = /a\/[0-9a-f]{16}\.mp3/.exec(q.url())?.[0]; if (f) asked.push(f); });
+let asked: string[] = []; r.context.on("request", (q) => { const f = /a\/[0-9a-f]{16}\.mp3/.exec(q.url())?.[0]; if (f) asked.push(f); });
 const answer = async (n: number) => {
   await r.page.getByText(`${n} of 160`).waitFor();
   const choice = r.page.locator(".choice").first();
@@ -54,12 +54,15 @@ try {
   const key = old.order[9]!; equal(await answer(10), key.split("/")[1] === "a", "The answer is marked");
   await r.page.getByText("11 of 160").waitFor(); const now = await test();
   equal([Object.keys(now.results).length, now.order, Object.fromEntries(Object.entries(now.results).filter(([k]) => k !== key))], [10, old.order, old.results], "Trial 10 is added to the old answers");
-  equal((await trials()).slice(0, 9), tried, "The nine stored trials are as they were");
-  // Which file was played, and that its bytes are the ones its name promises.
-  const file = audio(to, key), was = audio(from, key), bytes = await r.page.evaluate(async (f) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", await (await fetch(f)).arrayBuffer()))].map((b) => b.toString(16).padStart(2, "0")).join(""), file);
-  ok(asked.includes(file), `Trial 10 played ${asked.join(", ")}, not ${file}`); if (file !== was) ok(!asked.includes(was), "The old sound was asked for");
+  const after = await trials(), known = new Set(tried.map((t) => t.id)); equal([after.length, after.filter((t) => known.has(t.id))], [10, tried], "The nine stored trials are as they were");
+  // Which file the app asked for, and that its bytes are the ones its name promises.
+  // The app also loads the sounds of the next trials ahead, so this shows which files it got, not which one was on the loudspeaker.
+  const file = audio(to, key), was = audio(from, key), got = [...asked], bytes = await r.page.evaluate(async (f) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", await (await fetch(f)).arrayBuffer()))].map((b) => b.toString(16).padStart(2, "0")).join(""), file);
+  ok(got.includes(file), `The app asked for ${got.join(", ")}, not for ${file}`); if (file !== was) ok(!got.includes(was), "The old sound was asked for");
+  const ofNew = new Set(readdirSync(join(to, "a"))); ok(got.every((f) => ofNew.has(f.slice(2))), "Every sound the app asked for belongs to the new version");
   equal(bytes.slice(0, 16), file.slice(2, 18), "The sound is the new one");
-  console.log(`   trial 10 played ${file}${file === was ? ", which is the same in both versions" : `, before it was ${was}`}`);
+  // Without the file's name, because the log is public and the owner still takes this test.
+  console.log(`   the sound of trial 10 is ${file === was ? "the same" : "another"} in the new version`);
   console.log("ok 3 trial 10 plays offline with the new version's sound and is stored beside the old answers");
   equal(r.errors, [], "Page errors"); console.log("PASS 3 steps");
 } catch (e) { await failure(r, e); } finally { await close(r); rmSync(www, { recursive: true }); }

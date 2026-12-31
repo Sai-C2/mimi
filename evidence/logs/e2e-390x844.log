@@ -1,14 +1,16 @@
-✓ backup (12.0 s)
+
+> mimi@1.0.0 e2e
+> tsx tests/e2e/run.ts
+
+✓ backup (8.7 s)
+✓ final (141.6 s)
 ✓ gate (0.9 s)
-✓ keyboard (57.1 s)
-✓ baseline (160.1 s)
+✓ baseline (156.1 s)
+✓ say (29.6 s)
+✓ keyboard (58.2 s)
+✓ session-b (80.1 s)
+✓ session-a (121.4 s)
+✓ typed (15.7 s)
+✓ sounds (57.1 s)
 
-All passed in 160.1 s
-✓ say (33.3 s)
-✓ final (145.3 s)
-✓ session-a (121.9 s)
-✓ typed (15.3 s)
-✓ session-b (81.5 s)
-✓ sounds (56.9 s)
-
-All passed in 227.4 s
+All passed in 346.6 s

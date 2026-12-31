@@ -2,13 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SPEECH_VOICES } from "../../content/source/speech.ts";
 import { allAudioItems } from "../../tools/content/sentences.ts";
-import { bandShare, brighten, clippedRuns, deepClean, filter, rumble, lastPulse, limit, loudness, pitchTrack, shelf, softEnd, truePeak, median } from "../../tools/voice/dsp.ts";
+import { bandShare, brighten, clippedRuns, deepClean, filter, hissLevel, rumble, lastPulse, limit, loudness, pitchTrack, shelf, softEnd, truePeak, median } from "../../tools/voice/dsp.ts";
 import { spokenText } from "../../tools/voice/overrides.ts";
 import { measure, paceGap, voicingLagMs } from "../../tools/voice/contrast.ts";
 import { BRIGHT, makeJobs, pairNotation } from "../../tools/voice/plan.ts";
 import { endRise } from "../../tools/voice/question.ts";
 import { apart, plain, wrote } from "../../tools/voice/heard.ts";
-import { click, climb, cutOff, examine, heardRule, judge, voiceRule, type Facts } from "../../tools/voice/verify.ts";
+import { click, climb, cutOff, examine, heardRule, judge, voiceRule, wrongSound, type Facts } from "../../tools/voice/verify.ts";
 
 const RATE = 24000;
 const tone = (seconds: number, hz: number | ((t: number) => number), amp = 0.3) => {
@@ -90,6 +90,10 @@ describe("speech instructions", () => {
     expect(rule({ heard: "ビル", said: "びる", off: 1 })).toMatch(/no recogniser/);
     expect(rule({ said: "びる", off: 1 })).toMatch(/other word/); expect(rule({ said: "びる", off: 1, note: "why" })).toBeNull();
   });
+  it("keeps はら and わら apart, although は can be said わ", () => {
+    for (const [kana, other] of [["はら", "わら"], ["わら", "はら"], ["はな", "わな"]] as const) { expect(wrote(other, { kana, text: kana })).toBe(false); expect(heardRule(kana, "1", { sha256: "1", kana, heard: other, said: other, off: 1 }, { text: kana, other: { kana: "ない", text: "ない" } })).toMatch(/no recogniser/); }
+    expect(wrote("つずく", { kana: "つづく", text: "続く" })).toBe(true);
+  });
   it("knows the words that sound the same, and that 5 is 五 and not 号", () => {
     expect(wrote("気候", { kana: "きこう", text: "寄港" })).toBe(true); expect(wrote("5。", { kana: "ご", text: "五" })).toBe(true); expect(wrote("5", { kana: "ごう", text: "号" })).toBe(false);
     expect([plain("コーコー"), plain("こうこう"), plain("せんせい"), plain("ここ")]).toEqual(["こーこー", "こーこー", "せんせー", "ここ"]);
@@ -167,6 +171,11 @@ describe("where the voice of a pair word begins", () => {
     const at = (second: number) => voicingLagMs({ pcm: join(quiet(0.05), noise, vowel(0.12), quiet(0.05), vowel(second), quiet(0.12)), rate: RATE });
     expect(at(0.5)).toBeLessThan(60); expect(Math.abs(at(0.5) - at(0.12))).toBeLessThanOrEqual(5);
   });
+  it("does not depend on how loud the end of the word is, for な and ら either", () => {
+    const open = (seconds: number, amp: number) => tone(seconds, 220, amp).map((x, i) => x + amp * 0.5 * Math.sin((2 * Math.PI * 1320 * i) / RATE)), clip = (hum: number, end: number) => ({ pcm: join(quiet(0.05), tone(hum, 220, 0.25), open(0.3, 0.3), open(0.15, end), quiet(0.12)), rate: RATE });
+    const gap = (end: number) => measure("ra-na", clip(0.03, end), clip(0.08, end), true).difference;
+    expect(gap(0.3)).toBeGreaterThan(30); for (const end of [0.05, 0.15, 0.6]) expect(gap(end)).toBe(gap(0.3));
+  });
   it("is an estimate of time only: a dragged ending passes as a long vowel, so the recognisers must write the word", () => {
     const word = (last: number) => ({ pcm: join(quiet(0.05), tone(0.12, 220), quiet(0.05), tone(last, 220), quiet(0.12)), rate: RATE });
     expect(measure("long", word(0.12), word(0.2)).ok).toBe(true);
@@ -179,11 +188,18 @@ describe("a dull voice made brighter", () => {
   it("gets more above the shelf and nothing below it", () => {
     for (const [hz, gain] of [[200, 0], [7000, 6]] as const) { const x = tone(0.5, hz); expect(level(shelf(x, RATE, 2000, 6)) - level(x)).toBeCloseTo(gain, 0); }
   });
-  it("keeps a hiss as it was when asked to", () => {
-    const vowel = join(tone(0.5, 300)).map((v, i) => v + 0.03 * Math.sin((2 * Math.PI * 6000 * i) / RATE)), hiss = tone(0.5, 6000), how = { shelves: [[2000, 6]] as const, keepHiss: true };
-    expect(level(brighten(hiss, RATE, how)) - level(hiss)).toBeCloseTo(0, 1);
-    expect(bandShare(brighten(vowel, RATE, how), RATE, 5500, 6500) - bandShare(vowel, RATE, 5500, 6500)).toBeGreaterThan(5);
-    expect(level(brighten(hiss, RATE, { shelves: how.shelves })) - level(hiss)).toBeGreaterThan(5);
+  const how = { shelves: [[2000, 6]] as const, hiss: -7 }, vowel = tone(0.3, 300).map((v, i) => v + 0.03 * Math.sin((2 * Math.PI * 6000 * i) / RATE)), word = (hiss: number) => join(quiet(0.05), tone(0.15, 6000, hiss), vowel, quiet(0.1));
+  it("keeps a hiss as it was and lifts the vowel beside it", () => {
+    const x = word(0.08), y = brighten(x, RATE, how), part = (z: Float32Array, a: number, b: number) => z.slice(a * RATE, b * RATE), near = (z: Float32Array) => 10 * Math.log10(z.reduce((s, v) => s + v * v, 0));
+    expect(near(part(y, 0.07, 0.18)) - near(part(x, 0.07, 0.18))).toBeCloseTo(0, 1);
+    expect(bandShare(part(y, 0.25, 0.45), RATE, 5500, 6500) - bandShare(part(x, 0.25, 0.45), RATE, 5500, 6500)).toBeGreaterThan(5);
+  });
+  it("turns down a hiss that is sharper than people's, and the check refuses one", () => {
+    const x = word(0.4); expect(hissLevel(x, RATE)).toBeGreaterThan(0); expect(wrongSound(x, "しお", "しお")).toMatch(/hiss/);
+    const y = brighten(x, RATE, how); expect(hissLevel(y, RATE)).toBeLessThan(-6); expect(hissLevel(y, RATE)).toBeGreaterThan(-9); expect(wrongSound(y, "しお", "しお")).toBeNull();
+  });
+  it("is refused as a word with a stop that sounds like っ", () => {
+    const x = join(quiet(0.05), tone(0.2, 220), quiet(0.2), tone(0.1, 220), quiet(0.1)); expect(wrongSound(x, "ライト", "らいっと")).toMatch(/っ/); expect(wrongSound(x, "かった", "かった")).toBeNull(); expect(wrongSound(x, "ライト", "らいと")).toBeNull();
   });
   it("is never the test voice, and the same for both words of a pair", () => {
     expect(Object.keys(BRIGHT)).not.toContain("held");

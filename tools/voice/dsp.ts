@@ -247,13 +247,24 @@ export function shelf(x: Float32Array, rate: number, hz: number, gain: number): 
   const A = 10 ** (gain / 40), w = (2 * Math.PI * hz) / rate, c = Math.cos(w), r = Math.SQRT2 * Math.sqrt(A) * Math.sin(w), a0 = A + 1 - (A - 1) * c + r;
   return biquad(x, [(A * (A + 1 + (A - 1) * c + r)) / a0, (-2 * A * (A - 1 + (A + 1) * c)) / a0, (A * (A + 1 + (A - 1) * c - r)) / a0, (2 * (A - 1 - (A + 1) * c)) / a0, (A + 1 - (A - 1) * c - r) / a0]);
 }
-/** Makes a dull voice as bright as people are, with one or more shelves. A hiss (s, sh, ch) is left as it was when `keepHiss` is set, for a voice whose hiss is already strong. */
-export function brighten(x: Float32Array, rate: number, { shelves, keepHiss }: Bright): Float32Array {
+/** The strongest 20 ms of hiss (above 4 kHz) against the loudest 20 ms of voice (below 2 kHz), in dB. The sharpest of 113 recordings of people has -5.7. */
+export function hissLevel(x: Float32Array, rate: number): number {
+  const top = (kind: "low" | "high", hz: number) => Math.max(...envelope(filter(filter(x, rate, kind, hz), rate, kind, hz), rate, 2.5, 20));
+  return top("high", 4000) - top("low", 2000);
+}
+/** Makes the voiced sounds of a dull voice as bright as people are, with one or more shelves. A hiss (s, sh, ch) is left as it was, and turned down where it is sharper than `hiss` dB. */
+export function brighten(x: Float32Array, rate: number, { shelves, hiss }: Bright): Float32Array {
   const wet = shelves.reduce((y, [hz, gain]) => shelf(y, rate, hz, gain), x);
-  if (!keepHiss) return wet;
   // Energy above 4 kHz against the rest, over 10 ms. From -6 to 0 dB the hiss takes over.
   const n = Math.round(rate * 0.005), power = (y: Float32Array) => { const sum = new Float64Array(y.length + 1); y.forEach((v, i) => { sum[i + 1] = sum[i]! + v * v; }); return (i: number) => sum[Math.min(y.length, i + n)]! - sum[Math.max(0, i - n)]!; };
   const high = power(filter(filter(x, rate, "high", 4000), rate, "high", 4000)), low = power(filter(filter(x, rate, "low", 2000), rate, "low", 2000));
-  return x.map((v, i) => { const over = 10 * Math.log10((high(i) + 1e-12) / (low(i) + 1e-12)), share = Math.min(1, Math.max(0, -over / 6)); return v + (wet[i]! - v) * share; });
+  const share = x.map((_, i) => Math.min(1, Math.max(0, (-10 / 6) * Math.log10((high(i) + 1e-12) / (low(i) + 1e-12))))), mix = (dry: Float32Array) => x.map((_, i) => dry[i]! + (wet[i]! - dry[i]!) * share[i]!);
+  let y = mix(x);
+  for (let pass = 0, down = 0; pass < 4; pass++) {
+    const over = hissLevel(y, rate) - hiss;
+    if (over <= 0.2) break;
+    y = mix(shelf(x, rate, 3000, -(down += over)));
+  }
+  return y;
 }
-export type Bright = { shelves: readonly (readonly [hz: number, gain: number])[]; keepHiss?: boolean };
+export type Bright = { shelves: readonly (readonly [hz: number, gain: number])[]; hiss: number };

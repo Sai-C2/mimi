@@ -14,10 +14,10 @@ export const PEOPLE = { /** Everything below this many Hz is taken away: no voic
 /** The voices of speech.ts are cut and levelled in the same way. They were never compressed, so less data is enough. */
 export const SPEAKING = { ...PEOPLE, clean: undefined, cleaning: undefined, /** Bump when softEnd changes. */ softEnd: 6, kbps: 96 } as const;
 /**
- * Three practice voices of the sound pairs came out duller than people. These shelves bring their voiced sounds to the level of the recorded people above 2 kHz (measured per band, see docs/QA-REPORT.md).
- * The same for every word of a voice, so it cannot give away which word of a pair is said. The test voice is left as it is.
+ * Three practice voices of the sound pairs came out duller than people. These shelves bring their voiced sounds near the level of the recorded people above 2 kHz (measured per band, see docs/QA-REPORT.md).
+ * A hiss is not lifted, and one that is sharper than in any recording of a person is turned down to -7 dB. The shelves are the same for every word of a voice, so they cannot give away which word of a pair is said. The test voice is left as it is.
  */
-export const BRIGHT: Record<string, Bright> = { f1: { shelves: [[1800, 4]] }, f2: { shelves: [[1800, 5], [4500, 4]], keepHiss: true }, m1: { shelves: [[7000, 8]] } };
+export const BRIGHT: Record<string, Bright> = { f1: { shelves: [[1800, 4]], hiss: -7 }, f2: { shelves: [[1800, 5], [4500, 4]], hiss: -7 }, m1: { shelves: [[7000, 8]], hiss: -7 } };
 type Way = (typeof PEOPLE | typeof SPEAKING) & { bright?: Bright };
 const VOWEL_OF: [string, string][] = [["ア", "アカガサザタダナハバパマヤラワァャ"], ["イ", "イキギシジチニヒビピミリィ"], ["ウ", "ウクグスズツヌフブプムユルゥュヴ"], ["エ", "エケゲセゼテデネヘベペメレェ"], ["オ", "オコゴソゾトドノホボポモヨロヲォョ"]];
 const vowelOf = (c: string) => VOWEL_OF.find(([, all]) => all.includes(c))?.[0] ?? "";

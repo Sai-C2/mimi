@@ -23,7 +23,7 @@ KANA = re.compile("[ぁ-んァ-ヶー 。]+")
 def wrote(transcript, kana, text):
     """Whether a transcript is this word, long vowels included."""
     t = transcript.strip("。 ")
-    return bool(t) and ((bool(KANA.fullmatch(t)) and plain(t) == plain(kana)) or t == text or t in SPELLED.get(kana, ()))
+    return bool(t) and ((bool(KANA.fullmatch(t)) and plain(t, True) == plain(kana, True)) or t == text or t in SPELLED.get(kana, ()))
 
 
 def load(f, rate):
@@ -33,11 +33,11 @@ def load(f, rate):
 hiragana = lambda s: "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in s)
 VOWEL = {c: v for v, row in {"あ": "あかがさざただなはばぱまやらわゃ", "い": "いきぎしじちぢにひびぴみり", "う": "うくぐすずつづぬふぶぷむゆるゅ", "え": "えけげせぜてでねへべぺめれ", "お": "おこごそぞとどのほぼぽもよろをょ"}.items() for c in row}
 
-def plain(s):
-    """One spelling for each sound: long vowels as ー, particles as said."""
+def plain(s, word=False):
+    """One spelling for each sound: long vowels as ー, particles as said. In a single `word` は is never the particle, so はら and わら stay apart."""
     s = re.sub(r"[^ぁ-んー]", "", hiragana(unicodedata.normalize("NFKC", s)))
     out = ""
-    for c in s.translate(str.maketrans("をはへぢづ", "おわえじず")):
+    for c in s.translate(str.maketrans("をぢづ", "おじず") if word else str.maketrans("をはへぢづ", "おわえじず")):
         v = next((VOWEL.get(x) for x in reversed(out) if x != "ー"), None)
         out += "ー" if c == "ー" or (c == "う" and v in ("お", "う")) or (c == "い" and v in ("え", "い")) or (c in "あえお" and v == c) else c
     return out
@@ -122,7 +122,7 @@ def measure(job):
     said_plain, pair = plain(said), job.get("other")
     if job.get("id", "").startswith("pair/") and not pair: raise ValueError("a pair word needs its other word")
     # For a pair word a long vowel counts as a letter of its own. Elsewhere it does not, because the hiragana recogniser often leaves it out.
-    off = distance(want, said_plain) if pair else distance(want.replace("ー", ""), said_plain.replace("ー", ""))
+    off = distance(plain(job["kana"], True), plain(said, True)) if pair else distance(want.replace("ー", ""), said_plain.replace("ー", ""))
     same = any(wrote(x, job["kana"], job["text"]) for x in (s.result.text, said)) and not (pair and any(wrote(x, *pair) for x in (s.result.text, said)))
     return {"text": job["text"], "same": same, "heard": s.result.text, "said": said, "off": off, "high": round(high, 1), "seconds": round(float(loud[-1] - loud[0]), 2),
             "pitch": int(np.median(voiced)) if len(voiced) else 0, "sure": round(float(sc[0].exp().mean()), 2), "falls": falls, "asks": asks}

@@ -74,8 +74,9 @@ function firstSyllable(voice: number[]): number {
  * That band starts above the second harmonic, so it depends on how high the voice is.
  */
 export function murmurMs(c: Clip, first = false): number {
-  const deep = median(pitchTrack(c.pcm, c.rate).map((p) => p.hz)) < 135, above = twice(c.pcm, c.rate, "high", deep ? 400 : 900);
-  const low = envelope(twice(c.pcm, c.rate, "low", 400), c.rate, STEP, 8), mid = envelope(deep ? twice(above, c.rate, "low", 1000) : above, c.rate, STEP, 8);
+  // For the first sound nothing after the first quarter of a second counts, not even as the measure of what is loud: a stronger or weaker ending must not decide.
+  const upTo = first ? Math.round(((bounds(c.pcm, c.rate, 30).start / c.rate + 0.25) * 1000) / STEP) : undefined, deep = median(pitchTrack(c.pcm, c.rate).map((p) => p.hz)) < 135, above = twice(c.pcm, c.rate, "high", deep ? 400 : 900);
+  const low = envelope(twice(c.pcm, c.rate, "low", 400), c.rate, STEP, 8).slice(0, upTo), mid = envelope(deep ? twice(above, c.rate, "low", 1000) : above, c.rate, STEP, 8).slice(0, upTo);
   const lowTop = Math.max(...low), midTop = Math.max(...mid), open = mid.map((v) => v > midTop - 9), last = first ? open.findIndex((_, i) => open.slice(i, i + 20 / STEP).every(Boolean)) : mid.lastIndexOf(Math.max(...mid.slice(mid.findLastIndex((v) => v > midTop - 7) - 12)));
   let n = 0;
   for (let k = 0; k < last; k++) if (low[k]! > lowTop - 8 && !open[k]) n++;

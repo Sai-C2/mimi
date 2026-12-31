@@ -3,8 +3,8 @@ import SPELLED from "./spelled.json" with { type: "json" };
 
 const VOWELS: [string, string][] = [["あ", "あかがさざただなはばぱまやらわゃ"], ["い", "いきぎしじちぢにひびぴみり"], ["う", "うくぐすずつづぬふぶぷむゆるゅ"], ["え", "えけげせぜてでねへべぺめれ"], ["お", "おこごそぞとどのほぼぽもよろをょ"]];
 const vowel = (c: string | undefined) => VOWELS.find(([, row]) => c !== undefined && row.includes(c))?.[0];
-const ALIKE: Record<string, string> = { を: "お", は: "わ", へ: "え", ぢ: "じ", づ: "ず" };
-/** One spelling for each sound, long vowels as ー. The same as plain() in listen.py. */
+const ALIKE: Record<string, string> = { を: "お", ぢ: "じ", づ: "ず" };
+/** One spelling for each sound of a single word, long vowels as ー. The same as plain() in listen.py for pair words. は stays は: only as a particle is it said わ, and はら and わら are two words. */
 export function plain(s: string): string {
   let out = "";
   for (let c of s.normalize("NFKC").replace(/[ァ-ヶ]/g, (k) => String.fromCharCode(k.charCodeAt(0) - 96)).replace(/[^ぁ-んー]/g, "")) {
