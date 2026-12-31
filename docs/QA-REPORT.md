@@ -36,7 +36,7 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | Update from the version online until now, `c90659b65a49`, in the middle of the pair test | `npx tsx tests/offline/upgrade-pairs.ts <old site>` | 3 of 3 steps: the nine old answers stay, and trial 10 plays offline in the new voice | `evidence/logs/upgrade-pairs-from-c90659b65a49.log` |
 | The same four updates in the middle of the day 0 word check | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, each: five old answers and word 6 are there | `evidence/logs/upgrade-test-from-*.log` |
 | Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | 29 of 29 on build `beefc2819782`, not repeated | not kept |
-| Live address, 2026-12-30 | hash of every file, then install gate, download and offline reload in Chrome | 962 of 962 files identical, 961 of 961 stored, opens offline | `evidence/logs/live-site.log` |
+| Live address, 2026-12-31 | hash of every file, then install gate, download and offline reload in Chrome | 962 of 962 files identical, 961 of 961 stored, opens offline | `evidence/logs/live-site.log` |
 
 The browser scripts use a clock that can be moved forward and a fake microphone. They show that the steps work, not how a session feels.
 
@@ -46,7 +46,7 @@ The browser scripts use a clock that can be moved forward and a fake microphone.
 - **Code review by a separate agent of the same model family.** It found 8 defects and some smaller points. All were fixed. It is not an independent audit.
 - **Two critics (2026-12-29).** A Claude agent and Codex (gpt-6.3-astra, effort high) worked apart from the same brief, [CRITIC.md](CRITIC.md). Reports: [docs/audits/](audits/). They found real faults, among them lost answers after closing the app at the wrong moment, right answers marked wrong, and a stray sound before a word. Neither could listen or had an iPhone. Seven rounds. Last verdicts, on commit 7ece551: Claude "ship", Codex "ship after fixes" with one line named. That line and one label were changed afterwards and tested.
 - **The same two critics on the new player (2026-12-30).** Eight rounds, [report](audits/2026-12-30-player-both.md). They found faults in every version of it, among them a word that went on from its middle, a silent player that could be started from the locked screen, and a slow phone that deleted a good offline sound. Last verdicts: Claude "ship" on commit 665a27d, Codex "ship" on ea89fa0, the player of this build. The one change between the two is the one both had proposed.
-- **The Claude critic on the new sound pairs (2026-12-30).** Four rounds, [report](audits/2026-12-30-pairs-claude.md). It found words cut off or too short, pairs whose pace gave the answer away, and a tick at the end of two words. Last verdict: "ship after fixes", and the fixes are in this build. Codex has not checked these voices: the owner's computer was off.
+- **The Claude critic on the new sound pairs (2026-12-30).** Four rounds, [report](audits/2026-12-30-pairs-claude.md). It found words cut off or too short, pairs whose pace gave the answer away, and a tick at the end of two words. Last verdict: "ship after fixes", and the fixes are in this build. Codex has not checked these voices: the owner's computer was off, and the owner chose to publish without it this once (2026-12-31).
 - **Pictures.** A selection of the fresh screenshots was looked at in all three sizes. No clipped text and no overlaps were seen.
 
 ## Where the app differs from the spec
