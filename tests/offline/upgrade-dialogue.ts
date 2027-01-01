@@ -28,7 +28,9 @@ const r = await openWith("upgrade-dialogue", emptyProgress({ assessments: [done(
 const test = async () => (await stored(r.page)).assessments.find((a) => a.id === "base-dialogue")!;
 /** The version whose service worker serves the page: once it has taken over, only its store is left. */
 const running = () => r.page.evaluate(async () => (navigator.serviceWorker.controller ? (await caches.keys()).flatMap((k) => /\b[0-9a-f]{12}\b/.exec(k)?.[0] ?? []) : []));
-let asked: string[] = []; r.context.on("request", (q) => { const f = /a\/[0-9a-f]{16}\.mp3/.exec(q.url())?.[0]; if (f) asked.push(f); });
+/** The sounds the app itself asked for, with the hash of what it got. This test fetches none, so nothing here can come from it. */
+const sum = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
+let asked: { file: string; hash: Promise<string> }[] = []; r.context.on("response", (q) => { const file = /a\/[0-9a-f]{16}\.mp3/.exec(q.url())?.[0]; if (file) asked.push({ file, hash: q.body().then(sum, (e) => `no body: ${e}`) }); });
 /** Waits until the line has played to its end, or says that it failed. */
 const played = async () => { const end = r.page.getByRole("button", { name: "Replay", exact: true }), failed = r.page.getByText("The sound could not be played."); await end.or(failed).first().waitFor({ timeout: 40_000 }); return !(await failed.isVisible()) && end.isVisible(); };
 /** Types line `n` (from 1) and goes on. */
@@ -58,11 +60,9 @@ try {
   console.log("ok 2 the new version opens offline at line 4 with every answer as it was");
   await type(4); await r.page.getByText(`5 of ${a.lines.length}`).waitFor(); const now = await test();
   equal([Object.keys(now.typed!).length, Object.fromEntries(Object.entries(now.typed!).filter(([k]) => k in old.typed!)), now.choices, now.results], [4, old.typed, old.choices, old.results], "Line 4 is added to the old answers");
-  // The bytes the app gets offline are the ones of this build.
-  const sum = (b: Uint8Array) => createHash("sha256").update(b).digest("hex"), stored4 = await r.page.evaluate(async (f) => [...new Uint8Array(await (await fetch(f)).arrayBuffer())], audio(to, 3));
-  equal(sum(Uint8Array.from(stored4)), sum(readFileSync(join(to, audio(to, 3)))), "The stored sound of line 4 is this build's");
-  const file = audio(to, 3), was = audio(from, 3), got = [...asked];
+  const file = audio(to, 3), was = audio(from, 3), heard = await Promise.all(asked.map(async (q) => ({ file: q.file, hash: await q.hash }))), got = heard.map((q) => q.file);
   ok(got.includes(file), `The app asked for ${got.join(", ")}, not for ${file}`); if (file !== was) ok(!got.includes(was), "The old sound was asked for");
+  for (const q of heard) equal(q.hash, sum(readFileSync(join(to, q.file))), `What the app got for ${q.file} is this build's sound`);
   const ofNew = new Set(readdirSync(join(to, "a"))); ok(got.every((f) => ofNew.has(f.slice(2))), "Every sound the app asked for belongs to the new version");
   console.log(`   the sound of line 4 is ${file === was ? "the same" : "another"} in the new version`);
   console.log("ok 3 line 4 is heard and typed offline in the new version and stored beside the old answers");
