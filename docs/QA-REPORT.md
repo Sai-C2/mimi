@@ -1,6 +1,6 @@
 # QA report
 
-**This report describes build `598aa1079137` (the App version in Settings), content `2026-12-30-2f4750ce`, tested on 2027-01-01. It is a candidate and not online yet. Online is build `4eb07b76f2fd`.**
+**This report describes build `598aa1079137` (the App version in Settings), content `2026-12-30-2f4750ce`, tested on 2027-01-01. It is online since 2027-01-01, 13:34 UTC.**
 
 Changed since `4eb07b76f2fd`: the 319 files that the three lesson voices and the three voices of the unseen dialogues say are brighter. They are the same recordings. The sound pairs, in practice and in the test, and the recordings of people did not change, nor did the app's own code.
 
@@ -44,7 +44,7 @@ No native speaker has checked the Japanese. The spec allows that for the pilot i
 | The same updates in the middle of the day 0 test New dialogue | `npx tsx tests/offline/upgrade-dialogue.ts <old site>` | 4 of 4 steps, each: the two listens, the ten answers and three typed lines stay, and line 4 plays to its end in the app, offline, and is typed. The app itself asked for the new file of line 4, and what it got has the right hash. As a control, a line whose sound was deleted is reported as not played. Chrome runs without a loudspeaker. An update during the listens or the questions was not tried | `evidence/logs/upgrade-dialogue-from-*.log` |
 | The same updates in the middle of the day 0 word check | `npx tsx tests/offline/upgrade-test.ts <old site>` | 3 of 3 steps, each: five old answers and word 6 are there | `evidence/logs/upgrade-test-from-*.log` |
 | Fixture galleries of all screens | `node dev/screens.check.mjs`, `node dev/session.check.mjs` | 29 of 29 on build `beefc2819782`, not repeated | not kept |
-| Live address, build `4eb07b76f2fd`, the version before this one, 2026-12-31 | hash of every file, then install gate, download and offline reload in Chrome | 962 of 962 files identical, 961 of 961 stored, opens offline | `evidence/logs/live-site.log` |
+| Live address, this build, 2027-01-01 | hash of every file, then install gate, download and offline reload in Chrome | 962 of 962 files identical, 961 of 961 stored, opens offline | `evidence/logs/live-site.log` |
 
 The browser scripts use a clock that can be moved forward and a fake microphone. They show that the steps work, not how a session feels.
 

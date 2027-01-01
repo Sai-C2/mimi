@@ -1,9 +1,9 @@
 # Mimi M1 status
 
-Updated 2027-01-01. Online is build `4eb07b76f2fd`. Build `598aa1079137` with brighter dialogue and sentence voices is a candidate, not online.
+Updated 2027-01-01. Online is build `598aa1079137` with brighter dialogue and sentence voices, since 13:34 UTC.
 
 ## State
-Built and tested on a computer. It is online at <https://sai-c2.github.io/mimi/> (branch `gh-pages` of `Sai-C2/mimi`). **M1 is not complete:** nobody has run the iPhone checklist or listened to all the audio. All live files were identical to build `4eb07b76f2fd` when it was published. All automatic checks pass on build `598aa1079137`, the browser tests at 390 × 844. The two other screen sizes were last run on an older build. Results and known limits: [docs/QA-REPORT.md](docs/QA-REPORT.md).
+Built and tested on a computer. It is online at <https://sai-c2.github.io/mimi/> (branch `gh-pages` of `Sai-C2/mimi`). **M1 is not complete:** nobody has run the iPhone checklist or listened to all the audio. All live files were identical to build `598aa1079137` when it was published. All automatic checks pass on build `598aa1079137`, the browser tests at 390 × 844. The two other screen sizes were last run on an older build. Results and known limits: [docs/QA-REPORT.md](docs/QA-REPORT.md).
 
 A copy of the repository with its history (`mimi-git-history.bundle`, open with `git clone`) and the finished site (`mimi-site.zip`) are in the project's shared files under `mimi/`.
 
