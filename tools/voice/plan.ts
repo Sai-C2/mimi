@@ -15,7 +15,7 @@ export const PEOPLE = { /** Everything below this many Hz is taken away: no voic
 export const SPEAKING = { ...PEOPLE, clean: undefined, cleaning: undefined, /** Bump when softEnd changes. */ softEnd: 7, kbps: 96 } as const;
 /**
  * These voices are clear in a few loud vowels and dull in the rest, so a shelf does not help them enough. Each moment gets back a part of what it lacks. `usual` lies between the voice of the pair test, which the owner called a lot better, and the recorded people.
- * With a share of 0.75 and quiet sounds lifted too, a recogniser began to take n for d, so consonants and quiet moments are left alone (see fillIn).
+ * With a share of 0.75 and quiet sounds lifted too, a recogniser began to take n for d, so quiet moments are left alone now (see fillIn). A loud n or m is still lifted with the vowels.
  */
 const FILLED: Bright = { shelves: [], hiss: -7, lack: { usual: [-21, -29, -32, -34], share: 0.7, most: 16 } };
 /**

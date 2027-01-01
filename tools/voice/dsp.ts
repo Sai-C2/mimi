@@ -274,7 +274,7 @@ export const BANDS: readonly (readonly [number, number])[] = [[2000, 4000], [400
 export type Lack = { usual: readonly number[]; share: number; most: number };
 /**
  * Some made voices are clear in a few loud vowels and dull in the rest, so a shelf that suits the middle leaves most of the voice muffled. Here each 21 ms gets back a part of what it lacks in its own bands, and a moment that is clear already stays as it is.
- * Only the louder moments are lifted, the vowels: fully within 12 dB of the loudest, not at all below 26. So no noise comes up, and n and m keep their dull sound, by which they are known. The gains move slowly (about 30 ms), so they cannot be heard as a flutter.
+ * Only the louder moments are lifted, the vowels: fully within 12 dB of the loudest, not at all below 26. So no noise comes up, and a quiet n or m keeps the dull sound by which it is known. A loud one is lifted with the vowels. The gains move slowly (about 30 ms), so they cannot be heard as a flutter.
  */
 export function fillIn(x: Float32Array, rate: number, { usual, share, most }: Lack): Float32Array {
   const N = 512, hop = 128, hz = rate / N, half = N / 2, win = Float64Array.from({ length: N }, (_, i) => Math.sin((Math.PI * (i + 0.5)) / N)), frames = Math.ceil((x.length + N) / hop), spectra: [Float64Array, Float64Array][] = [];
