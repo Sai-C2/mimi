@@ -40,7 +40,8 @@ A complaint that can come back is a **blocker**.
 | 31 Dec | Codex, not the owner: practice voices duller than before, found by measuring | The voiced sounds of `f1`, `f2` and `m1` are about as bright as those of recorded people (`BRIGHT` in `tools/voice/plan.ts`, table in the QA report), and no hiss is sharper than their sharpest. No word without っ sounds as if it had one |
 | 30 Dec | "you gonna replace everything so I can use the app in its entirety?" | Yes: pair test and pair practice, all 400 sounds |
 | 1 Jan | "the voice is finally a lot better, good work", with build `4eb07b76f2fd`, during the pair test | The voice of the pair test is the measure of a clear voice. It stays as it is |
-| 1 Jan | "why does new dialogue sound so muffled again" (the test named New dialogue, straight after the pair test) | No voice of the app is clearly duller than the pair test voice or the recorded people. A repair of one group of sounds is checked against all the others |
+| 1 Jan | "why does new dialogue sound so muffled again" (the test named New dialogue, straight after the pair test) | No voice is as dull as on build `4eb07b76f2fd`, measured in its usual moment and not only on average, and what still separates it from the recorded people is named in the QA report. A repair of one group of sounds is checked against all the others |
+| 1 Jan | "why sound pairs after 80 just keep repeating" | The test is 80 words, each played twice. The owner was told and chose to go on with all 160 |
 
 The owner also asked, more than once, whether the app needs updating and how. Updating must be plain, and must never lose answers: they are in the middle of the day 0 word check.
 

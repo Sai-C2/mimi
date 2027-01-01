@@ -1,6 +1,7 @@
-old 4eb07b76f2fd, new 9e42768b969f
+old 4eb07b76f2fd, new 598aa1079137
 ok 1 the old version holds the questions and three typed lines of New dialogue
 ok 2 the new version opens offline at line 4 with every answer as it was
    the sound of line 4 is another in the new version
 ok 3 line 4 is heard and typed offline in the new version and stored beside the old answers
-PASS 3 steps
+ok 4 with its sound taken away, line 6 is reported as not played
+PASS 4 steps

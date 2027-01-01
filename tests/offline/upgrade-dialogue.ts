@@ -2,6 +2,7 @@
  * A phone in the middle of the day 0 test New dialogue, on the version that is online now, gets this build with brighter voices in it. Every answer must stay.
  * Usage: npx tsx tests/offline/upgrade-dialogue.ts <folder with the old site> [new dist]. The old site is the content of the gh-pages branch.
  */
+import { createHash } from "node:crypto";
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -28,9 +29,13 @@ const test = async () => (await stored(r.page)).assessments.find((a) => a.id ===
 /** The version whose service worker serves the page: once it has taken over, only its store is left. */
 const running = () => r.page.evaluate(async () => (navigator.serviceWorker.controller ? (await caches.keys()).flatMap((k) => /\b[0-9a-f]{12}\b/.exec(k)?.[0] ?? []) : []));
 let asked: string[] = []; r.context.on("request", (q) => { const f = /a\/[0-9a-f]{16}\.mp3/.exec(q.url())?.[0]; if (f) asked.push(f); });
+/** Waits until the line has played to its end, or says that it failed. */
+const played = async () => { const end = r.page.getByRole("button", { name: "Replay", exact: true }), failed = r.page.getByText("The sound could not be played."); await end.or(failed).first().waitFor({ timeout: 40_000 }); return !(await failed.isVisible()) && end.isVisible(); };
 /** Types line `n` (from 1) and goes on. */
 const type = async (n: number) => {
-  await r.page.getByText(`${n} of ${a.lines.length}`).waitFor(); await r.page.getByRole("button", { name: "I can’t tell", disabled: false }).waitFor({ timeout: 30_000 });
+  await r.page.getByText(`${n} of ${a.lines.length}`).waitFor(); 
+  // "Replay" stands there only after the sound played to its end. "I can’t tell" would also be open after a sound that failed.
+  ok(await played(), `Line ${n} did not play`);
   await r.page.getByRole("textbox").fill(a.lines[n - 1]!.kana); await press(r.page, "Check"); equal(await verdict(r.page), true, `Line ${n} is marked right`); await press(r.page, "Next line");
 };
 try {
@@ -53,10 +58,18 @@ try {
   console.log("ok 2 the new version opens offline at line 4 with every answer as it was");
   await type(4); await r.page.getByText(`5 of ${a.lines.length}`).waitFor(); const now = await test();
   equal([Object.keys(now.typed!).length, Object.fromEntries(Object.entries(now.typed!).filter(([k]) => k in old.typed!)), now.choices, now.results], [4, old.typed, old.choices, old.results], "Line 4 is added to the old answers");
+  // The bytes the app gets offline are the ones of this build.
+  const sum = (b: Uint8Array) => createHash("sha256").update(b).digest("hex"), stored4 = await r.page.evaluate(async (f) => [...new Uint8Array(await (await fetch(f)).arrayBuffer())], audio(to, 3));
+  equal(sum(Uint8Array.from(stored4)), sum(readFileSync(join(to, audio(to, 3)))), "The stored sound of line 4 is this build's");
   const file = audio(to, 3), was = audio(from, 3), got = [...asked];
   ok(got.includes(file), `The app asked for ${got.join(", ")}, not for ${file}`); if (file !== was) ok(!got.includes(was), "The old sound was asked for");
   const ofNew = new Set(readdirSync(join(to, "a"))); ok(got.every((f) => ofNew.has(f.slice(2))), "Every sound the app asked for belongs to the new version");
   console.log(`   the sound of line 4 is ${file === was ? "the same" : "another"} in the new version`);
   console.log("ok 3 line 4 is heard and typed offline in the new version and stored beside the old answers");
-  equal(r.errors, [], "Page errors"); console.log("PASS 3 steps");
+  equal(r.errors, [], "Page errors");
+  // The check itself: with the sound of line 6 gone from the phone, it must say that nothing played.
+  const gone = audio(to, 5); equal(await r.page.evaluate(async (f) => { let n = 0; for (const k of await caches.keys()) { const c = await caches.open(k); for (const q of await c.keys()) if (q.url.endsWith(f)) { await c.delete(q); n++; } } return n; }, gone) > 0, true, "The sound of line 6 was stored");
+  await r.reopen(); await press(r.page, /^Resume/); await press(r.page, "Resume at line 5"); await type(5); await r.page.getByText(`6 of ${a.lines.length}`).waitFor();
+  equal(await played(), false, "A missing sound is noticed");
+  console.log("ok 4 with its sound taken away, line 6 is reported as not played"); console.log("PASS 4 steps");
 } catch (e) { await failure(r, e); } finally { await close(r); rmSync(www, { recursive: true }); }

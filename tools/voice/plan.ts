@@ -14,13 +14,17 @@ export const PEOPLE = { /** Everything below this many Hz is taken away: no voic
 /** The voices of speech.ts are cut and levelled in the same way. They were never compressed, so less data is enough. */
 export const SPEAKING = { ...PEOPLE, clean: undefined, cleaning: undefined, /** Bump when softEnd changes. */ softEnd: 7, kbps: 96 } as const;
 /**
- * Voices that came out duller than people. These shelves bring their voiced sounds near the level of the recorded people above 2 kHz (measured per band, see docs/QA-REPORT.md). A pair of shelves up and down lifts only what lies between them.
+ * These voices are clear in a few loud vowels and dull in the rest, so a shelf does not help them enough. Each moment gets back a part of what it lacks. `usual` lies between the voice of the pair test, which the owner called a lot better, and the recorded people.
+ * With a share of 0.75 and quiet sounds lifted too, a recogniser began to take n for d, so consonants and quiet moments are left alone (see fillIn).
+ */
+const FILLED: Bright = { shelves: [], hiss: -7, lack: { usual: [-21, -29, -32, -34], share: 0.7, most: 16 } };
+/**
+ * Voices that came out duller than people. These shelves bring their voiced sounds near the level of the recorded people above 2 kHz (measured per band, see docs/QA-REPORT.md).
  * A hiss is not lifted, and one that is sharper than in any recording of a person is turned down to -7 dB. The shelves are the same for every sound of a voice, so they cannot give away which word of a pair is said. The voice of the pair test is left as it is.
  */
 export const BRIGHT: Record<string, Bright> = {
   f1: { shelves: [[1800, 4]], hiss: -7 }, f2: { shelves: [[1800, 5], [4500, 4]], hiss: -7 }, m1: { shelves: [[7000, 8]], hiss: -7 },
-  s1: { shelves: [[1800, 3]], hiss: -7 }, s2: { shelves: [[3500, 5], [6200, -4], [8500, 8]], hiss: -7 }, s3: { shelves: [[3500, 3], [6200, -2]], hiss: -7 },
-  ta1: { shelves: [[8000, 5]], hiss: -7 }, ta2: { shelves: [[2000, 2], [3600, 5], [6200, -6], [8800, 9]], hiss: -7 }, ta3: { shelves: [[3600, 5], [6200, -4], [8800, 6]], hiss: -7 },
+  s1: { shelves: [[1800, 3]], hiss: -7 }, s2: FILLED, s3: FILLED, ta1: FILLED, ta2: FILLED, ta3: FILLED,
 };
 type Way = (typeof PEOPLE | typeof SPEAKING) & { bright?: Bright };
 const VOWEL_OF: [string, string][] = [["ア", "アカガサザタダナハバパマヤラワァャ"], ["イ", "イキギシジチニヒビピミリィ"], ["ウ", "ウクグスズツヌフブプムユルゥュヴ"], ["エ", "エケゲセゼテデネヘベペメレェ"], ["オ", "オコゴソゾトドノホボポモヨロヲォョ"]];

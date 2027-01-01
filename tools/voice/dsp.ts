@@ -254,8 +254,8 @@ export function hissLevel(x: Float32Array, rate: number): number {
   return top("high", 4000) - top("low", 2000);
 }
 /** Makes the voiced sounds of a dull voice as bright as people are, with one or more shelves. A hiss (s, sh, ch) is left as it was, and turned down where it is sharper than `hiss` dB. */
-export function brighten(x: Float32Array, rate: number, { shelves, hiss }: Bright): Float32Array {
-  const wet = shelves.reduce((y, [hz, gain]) => shelf(y, rate, hz, gain), x);
+export function brighten(x: Float32Array, rate: number, { shelves, hiss, lack }: Bright): Float32Array {
+  const wet = shelves.reduce((y, [hz, gain]) => shelf(y, rate, hz, gain), lack ? fillIn(x, rate, lack) : x);
   // Energy above 4 kHz against the rest, over 10 ms. From -6 to 0 dB the hiss takes over.
   const n = Math.round(rate * 0.005), power = (y: Float32Array) => { const sum = new Float64Array(y.length + 1); y.forEach((v, i) => { sum[i + 1] = sum[i]! + v * v; }); return (i: number) => sum[Math.min(y.length, i + n)]! - sum[Math.max(0, i - n)]!; };
   const high = power(filter(filter(x, rate, "high", 4000), rate, "high", 4000)), low = power(filter(filter(x, rate, "low", 2000), rate, "low", 2000));
@@ -268,4 +268,42 @@ export function brighten(x: Float32Array, rate: number, { shelves, hiss }: Brigh
   }
   return y;
 }
-export type Bright = { shelves: readonly (readonly [hz: number, gain: number])[]; hiss: number };
+export type Bright = { shelves: readonly (readonly [hz: number, gain: number])[]; hiss: number; /** Lifts, moment by moment, what a voice lacks in each band of `BANDS`. */ lack?: Lack };
+export const BANDS: readonly (readonly [number, number])[] = [[2000, 4000], [4000, 6000], [6000, 8000], [8000, 10000]];
+/** `usual`: the energy of each band in dB of the whole that a clear voice has. `share`: how much of what is missing is given back, from 0 to 1. `most`: never more than this many dB. */
+export type Lack = { usual: readonly number[]; share: number; most: number };
+/**
+ * Some made voices are clear in a few loud vowels and dull in the rest, so a shelf that suits the middle leaves most of the voice muffled. Here each 21 ms gets back a part of what it lacks in its own bands, and a moment that is clear already stays as it is.
+ * Only the louder moments are lifted, the vowels: fully within 12 dB of the loudest, not at all below 26. So no noise comes up, and n and m keep their dull sound, by which they are known. The gains move slowly (about 30 ms), so they cannot be heard as a flutter.
+ */
+export function fillIn(x: Float32Array, rate: number, { usual, share, most }: Lack): Float32Array {
+  const N = 512, hop = 128, hz = rate / N, half = N / 2, win = Float64Array.from({ length: N }, (_, i) => Math.sin((Math.PI * (i + 0.5)) / N)), frames = Math.ceil((x.length + N) / hop), spectra: [Float64Array, Float64Array][] = [];
+  const gains: number[][] = [], whole: number[] = [];
+  for (let f = 0; f < frames; f++) {
+    const re = new Float64Array(N), im = new Float64Array(N);
+    for (let i = 0; i < N; i++) re[i] = (x[f * hop - N + hop + i] ?? 0) * win[i]!;
+    fft(re, im); spectra.push([re, im]);
+    const power = (lo: number, hi: number) => { let s = 1e-12; for (let k = Math.ceil(lo / hz); k < hi / hz; k++) s += re[k]! ** 2 + im[k]! ** 2; return s; }, all = power(80, rate / 2);
+    whole.push(10 * Math.log10(all)); gains.push(BANDS.map(([lo, hi], b) => Math.min(most, Math.max(0, share * (usual[b]! - 10 * Math.log10(power(lo, hi) / all))))));
+  }
+  const top = Math.max(...whole), awake = whole.map((v) => Math.min(1, Math.max(0, (v - top + 26) / 14)));
+  const calm = gains.map((_, f) => BANDS.map((_, b) => { let s = 0, n = 0; for (let d = -3; d <= 3; d++) if (gains[f + d]) { const w = 4 - Math.abs(d); s += w * gains[f + d]![b]! * awake[f + d]!; n += w; } return s / n; }));
+  const middle = BANDS.map(([lo, hi]) => (lo + hi) / 2), out = new Float64Array(x.length + 2 * N);
+  spectra.forEach(([re, im], f) => {
+    const g = calm[f]!, at = (v: number) => { if (v <= 1500) return 0; if (v <= middle[0]!) return (g[0]! * (v - 1500)) / (middle[0]! - 1500); for (let b = 1; b < middle.length; b++) if (v <= middle[b]!) return g[b - 1]! + ((g[b]! - g[b - 1]!) * (v - middle[b - 1]!)) / (middle[b]! - middle[b - 1]!); return g.at(-1)!; };
+    for (let k = 0; k <= half; k++) { const m = 10 ** (at(k * hz) / 20); re[k]! *= m; im[k]! *= m; if (k && k < half) { re[N - k]! *= m; im[N - k]! *= m; } }
+    // The inverse transform is the same one with the imaginary part turned over.
+    for (let k = 0; k < N; k++) im[k] = -im[k]!;
+    fft(re, im);
+    for (let i = 0; i < N; i++) out[f * hop + hop + i]! += (re[i]! / N) * win[i]! * (hop / half);
+  });
+  return Float32Array.from(x, (_, i) => out[i + N]!);
+}
+function fft(re: Float64Array, im: Float64Array): void {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j]!, re[i]!]; [im[i], im[j]] = [im[j]!, im[i]!]; } }
+  for (let len = 2; len <= n; len <<= 1) for (let i = 0; i < n; i += len) for (let k = 0; k < len / 2; k++) {
+    const a = (-2 * Math.PI * k) / len, c = Math.cos(a), s = Math.sin(a), p = i + k, q = p + len / 2, r = re[q]! * c - im[q]! * s, t = re[q]! * s + im[q]! * c;
+    re[q] = re[p]! - r; im[q] = im[p]! - t; re[p]! += r; im[p]! += t;
+  }
+}

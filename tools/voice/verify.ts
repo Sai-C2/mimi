@@ -24,7 +24,7 @@ export const LIMIT = {
   /** Least energy from 8 to 10 kHz in a made sentence, in dB of the whole. Voices the owner heard as "underwater" had -45 to -60, the ones they picked -20 to -33. Words without a hiss (s, sh, ch, ts, z) have little there from anyone, so they have a lower limit, only against sound that is missing altogether. */ clear: -43, clearQuiet: -65,
   /** How far under its loudest moment a made file must be in its first 14 and last 28 ms, in dB. Louder means the voice was cut off. */ ends: -35,
   /** Least length of a pair word in ms, by its beats: at most 9 beats a second in practice, about 7 in the test. People say single words in about 350, 490, 600 and 700 ms. The owner heard ビール in 400 ms as choppy. */ wordMs: { practice: [0, 180, 220, 350, 470, 580], test: [0, 190, 285, 420, 550, 580] },
-  /** Sharpest hiss of a pair word against its voice, in dB: that of the sharpest of 113 recordings of people. */ hiss: -5.7,
+  /** Sharpest hiss of a made sound against its voice, in dB: that of the sharpest of 113 recordings of people. */ hiss: -5.7,
   /** Longest silence inside a pair word without っ in which a recogniser heard a っ, in ms. */ stop: 130,
   /** How much slower one word of a pair may be said than the other. More, and the pace gives the answer away. */ pace: { practice: 1.75, test: 1.35 },
   /** Most energy below 40 Hz in a recording of a person, in dB of the whole. Uncleaned ones went up to -1. */ rumble: -25,
@@ -69,10 +69,15 @@ export function click(pcm: Float32Array): string | null {
   return short ? `a click of ${(short[1] - short[0] + 1) * 2.5} ms beside the word` : tick(pcm);
 }
 export const beats = (kana: string): number => kana.replace(/[^ぁ-ゖァ-ヺー]|[ぁぃぅぇぉゃゅょァィゥェォャュョ]/g, "").length;
+/** A made sound with a hiss sharper than any person's. */
+function sharp(pcm: Float32Array): string | null {
+  const hiss = hissLevel(pcm, RATE);
+  return hiss > LIMIT.hiss ? `a hiss of ${round(hiss, 1)} dB against the voice, people have at most ${LIMIT.hiss}` : null;
+}
 /** A pair word that would hurt or mislead: a hiss sharper than any person's, or a stop so long that one of the recognisers (`written`) took it for っ. */
 export function wrongSound(pcm: Float32Array, kana: string, ...written: string[]): string | null {
-  const hiss = hissLevel(pcm, RATE), stop = closureMs({ pcm, rate: RATE });
-  if (hiss > LIMIT.hiss) return `a hiss of ${round(hiss, 1)} dB against the voice, people have at most ${LIMIT.hiss}`;
+  const hiss = sharp(pcm), stop = closureMs({ pcm, rate: RATE });
+  if (hiss) return hiss;
   const small = /[っッ]/, said = small.test(kana) ? undefined : written.find((w) => small.test(w));
   return said && stop > LIMIT.stop ? `a stop of ${stop} ms was heard as っ: ${said}` : null;
 }
@@ -181,7 +186,7 @@ async function main() {
     const file = item.voiceKey in SPEECH_VOICES ? speech[item.id]?.file : undefined, pair = item.accent !== undefined;
     if (file) {
       const no = heardRule(item.kana, pair ? m.sha256 : createHash("sha256").update(readFileSync(at(`content/source/speech/${file}`))).digest("hex"), heard[file], pair ? { text: item.text, other: otherWord(item.id) } : undefined), cut = cutOff(await readAudio(fileURLToPath(at(`content/source/speech/${file}`)))), clicks = pair ? click(f.pcm) : l?.asks ? null : tick(f.pcm);
-      for (const p of [no, cut, clicks, pair ? wrongSound(f.pcm, item.kana, heard[file]?.said ?? "", heard[file]?.heard ?? "") : null]) if (p) fail(item.id, p);
+      for (const p of [no, cut, clicks, pair ? wrongSound(f.pcm, item.kana, heard[file]?.said ?? "", heard[file]?.heard ?? "") : sharp(f.pcm)]) if (p) fail(item.id, p);
     }
     if (!l || l.sha256 !== m.sha256 || l.reading !== m.reading || l.key !== keys.get(item.id)) fail(item.id, "out of date with its source. Run npm run voice");
     if (item.accent !== undefined) clips.set(item.id.slice(5), { pcm: f.pcm, rate: RATE });

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SPEECH_VOICES } from "../../content/source/speech.ts";
 import { allAudioItems } from "../../tools/content/sentences.ts";
-import { bandShare, brighten, clippedRuns, deepClean, filter, hissLevel, rumble, lastPulse, limit, loudness, pitchTrack, shelf, softEnd, truePeak, median } from "../../tools/voice/dsp.ts";
+import { fillIn, bandShare, brighten, clippedRuns, deepClean, filter, hissLevel, rumble, lastPulse, limit, loudness, pitchTrack, shelf, softEnd, truePeak, median } from "../../tools/voice/dsp.ts";
 import { spokenText } from "../../tools/voice/overrides.ts";
 import { measure, murmurMs, paceGap, voicingLagMs } from "../../tools/voice/contrast.ts";
 import { BRIGHT, makeJobs, pairNotation } from "../../tools/voice/plan.ts";
@@ -199,6 +199,12 @@ describe("a dull voice made brighter", () => {
     const x = word(0.08), y = brighten(x, RATE, how), part = (z: Float32Array, a: number, b: number) => z.slice(a * RATE, b * RATE), near = (z: Float32Array) => 10 * Math.log10(z.reduce((s, v) => s + v * v, 0));
     expect(near(part(y, 0.07, 0.18)) - near(part(x, 0.07, 0.18))).toBeCloseTo(0, 1);
     expect(bandShare(part(y, 0.25, 0.45), RATE, 5500, 6500) - bandShare(part(x, 0.25, 0.45), RATE, 5500, 6500)).toBeGreaterThan(5);
+  });
+  it("gives a dull vowel back what it lacks, and leaves a clear one, a quiet sound and the low part alone", () => {
+    const vowel = (high: number, amp = 1) => tone(0.3, 300, 0.3 * amp).map((v, i) => v + amp * high * Math.sin((2 * Math.PI * 5000 * i) / RATE)), lack = { usual: [-21, -29, -32, -34], share: 0.7, most: 16 };
+    const x = join(quiet(0.1), vowel(0.001), quiet(0.1), vowel(0.05), quiet(0.1), vowel(0.001, 0.03), quiet(0.1)), y = fillIn(x, RATE, lack), rise = (from: number, hz: number) => { const cut = (z: Float32Array) => z.slice((from + 0.1) * RATE, (from + 0.2) * RATE), band = (z: Float32Array) => 10 * Math.log10(filter(filter(cut(z), RATE, "high", hz), RATE, "high", hz).reduce((s, v) => s + v * v, 0)); return band(y) - band(x); };
+    expect(y).toHaveLength(x.length);
+    expect(rise(0.1, 4000)).toBeGreaterThan(9); expect(rise(0.1, 4000)).toBeLessThan(16.5); expect(rise(0.5, 4000)).toBeCloseTo(0, 0); expect(rise(0.9, 4000)).toBeCloseTo(0, 0); expect(rise(0.1, 20)).toBeCloseTo(0, 1);
   });
   it("turns down a hiss that is sharper than people's, and the check refuses one", () => {
     const x = word(0.4); expect(hissLevel(x, RATE)).toBeGreaterThan(0); expect(wrongSound(x, "しお", "しお")).toMatch(/hiss/);
