@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { SPEECH_MODEL } from "../../content/source/speech.ts";
 import { allAudioItems } from "../content/sentences.ts";
 import { encodeMp3, decodeMp3, pool, RATE, readAudio } from "./codec.ts";
-import { bounds, brighten, deepClean, limit, loudness, softEnd, truePeak } from "./dsp.ts";
+import { bounds, brighten, deepClean, lastPulse, limit, loudness, softEnd, truePeak } from "./dsp.ts";
 import { makeJobs, RECIPE, TARGET_LUFS, type Job, type Lock, type LockItem, PEOPLE } from "./plan.ts";
 
 const at = (p: string) => new URL(`../../${p}`, import.meta.url);
@@ -30,7 +30,12 @@ const jobs = makeJobs(items);
 
 async function make({ key, item, notation, source }: Job): Promise<LockItem> {
   const sound = await readAudio(fileURLToPath(source.file)), { pcm, offset } = framed(source.as.clean ? deepClean(sound, RATE, source.as.clean) : source.as.bright ? brighten(sound, RATE, source.as.bright) : sound), at = (s: number) => Math.round((s + offset) * 1e4) / 1e4;
-  return { key, ...(await level("softEnd" in source.as && !source.asks ? softEnd(pcm, RATE) : pcm, source.as)), voice: item.voiceKey, reading: notation, notation, ...(source.asks && { asks: source.asks.map(([from, to]): [number, number] => [Math.max(0, at(from)), at(to)]) }) };
+  const soft = "softEnd" in source.as && !source.asks, ready = soft ? softEnd(pcm, RATE) : pcm;
+  let { heard, ...file } = await level(ready, source.as);
+  // Brightening and MP3 can push the last pulse of a voice over the edge that voice:verify refuses, so the finished sound is looked at once more.
+  const late = soft ? lastPulse(heard, RATE) : null;
+  if (late) ({ heard, ...file } = await level(softEnd(ready, RATE, late), source.as));
+  return { key, ...file, voice: item.voiceKey, reading: notation, notation, ...(source.asks && { asks: source.asks.map(([from, to]): [number, number] => [Math.max(0, at(from)), at(to)]) }) };
 }
 
 // A question may end in a jump of its own, so softEnd leaves questions alone.
@@ -42,7 +47,7 @@ function framed(x: Float32Array): { pcm: Float32Array; offset: number } {
 }
 
 /** Evens the loudness, saves the clip and checks the result as a player hears it. */
-async function level(sound: Float32Array, as: Job["source"]["as"]): Promise<Pick<LockItem, "file" | "ms" | "bytes" | "sha256">> {
+async function level(sound: Float32Array, as: Job["source"]["as"]): Promise<Pick<LockItem, "file" | "ms" | "bytes" | "sha256"> & { /** As a player hears it. */ heard: Float32Array }> {
   // Where a natural voice's peaks stand high above the rest, the clip stays a little quieter rather than being pressed flat.
   const is = loudness(sound, RATE), high = truePeak(sound) + TARGET_LUFS - is + 1.8, target = TARGET_LUFS - Math.min(as.quieter, Math.max(0, high));
   let gain = 10 ** ((target - is) / 20), mp3: Buffer, pcm: Float32Array;
@@ -56,7 +61,7 @@ async function level(sound: Float32Array, as: Job["source"]["as"]): Promise<Pick
   }
   const sha256 = createHash("sha256").update(mp3).digest("hex"), file = `a/${sha256.slice(0, 16)}.mp3`;
   writeFileSync(at(`public/${file}`), mp3);
-  return { file, ms: Math.round((pcm.length / RATE) * 1000), bytes: mp3.length, sha256 };
+  return { file, ms: Math.round((pcm.length / RATE) * 1000), bytes: mp3.length, sha256, heard: pcm };
 }
 
 const ready = (j: Job) => { const m = made.get(j.key); return m && existsSync(at(`public/${m.file}`)) ? m : undefined; };

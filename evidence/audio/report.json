@@ -4,7 +4,7 @@
  "heardByAPerson": false,
  "clips": 840,
  "files": 832,
- "bytes": 13302528,
+ "bytes": 13305408,
  "kinds": {
   "word": 161,
   "example": 100,
@@ -99,8 +99,8 @@
  },
  "truePeak": {
   "min": -9.68,
-  "median": -4.17,
-  "max": -1.82
+  "median": -4.01,
+  "max": -1.77
  },
  "leadMs": {
   "min": 40,
@@ -108,7 +108,7 @@
   "max": 90
  },
  "tailMs": {
-  "min": 116,
+  "min": 122,
   "median": 139,
   "max": 274
  },

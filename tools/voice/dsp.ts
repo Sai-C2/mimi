@@ -234,9 +234,10 @@ export function lastPulse(x: Float32Array, rate: number, jump = 4, least = 0.45)
   }
   return found.length > w / 2 ? found.sort((p, q) => p.at - q.at)[found.length >> 1]! : null;
 }
-/** Turns such a pulse and what follows down to where the word had faded to. Nothing before it changes. A little stricter than the check, because MP3 changes the peaks. */
-export function softEnd(x: Float32Array, rate: number): Float32Array {
-  const p = lastPulse(x, rate, 3.5, 0.4);
+/**
+ * `p`: a pulse that is already known, as one that only shows in the finished MP3.
+ * Turns such a pulse and what follows down to where the word had faded to. Nothing before it changes. A little stricter than the check, because MP3 changes the peaks. */
+export function softEnd(x: Float32Array, rate: number, p = lastPulse(x, rate, 3.5, 0.4)): Float32Array {
   if (!p) return x;
   const ramp = Math.round(rate * 0.002), from = p.at - ramp;
   return x.map((v, i) => (i < from ? v : v * (1 + (p.gain - 1) * Math.min(1, (i - from) / ramp))));

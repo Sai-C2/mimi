@@ -1,0 +1,5 @@
+old 4eb07b76f2fd, new 9e42768b969f
+ok 1 the old version holds five typed answers of the word check
+ok 2 the new version opens offline at word 6 with the five answers as they were
+ok 3 word 6 is typed, marked and stored beside the old answers
+PASS 3 steps
